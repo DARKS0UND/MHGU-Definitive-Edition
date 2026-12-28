@@ -11,7 +11,7 @@ Timers count frames at 60 fps.
 - Frenzy for the species 4U can frenzy that exist in GU (list C, 29) or are already ported (list B, 8); Apex for all
   8 Apex monsters. The 14 frenzy species in neither GU nor the mod (Pink Rathian, Azure Rathalos, Blue Yian Kut-Ku,
   Purple Gypceros, Brute Tigrex, Great Jaggi, Emerald Congalala, Red Khezu, Ruby Basarios, Ash Kecha Wacha,
-  Berserk Tetsucabra, Black Diablos, White Monoblos, Plum Daimyo Hermitaur) wait for their own ports. Black Diablos
+  Berserk Tetsucabra, Black Diablos, White Monoblos, Plum Daimyo Hermitaur) come with their own ports. Black Diablos
   and Blue Yian Kut-Ku came with PR #60 and are frenzy-capable too (section "Black Diablos and Blue Yian Kut-Ku").
 - Quests: every 4U frenzy / Apex quest whose bosses all exist in GU or the mod (53 ROM + 14 DLC; no Grudge Match),
   plus the frenzy states the ports' quests dropped (m00911, m01029, m10612, m10616, m10818, m10914, m10928; m10830
@@ -377,9 +377,12 @@ s8, Shrouded g0 s2 (the old else-only transform of each new script gives the old
 - Khezu tint: his class plays four animations of its own (4U 0x7fc36c: Virus_Body / Virus_Alpha start and Taiden_End, C)
   and his 4U materials have no Normal_to_VirusLv1. GU's twin 0xd216a4 kept the states and the byte that brings the tint
   back after his charge, not what starts them (4U 0x7fc398, 0x7fc470): frenzy_arc.py OWN_LV1 ships the four, frenzy.c
-  khezu_look starts them. The tint's end is the shared VirusLv1_to_Normal (4U 0x94b6b4, C). 4U's also lower fMaterialStdReflect, which mrl_anim.TRACK_MAP drops: GU's charge raises
-  fReflectiveColor to white, so the two Virus Taiden_End take GU's own track from its normal ones, or the shine stays
-  over the tint after a charge (C: played 2026-12-28).
+  khezu_look starts them. The tint's end is the shared VirusLv1_to_Normal (4U 0x94b6b4, C). 4U's also lower
+  fMaterialStdReflect, which mrl_anim.TRACK_MAP drops: GU's charge raises fReflectiveColor to white, so the two Virus
+  Taiden_End take GU's own track from its normal ones, or the shine stays over the tint after a charge (C: played
+  2026-12-28). Red Khezu (4U em037: the same four animations, C) has the same look on the same code; the tint
+  multiplies the skin by (0.624, 0.48, 0.72), so his red goes dark wine red, not purple. 4U frenzies him in m10822 only
+  (our 11368), as an intruder. Played 2026-12-28 ("Serpent Serenade").
 - Tigrex rocks: 4U throws rock kind 10 while he is frenzied or Apex (0x7152a0..0x715424, C; Brute Tigrex too, Molten
   Tigrex's own throws not): kind 3 with em011_002 / 003 / 004 and attack record 9 = record 3 + the infecting bit and
   amount. GU has only the ground kinds: tools/frenzy_rock.py builds the family em032_15_shell00 and its PEL em032_15u
@@ -732,10 +735,10 @@ created only by uEm028 (Gore, Shagaru, Chaotic Gore), and no 4U poster for a fre
   intruders_gu, frenzy.c rows by slot): 11368 Lagombi / Rajang, 11370 Cephadrome / Daimyo, 11430 Iodrome, 11427
   Congalala / Rathian / Rajang, 11376 Rathian / Rajang (GU q11308 slot 2 / q11303 slot 3 rows; 30 % -> 15 %), with 4U's
   weights, chance and timing. Board icons (quest4u.board_icons): GU's intruder icon 106 once, after the boss icons and
-  the OUTBREAK icon (4U's DANGER 84 place), on every port / frenzy quest with intruders. Left out: Red Khezu and Azure
-  Rathalos (not in GU). Tigerstripe in 11370 (another package's monster) is added by the core since 4.0.0
-  (allocations.toml guest_add, frenzy.c row slot 5; its fixed save slot 106 kept out of the quest's leases, save.c
-  slot_free).
+  the OUTBREAK icon (4U's DANGER 84 place), on every port / frenzy quest with intruders. Added by the
+  core, being another package's monster (allocations.toml guest_add, frenzy.c row slot 5): Tigerstripe in 11370 since
+  4.0.0 (its fixed save slot 106 kept out of the quest's leases, save.c slot_free), Azure Rathalos in 11430, Red Khezu
+  in 11368 since 2026-12-28.
   GU's pick (0x3ab588) spreads the weight of a left-out entry over the others in proportion (4U: that share brings
   none).
 - Open: overcome scripts for the dromes, Najarala, Tidal, Lagombi (script types 9 / 38 / 52 not decoded); the airborne

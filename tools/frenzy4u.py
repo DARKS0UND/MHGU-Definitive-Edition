@@ -101,6 +101,9 @@ SPECIES = {
     # Purple Gypceros (Gypceros variant 1) on uEm009 0x700dc0: 10/217 takes no em test, Gypceros' script (C, 2026-12-18:
     # disp4u.py 0x700dc0 0x1c0 0x1cb=217 -> 0xfd41bc for every em); frenzied in the 4U quests' m10825
     0x109: (10, 0xfd41bc),
+    # Red Khezu (Khezu variant 1) on uEm036 0x7fa654: 10/217 gives em 37 Khezu's script (C, 2026-12-28: disp4u.py
+    # 0x7fa654 0x1c0 0x1cb=217, equal for ems 36 / 37); frenzied as an intruder of 4U m10822 only (C, every 4U quest)
+    0x103: (37, 0xfe5638),
     # Brute Tigrex (Tigrex variant 1) on uEm011 0x712728: 10/217 takes no em test, Tigrex's script (C, 2026-12-14:
     # disp4u.py 0x712728 0x1c0 0x1cb=217 -> 0xfd4ff8 for ems 0 / 11 / 12 / 80 / 121)
     0x120: (12, 0xfd4ff8),

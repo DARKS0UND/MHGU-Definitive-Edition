@@ -165,6 +165,11 @@ INTRUDER_FLAG = 0x8                 # questData +0x16F bit 3: set exactly with +
 URGENT = 0x1
 NAME_4U = {43: 'Savage Deviljho', 112: 'Apex Rajang'}   # 4U emName names both like their base ("Deviljho", "Rajang")
 NO_GU = {112}                       # 4U intruders with no GU or ported monster: left out (docstring: Intruders)
+# 4U quests of other packages with him (allocations.toml guest_add; nothing is built here, the owner's file stays
+# as shipped): 11368 = Tidal Najarala's m10822, whose builder left his intruder entry out (40 %): the core adds it while he
+# is installed (allocations.toml guest_add, module/quest.c port_guest_add), 4U's state +0xF 1 (module/frenzy.c); rows
+# from GU's G3 Khezu intruder record q11304 slot 2 (its three at that rank are equal, C)
+GUEST_ADD = [(11368, 'tidal_najarala', 10822, (11304, 2))]
 GUEST = {93: 'tidal_najarala'}      # 4U ems of another port, named by its standin_id (allocations.toml guest_in)
 GATE_SKIP = {0x52b}                 # Savage Deviljho: never a gate condition (Blue Yian Kut-Ku's rule; hub quests have
                                     # no gate anyway)
@@ -466,6 +471,13 @@ def intruder_frenzy(q4):
     return out
 
 
+def guest_checks(R):
+    """his places in other packages' quests (GUEST_ADD): asserted, nothing written"""
+    for qid, owner, num, ref_ in GUEST_ADD:
+        arc = os.path.join(paths.monster(owner), 'romfs', 'nativeNX', 'loc', 'arc', 'quest', 'q%07d.arc' % qid)
+        quest4u.guest_add_check(R, NAME, arc, qid, DS.quest_4u(num), EM_4U, ref_)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--hp-table', type=int, help='his vital (HP) table byte instead of the role\'s (shorter tests)')
@@ -496,6 +508,7 @@ def main():
         if a.only in (None, ALLOC['quests'][spec['k']]):
             q, c = build(R, ems, gu_item, names, zmap, others, a.out, spec, a.hp_table)
             if c: gates[q] = c
+    guest_checks(R)
     if a.only is None:                     # QGAT records only for gated (village) quests
         print('wrote', portdata.write_section(NAME, quest_gates.section(gates), 'quest'))
 

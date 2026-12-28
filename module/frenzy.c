@@ -392,12 +392,13 @@ static const struct frenzy_quest s_quests[] = {
     /* Plum Daimyo Hermitaur's (monsters/4u/plum_daimyo_hermitaur/tools/build_em019_01_quest.py frenzy, asserted there) */
     { 11146, 0x11, 1, 3 }, { 11146, 0x13, 1, 4 }, { 11146, 0x17, 1, 5 },     /* m10820 intruders Cephadrome, Daimyo, Rajang */
     { 11147, 0x13, 1, 0 }, { 11147, 0x113, 1, 0 },                           /* m10829 (+ Daimyo Hermitaur) */
-    /* the four guests added to another package's quest (allocations.toml guest_add, asserted by their quest
+    /* the five guests added to another package's quest (allocations.toml guest_add, asserted by their quest
      * builders): 4U's intruder state +0xF 1, each on its arc's frenzy layer */
     { 11430, 0x102, 1, 5 },   /* Black Gravios' m10923: Azure Rathalos, GU boss slot 4 (guest_add) */
     { 11493, 0x101, 1, 4 },   /* Tigerstripe's m10821: Pink Rathian, GU boss slot 3 (guest_add) */
     { 11370, 0x143, 1, 5 },   /* Shrouded Nerscylla's m10902: Tigerstripe Zamtrios, GU boss slot 4 (guest_add) */
     { 11142, 0x142, 1, 5 },   /* Purple Gypceros' m10812: Berserk Tetsucabra, GU boss slot 4 (guest_add) */
+    { 11368, 0x103, 1, 5 },   /* Tidal Najarala's m10822: Red Khezu, GU boss slot 4 (guest_add) */
     /* the frenzy package's quests (shared/4u/frenzy/tools/build_frenzy_quest.py QUESTS): GU slot k holds 4U's k-th boss
      * spawn, intruders from slot 2 */
     { 431, 0x03, 1, 1 }, { 431, 0x03, 2, 2 },                                /* 4U 513 */
@@ -774,6 +775,9 @@ static const struct start_row s_start[] = {
      * script (no em test, C: tools/frenzy4u.py); an em test on the start paths not traced (G: none in the other
      * ports'); frenzied in the 4U quests' m10825 */
     START_ROW(0x109, em009),
+    /* Red Khezu: em037.arc ships em036_cmd and Khezu's motions (C), so 4U runs him on Khezu's group 16, with Khezu's
+     * 10/217 script (C: tools/frenzy4u.py); no em test on the start paths (S, as the other ports') */
+    START_ROW(0x103, em036),
     /* Ash Kecha Wacha / Plum Daimyo Hermitaur: 4U runs them on Kecha Wacha's / Daimyo's class (uEm020 / uEm107) with the
      * parent's AI table (em090.arc ships em020_cmd, em108.arc em107_cmd: C) and GU's parent motion banks (Ash's bank 0
      * adds slot 40 only); their 10/x dispatchers give the parent's script for every em (tools/disp4u.py 0x744984 /
@@ -993,6 +997,7 @@ static const struct aura_row s_aura[] = {
     { 0x108, 3, { 40, 20, 30, 40 } },   /* Blue Yian Kut-Ku: em007_0 in em008.arc (1015 on joint 4) */
     { 0x109, 3, { 40, 20, 30, 0 } },    /* Purple Gypceros: em009_0 in em010.arc, whose 1018 EFL em009_007 em010.arc
                                            lacks (C): no 1018 (S, monsters/4u/purple_gypceros arc builder) */
+    { 0x103, 3, { 40, 20, 30, 70 } },   /* Red Khezu: em036_0 in em037.arc (= Khezu's records) */
     { 0x101, 3, { 40, 20, 30, 40 } },   /* Pink Rathian: em001_0 in em003.arc (her arc's PEL u, add_aura) */
     { 0x102, 3, { 40, 20, 30, 40 } },   /* Azure Rathalos: em001_0 in em004.arc */
     { 0x120, 3, { 40, 20, 30, 40 } },   /* Brute Tigrex: em011_0 in em012.arc (his arc's PEL u, add_aura: joint 3) */
@@ -1296,15 +1301,15 @@ static void play(void *self, const char *name)
     logf("frenzy: %x material animation %s on %u of %u materials", FIELD(uint16_t, self, EN_ID), name, hits, n);
 }
 
-/* Khezu's class tints him itself (4U 0x7fc36c, C), with four animations of its own. GU's twin 0xd216a4 kept the states
- * (work [+0xcac0] +0x48) and the frenzied byte +0x49 that brings the tint back after his charge, but not what sets the
- * byte (4U 0x7fc398) and starts the tint (0x7fc470: from the calm and enraged states only, a charge ends on it). Its
- * end is every species' (4U 0x94b6b4: his materials have that one) */
+/* Khezu's class tints him and Red Khezu itself (4U 0x7fc36c, C), with four animations of its own. GU's twin 0xd216a4
+ * kept the states (work [+0xcac0] +0x48) and the frenzied byte +0x49 that brings the tint back after his charge, but
+ * not what sets the byte (4U 0x7fc398) and starts the tint (0x7fc470: from the calm and enraged states only, a charge
+ * ends on it). Its end is every species' (4U 0x94b6b4: his materials have that one) */
 static void khezu_look(void *self, int on)
 {
     static const char *const s_start[2] = { "Virus_Body_start", "Virus_Alpha_start" };
     uint8_t *w = FIELD(uint8_t *, self, 0xcac0);
-    logf("frenzy: 3 tint %s in class state %u", on ? "on" : "off", w[0x48]);
+    logf("frenzy: %x tint %s in class state %u", FIELD(uint16_t, self, EN_ID), on ? "on" : "off", w[0x48]);
     w[0x49] = (uint8_t)on;
     if (!on) play(self, "VirusLv1_to_Normal");
     if (!on || w[0x48] > 1) return;
@@ -1886,7 +1891,7 @@ int frenzy_frame_c(uint32_t *regs)
             { "VirusLv1_to_Normal", 0, "VirusLv1_to_VirusLv2" },
             { "VirusLv2_to_Normal", "VirusLv2_to_VirusLv1", 0 } };
         uint8_t to = f->apex ? 2 : f->on;
-        if (f->id == 3) khezu_look(self, to);
+        if (f->id == 0x3 || f->id == 0x103) khezu_look(self, to);
         else play(self, s_to[f->look][to]);
         f->look = to;
     }

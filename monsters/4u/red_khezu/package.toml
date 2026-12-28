@@ -4,7 +4,9 @@ kind = "monster"
 title = "Red Khezu"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Flying Wyvern"    # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
-version = "0.1.7"       # 0.1.7 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108);
+version = "0.1.8"       # 0.1.8 (2026-12-28, #100): 4U's frenzy look (tint, vein overlay, aura) for his intruder
+                        # entry in 4U m10822 (Tidal Najarala's 11368; needs core 6.1.0's frenzy.c 0x103);
+                        # 0.1.7 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108);
                         # 0.1.6 (2026-12-18): 4U event quest 11172 (m60248), the 4U quest batch;
                         # 0.1.5 (2026-12-16, PR 89 Nachtrag 8, not played): 4U's patrol rounds (emd word 7, section
                         # PT4U, tools/patrol4u.py; needs core 5.1.0 part 27);
