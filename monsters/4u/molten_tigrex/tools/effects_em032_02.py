@@ -45,7 +45,7 @@ cm2xx dust / roar, PEL u cm202_050 / cm202_001).
 What this builds:
 - PEL u em032_02u = GU em032_00u + his records in list 1 (ids: 4U id + 4000 for 4U ids < 1000, else the 4U id: GU's
   list 1 uses 10..13 / 20) + CODE_FX in list 2. EFLs converted with efl4u2gu (resources under their 4U paths,
-  hide_grey_models 'chunks' as every port, mef_rotation as Brute): em080 files with the 4U Tower Summit area colour
+  mef_rotation as Brute): em080 files with the 4U Tower Summit area colour
   (m07a01d-col +0xd0: his quests are all there, Black Gravios' volcano_soil method); em012_000 / 002 with Brute's
   settings (default soil), so both ports ship the same bytes under those shared 4U paths.
 - PSLs: GU's of banks 0 and 2 (others unchanged, GU's), per animation: GU's common slots stay except its dust slots
@@ -97,7 +97,6 @@ OWN_BANKS = (0, 2)                               # motion banks where they play
 REPLACE_GU_OWN = True                            # GU's own Tigrex slots out where his records replace them
 KIND_U1 = 4                                      # PSL kind: PEL u list 1 (C, Red Khezu)
 KIND_C = 3                                       # PSL kind: PEL c (GU's common dust records)
-NO_CHUNKS = ('em080_006', 'em080_008', 'em080_009', 'em080_014')   # his claws' blasts: rock chunks hidden
 SOLID_FILL = (127, 127, 127, 255)                # BSSolid colourless meshes at 1x (the recent ports' fill, C: 255 = 2x)
 # GU's PEL c dust slots that are Capcom's GU versions of 4U TIGREX's own records (em011_006 / 007 / 010 / 014 = recs
 # 2 / 3 / 16 / 19 / 20 / 27 / 28), which Molten's 4U MEF replaces by his own (em080_006 / 007 / 010 / 014, C: MEF
@@ -473,15 +472,10 @@ def his_psl(bank, gu_psl, gu_lmt, slots, own, gu_own, notes):
 
 
 def convert(spec_extra, soil, list2, extra2, log):
-    """efl4u2gu.effect_set over em080.arc for exactly these records (no MEF group resolves: groups {}). glow: his
-    additive fire goes up toward 4U's Intensity as far as its hue allows (glow_word); raised with a plain clamp it drew
-    white, unraised the few blasts that drew were not noticed in game (issue #100; most were deleted at their start, see
-    `once` in effects()). Smoke and dust keep 4U's colours. NO_CHUNKS: in that unraised test only the rocks were
-    noticed."""
+    """efl4u2gu.effect_set over em080.arc for exactly these records (no MEF group resolves: groups {})"""
     spec = dict(arc=SRC_4U, stage_unpacked=[], mef=MEF_HIS[1], em_efl=BS.join(['effect', 'efl', 'em', '-']),
                 groups={}, extra=spec_extra, lmts=[], pel=PEL_U, soil=soil, list2=list2, extra2=extra2,
-                mef_rotation=True, solid_fill=SOLID_FILL, glow=True, hide_grey_models=NO_CHUNKS,
-                hide_models=efl4u2gu.CHUNK_MODELS)
+                mef_rotation=True, solid_fill=SOLID_FILL)
     l = []
     out = efl4u2gu.effect_set(spec, l)
     log += [x for x in l if not x.startswith('MEF id ')]

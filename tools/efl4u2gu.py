@@ -414,34 +414,9 @@ def intensity_word(word, n):
     return struct.unpack('<I', bytes(min(255, c << n) for c in b[:3]) + b[3:])[0]
 
 
-def glow_word(word, n):
-    """a colour word raised toward 4U's Intensity n only as far as no channel clamps, so it keeps 4U's hue"""
-    b = struct.pack('<I', word)
-    k = min(1 << n, 255.0 / max(1, *b[:3]))
-    return struct.unpack('<I', bytes(min(255, round(c * k)) for c in b[:3]) + b[3:])[0]
-
-
-def glow_bake(out, n):
-    """unit bytes: glow_word into its colour words and colour curve keys (spec glow)"""
-    for o in (0x48, 0x4c):
-        struct.pack_into('<I', out, o, glow_word(struct.unpack_from('<I', out, o)[0], n))
-    a = struct.unpack_from('<I', out, 0x40)[0] >> 16
-    while a and a + 4 <= len(out):
-        h = struct.unpack_from('<I', out, a)[0]
-        if not h & 0xFF or (h >> 8) & 0xFF != 2:
-            break
-        if h >> 24 == 0:
-            for i in range(h & 0xFF):
-                for o in (a + 8 + 12 * i, a + 12 + 12 * i):
-                    struct.pack_into('<I', out, o, glow_word(struct.unpack_from('<I', out, o)[0], n))
-        a += 4 + 12 * (h & 0xFF)
-
-
-def unit_4u_to_gu(blk, utype, area=None, block_area=None, glow=False):
+def unit_4u_to_gu(blk, utype, area=None, block_area=None):
     """area: the colour baked into mode-5 units (None = none, 'code' = code-coloured file); block_area: the colour
-    baked into the mode-0 / mode-5 units of an area-block file (4U multiplies every one of them); glow: glow_bake the
-    additive (blend 0) particle units."""
-    level = (struct.unpack_from('<I', blk, 0x18)[0] & UNIT_INTENSITY) >> 12
+    baked into the mode-0 / mode-5 units of an area-block file (4U multiplies every one of them)."""
     w = struct.unpack_from('<I', blk, 0x18)[0] & ~UNIT_INTENSITY
     if utype in (0, 1, 2):
         w |= UNIT_GU_B19
@@ -469,14 +444,11 @@ def unit_4u_to_gu(blk, utype, area=None, block_area=None, glow=False):
                     for o in (a + 8 + 12 * i, a + 12 + 12 * i):
                         struct.pack_into('<I', out, o, area_multiply(struct.unpack_from('<I', blk, o)[0], area))
             a += 4 + 12 * (h & 0xFF)
-    if glow and level and utype in (0, 1, 2) and not blk[3]:
-        glow_bake(out, level)
     return bytes(out)
 
 
-def convert_efl(d, log=None, soil=M19A03_AREA_SOIL, glow=False):
-    """soil = RGBA of the area colour 4U multiplies in (the stage's area_color_soil; default the Battlequarters');
-    glow: unit_4u_to_gu's (spec glow)"""
+def convert_efl(d, log=None, soil=M19A03_AREA_SOIL):
+    """soil = RGBA of the area colour 4U multiplies in (the stage's area_color_soil; default the Battlequarters')"""
     p = efl_parse(d)
     out_blocks, newoff = [], {}
     pos = p['first']
@@ -486,7 +458,7 @@ def convert_efl(d, log=None, soil=M19A03_AREA_SOIL, glow=False):
     for o, size, k in p['blocks']:
         blk = d[o:o + size]
         if k and k[0] == 1:
-            blk = unit_4u_to_gu(blk, k[1], area, block_area, glow)
+            blk = unit_4u_to_gu(blk, k[1], area, block_area)
             if k[1] in (0, 1, 2) and hdtex.has_efx(blk[0x70:blk.index(b'\0', 0x70)].decode('ascii')):
                 blk = hd_unit(blk, k[1])
         if k == (1, 9):
@@ -1284,12 +1256,12 @@ def effect_set(spec, log):
     for p in sorted(efls):
         d4 = S[(p, T['EFL'])]
         l = []
-        conv['EFL'][p] = convert_efl(d4, l, spec['soil'], spec.get('glow', False))
+        conv['EFL'][p] = convert_efl(d4, l, spec['soil'])
         hide = spec.get('hide_grey_models', ())
         if hide == 'chunks':
             conv['EFL'][p] = hide_grey_models(conv['EFL'][p], d4, l, CHUNK_MODELS)
         elif p.split('\\')[-1] in hide:
-            conv['EFL'][p] = hide_grey_models(conv['EFL'][p], d4, l, spec.get('hide_models'))
+            conv['EFL'][p] = hide_grey_models(conv['EFL'][p], d4, l)
         _, bad = check_efl(conv['EFL'][p])
         assert not bad, (p, bad)
         log.append('EFL %s: %d entries, %d B -> %d B%s' % (p, efl_parse(d4)['n'], len(d4), len(conv['EFL'][p]),

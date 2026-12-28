@@ -109,17 +109,14 @@ tools/ai_em032_02.py: g8 s0 = 4U's (`0a CASE 0 -> 1/0` while no hunter is notice
     deletes an effect that isn't running yet (state +0xc & 0x407 != 0x402). Now end mode 0 (`once`), as 6795 of 6859 of
     GU's own one-frame events. Played 2026-12-28 ("Terrible Tyrant"): his claws explode on every hit.
   - 4U's Intensity (unit +0x18 bits 12-15; also at +0x20 as 2^n, which GU multiplies in, C): the plain bake of 0.1.1
-    drew his blasts white (issue #100). Since 2026-12-23 the additive fire is raised as far as its hue allows (efl4u2gu
-    glow_word), smoke and dust keep 4U's colours. A deviation: 4U's own colours are the unraised ones; it was made
-    before the end mode was found.
+    drew his blasts white (issue #100). Since 2026-12-28 every colour is 4U's own (played, "Terrible Tyrant").
   - solid_fill (127, 127, 127, 255): his BSSolid chunk / smoke models no longer drawn 2x white (C).
   - Dust option (a): GU's PEL c dust slots that are Capcom's GU versions of 4U Tigrex's own records (category C of
     the study's match table) are removed on 30 motions (DROP_GU_C); his own 4U dust plays there (or nothing where 4U
     shows nothing: b0-1 records). This overrides the GU-dust rule for Molten by the user's word. Slots whose GU dust
     also stands for a 4U common record (0x00c 20 / 21, 0x00d 21, 0x028 20, 0x044 1) stay (S).
   - His rock chunk models are shown since 2026-12-23 (issue #100; they drew flat white before
-    efl4u2gu.convert_effect_mod's rule for 4U emission 0), except in his claws' blasts em080_006 / 008 / 009 / 014
-    (NO_CHUNKS). GU kills a whole effect when one of its units can't be made (uEffect 0x9bda64, C).
+    efl4u2gu.convert_effect_mod's rule for 4U emission 0), in his claws' blasts too since 2026-12-28 (played).
   - em012_000 / em012_002 differ from Brute's arc under the same 4U paths, not in look: Brute's dust_to_palette moves
     part of the unit's +0x20 factor into its colour, the product is the same (C).
 - Grey dust parts inside his own fire files stay (the user may decide).
