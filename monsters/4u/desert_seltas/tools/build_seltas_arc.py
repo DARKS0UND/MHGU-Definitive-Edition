@@ -941,6 +941,8 @@ def build(name):
         new_files.append((fid, p, t))
 
     # ---- verify before writing anything
+    ents, fnotes = frenzy_arc.parent_files(c['ours'], ents)      # last: the asserts above compare with GU's files
+    notes += fnotes
     arc = arcpack.build(ents)
     ver, back = arcpack.read(arc)
     assert ver == 0x11 and len(back) == len(ents)

@@ -461,6 +461,7 @@
   "aura: MEF 1031 -> PEL u list 2 record 4031, em099_102 element -1, joint -1, every 0 f, scale 1.00, offset [0, 0, 0]",
   "aura: MODEL effect\\base\\cm\\cm000\\cm000_000: 1 materials",
   "aura: MODEL effect\\base\\qe\\qe001\\qe001_000: 2 materials",
-  "aura: 13 files added (['cm000', 'cm000_000', 'cm000_000', 'cm000_GSM_HQ_NOMIP', 'em099_013', 'em099_014', 'em099_102', 'qe001', 'qe001_000', 'qe001_000', 'qe001_001_BM_NOMIP', 'qe001_BM_NOMIP', 'qe013_009']), 0 shipped by the port already"
+  "aura: 13 files added (['cm000', 'cm000_000', 'cm000_000', 'cm000_GSM_HQ_NOMIP', 'em099_013', 'em099_014', 'em099_102', 'qe001', 'qe001_000', 'qe001_000', 'qe001_001_BM_NOMIP', 'qe001_BM_NOMIP', 'qe013_009']), 0 shipped by the port already",
+  "sound: + 4U requests [190, 601, 602, 603, 604, 605, 607, 608, 609, 610, 611, 612, 620, 621, 622, 623, 624, 637, 638, 651, 652, 653, 699, 191, 192], bank groups [30, 100] (4U's [10, 30], 23 entries)"
  ]
 }

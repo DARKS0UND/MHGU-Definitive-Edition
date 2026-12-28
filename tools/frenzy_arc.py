@@ -480,8 +480,26 @@ def aura(gid, e4, p4, ents, ids=AURA_IDS + START_IDS + OVERCOME_IDS, need=AURA_I
 
 def add_aura(gid, e4, p4, ents, ids=AURA_IDS + START_IDS + OVERCOME_IDS):
     """a port's arc entries with the aura in: its PEL u replaced, the aura's files it does not ship yet put before it
-    (its own conversions of the same paths kept: their soil / chunk colours), notes; intensity, ids: aura()'s"""
-    res, pel, pel_u, notes = aura(gid, e4, p4, ents, intensity=intensity, ids=ids)
+    (its own conversions of the same paths kept: their soil / chunk colours), notes; ids: aura()'s"""
+    return put_aura(ents, *aura(gid, e4, p4, ents, ids=ids))
+
+
+def parent_files(gid, ents):
+    """a port's arc entries with the files it keeps at its GU parent's paths as the frenzy arc has them, notes: the
+    sounds (frenzy_snd.py) and the PEL u (the parent's shell files name it). One resource per path is resident, the
+    first one loaded: GU's plain PEL u cost a frenzied parent its smoke (issue #100: a Tigrex beside Brute Tigrex;
+    2026-12-07: after an Apex Tigrex quest)"""
+    ents, notes = frenzy_snd.add(ents)
+    parent = gid[:5] + '_00'
+    if parent not in SPECIES or 'effect\\pel\\em\\%su' % parent not in {p for p, _, _ in ents}: return ents, notes
+    e4 = SPECIES[parent]
+    ents, n = put_aura(ents, *aura(parent, e4, os.path.join(paths.DUMP_4U, 'romfs', 'data', 'em%03d.arc' % e4), ents,
+                                   code=WYSTONE_RECS))
+    return ents, notes + n
+
+
+def put_aura(ents, res, pel, pel_u, notes):
+    """ents with aura()'s results in"""
     have = {(p, t) for p, t, _ in ents}
     add = [e for e in res if (e[0], e[1]) not in have]
     out = []

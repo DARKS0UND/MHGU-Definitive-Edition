@@ -580,6 +580,20 @@
   "  PEL list 2 id 20: GU em069_00_012 -> em095_021, mask 00000001",
   "  PEL list 2 id 21: GU tint 000000ff at 0.5 -> none (their 4U EFL has no colour block)",
   "  PEL list 2 id 21: GU em069_00_012 -> em095_021, mask 00000002",
-  "  def shell\\em\\em069_01_shell01\\em069_01_01 (file ID 0x10a5a)"
+  "  def shell\\em\\em069_01_shell01\\em069_01_01 (file ID 0x10a5a)",
+  "sound: + 4U requests [190, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 614, 621, 622, 623, 626, 627, 628, 629, 630, 635, 636, 637, 638, 640, 651, 652, 653, 699, 191, 192], bank groups [30, 100] (4U's [10, 30], 32 entries)",
+  "aura: MEF 1013 -> PEL u list 2 record 4013, em026_002 element 0, joint 1, every 40 f, scale 1.00, offset [0, -50, 0]",
+  "aura: MEF 1014 -> PEL u list 2 record 4014, em026_002 element 1, joint 1, every 20 f, scale 1.00, offset [0, -50, 0]",
+  "aura: MEF 1015 -> PEL u list 2 record 4015, em026_002 element 2, joint 1, every 30 f, scale 1.00, offset [0, -50, 0]",
+  "aura: MEF 1016 -> PEL u list 2 record 4016, qe013_007 element -1, joint 1, every 0 f, scale 1.00, offset [0, -50, 50]",
+  "aura: MEF 1018 -> PEL u list 2 record 4018, em026_027 element -1, joint 1, every 40 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1019 -> PEL u list 2 record 4019, qe013_009 element -1, joint -1, every 0 f, scale 1.10, offset [-100, 0, -50]",
+  "aura: MEF 1026 -> PEL u list 2 record 4026, qe013_009 element -1, joint -1, every 0 f, scale 1.10, offset [0, 0, 0]",
+  "aura: MEF 1031 -> PEL u list 2 record 4031, em026_102 element -1, joint -1, every 0 f, scale 1.30, offset [-190, 120, -50]",
+  "code: PEL u list 2 record 2900, qe008_024 element 0",
+  "code: PEL u list 2 record 2901, qe008_024 element 1",
+  "aura: MODEL effect\\base\\cm\\cm000\\cm000_000: 1 materials",
+  "aura: MODEL effect\\base\\qe\\qe001\\qe001_000: 2 materials",
+  "aura: 5 files added (['em026_002', 'em026_027', 'em026_102', 'qe008_024', 'qe013_007']), 10 shipped by the port already"
  ]
 }

@@ -609,6 +609,20 @@
   "  hit entry 1 (GU's own): status 00 01 00 00 -> 4U record 89's 04 00 00 00",
   "  hit entry 2 (GU's own): status 00 01 00 00 -> 4U record 89's 04 00 00 00",
   "  hit entry 3 (GU's own): status 00 01 00 00 -> 4U record 89's 04 00 00 00",
-  "  def shell\\em\\em076_01_shell01\\em076_01_01 (file ID 0x10a1e)"
+  "  def shell\\em\\em076_01_shell01\\em076_01_01 (file ID 0x10a1e)",
+  "sound: + 4U requests [190, 601, 602, 603, 604, 605, 606, 608, 609, 610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 625, 626, 635, 636, 637, 638, 640, 641, 651, 652, 653, 654, 699, 191, 192], bank groups [30, 100] (4U's [10, 30], 34 entries)",
+  "aura: MEF 1013 -> PEL u list 2 record 4013, em025_004 element 0, joint 1, every 40 f, scale 1.00, offset [0, -100, 0]",
+  "aura: MEF 1014 -> PEL u list 2 record 4014, em025_004 element 1, joint 1, every 20 f, scale 1.00, offset [0, -100, 0]",
+  "aura: MEF 1015 -> PEL u list 2 record 4015, em025_004 element 2, joint 1, every 30 f, scale 0.50, offset [0, -100, 50]",
+  "aura: MEF 1016 -> PEL u list 2 record 4016, qe013_007 element -1, joint 1, every 0 f, scale 1.50, offset [0, -100, 0]",
+  "aura: MEF 1018 -> PEL u list 2 record 4018, em025_009 element -1, joint 1, every 60 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1019 -> PEL u list 2 record 4019, qe013_009 element -1, joint -1, every 0 f, scale 1.50, offset [0, 0, 200]",
+  "aura: MEF 1026 -> PEL u list 2 record 4026, qe013_009 element -1, joint -1, every 0 f, scale 1.50, offset [0, 0, 0]",
+  "aura: MEF 1031 -> PEL u list 2 record 4031, em025_102 element -1, joint -1, every 0 f, scale 1.70, offset [-150, 50, 200]",
+  "code: PEL u list 2 record 2900, qe008_024 element 0",
+  "code: PEL u list 2 record 2901, qe008_024 element 1",
+  "aura: MODEL effect\\base\\cm\\cm000\\cm000_000: 1 materials",
+  "aura: MODEL effect\\base\\qe\\qe001\\qe001_000: 2 materials",
+  "aura: 5 files added (['em025_004', 'em025_009', 'em025_102', 'qe008_024', 'qe013_007']), 10 shipped by the port already"
  ]
 }

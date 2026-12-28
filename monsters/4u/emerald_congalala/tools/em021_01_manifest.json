@@ -509,6 +509,20 @@
   "  kind 21: from GU kind 10, ef id 2015, HDS entry 11, sh +60 -10 -> -6.5, +64 1.5 -> 0.975, +112 0.25 -> 0.105625",
   "  kind 22: from GU kind 11, ef id None, HDS entry 12, sh +64 2.5 -> 0, +68 88 -> 10, +84 0 -> -65, +88 0 -> -218.75",
   "  kind 23: from GU kind 11, ef id None, HDS entry 13, sh +64 2.5 -> 0, +68 88 -> 10, +84 0 -> -65, +88 0 -> -218.75",
-  "  def shell\\em\\em021_01_shell00\\em021_01_00 (file ID 0x10e89): GU's on effect\\pel\\em\\em021_01u, his hit data / sizes, 24 kinds"
+  "  def shell\\em\\em021_01_shell00\\em021_01_00 (file ID 0x10e89): GU's on effect\\pel\\em\\em021_01u, his hit data / sizes, 24 kinds",
+  "sound: + 4U requests [190, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 614, 621, 622, 623, 624, 626, 628, 630, 636, 637, 638, 641, 642, 643, 644, 645, 646, 647, 648, 661, 662, 663, 664, 699, 191, 192], bank groups [30, 100] (4U's [10, 30], 39 entries)",
+  "aura: MEF 1013 -> PEL u list 2 record 4013, em017_001 element 0, joint 3, every 40 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1014 -> PEL u list 2 record 4014, em017_001 element 1, joint 3, every 20 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1015 -> PEL u list 2 record 4015, em017_001 element 2, joint 3, every 30 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1016 -> PEL u list 2 record 4016, qe013_007 element -1, joint 4, every 0 f, scale 0.80, offset [0, -40, 40]",
+  "aura: MEF 1018 -> PEL u list 2 record 4018, em017_014 element -1, joint 3, every 80 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1019 -> PEL u list 2 record 4019, qe013_009 element -1, joint -1, every 0 f, scale 0.65, offset [0, 0, 0]",
+  "aura: MEF 1026 -> PEL u list 2 record 4026, qe013_009 element -1, joint -1, every 0 f, scale 0.65, offset [0, 0, 0]",
+  "aura: MEF 1031 -> PEL u list 2 record 4031, em017_102 element -1, joint -1, every 0 f, scale 0.80, offset [0, 0, 60]",
+  "code: PEL u list 2 record 2900, qe008_024 element 0",
+  "code: PEL u list 2 record 2901, qe008_024 element 1",
+  "aura: MODEL effect\\base\\cm\\cm000\\cm000_000: 1 materials",
+  "aura: MODEL effect\\base\\qe\\qe001\\qe001_000: 2 materials",
+  "aura: 1 files added (['qe008_024']), 14 shipped by the port already"
  ]
 }

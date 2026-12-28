@@ -182,6 +182,7 @@ def frenzy_model(rom, notes):
     always converts 4U's: GU's atlas is not 4U's under them); his MEF is em007_0 (shipped in em008.arc)"""
     frenzy_arc.SPECIES['em008_00'], frenzy_arc.EFFECT_FAMILY[8] = 8, 7
     data, fnotes = frenzy_arc.build('em008_00')
+    frenzy_arc.SPECIES['em008_00'] = 7                     # parent_files takes GU Kut-Ku's own 4U em
     notes += ['frenzy model: ' + n for n in fnotes if not n.startswith('aura')]
     stem = P0 + 'mod' + chr(92) + 'em008_00'
     ents = arcpack.read(data)[1]
@@ -514,6 +515,8 @@ def main():
         if k not in own and manifest[k] != -1: src_of[k] = 'shared (GU em008_00, its file ID)'
 
     # ---- verify before writing anything
+    ents, fnotes = frenzy_arc.parent_files('em008_01', ents)      # last: the asserts above compare with GU's files
+    notes += fnotes
     arc = arcpack.build(ents)
     ver, back = arcpack.read(arc)
     assert ver == 0x11 and len(back) == len(ents)

@@ -619,6 +619,8 @@ def main():
     notes.append('sound: arc order = GU\'s (bank after every wave it names, request after its banks)')
 
     # ---- verify before writing anything
+    ents, fnotes = frenzy_arc.parent_files('em065_01', ents)      # last: the asserts above compare with GU's files
+    notes += fnotes
     arc = arcpack.build(ents)
     ver, back = arcpack.read(arc)
     assert ver == 0x11 and len(back) == len(ents)

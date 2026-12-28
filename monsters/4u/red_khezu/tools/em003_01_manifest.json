@@ -479,6 +479,21 @@
   "  HDS 3 blast (uShell003 79): window 0+25 power 30 type 0x1 level 2 -> HTS 3: volume 105 bone 255 r420",
   "  HDS 4 ball (uShell001 79 / 80, record 73): window 0+99 power 30 type 0x1 level 1 -> HTS 4: volume 1 bone 1001 r170",
   "shell family shell\\em\\em003_01_shell01\\em003_01_01: 32 files from GU shell\\em\\em003_00_shell01\\em003_00_01 (PEL effect\\pel\\em\\em003_01u); HDS / HTS: 5 entries",
-  "shell family shell\\em\\em003_01_shell00\\em003_01_00: 11 files = GU shell\\em\\em003_00_shell00\\em003_00_00 under his paths on effect\\pel\\em\\em003_01u; kind 0 = 4U 18: HDS 0 bytes 0x11 / 0x18 / 0x20 [0, 0, 1] -> [128, 10, 5] (4U record 17; GU's 0x08 / 0x1a retunes kept); kind 1 = 4U 106: gravity -1.75 -> -3.15 (4U -2.25 x GU -1.75 / 4U -1.25)"
+  "shell family shell\\em\\em003_01_shell00\\em003_01_00: 11 files = GU shell\\em\\em003_00_shell00\\em003_00_00 under his paths on effect\\pel\\em\\em003_01u; kind 0 = 4U 18: HDS 0 bytes 0x11 / 0x18 / 0x20 [0, 0, 1] -> [128, 10, 5] (4U record 17; GU's 0x08 / 0x1a retunes kept); kind 1 = 4U 106: gravity -1.75 -> -3.15 (4U -2.25 x GU -1.75 / 4U -1.25)",
+  "sound: 4U's fake-sleep condition back in the call at [(18, 4), (18, 100)]",
+  "sound: + 4U requests [190, 600, 601, 602, 603, 605, 606, 607, 608, 609, 610, 611, 612, 613, 617, 618, 619, 620, 621, 622, 623, 626, 630, 636, 637, 638, 651, 652, 653, 699, 191, 192], bank groups [30, 100] (4U's [10, 30], 29 entries)",
+  "aura: MEF 1013 -> PEL u list 2 record 4013, em036_020 element 0, joint 3, every 40 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1014 -> PEL u list 2 record 4014, em036_020 element 1, joint 3, every 20 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1015 -> PEL u list 2 record 4015, em036_020 element 2, joint 3, every 30 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1016 -> PEL u list 2 record 4016, qe013_007 element -1, joint 3, every 0 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1018 -> PEL u list 2 record 4018, em036_021 element -1, joint 3, every 70 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1019 -> PEL u list 2 record 4019, qe013_009 element -1, joint -1, every 0 f, scale 0.70, offset [0, 0, 0]",
+  "aura: MEF 1026 -> PEL u list 2 record 4026, qe013_009 element -1, joint -1, every 0 f, scale 0.70, offset [0, 0, 100]",
+  "aura: MEF 1031 -> PEL u list 2 record 4031, em036_102 element -1, joint -1, every 0 f, scale 0.90, offset [0, 100, 30]",
+  "code: PEL u list 2 record 2900, qe008_024 element 0",
+  "code: PEL u list 2 record 2901, qe008_024 element 1",
+  "aura: MODEL effect\\base\\cm\\cm000\\cm000_000: 1 materials",
+  "aura: MODEL effect\\base\\qe\\qe001\\qe001_000: 2 materials",
+  "aura: 6 files added (['em036_020', 'em036_021', 'em036_102', 'qe008_024', 'qe013_007', 'qe013_009']), 9 shipped by the port already"
  ]
 }

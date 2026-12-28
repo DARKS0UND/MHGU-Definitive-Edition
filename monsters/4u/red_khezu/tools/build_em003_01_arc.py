@@ -46,7 +46,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))     # core converters + paths.py
 import paths
 sys.path.insert(0, paths.GU_PY)
 from romfs import RomFS
-import alloc, arcpack, emc, emdata4u, lmt, mod as modlib, mrl, portdata, tex
+import alloc, arcpack, emc, emdata4u, frenzy_arc, lmt, mod as modlib, mrl, portdata, tex
 
 NAME = 'red_khezu'
 ALLOC = alloc.monster(NAME)
@@ -325,6 +325,8 @@ def main():
         if k not in own and manifest[k] != -1: src_of[k] = 'shared (GU em003_00, its file ID)'
 
     # ---- verify before writing anything
+    ents, fnotes = frenzy_arc.parent_files('em003_01', ents)      # last: the asserts above compare with GU's files
+    notes += fnotes
     arc = arcpack.build(ents)
     ver, back = arcpack.read(arc)
     assert ver == 0x11 and len(back) == len(ents)

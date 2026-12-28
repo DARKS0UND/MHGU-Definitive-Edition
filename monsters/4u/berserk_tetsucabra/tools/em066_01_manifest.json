@@ -587,6 +587,20 @@
   "  def shell\\em\\em066_01_shell00\\em066_01_00 (file ID 0x10ed8)",
   "  def shell\\em\\em066_01_shell16\\em066_01_16 (file ID 0x10ed9)",
   "  def shell\\em\\em066_01_shell01\\em066_01_01 (file ID 0x10eda)",
-  "  attackdata enemy\\hit_data\\em066_01_attackdata (file ID 0x10edb)"
+  "  attackdata enemy\\hit_data\\em066_01_attackdata (file ID 0x10edb)",
+  "sound: + 4U requests [190, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 615, 616, 617, 618, 622, 623, 625, 626, 627, 628, 629, 630, 631, 637, 638, 641, 642, 643, 644, 645, 651, 652, 653, 699, 191, 192], bank groups [30, 100] (4U's [10, 30], 27 entries)",
+  "aura: MEF 1013 -> PEL u list 2 record 4013, em021_025 element 0, joint 3, every 40 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1014 -> PEL u list 2 record 4014, em021_025 element 1, joint 3, every 20 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1015 -> PEL u list 2 record 4015, em021_025 element 2, joint 132, every 30 f, scale 1.00, offset [0, 70, 30]",
+  "aura: MEF 1016 -> PEL u list 2 record 4016, qe013_007 element -1, joint 3, every 0 f, scale 1.00, offset [0, 120, 0]",
+  "aura: MEF 1018 -> PEL u list 2 record 4018, em021_013 element -1, joint 3, every 40 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1019 -> PEL u list 2 record 4019, qe013_009 element -1, joint -1, every 0 f, scale 0.95, offset [-50, 0, 150]",
+  "aura: MEF 1026 -> PEL u list 2 record 4026, qe013_009 element -1, joint -1, every 0 f, scale 0.95, offset [0, 0, 100]",
+  "aura: MEF 1031 -> PEL u list 2 record 4031, em021_102 element -1, joint -1, every 0 f, scale 1.00, offset [0, -10, 200]",
+  "code: PEL u list 2 record 2900, qe008_024 element 0",
+  "code: PEL u list 2 record 2901, qe008_024 element 1",
+  "aura: MODEL effect\\base\\cm\\cm000\\cm000_000: 1 materials",
+  "aura: MODEL effect\\base\\qe\\qe001\\qe001_000: 2 materials",
+  "aura: 5 files added (['em021_013', 'em021_025', 'em021_102', 'qe008_024', 'qe013_007']), 10 shipped by the port already"
  ]
 }

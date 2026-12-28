@@ -146,6 +146,7 @@ def frenzy_model(rom, notes):
     on his 4U em instead of em009, as Blue Yian Kut-Ku's; his MEF is em009_0 (shipped in em010.arc)"""
     frenzy_arc.SPECIES['em009_00'], frenzy_arc.EFFECT_FAMILY[10] = 10, 9
     data, fnotes = frenzy_arc.build('em009_00', ids=AURA_IDS)
+    frenzy_arc.SPECIES['em009_00'] = 9                     # parent_files takes GU Gypceros' own 4U em
     notes += ['frenzy model: ' + n for n in fnotes if not n.startswith('aura')]
     stem = P0 + 'mod\\em009_00'
     ents = arcpack.read(data)[1]
@@ -351,6 +352,8 @@ def main():
         own_field(k)
 
     # ---- verify before writing anything
+    ents, fnotes = frenzy_arc.parent_files('em009_01', ents)      # last: the asserts above compare with GU's files
+    notes += fnotes
     arc = arcpack.build(ents)
     ver, back = arcpack.read(arc)
     assert ver == 0x11 and len(back) == len(ents)

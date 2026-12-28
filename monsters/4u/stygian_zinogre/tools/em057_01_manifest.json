@@ -628,6 +628,19 @@
   "kept effect\\pel\\em\\em057_00u although replaced: named by ['shell\\\\em\\\\em057_00_shell01\\\\em057_00_01', 'shell\\\\em\\\\em057_00_shell18\\\\em057_00_18']",
   "kept sound\\se\\em\\em057_00\\snd_em057_00 although replaced: named by ['shell\\\\em\\\\em057_00_shell01\\\\em057_00_01', 'shell\\\\em\\\\em057_00_shell18\\\\em057_00_18', 'shell\\\\em\\\\em057_01_shell01\\\\em057_01_01']",
   "effects: ['cm202_001', 'cm202_002', 'cm202_020', 'cm202_021'] and 33 more files moved before our PEL u",
-  "shared from em057_00: 578 files kept, 31 dropped (replaced or its model)"
+  "shared from em057_00: 578 files kept, 31 dropped (replaced or its model)",
+  "sound: + 4U requests [190, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 621, 622, 623, 624, 625, 626, 627, 628, 630, 631, 632, 635, 636, 637, 638, 641, 642, 643, 644, 645, 646, 651, 652, 653, 654, 655, 699, 191, 192], bank groups [30, 100] (4U's [10, 30], 43 entries)",
+  "aura: MEF 1013 -> PEL u list 2 record 4013, em048_030 element 0, joint 3, every 40 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1014 -> PEL u list 2 record 4014, em048_030 element 1, joint 3, every 20 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1015 -> PEL u list 2 record 4015, em048_030 element 2, joint 3, every 30 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1018 -> PEL u list 2 record 4018, em048_031 element -1, joint 3, every 60 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1019 -> PEL u list 2 record 4019, qe013_009 element -1, joint -1, every 0 f, scale 0.90, offset [0, 0, 0]",
+  "aura: MEF 1026 -> PEL u list 2 record 4026, qe013_009 element -1, joint -1, every 0 f, scale 0.90, offset [0, 0, 100]",
+  "aura: MEF 1031 -> PEL u list 2 record 4031, em048_102 element -1, joint -1, every 0 f, scale 1.00, offset [0, 0, 80]",
+  "code: PEL u list 2 record 2900, qe008_024 element 0",
+  "code: PEL u list 2 record 2901, qe008_024 element 1",
+  "aura: MODEL effect\\base\\cm\\cm000\\cm000_000: 1 materials",
+  "aura: MODEL effect\\base\\qe\\qe001\\qe001_000: 2 materials",
+  "aura: 1 files added (['qe008_024']), 13 shipped by the port already"
  ]
 }

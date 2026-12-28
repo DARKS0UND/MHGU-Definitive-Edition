@@ -524,6 +524,21 @@
   "aura: MODEL effect\\base\\qe\\qe001\\qe001_000: 2 materials",
   "aura: 14 files added (['cm000', 'cm000_000', 'cm000_000', 'cm000_GSM_HQ_NOMIP', 'em001_017', 'em001_018', 'em001_102', 'qe001', 'qe001_000', 'qe001_000', 'qe001_001_BM_NOMIP', 'qe001_BM_NOMIP', 'qe013_007', 'qe013_009']), 0 shipped by the port already",
   "shell\\em\\em001_01_shell01\\em001_01_01: slots [3, 4, 5, 38, 39, 40] = GU Gold Rathian's (4U uShell003 85 / 86 / 201 / 202 by their HDS entries 9 / 10 / 16 / 17, equal in Rathian's hit data; ef PEL u records [60, 61, 62] of GU Rathian's em001_00u)",
-  "shell family shell\\em\\em001_01_shell01\\em001_01_01: 83 files from GU shell\\em\\em001_00_shell01\\em001_00_01 (+24 from Gold), def 7740 -> 9024 bytes"
+  "shell family shell\\em\\em001_01_shell01\\em001_01_01: 83 files from GU shell\\em\\em001_00_shell01\\em001_00_01 (+24 from Gold), def 7740 -> 9024 bytes",
+  "sound: 4U's fake-sleep condition back in the call at [(18, 6), (18, 132)]",
+  "sound: + 4U requests [190, 601, 602, 603, 604, 605, 606, 607, 608, 609, 611, 612, 613, 614, 615, 616, 617, 618, 619, 621, 622, 623, 626, 628, 629, 630, 636, 637, 638, 651, 652, 653, 699, 191, 192], bank groups [30, 100] (4U's [10, 30], 33 entries)",
+  "aura: MEF 1013 -> PEL u list 2 record 4013, em001_017 element 0, joint 3, every 40 f, scale 1.00, offset [0, -20, 50]",
+  "aura: MEF 1014 -> PEL u list 2 record 4014, em001_017 element 1, joint 3, every 20 f, scale 1.00, offset [0, 0, 50]",
+  "aura: MEF 1015 -> PEL u list 2 record 4015, em001_017 element 2, joint 3, every 30 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1016 -> PEL u list 2 record 4016, qe013_007 element -1, joint 3, every 0 f, scale 0.80, offset [0, -30, 50]",
+  "aura: MEF 1018 -> PEL u list 2 record 4018, em001_018 element -1, joint 3, every 40 f, scale 1.00, offset [0, -50, 0]",
+  "aura: MEF 1019 -> PEL u list 2 record 4019, qe013_009 element -1, joint -1, every 0 f, scale 1.00, offset [0, 0, 0]",
+  "aura: MEF 1026 -> PEL u list 2 record 4026, qe013_009 element -1, joint -1, every 0 f, scale 1.00, offset [0, 0, 200]",
+  "aura: MEF 1031 -> PEL u list 2 record 4031, em001_102 element -1, joint -1, every 0 f, scale 1.20, offset [0, 0, 0]",
+  "code: PEL u list 2 record 2900, qe008_024 element 0",
+  "code: PEL u list 2 record 2901, qe008_024 element 1",
+  "aura: MODEL effect\\base\\cm\\cm000\\cm000_000: 1 materials",
+  "aura: MODEL effect\\base\\qe\\qe001\\qe001_000: 2 materials",
+  "aura: 1 files added (['qe008_024']), 14 shipped by the port already"
  ]
 }

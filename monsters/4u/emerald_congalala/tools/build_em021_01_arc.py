@@ -500,6 +500,8 @@ def main():
         if k not in own and manifest[k] != -1: src_of[k] = 'shared (GU em021_00, its file ID)'
 
     # ---- verify before writing anything
+    ents, fnotes = frenzy_arc.parent_files('em021_01', ents)      # last: the asserts above compare with GU's files
+    notes += fnotes
     arc = arcpack.build(ents)
     ver, back = arcpack.read(arc)
     assert ver == 0x11 and len(back) == len(ents)
