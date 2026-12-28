@@ -600,6 +600,7 @@ HOOKS = [
     ('frenzy_gate_7', 0xFDDDF8), ('frenzy_gate_8', 0xFE1158), ('frenzy_gate_9', 0xFEBCCC),
     ('frenzy_tigrex_look', 0xE2557C),  # GU Tigrex's variant-0 parts states after their rageOn: 4U's rage look while
                                        # frenzied or Apex (frenzy.c)
+    ('frenzy_tigrex_eyes', 0xE237B4),  # the same for his look word (lit eyes), Brute Tigrex's too
     ('frenzy_voice', 0x4ED63C),    # the request ID a sound entry asks for: a frenzied monster's voices (id + 500)
     # 4U's Wystones (wystone.c)
     ('wystone_brace', 0x1793F8),   # hunter damage-taken calc 0x178b00 at its float -> int: Brace x0.75, Element malus

@@ -372,6 +372,8 @@ s8, Shrouded g0 s2 (the old else-only transform of each new script gives the old
   OR Apex; GU's twin 0xe23764 dropped the frenzy / Apex terms; GU applies it as applyPartsState(this, rageOn != 0)
   (0xe25578 / 0xe2558c in vt132 0xe25530). Hook frenzy_tigrex_look 0xe2557c, after the rageOn of GU's variant-0 parts
   states 0xe25570: the rage parts state while frenzied or Apex (also the frenzied GU Tigrex in 10342, 642, 644, 10793).
+  The look word's bit itself (the lit eyes) comes from 0xe23764 for every variant: hook frenzy_tigrex_eyes 0xe237b4
+  sets it too (issue #100: a frenzied Brute Tigrex's eyes stayed yellow).
 - Tigrex rocks: 4U throws rock kind 10 while he is frenzied or Apex (0x7152a0..0x715424, C; Brute Tigrex too, Molten
   Tigrex's own throws not): kind 3 with em011_002 / 003 / 004 and attack record 9 = record 3 + the infecting bit and
   amount. GU has only the ground kinds: tools/frenzy_rock.py builds the family em032_15_shell00 and its PEL em032_15u

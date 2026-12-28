@@ -2291,6 +2291,14 @@ int frenzy_tigrex_look_c(uint32_t *regs)
     return 0;
 }
 
+/* 0xe237b4, past 0xe23764's rage test (r4 = self): the same for every variant's look word, the lit eyes (issue #100:
+ * Brute Tigrex's stayed yellow) */
+int frenzy_tigrex_eyes_c(uint32_t *regs)
+{
+    if (frenzy_active((void *)regs[R4])) FIELD(uint32_t, REC((void *)regs[R4]), 0x5cfc) |= 1;
+    return 0;
+}
+
 /* GU 0x4ed63c, the request ID a sound entry (r1) asks for: +2 kind (8 = a monster's), +0x10 ID, +0x1c unit, +0x20
  * request file. 4U 0x306c60 asks for ID + 500 when the monster is frenzied (0x93731c) and the request has attribute 5
  * or 12 (C). tools/frenzy_snd.py ships an ID + 500 only for those; the three ports below hold 4U's unused 600 (its
