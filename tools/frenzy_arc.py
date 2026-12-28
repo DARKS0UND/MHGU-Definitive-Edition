@@ -413,15 +413,16 @@ def aura_path(r, e4, groups=()):
 
 
 def aura(gid, e4, p4, ents, ids=AURA_IDS + START_IDS + OVERCOME_IDS, need=AURA_IDS, groups=(), code=(), joint=None,
-         scale=1.0, shift=0.0, intensity=True):
+         scale=1.0, shift=0.0):
     """[(path, type, bytes)] of the aura's EFLs and their resources, GU's PEL u path and its bytes with the aura records
     appended to list 2, notes. ids / need / groups: the MEF records taken / required and the EFL groups besides the
     species' own (the Apex records 1027 / 1028 / 1030 of group = the 4U Apex em: monsters/4u/apex/tools/build_apex_arc.py);
     code: [(efl path, record)] our module posts, with their own ids (WYSTONE_RECS); joint: the joint of the records 4U
     puts on one, for another species' skeleton (shared/4u/apex_deviants/tools/look_arc.py); scale: the records' size
     and offset, for another species' body (look_arc.py aura_scale); shift: forward offset added to the records on no
-    joint, which spawn at the monster's position (look_arc.py AURA_SHIFT); intensity: efl4u2gu.convert_efl's
-    (default the plain bake, as before; 'hue' opt-in per port: Ash Kecha Wacha, looks pass 2026-12-10)"""
+    joint, which spawn at the monster's position (look_arc.py AURA_SHIFT). 4U's Intensity is not baked into the
+    colours: every unit has it at +0x20 as well (2^n, C), which GU multiplies in. Baked, the enraged smoke's purple
+    layer (4U 493487 x 2) clipped to white (issue #100)"""
     E = efl4u2gu
     S = E.sources(p4, [])
     mef = 'effect\\mef\\em\\em%03d_0' % EFFECT_FAMILY.get(e4, e4)
@@ -443,7 +444,7 @@ def aura(gid, e4, p4, ents, ids=AURA_IDS + START_IDS + OVERCOME_IDS, need=AURA_I
         path = aura_path(r, e4, groups)
         d4 = S[(path, E.T['EFL'])]
         if path not in new:
-            new[path] = (E.T['EFL'], E.convert_efl(d4, intensity=intensity))
+            new[path] = (E.T['EFL'], E.convert_efl(d4))
             assert not E.check_efl(new[path][1])[1], path
             need |= set(E.efl_paths(d4))
         if joint is not None and r['joint'] >= 0: r = dict(r, joint=joint)
@@ -462,7 +463,7 @@ def aura(gid, e4, p4, ents, ids=AURA_IDS + START_IDS + OVERCOME_IDS, need=AURA_I
     for path, r in code:
         if path not in new:
             d4 = S[(path, E.T['EFL'])]
-            new[path] = (E.T['EFL'], E.convert_efl(d4, intensity=intensity))
+            new[path] = (E.T['EFL'], E.convert_efl(d4))
             assert not E.check_efl(new[path][1])[1], path
             need |= set(E.efl_paths(d4))
         body2 += E.pel_record(path, r, S)
@@ -477,7 +478,7 @@ def aura(gid, e4, p4, ents, ids=AURA_IDS + START_IDS + OVERCOME_IDS, need=AURA_I
     return res + [(p, t, d) for p, (t, d) in new.items()], pel, out, notes
 
 
-def add_aura(gid, e4, p4, ents, intensity=True, ids=AURA_IDS + START_IDS + OVERCOME_IDS):
+def add_aura(gid, e4, p4, ents, ids=AURA_IDS + START_IDS + OVERCOME_IDS):
     """a port's arc entries with the aura in: its PEL u replaced, the aura's files it does not ship yet put before it
     (its own conversions of the same paths kept: their soil / chunk colours), notes; intensity, ids: aura()'s"""
     res, pel, pel_u, notes = aura(gid, e4, p4, ents, intensity=intensity, ids=ids)

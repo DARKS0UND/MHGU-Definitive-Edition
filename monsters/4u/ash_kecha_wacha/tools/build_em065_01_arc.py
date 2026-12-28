@@ -560,9 +560,7 @@ def main():
     # its PEL u after the GU files it names, the frenzy aura into it (4U em090_0's records), then its shell family
     # copies, each def after its files (Tidal Najarala's lesson: a def finds only what the arc has loaded)
     ents += shots_em065_01.pel_u(G, efl4u2gu.sources(SRC_4U, []), notes)
-    # 'hue' (looks pass 2026-12-10): the plain bake clamped its aura's colours per channel (em090_017 / _018 / _102: 48 /
-    # 4 / 8 bytes differ from the hue bake), as its shots in test 1
-    ents, aura_notes = frenzy_arc.add_aura('em065_01', EM_4U, SRC_4U, ents, intensity='hue')
+    ents, aura_notes = frenzy_arc.add_aura('em065_01', EM_4U, SRC_4U, ents)
     notes += aura_notes
     ents, efx_fields = effects_em065_01.add(ents, efl4u2gu.sources(SRC_4U, []), {(p, t): d for p, t, d in arcpack.read(
         open(SRC_4U_PARENT, 'rb').read())[1]}, gfile, gpath, notes)

@@ -363,6 +363,8 @@ s8, Shrouded g0 s2 (the old else-only transform of each new script gives the old
   OR Apex; GU's twin 0xe23764 dropped the frenzy / Apex terms; GU applies it as applyPartsState(this, rageOn != 0)
   (0xe25578 / 0xe2558c in vt132 0xe25530). Hook frenzy_tigrex_look 0xe2557c, after the rageOn of GU's variant-0 parts
   states 0xe25570: the rage parts state while frenzied or Apex (also the frenzied GU Tigrex in 10342, 642, 644, 10793).
+- Aura colours: 4U's Intensity is not baked into the aura files (since 2026-12-23): each unit has it at +0x20 as well,
+  which GU multiplies in. Baked, the enraged smoke's purple clipped to white (issue #100).
 - Zinogre: 4U 0x859920 shows group 51 (look bit 0x80) while frenzied or Apex only with the head (part 0) unbroken. 4U
   51 and 52 are both 11-vertex XfB__m02_light_01 meshes at the eyes, mirrored in x (52 at x 0.152..0.164, 51 at
   0.178..0.189, the eye meshes 26 / 50 span 0.159..0.183): one frenzy eye light each side, the 51 one hidden once the
