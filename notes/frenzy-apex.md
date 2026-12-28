@@ -377,7 +377,7 @@ s8, Shrouded g0 s2 (the old else-only transform of each new script gives the old
 - Khezu tint: his class plays four animations of its own (4U 0x7fc36c: Virus_Body / Virus_Alpha start and Taiden_End, C)
   and his 4U materials have no Normal_to_VirusLv1. GU's twin 0xd216a4 kept the states and the byte that brings the tint
   back after his charge, not what starts them (4U 0x7fc398, 0x7fc470): frenzy_arc.py OWN_LV1 ships the four, frenzy.c
-  khezu_look starts them. 4U's also lower fMaterialStdReflect, which mrl_anim.TRACK_MAP drops: GU's charge raises
+  khezu_look starts them. The tint's end is the shared VirusLv1_to_Normal (4U 0x94b6b4, C). 4U's also lower fMaterialStdReflect, which mrl_anim.TRACK_MAP drops: GU's charge raises
   fReflectiveColor to white, so the two Virus Taiden_End take GU's own track from its normal ones, or the shine stays
   over the tint after a charge (C: played 2026-12-28).
 - Tigrex rocks: 4U throws rock kind 10 while he is frenzied or Apex (0x7152a0..0x715424, C; Brute Tigrex too, Molten

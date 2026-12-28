@@ -1298,13 +1298,15 @@ static void play(void *self, const char *name)
 
 /* Khezu's class tints him itself (4U 0x7fc36c, C), with four animations of its own. GU's twin 0xd216a4 kept the states
  * (work [+0xcac0] +0x48) and the frenzied byte +0x49 that brings the tint back after his charge, but not what sets the
- * byte (4U 0x7fc398) and starts the tint (0x7fc470: from the calm and enraged states only, a charge ends on it) */
+ * byte (4U 0x7fc398) and starts the tint (0x7fc470: from the calm and enraged states only, a charge ends on it). Its
+ * end is every species' (4U 0x94b6b4: his materials have that one) */
 static void khezu_look(void *self, int on)
 {
     static const char *const s_start[2] = { "Virus_Body_start", "Virus_Alpha_start" };
     uint8_t *w = FIELD(uint8_t *, self, 0xcac0);
     logf("frenzy: 3 tint %s in class state %u", on ? "on" : "off", w[0x48]);
     w[0x49] = (uint8_t)on;
+    if (!on) play(self, "VirusLv1_to_Normal");
     if (!on || w[0x48] > 1) return;
     for (uint32_t i = 0; i < 2; i++) {
         void *m = FIELD(void *, w, 0x30 + 4 * i);
