@@ -173,7 +173,8 @@ MEM4U = hm.MEM4U
 # records, 11) with the literals {records, W} at 0x655fe0 (C). It also creates the KowareObj schedulers
 # 0x6c2d4c(stage 2, area 3, k 1..4) (0x655f78.., C) and ends with 0x6c80b4 (below).
 AMAP02_WMAP = 0x655fe0
-KOD_4U, KOD_VITAL, PEL_EMPTY = hm.KOD_4U, hm.KOD_VITAL, hm.PEL_EMPTY
+KOD_4U, PEL_EMPTY = hm.KOD_4U, hm.PEL_EMPTY
+KOD_VITAL = 50                              # 4U 0x1d20ac: its default, every KowareObj of stage 2 (C)
 T_SOUND = hm.T_SOUND
 UBASEMODEL, GRASS2, BILLBOARD = hm.UBASEMODEL, hm.GRASS2, hm.BILLBOARD
 # GU area -> (4U main model, {GU set-scheduler slot: 4U scheduler}): every 4U set of the area arc (C: the list below

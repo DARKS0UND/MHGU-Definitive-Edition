@@ -29,7 +29,7 @@ next map port does not have to search again.
 - Breakables: m07a01d-k01 (287, 0, -1713) and -k02 (1212, 0, 1730): KowareObj mId 1 / 2, mType 0, mLevel 1,
   mAtRadius 300, mAtType 1 (hit-breakable, as Heaven's Mount area 6), reactType 1, quakeType 10. 4U state table A
   0xfcf4c4[7] = {1, 1, 0}, {1, 2, 1} (u32 per stage -> 3-byte rows until 255). GU's kowareObjData of 18 had three rows
-  {1, 1..3, 0..2, 0, 200}: the first two kept (vital 200 = the Sanctuary's, G), GU's k03 dropped.
+  {1, 1..3, 0..2, 0, 200}: the first two kept, GU's k03 dropped. Vital 200 = 4U's (its table 0x1d20ac, stage 7, C).
   hold_kobj_areas = [1]: both stand at quest start (4U starts with them intact, Heaven's Mount's rule, S).
 - Gathering: IPS m07d = one point, area 1 at (-411, 18, -3703) (shipped verbatim). IPL m07d / _high / _g = the same
   list each: Stone 10 % x3, Whetstone 90 % x1 -> GU Stone 317 / Whetstone 56 by English name.

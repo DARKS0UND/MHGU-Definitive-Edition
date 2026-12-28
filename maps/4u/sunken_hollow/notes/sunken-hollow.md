@@ -71,7 +71,7 @@ Facts are read in code or data unless marked "inferred" or "not verified".
 |---|---|
 | a00..a10 | main model <- 4U m02aNNd; sets: every 4U set scheduler (-a0N, -sky, a05 -nolight) in GU slots -a00..; -f: GU structure minus props, 4U lights / fog (Heaven's Mount rules); area SE = 4U |
 | m31d.arc | 4U m02a03d-k01..k04 (mId 1..4) -> a03d-k01..k04; STQR = 4U str_m02 (sequence = area, 6 -> a05d, 9 -> a08d; GU's stream-less 0x14 / 0x15 kept; 0x32 = 4U's quest-start jingle, section 8); battle STQR (section 8); gathering item model (section 6) |
-| map_com m31 | collision 4U (area 6 minus parts 41 / 43 / 45); SIS verbatim; item pops 4U m02d (section 6); PEL m07_000 / _100 emptied; whole-map offsets 4U; kod 4U (vital 100, not verified); relation tables and floorLvData from the 4U floors (section 7); point_pos / way_point (section 7); area_patrol empty; GU cameras removed; the GU monsters' route files |
+| map_com m31 | collision 4U (area 6 minus parts 41 / 43 / 45); SIS verbatim; item pops 4U m02d (section 6); PEL m07_000 / _100 emptied; whole-map offsets 4U; kod 4U (its 4 columns at vital 50, 4U 0x1d20ac's default, C); relation tables and floorLvData from the 4U floors (section 7); point_pos / way_point (section 7); area_patrol empty; GU cameras removed; the GU monsters' route files |
 | maps | every area at 2x with its 4U record; labels from the SIS exits (area 10 = glyphs '1' + '0'); whole map 4U m02d_ID, k 1.0, highlights area01..10 = 4U ui252 panes; chT / chS area maps are GU's byte copies of the English ones (mapui4u2gu.zh_copies, 24 files) |
 
 - Material animations are converted. The 4U m02 arcs carry no effect schedulers (-col / -e0N are empty, no effect
