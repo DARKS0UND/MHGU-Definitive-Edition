@@ -30,8 +30,7 @@ C = read in 4U / GU code or data, S = strong inference, G = guess. 4U = MH4U v1.
   kind 19, whose effect entries are flat group 62 elements 4 (flight) / 6 / 5 (impacts), mask 1, scale 1.0
   (uShell001's static tables, emulated init). They are list 2 records ROCK_FX on the post flags of GU kind 1's
   records 0 / 30 (rock_tails), tied to GU's rock sounds by his PTS copy (rock_pts); shells_em032_02.rock_family
-  names them. Intensity: em080_002 has one unit at level 0, em080_003 / 004 mix soil dust and own fire units (C):
-  baked whole, the mixed-file rule (INTENSITY_1X unchanged).
+  names them.
 - Sounds: em080.arc ships Tigrex's em011 bank / request / call; the bank's group 20 holds em080_fx_spark / bomb /
   blast at notes 3 / 4 / 5, requested by 207 (spark, -4 dB, w7 low = 208: chains to the bomb), 208 (bomb), 209 / 210
   (blast, -7 dB). uShell041 posts 209 / 210 on the shell (0xc8610c / 0xc8611c, 0x304d3c); 4U's sound call posts 207
@@ -57,8 +56,8 @@ What this builds:
   asserted equal).
 - Sound: request + bank = GU em032_00's under sound\\se\\em\\em032_02\\snd_em032_02 (Ash Kecha Wacha's pattern): the
   three 4U waves (lossless, snd4u2gu) appended to GU's bank group 20 with 4U's entries, 4U's requests 207..210
-  converted (snd4u2gu.req_ent_gu: Capcom's -2 dB re-level, G) in id order. GU's sound call stays: 207 on his motions
-  needs either an own call with 4U's conditional events or a module post with the b0-2 gate (OPEN, see sounds()).
+  converted (snd4u2gu.req_ent_gu: Capcom's -2 dB re-level, G) in id order. His own sound call = GU's + 4U's 97
+  condition-66 posts of 207 at 4U's frames (call_207).
 Not built here (module / shell side): the b0 gates (b0_table), the posts of CODE_FX, sound 207 on the motions.
 """
 import os, struct, sys
@@ -98,13 +97,7 @@ OWN_BANKS = (0, 2)                               # motion banks where they play
 REPLACE_GU_OWN = True                            # GU's own Tigrex slots out where his records replace them
 KIND_U1 = 4                                      # PSL kind: PEL u list 1 (C, Red Khezu)
 KIND_C = 3                                       # PSL kind: PEL c (GU's common dust records)
-# 4U's Intensity (unit +0x18 bits 12-15 = x2 / x4, C: efl4u2gu UNIT_INTENSITY) baked into the colours (0.1.1, USER
-# 2026-12-14 "wie in mh4u", study-molten-effects.md 1): without it his fire drew at 1/2 .. 1/4 of 4U's brightness.
-# Kept at 1x: the four files that hold only soil dust (C, audit-effect-intensity.md), as the other ports' dust rule.
-# The mixed files (em080_005 / 006 / 008 / 009 / 014, em012_002) bake whole: their dust units go x2 too, which is
-# 4U's drawn value (C). Note: em012_002 / em012_000 share their 4U paths with Brute's arc, which bakes nothing, so
-# Molten's em012_002 now differs from Brute's (no quest has both: S).
-INTENSITY_1X = ('em012_000', 'em080_007', 'em080_010', 'em080_011')
+NO_CHUNKS = ('em080_006', 'em080_008', 'em080_009', 'em080_014')   # his claws' blasts: rock chunks hidden
 SOLID_FILL = (127, 127, 127, 255)                # BSSolid colourless meshes at 1x (the recent ports' fill, C: 255 = 2x)
 # GU's PEL c dust slots that are Capcom's GU versions of 4U TIGREX's own records (em011_006 / 007 / 010 / 014 = recs
 # 2 / 3 / 16 / 19 / 20 / 27 / 28), which Molten's 4U MEF replaces by his own (em080_006 / 007 / 010 / 014, C: MEF
@@ -480,11 +473,15 @@ def his_psl(bank, gu_psl, gu_lmt, slots, own, gu_own, notes):
 
 
 def convert(spec_extra, soil, list2, extra2, log):
-    """efl4u2gu.effect_set over em080.arc for exactly these records (no MEF group resolves: groups {})"""
+    """efl4u2gu.effect_set over em080.arc for exactly these records (no MEF group resolves: groups {}). glow: his
+    additive fire goes up toward 4U's Intensity as far as its hue allows (glow_word); raised with a plain clamp it drew
+    white, unraised the few blasts that drew were not noticed in game (issue #100; most were deleted at their start, see
+    `once` in effects()). Smoke and dust keep 4U's colours. NO_CHUNKS: in that unraised test only the rocks were
+    noticed."""
     spec = dict(arc=SRC_4U, stage_unpacked=[], mef=MEF_HIS[1], em_efl=BS.join(['effect', 'efl', 'em', '-']),
                 groups={}, extra=spec_extra, lmts=[], pel=PEL_U, soil=soil, list2=list2, extra2=extra2,
-                hide_grey_models='chunks', mef_rotation=True, intensity=True, intensity_skip=INTENSITY_1X,
-                solid_fill=SOLID_FILL)
+                mef_rotation=True, solid_fill=SOLID_FILL, glow=True, hide_grey_models=NO_CHUNKS,
+                hide_models=efl4u2gu.CHUNK_MODELS)
     l = []
     out = efl4u2gu.effect_set(spec, l)
     log += [x for x in l if not x.startswith('MEF id ')]
@@ -509,7 +506,13 @@ def effects(gfile, gman_path, notes):
     renum = lambda ids: [(p, dict(r, id=pel_id(i))) for i, (p, r) in sorted(own.items()) if i in ids]
     brute = [i for i in OWN_IDS if own[i][1]['grp'] == 12]
     out12 = convert(renum(brute), efl4u2gu.M19A03_AREA_SOIL, gu_lists[2], [], log)    # Brute's settings
-    out80 = convert(renum([i for i in OWN_IDS if i not in brute]), tower_soil(notes), gu_lists[2], code_fx(), log)
+    his = renum([i for i in OWN_IDS if i not in brute])
+    # once (end mode 0): 4U plays them once and never stops them (MEF slot mode 0), and their events last one motion
+    # frame. PEL_TAIL_PREV's end mode 1 stops an effect when its event ends, and GU's event player (0x31d530) walks
+    # every motion frame since its last update, two per update at his 60 frames/s: the post and the stop came together
+    # and 0x32863c deleted the blast before it drew (issue #100: claw blasts missing, or only in some attacks).
+    assert all(r['slot'] == 0 and (r['flags'] & efl4u2gu.MEF_BODY or not efl4u2gu.mef_follows(r)) for _, r in his)
+    out80 = convert([(p, dict(r, once=True)) for p, r in his], tower_soil(notes), gu_lists[2], code_fx(), log)
     p12 = efl4u2gu.pel_lists(out12.pop((PEL_U, T_PEL)))
     p80 = efl4u2gu.pel_lists(out80.pop((PEL_U, T_PEL)))
     assert p12[2] == gu_lists[2] and p80[2][0] == gu_lists[2][0] + len(code_fx()) and p80[2][1].startswith(
@@ -549,13 +552,14 @@ def effects(gfile, gman_path, notes):
 
 
 # ------------------------------------------------------------------ sound
-REQ_FIELD = 13
+REQ_FIELD, CALL_FIELD = 13, 12
 PG0 = BS.join(['sound', 'se', 'em', 'em032_00', 'snd_em032_00'])  # GU Tigrex's request + bank (field 13)
 PG = BS.join(['sound', 'se', 'em', 'em032_02', 'snd_em032_02'])   # ours (same length)
 PG_WAV = BS.join(['sound', 'se', 'em', 'em032_02', 'wav', ''])
 P4_BANK = BS.join(['sound', 'se', 'em', 'em011', 'snd_em011'])
 P4_WAV = BS.join(['sound', 'se', 'em', 'em011', 'wave', ''])
 P4_CALL = BS.join(['sound', 'call', 'em', 'em011'])
+PG_CALL = BS.join(['sound', 'call', 'em', 'em032_02'])            # GU Tigrex's call + 4U's condition-66 commands
 WAVES = ('em080_fx_spark', 'em080_fx_bomb', 'em080_fx_blast')
 GROUP, NOTES4 = 20, (3, 4, 5)
 REQS = (207, 208, 209, 210)
@@ -577,8 +581,28 @@ def req_gu_build(hdr, ents, strs):
     return body + bytes(end - len(body))
 
 
+def call_207(gcall, call4):
+    """GU Tigrex's sound call + 4U's `condition 66 -> play 207` commands at 4U's frames, their count. GU's getter
+    0xb1d1c still answers 66 (0xb24a8: variant 2 of em 1 / 2 / 32, C; 4U 0x9438a4: ems 5, 6, 80), only its call lost
+    them (issue #100). Put first in their frame: GU's condition skips a count of commands, so nothing else moves."""
+    g = S4.call_records(gcall)
+    assert S4.call_bytes(gcall, g) == gcall, 'GU sound call rebuild'
+    at = {k: frames for k, _, frames in g}
+    n = 0
+    for k, _, frames in S4.call_records(call4):
+        for frame, cmds in frames.items():
+            for i, c in enumerate(cmds):
+                if not c.startswith(COND_66): continue
+                play = cmds[i + 1]
+                assert play[:1] == b'\x63' and struct.unpack_from('<H', play, 16)[0] == 207, (k, frame, play.hex())
+                at[k][frame] = [c, play] + at[k].get(frame, [])
+                n += 1
+    return S4.call_bytes(gcall, [(k, w6, dict(sorted(frames.items()))) for k, w6, frames in g]), n
+
+
 def sounds(gfile, gman_path, notes):
-    """([his 3 waves] (before the GU files), [bank, request] (after GU's waves they name), {13: request}): docstring"""
+    """([his 3 waves] (before the GU files), [bank, request] (after GU's waves they name), {13: request}, his sound call
+    (field 12; the arc step gives it the last file ID)): docstring"""
     S = arc_dict(SRC_4U)
     from romfs import RomFS
     G = {(p, t): d for p, t, d in arcpack.read(RomFS(paths.GU_ROMFS).read(GU_ARC))[1]}
@@ -596,7 +620,9 @@ def sounds(gfile, gman_path, notes):
         assert w[7] >> 16 == GROUP and (w[0] >> 16) & 0xFF == want[k] and w[21] == 0, ('4U request %d changed' % k)
     assert r4[207][7] & 0xFFFF == 208, '4U 207 no longer chains to 208'
     call4 = S[(P4_CALL, S4.T4['CALL'])]
-    assert call4.count(COND_66) == 97 and gfile(12).count(COND_66) == 0, 'condition-66 counts in the sound calls'
+    assert gfile(CALL_FIELD).count(COND_66) == 0, 'GU\'s sound call has condition 66 now'
+    call, n207 = call_207(gfile(CALL_FIELD), call4)
+    assert call4.count(COND_66) == n207 == 97, 'condition-66 counts in the sound calls'
     # ---- GU's bank + his three entries at the end of group 20
     gbank = G[(PG0, S4.TG['BANK'])]
     b = S4.bank_parse(gbank)
@@ -646,7 +672,8 @@ def sounds(gfile, gman_path, notes):
     waves = [(PG_WAV + w, S4.TG['WAVE'], S4.gu_wave(S4.madp_parse(S[(P4_WAV + w, S4.T4['WAVE'])]))) for w in WAVES]
     db = {k: round(S4.u2f(struct.unpack_from('<I', S4.req_ent_gu(r4[k]), 36)[0]), 2) for k in REQS}
     notes.append('sound: request + bank = GU em032_00\'s under %s + waves %s (4U, lossless) in bank group 20 notes %s '
-                 '+ 4U requests %s converted (dB %s, Capcom\'s -2 dB re-level, G); 207 is posted by 4U\'s sound call '
-                 'behind condition 66 (97 commands) and GU\'s call (kept) has none: OPEN' % (
-                     PG, list(WAVES), list(NOTES4), list(REQS), db))
-    return waves, [(PG, S4.TG['BANK'], bank), (PG, S4.TG['REQ'], out_req)], {REQ_FIELD: (PG, S4.TG['REQ'])}
+                 '+ 4U requests %s converted (dB %s, Capcom\'s -2 dB re-level, G); sound call %s = GU em032_00\'s + '
+                 '4U\'s %d condition-66 posts of 207' % (
+                     PG, list(WAVES), list(NOTES4), list(REQS), db, PG_CALL, n207))
+    return waves, [(PG, S4.TG['BANK'], bank), (PG, S4.TG['REQ'], out_req)], {REQ_FIELD: (PG, S4.TG['REQ'])}, (
+        PG_CALL, S4.TG['CALL'], call)

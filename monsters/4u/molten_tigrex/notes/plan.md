@@ -86,7 +86,8 @@ tools/ai_em032_02.py: g8 s0 = 4U's (`0a CASE 0 -> 1/0` while no hunter is notice
   same burst + kind-19 rock as 7/58 (frame 70 from joint 50 in motion 0x21a, else frame 68 from joint 40; the rock 4
   frames after the burst; group = holder +0x2c, made at the action start). GU's twin e3196c keeps the frames and the
   aim and posts nothing; module/em032_02.c rock59 posts both from slot 132 (S: as the blasts). 7/36 / 37 (r1 0 / 1)
-  take the other branch (three 0x712e1c calls, GU's three e2dc44 posts; not touched).
+  take the other branch (three 0x712e1c calls, GU's three e2dc44 posts; not touched; their leg blasts are PEL records
+  behind bit 1: b0 gates below).
 - uShell041 (his blast shot): class and all 18 post sites ported (module/em032_02_shell.c, C per site); its family
   is a copy of GU em032_00_shell01 with 4U's hit record (tools/shells_em032_02.py).
 - 4U 7/86, 7/87, 7/88 are Apex Tigrex's (C): 4U starts them only inside op 0x91 (Apex) blocks, which never run
@@ -100,26 +101,36 @@ tools/ai_em032_02.py: g8 s0 = 4U's (`0a CASE 0 -> 1/0` while no hunter is notice
   effects, the shot's trail em080_020, Brute's em012 effects his 4U data also plays). Where his own claw effect
   replaces GU Tigrex's (5 slots) GU's is removed (REPLACE_GU_OWN, C: 4U Molten never plays Tigrex's em011 records).
 - 0.1.1 (2026-12-14, USER "wie in mh4u", study-molten-effects.md, not played):
-  - 4U's Intensity baked (efl4u2gu intensity=True): his fire / claws / aura / shot trail drew at 1/2 .. 1/4 of 4U's
-    brightness (C). Skipped (1x): em012_000, em080_007 / 010 / 011 (soil dust only, C). The mixed files bake whole,
-    so their dust units go x2 as 4U draws them (C). Model units (type 5) are not baked by the converter (OPEN, G).
-    Traced 2026-12-14 night (study #3): 4U's model generator (factory 0xafe9e0 type 5 -> ctor 0x4120ec, vtable
-    0xe63b80) copies unit +0x18 bits 12-15 into its draw state bits 26-29 (0x40bfdc..0x40c020, C) and its draw
-    0x6272a4 -> 0x625428 writes them (& 3) into the combiner record's 2-bit scale (0x625738 / 0x625990, C; same field
-    the particle path writes at 0x35bb58, S); but the other branch 0x626a10, picked by a model-instance flag
-    ([+0x1bc] >> 16) & 0x208, reads no Intensity, and which branch his fire models take is not traced (G). Not baked.
+  - End mode (2026-12-24, issue #100: claw blasts missing, or only in some attacks): 4U plays his em080 records once and
+    never stops them (MEF slot mode 0, C). Theirs followed their joint through PEL_TAIL_PREV, whose end mode (+0x3a) 1
+    stops an effect when its motion event ends, and all their events last one motion frame. GU's event player
+    (0x31d218 / 0x31d530, C) walks every motion frame since its last update; his motions run at 60 frames/s (S: log times
+    against event frames), so at 30 updates/s the post and the stop often came in one update, and the stop (0x32863c)
+    deletes an effect that isn't running yet (state +0xc & 0x407 != 0x402). Now end mode 0 (`once`), as 6795 of 6859 of
+    GU's own one-frame events. Played 2026-12-28 ("Terrible Tyrant"): his claws explode on every hit.
+  - 4U's Intensity (unit +0x18 bits 12-15; also at +0x20 as 2^n, which GU multiplies in, C): the plain bake of 0.1.1
+    drew his blasts white (issue #100). Since 2026-12-23 the additive fire is raised as far as its hue allows (efl4u2gu
+    glow_word), smoke and dust keep 4U's colours. A deviation: 4U's own colours are the unraised ones; it was made
+    before the end mode was found.
   - solid_fill (127, 127, 127, 255): his BSSolid chunk / smoke models no longer drawn 2x white (C).
   - Dust option (a): GU's PEL c dust slots that are Capcom's GU versions of 4U Tigrex's own records (category C of
     the study's match table) are removed on 30 motions (DROP_GU_C); his own 4U dust plays there (or nothing where 4U
     shows nothing: b0-1 records). This overrides the GU-dust rule for Molten by the user's word. Slots whose GU dust
     also stands for a 4U common record (0x00c 20 / 21, 0x00d 21, 0x028 20, 0x044 1) stay (S).
-  - em012_002's bytes now differ from Brute's arc under the same 4U path (Brute bakes nothing; no quest has both, S).
+  - His rock chunk models are shown since 2026-12-23 (issue #100; they drew flat white before
+    efl4u2gu.convert_effect_mod's rule for 4U emission 0), except in his claws' blasts em080_006 / 008 / 009 / 014
+    (NO_CHUNKS). GU kills a whole effect when one of its units can't be made (uEffect 0x9bda64, C).
+  - em012_000 / em012_002 differ from Brute's arc under the same 4U paths, not in look: Brute's dust_to_palette moves
+    part of the unit's +0x20 factor into its colour, the product is the same (C).
 - Grey dust parts inside his own fire files stay (the user may decide).
-- Sounds: his 3 own 4U waves + requests 207..210. OPEN: 207 (spark on his motions) is not posted yet (4U condition 66
-  not understood).
+- Sounds: his 3 own 4U waves + requests 207..210. 207 (the explosion) is posted since 2026-12-23 (issue #100): 4U's
+  sound call plays it 97 times behind condition 66 (0x9438a4: ems 5, 6, 80, C). GU's getter 0xb1d1c still answers 66
+  (0xb24a8: variant 2 of em 1 / 2 / 32, C), only its call lost the commands: sound\call\em\em032_02 = GU Tigrex's
+  call + 4U's 97 (effects_em032_02.py call_207).
 - b0 gates for his records (module/b0gate.c port). 0.1.1: from 4U's sources (C): bit 2 every frame (4U slot 77
-  0x7161a4, unconditional for em 80; records 3010..3042 are his normal effects), bit 1 in 7/7..12, 38, 58 (action
-  table). 7/36 / 37 / 59 left out: there 4U gives bit 1 only under two tests not traced in GU, else bit 3 (S). Before,
+  0x7161a4, unconditional for em 80; records 3010..3042 are his normal effects), bit 1 in 7/7..12, 36..38, 58, 59
+  (action table). 7/36, 7/37 and 7/59 joined on 2026-12-23 (issue #100, no blasts at his legs): the two tests they were
+  left out for are frenzied (W+0x53a) and Apex (0x936418(this, 32)), which he never is (C). Before,
   GU's one-number byte this+0xb5f8 could not hold both bits in one frame.
 - Shiny drop: GU keeps it (e2412c, C).
 - Gekkou state (anger 2): GU keeps 4U's spawn path (flag bit 16, GU cc53c, C); which quest field sets it is not

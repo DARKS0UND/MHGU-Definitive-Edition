@@ -3,7 +3,7 @@
  "id": "0x220",
  "registry_index": 175,
  "file_id_base": "0x11100",
- "file_count": 19,
+ "file_count": 20,
  "manifest": [
   {
    "field": 0,
@@ -79,10 +79,10 @@
   },
   {
    "field": 12,
-   "file_id": "0x7ad6",
-   "path": "sound\\call\\em\\em032",
+   "file_id": "0x11113",
+   "path": "sound\\call\\em\\em032_02",
    "type": "0x10ebe843",
-   "source": "shared (GU em032_00, its file ID)"
+   "source": "GU em032_00 sound call + 4U's blast posts (request 207)"
   },
   {
    "field": 13,
@@ -337,6 +337,7 @@
  "shell00": "0x11110",
  "pts_u": "0x11111",
  "dtbparts": "0x11112",
+ "call": "0x11113",
  "files": [
   {
    "file_id": "0x11100",
@@ -451,6 +452,12 @@
    "path": "enemy\\dt_base\\em032_02_dtbparts",
    "type": "0x1bbc291e",
    "path_hash": "0x706b8529"
+  },
+  {
+   "file_id": "0x11113",
+   "path": "sound\\call\\em\\em032_02",
+   "type": "0x10ebe843",
+   "path_hash": "0x4903c141"
   }
  ],
  "notes": [
@@ -562,8 +569,8 @@
   "  PSL 0x228: new entry, + [2004]",
   "  PSL bank 2: 41 entries (GU 31)",
   "effects: PEL u effect\\pel\\em\\em032_02u = GU em032_00u + 31 own records (list 1: [2001, 2002, 2003, 2004, 3010, 3011, 3021, 3022, 3023, 3024, 3030, 3031, 3040, 3041, 3042, 4002, 4003, 4010, 4012, 4014, 4015, 4016, 4017, 4018, 4019, 4020, 4022, 4023, 4024, 4027, 4028]) + code records 6219 (list 2: em080_020) and [6204, 6205, 6206] (his 7/58 rock: em080_002 / 004 / 003), 1002 (head break at count 3 = GU 1001); PSL banks [0, 2]; 37 converted 4U files ['em012_000', 'em012_002', 'em080_002', 'em080_003', 'em080_004', 'em080_005', 'em080_006', 'em080_007', 'em080_008', 'em080_009', 'em080_010', 'em080_011', 'em080_013', 'em080_014', 'em080_020']",
-  "  EFL effect\\efl\\em\\em012\\em012_000: 25 entries, 17552 B -> 17552 B; entry 8: grey model ffffffff hidden; entry 9: grey model 50ffffff hidden; entry 16: grey model ffc1c1c1 hidden; entry 17: grey model ffcccccc hidden; entry 21: grey model fff2f2f2 hidden",
-  "  EFL effect\\efl\\em\\em012\\em012_002: 6 entries, 4656 B -> 4656 B; entry 3: grey model ffffffff hidden; entry 4: grey model 3cffffff hidden",
+  "  EFL effect\\efl\\em\\em012\\em012_000: 25 entries, 17552 B -> 17552 B",
+  "  EFL effect\\efl\\em\\em012\\em012_002: 6 entries, 4656 B -> 4656 B",
   "  MODEL effect\\base\\cm\\cm000\\cm000_000: 1 materials",
   "  MODEL effect\\base\\em\\em012\\ef_em012: 1 materials",
   "  MODEL effect\\base\\qe\\qe001\\qe001_000: 2 materials",
@@ -571,14 +578,14 @@
   "  EFL effect\\efl\\em\\em080\\em080_002: 3 entries, 2240 B -> 2240 B",
   "  EFL effect\\efl\\em\\em080\\em080_003: 10 entries, 6800 B -> 6800 B",
   "  EFL effect\\efl\\em\\em080\\em080_004: 8 entries, 5280 B -> 5280 B",
-  "  EFL effect\\efl\\em\\em080\\em080_005: 21 entries, 12928 B -> 12928 B; entry 7: grey model ffdadada hidden; entry 8: grey model ffdadada hidden; entry 9: grey model ffdcdcdc hidden; entry 10: grey model ffdcdcdc hidden",
+  "  EFL effect\\efl\\em\\em080\\em080_005: 21 entries, 12928 B -> 12928 B",
   "  EFL effect\\efl\\em\\em080\\em080_006: 14 entries, 8496 B -> 8880 B; entry 3: grey model ffc5c5c5 hidden (element copied); entry 4: grey model ffd1d1d1 hidden (element copied)",
-  "  EFL effect\\efl\\em\\em080\\em080_007: 5 entries, 3472 B -> 3856 B; entry 2: grey model ff969696 hidden (element copied); entry 3: grey model ffcccccc hidden; entry 4: grey model ffcccccc hidden (element copied)",
+  "  EFL effect\\efl\\em\\em080\\em080_007: 5 entries, 3472 B -> 3472 B",
   "  EFL effect\\efl\\em\\em080\\em080_008: 13 entries, 9776 B -> 9776 B; entry 4: grey model ff808080 hidden; entry 5: grey model ffdcdcdc hidden; entry 6: grey model ffdcdcdc hidden",
   "  EFL effect\\efl\\em\\em080\\em080_009: 13 entries, 9760 B -> 9760 B; entry 4: grey model ff808080 hidden; entry 5: grey model ffdcdcdc hidden; entry 6: grey model ffdcdcdc hidden",
-  "  EFL effect\\efl\\em\\em080\\em080_010: 5 entries, 3584 B -> 3776 B; entry 2: grey model ff686868 hidden; entry 4: grey model ffdadada hidden (element copied)",
-  "  EFL effect\\efl\\em\\em080\\em080_011: 2 entries, 1536 B -> 1536 B; entry 1: grey model ffa6a6a6 hidden",
-  "  EFL effect\\efl\\em\\em080\\em080_013: 3 entries, 2208 B -> 2208 B; entry 0: grey model 967f7f7f hidden; entry 1: grey model ff565656 hidden",
+  "  EFL effect\\efl\\em\\em080\\em080_010: 5 entries, 3584 B -> 3584 B",
+  "  EFL effect\\efl\\em\\em080\\em080_011: 2 entries, 1536 B -> 1536 B",
+  "  EFL effect\\efl\\em\\em080\\em080_013: 3 entries, 2208 B -> 2208 B",
   "  EFL effect\\efl\\em\\em080\\em080_014: 7 entries, 5280 B -> 5280 B; entry 3: grey model ffe9e9e9 hidden",
   "  EFL effect\\efl\\em\\em080\\em080_020: 3 entries, 1856 B -> 1856 B",
   "  MODEL effect\\base\\cm\\cm000\\cm000_000: 1 materials",
@@ -587,7 +594,7 @@
   "  MODEL effect\\base\\qe\\qe000\\qe000_001: 1 materials",
   "  MODEL effect\\base\\qe\\qe001\\qe001_000: 2 materials",
   "  PEL effect\\pel\\em\\em032_02u: 27 records (list 1) + 21 GU records (list 2) + 4 code records [6219, 6204, 6205, 6206]; PSL x0 from LMT event group 2",
-  "sound: request + bank = GU em032_00's under sound\\se\\em\\em032_02\\snd_em032_02 + waves ['em080_fx_spark', 'em080_fx_bomb', 'em080_fx_blast'] (4U, lossless) in bank group 20 notes [3, 4, 5] + 4U requests [207, 208, 209, 210] converted (dB {207: -6.0, 208: -2.0, 209: -9.0, 210: -9.0}, Capcom's -2 dB re-level, G); 207 is posted by 4U's sound call behind condition 66 (97 commands) and GU's call (kept) has none: OPEN",
+  "sound: request + bank = GU em032_00's under sound\\se\\em\\em032_02\\snd_em032_02 + waves ['em080_fx_spark', 'em080_fx_bomb', 'em080_fx_blast'] (4U, lossless) in bank group 20 notes [3, 4, 5] + 4U requests [207, 208, 209, 210] converted (dB {207: -6.0, 208: -2.0, 209: -9.0, 210: -9.0}, Capcom's -2 dB re-level, G); sound call sound\\call\\em\\em032_02 = GU em032_00's + 4U's 97 condition-66 posts of 207",
   "carves: 4U em080 High / G tables in hagi s2 / s4 (tools/hagi_em032_02.py)",
   "kept effect\\pel\\em\\em032_00u although replaced: named by ['shell\\\\em\\\\em032_00_shell00\\\\em032_00_00']",
   "kept sound\\se\\em\\em032_00\\snd_em032_00 although replaced: named by ['shell\\\\em\\\\em032_00_shell00\\\\em032_00_00']",

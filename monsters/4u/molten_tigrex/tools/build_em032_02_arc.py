@@ -73,7 +73,8 @@ P0 = 'enemy\\em032\\em032_00\\'
 P = 'enemy\\em032\\em032_02\\'
 OWN_ORDER = [0, 1, 3, 37, 33, 32, 17, 18, 20, 13, 46, 47, 48, 49, 50]
 EXTRA_ORDER = ['shell01', 'shell00', 'pts_u',      # 0.1.4: his rock family and tied SE list after shell01 (IDs stay)
-               'dtbparts']                         # 2026-12-22: his break records, last for the same reason
+               'dtbparts',                         # 2026-12-22: his break records, last for the same reason
+               'call']                             # 2026-12-23: his sound call, the same
 DTBPARTS_FIELD = 34
 MODEL_FIELDS = {0: 'em032_00', 1: 'em032_00_tail'}
 AI_FIELD = 37
@@ -373,7 +374,7 @@ def main():
     files, late, fields = effects_em032_02.effects(gfile, gpath, notes)
     ents += files
     own.update(fields)
-    sfiles, slate, sfields = effects_em032_02.sounds(gfile, gpath, notes)
+    sfiles, slate, sfields, call = effects_em032_02.sounds(gfile, gpath, notes)
     ents += sfiles
     late += slate
     own.update(sfields)
@@ -406,10 +407,10 @@ def main():
     ents += shells_em032_02.shell_family(gents, code4, notes)
     ents += shells_em032_02.rock_family(gents, code4, notes)        # his 7/58 rock (0.1.4)
     pts = effects_em032_02.rock_pts(gfile, gpath, notes)            # his tied SE list (field 15, after the extras)
-    ents.append(pts)
+    ents += [pts, call]
     extras = {'shell01': (shells_em032_02.SHELL_DST, shells_em032_02.T_SHELL),
               'shell00': (shells_em032_02.ROCK_DST, shells_em032_02.T_SHELL),
-              'pts_u': pts[:2],
+              'pts_u': pts[:2], 'call': call[:2],
               'dtbparts': dtbparts[:2]}
     ents = snd4u2gu.sound_order(ents)
     for p, t, d in ents:                         # a Tigrex next to him keeps every GU file as GU's
@@ -447,6 +448,9 @@ def main():
     assert gman[effects_em032_02.PTS_FIELD] != -1
     manifest[effects_em032_02.PTS_FIELD] = extra_ids['pts_u']
     src_of[effects_em032_02.PTS_FIELD] = 'GU em032_00u tied SE list + rows for his 7/58 rock effects'
+    assert gman[effects_em032_02.CALL_FIELD] != -1
+    manifest[effects_em032_02.CALL_FIELD] = extra_ids['call']
+    src_of[effects_em032_02.CALL_FIELD] = "GU em032_00 sound call + 4U's blast posts (request 207)"
 
     assert gman[DTBPARTS_FIELD] != -1
     manifest[DTBPARTS_FIELD] = extra_ids['dtbparts']

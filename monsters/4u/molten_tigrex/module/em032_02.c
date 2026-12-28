@@ -48,8 +48,8 @@
  *     0x7161a4 (every call for em 80, 0x7162b0; C). GU's twins store ONE bit number into this+0xb5f8 instead (C: 7/58
  *     twin e2d8f8, 7/59 e31980, 7/38 e31cd8, e349bc: = 1 always; slot 170 e37630 (4U slot 77's twin): = 2 for variant
  *     2), so the two bits could not both hold in one frame. Since 0.1.1 the gate takes 4U's sources: bit 2 always
- *     (b0_extra) and bit 1 by the action table k_b0act (7/7..12, 38, 58); 7/36 / 37 / 59 left out (their bit 1 hangs
- *     on the bit-3 tests above, not traced in GU, S). This+0xb5f8 is no longer read.
+ *     (b0_extra) and bit 1 by the action table k_b0act (7/7..12, 36..38, 58, 59): the two tests above are his
+ *     frenzy and Apex states, which he never has (C). This+0xb5f8 is no longer read.
  * (6) His 7/58 rock (0.1.4, C unless marked): 4U 7/58 (0x709c18 r1 4) at frame 70 makes a new group, reads joint 50
  *     and posts uShell003 137 there (area W+0x14c, that group), then 0x7137c4(this, 50, group): one uShell001 rock of
  *     kind 19, aimed at the target rec+0x1d0 (y - 230 when the holder's +0x2b is 1) by the same clamp GU's rock helper
@@ -531,13 +531,13 @@ static const struct b0rec k_b0[] = {
 };
 
 /* 4U's own sources of the bits (C, study-molten-effects.md 2): bit 2 every frame (slot 77 0x7161a4, 0x71628c..0x7162b8:
- * unconditional for em 80), bit 1 in the cat-7 actions 7..12, 38 and 58 (their handlers set it every frame). 7/36 / 37
- * / 59 are left out: there 4U gives bit 1 only when (s8) W+0x53a == 0 and 0x936418(this, 32) == 0, else bit 3 (Molten
- * has no bit-3 record), and those two tests are not traced in GU (S: no bit there shows no trail too many). GU's
- * EN_B0 byte holds one number per frame (2 for variant 2 from slot 170, 1 from the claw twins), so it could not give
- * both bits at once (0.1.1). */
+ * unconditional for em 80), bit 1 in the cat-7 actions 7..12, 36..38, 58 and 59 (their handlers set it every frame;
+ * 0x709c18, 0x70d944 and 0x70dd08 give bit 3 instead while frenzied (W+0x53a) or Apex (0x936418(this, 32)): Molten is
+ * neither, C). GU's EN_B0 byte holds one number per frame (2 for variant 2 from slot 170, 1 from the claw twins), so it
+ * could not give both bits at once (0.1.1). */
 static const struct b0act k_b0act[] = {
-    {7, 7, 1}, {7, 8, 1}, {7, 9, 1}, {7, 10, 1}, {7, 11, 1}, {7, 12, 1}, {7, 38, 1}, {7, 58, 1},
+    {7, 7, 1}, {7, 8, 1}, {7, 9, 1}, {7, 10, 1}, {7, 11, 1}, {7, 12, 1}, {7, 36, 1}, {7, 37, 1},
+    {7, 38, 1}, {7, 58, 1}, {7, 59, 1},
 };
 
 static uint32_t b0_extra(const void *self)
