@@ -65,6 +65,14 @@ GU_DECO_DUMMY = (2889, 2899)    # DUMMY decorations
 GU_ARMOR = 1287                 # armorSeriesData records (box entry ID of armor)
 GU_OT_WEAPON, GU_OT_ARMOR = 509, 527                # otWeaponData, otArmorData records (Palico box entry ID)
 GU_OT_WEAPON_CREATE, GU_OT_ARMOR_CREATE = 508, 526  # otWeaponCreate, otArmorCreate rows
+# MHXX's collaboration content (shared/mhxx/events): IDs of GU's own tables, below its counts, that GU left without a
+# name or a model and never gives out
+CUT_ITEMS = ((2905, 2906), (2921, 2925), (2956, 2956), (2958, 2958), (2964, 2964), (2968, 2971))
+CUT_ARMOR = ((670, 681), (712, 717), (1257, 1270))
+CUT_WEAPONS = ((1, 100), (7, 100), (7, 126), (8, 109), (11, 99), (12, 88), (14, 59))     # (class, ID)
+CUT_OT_WEAPON = ((251, 252), (264, 268), (280, 280), (494, 494), (496, 496), (500, 500), (504, 504), (508, 508))
+CUT_OT_ARMOR = ((246, 246), (248, 248), (262, 266), (281, 281), (504, 504), (507, 507), (512, 512), (518, 518),
+                (526, 526))
 GU_WEAPONS = (137, 129, 132, 127, 109, 0, 110, 127, 110, 115, 108, 126, 112, 83, 81)   # weaponNNBaseData; 05 has none
 GU_ARMOR_CREATE = (563, 554, 538, 517, 548)                                           # armorCreateA00..A04
 GU_WEAPON_CREATE = (95, 82, 84, 86, 84, 0, 98, 82, 81, 80, 90, 86, 75, 66, 63)       # weaponCreateW00..W14
@@ -109,8 +117,16 @@ def fnv(data, h=0x811C9DC5):
     return h
 
 
+def within(i, ranges):
+    return any(a <= i <= b for a, b in ranges)
+
+
 def item_added(i):
-    return i >= GU_ITEM_FIRST_ADDED or GU_DECO_DUMMY[0] <= i <= GU_DECO_DUMMY[1]
+    return i >= GU_ITEM_FIRST_ADDED or within(i, (GU_DECO_DUMMY,) + CUT_ITEMS)
+
+
+def armor_added(i):
+    return i >= GU_ARMOR or within(i, CUT_ARMOR)
 
 
 def u16(b, o):
@@ -144,8 +160,11 @@ def kind_of(e):
 def entry_added(e):
     k, c = kind_of(e)
     i = u16(e, 2)
-    return (k == 'armor' and i >= GU_ARMOR) or (k == 'weapon' and i >= GU_WEAPONS[c]) or \
-        (k == 'palico' and i >= (GU_OT_ARMOR if c else GU_OT_WEAPON))
+    if k == 'armor': return armor_added(i)
+    if k == 'weapon': return i >= GU_WEAPONS[c] or (c, i) in CUT_WEAPONS
+    if k == 'palico' and c: return i >= GU_OT_ARMOR or within(i, CUT_OT_ARMOR)
+    if k == 'palico': return i >= GU_OT_WEAPON or within(i, CUT_OT_WEAPON)
+    return False
 
 
 def entry_clean(e):
@@ -155,7 +174,7 @@ def entry_clean(e):
     d = [u16(e, 6 + 2 * k) for k in range(3)]
     keep = [x for x in d if x and not item_added(x)] + [0, 0, 0]
     struct.pack_into('<3H', e, 6, *keep[:3])
-    if kind_of(e)[0] == 'armor' and u16(e, 4) >= GU_ARMOR:
+    if kind_of(e)[0] == 'armor' and armor_added(u16(e, 4)):
         struct.pack_into('<H', e, 4, 0)
         struct.pack_into('<H', e, 0, u16(e, 0) & ~(0x1F << 10))
     return bytes(e)
@@ -167,8 +186,36 @@ def starter_entry():
     return bytes(e)
 
 
+# the cut content's bits in the maps below GU's counts, (offset, [(first bit, end)]): items obtained, then the
+# Smithy's listed bits (armor parts, weapon types, Palico weapon / head / body) of its create rows. Its rows of the
+# other maps are past the counts already; a NEW mark stays GU's.
+CUT_BITS = [
+    (0x22497, [(2905, 2907), (2921, 2926), (2956, 2957), (2958, 2959), (2964, 2965), (2968, 2972)]),
+    (0x3907, [(2140, 2150), (2180, 2182), (2184, 2186), (2188, 2190),
+              (2192, 2202), (2232, 2234), (2240, 2244)]),
+    (0x3b47, [(2076, 2086), (2120, 2122), (2124, 2126), (2128, 2130),
+              (2132, 2142), (2188, 2190), (2196, 2200)]),
+    (0x3d87, [(2052, 2062), (2084, 2086), (2088, 2090), (2092, 2094),
+              (2096, 2106), (2132, 2134), (2140, 2144)]),
+    (0x3fc7, [(1992, 2000), (2024, 2026), (2028, 2030), (2032, 2034), (2036, 2044), (2056, 2060)]),
+    (0x4207, [(2080, 2090), (2120, 2122), (2124, 2126), (2128, 2130),
+              (2132, 2142), (2172, 2174), (2180, 2184)]),
+    (0x36d7, [(42, 43)]),
+    (0x37c7, [(27, 28), (40, 41)]),
+    (0x37ef, [(42, 43)]),
+    (0x3867, [(46, 47)]),
+    (0x388f, [(30, 31)]),
+    (0x38df, [(34, 35)]),
+    (0x4447, [(461, 464), (476, 481), (492, 493), (495, 496), (499, 500), (503, 504), (507, 508)]),
+    (0x44cf, [(464, 465), (466, 467), (468, 469), (483, 488), (502, 503),
+              (506, 507), (511, 512), (517, 518), (525, 526)]),
+    (0x4557, [(464, 465), (466, 467), (468, 469), (483, 488), (502, 503),
+              (506, 507), (511, 512), (517, 518), (525, 526)]),
+]
+
+
 def bit_ranges():
-    """(offset, first added bit, bits) of every bit array keyed by an ID GU's tables end before"""
+    """(offset, first added bit, end) of every bit array keyed by an ID GU's tables end before, then the cut content's"""
     r = [(OBTAINED, GU_ITEM_FIRST_ADDED, OBTAINED_BITS)]
     for p in range(5):
         r.append((SMITHY_ARMOR + 576 * p, 4 * GU_ARMOR_CREATE[p], 288 * 8))        # listed: 4 x create record + sub
@@ -185,7 +232,7 @@ def bit_ranges():
     r += [(0x11CFD4 + 12 * k, 89, 96) for k in range(3)]                          # Meownster hunts per rank, by em
     r += [(OT_SMITHY + 136 * k + a, GU_OT_ARMOR_CREATE if k else GU_OT_WEAPON_CREATE, 544)    # Palico Smithy
           for k in range(3) for a in (0, 68)]
-    return r
+    return r + [(o, b, e) for o, bs in CUT_BITS for b, e in bs]
 
 
 # ------------------------------------------------------------------------------------------------ quest bits
@@ -307,7 +354,7 @@ def records_of(slot, quests):
             d = [u16(c, 8 + 2 * x) for x in range(3)]
             keep = [x for x in d if x and not item_added(x)] + [0, 0, 0]
             struct.pack_into('<3H', c, 8, *keep[:3])
-            if kind_of(e36)[0] == 'armor' and u16(c, 0x28) >= GU_ARMOR: struct.pack_into('<H', c, 0x28, 0)
+            if kind_of(e36)[0] == 'armor' and armor_added(u16(c, 0x28)): struct.pack_into('<H', c, 0x28, 0)
             v = bytes(c)
         if v != bytes(s[o:o + 44]):
             out.append((rec(K_BYTES, struct.pack('<IH', o, 44) + bytes(s[o:o + 44]) + v), [(o, v)]))
@@ -970,6 +1017,12 @@ def test(path=None):
         print('FAIL Palico gear: the references did not follow the weapon to entry %d' % j); bad += 1
     else:
         print('ok Palico gear: the moved weapon (entry 1 -> %d) is still worn and in its set' % j)
+    both, gu = cut_case()
+    roundtrip('the cut content', both)
+    split(both, quests, 0x1234, 1)
+    set_link(gu, 0x1234, 1, both[RESERVED + 12])
+    if both != gu:
+        print('FAIL the cut content: the cleaned slot is not GU\'s own things alone'); bad += 1
     bad += test_ext(syn, quests)
     bad += test_eq(quests)
     return bad
@@ -988,6 +1041,38 @@ def palico_case(syn):
     setbits(ot, OT_SMITHY, GU_OT_WEAPON_CREATE, 2, 3)
     setbits(ot, OT_SMITHY + 136 + 68, GU_OT_ARMOR_CREATE + 1, 1, 1)
     return ot
+
+
+def cut_case():
+    """(a slot, the slot its split must leave): every cut ID in the boxes, its tickets and listed bits, each beside GU's
+    own ID or bit next to its range, which stays; a cut helm worn, a cut look on a vanilla mail"""
+    both, gu = bytearray(SLOT_SIZE), bytearray(SLOT_SIZE)
+    def near(ranges):                                           # [(ID or bit, cut)], [first, last] ranges
+        cut = {x for a, b in ranges for x in range(a, b + 1)}
+        return [(x, x in cut) for x in sorted({x + d for x in cut for d in (-1, 0, 1)})]
+    def put(cut, write):
+        write(both)
+        if not cut: write(gu)
+    for i, (x, cut) in enumerate(near(CUT_ITEMS)):
+        put(cut, lambda s: setbits(s, BOX, 19 * i, 19, x | 9 << 12))
+    gear = [(1, x, cut) for x, cut in near(CUT_ARMOR)]
+    gear += [(7 + c, y, cut) for c, x in CUT_WEAPONS for y, cut in near([(x, x)]) if y < GU_WEAPONS[c]]
+    for i, (t, x, cut) in enumerate(gear):
+        put(cut, lambda s: struct.pack_into('<HH', s, EQBOX + ENTRY * i, t, x))
+    ot = [(22, x, cut) for x, cut in near(CUT_OT_WEAPON) if x < GU_OT_WEAPON]
+    ot += [(t, x, cut) for t in (23, 24) for x, cut in near(CUT_OT_ARMOR) if x < GU_OT_ARMOR]
+    for i, (t, x, cut) in enumerate(ot):
+        put(cut, lambda s: struct.pack_into('<HH', s, OT_BOX + ENTRY * i, t, x))
+    past = {o: first for o, first, _ in reversed(bit_ranges()[:-sum(len(bs) for _, bs in CUT_BITS)])}
+    for o, bs in CUT_BITS:
+        for b, cut in near([(a, e - 1) for a, e in bs]):
+            if b < past[o]: put(cut, lambda s: setbits(s, o, b, 1, 1))
+    helm, mail = next(i for i, g in enumerate(gear) if g[2]), len(gear)
+    struct.pack_into('<7H', both, WORN, NONE, helm, mail, *[NONE] * 4)
+    struct.pack_into('<7H', gu, WORN, NONE, NONE, mail, *[NONE] * 4)
+    struct.pack_into('<HHH', both, EQBOX + ENTRY * mail, 2 | 3 << 10, 20, CUT_ARMOR[0][0])
+    struct.pack_into('<HHH', gu, EQBOX + ENTRY * mail, 2, 20, 0)
+    return both, gu
 
 
 # split(slot, OLD_QUESTS, 7, 1) of the slots old_cases() makes, by the release before the extension record (file +

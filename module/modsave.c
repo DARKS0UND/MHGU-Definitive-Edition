@@ -60,6 +60,19 @@ enum { K_ITEM = 1, K_GEAR, K_BYTES, K_REGION, K_BITS, K_QUESTS, K_ASIDE, K_EXT, 
 
 static const uint16_t GU_WEAPONS[15] = { 137, 129, 132, 127, 109, 0, 110, 127, 110, 115, 108, 126, 112, 83, 81 };
 uint32_t ms_gu_weapons(uint32_t t) { return GU_WEAPONS[t]; }
+/* MHXX's collaboration content (shared/mhxx/events): IDs of GU's own tables, below its counts, that GU left without a
+ * name or a model and never gives out. {first, last}, weapons {class, ID} */
+static const uint16_t CUT_ITEMS[][2] = { { 2905, 2906 }, { 2921, 2925 }, { 2956, 2956 }, { 2958, 2958 }, { 2964, 2964 },
+    { 2968, 2971 } };
+static const uint16_t CUT_ARMOR[][2] = { { 670, 681 }, { 712, 717 }, { 1257, 1270 } };
+static const uint16_t CUT_WEAPONS[][2] = { { 1, 100 }, { 7, 100 }, { 7, 126 }, { 8, 109 }, { 11, 99 }, { 12, 88 },
+    { 14, 59 } };
+static const uint16_t CUT_OT_WEAPON[][2] = { { 251, 252 }, { 264, 268 }, { 280, 280 }, { 494, 494 }, { 496, 496 },
+    { 500, 500 }, { 504, 504 }, { 508, 508 } };
+static const uint16_t CUT_OT_ARMOR[][2] = { { 246, 246 }, { 248, 248 }, { 262, 266 }, { 281, 281 }, { 504, 504 },
+    { 507, 507 }, { 512, 512 }, { 518, 518 }, { 526, 526 } };
+#define COUNT(a) (sizeof(a) / sizeof(a[0]))
+#define WITHIN(i, a) within(i, a, COUNT(a))
 static const uint16_t GU_ARMOR_CREATE[5] = { 563, 554, 538, 517, 548 };
 static const uint16_t GU_WEAPON_CREATE[15] = { 95, 82, 84, 86, 84, 0, 98, 82, 81, 80, 90, 86, 75, 66, 63 };
 static const uint32_t WEAPON_CLASS[2] = { 0x240u, 0x23B47u };
@@ -102,7 +115,29 @@ static void setbits(uint8_t *s, uint32_t o, uint32_t b, uint32_t n, uint32_t v)
     for (uint32_t i = 0; i < n; i++) setbit(s, o, b + i, v >> i & 1u);
 }
 
-static int item_added(uint32_t i) { return i >= GU_ITEM_FIRST_ADDED || (i >= GU_DECO_LO && i <= GU_DECO_HI); }
+static int within(uint32_t i, const uint16_t (*r)[2], uint32_t n)
+{
+    for (uint32_t k = 0; k < n; k++) if (i >= r[k][0] && i <= r[k][1]) return 1;
+    return 0;
+}
+
+static int item_added(uint32_t i)
+{
+    return i >= GU_ITEM_FIRST_ADDED || (i >= GU_DECO_LO && i <= GU_DECO_HI) || WITHIN(i, CUT_ITEMS);
+}
+
+static int armor_added(uint32_t i) { return i >= GU_ARMOR || WITHIN(i, CUT_ARMOR); }
+
+static int weapon_added(uint32_t c, uint32_t i)
+{
+    for (uint32_t k = 0; k < COUNT(CUT_WEAPONS); k++) if (CUT_WEAPONS[k][0] == c && CUT_WEAPONS[k][1] == i) return 1;
+    return i >= GU_WEAPONS[c];
+}
+
+static int palico_added(uint32_t c, uint32_t i)
+{
+    return c ? i >= GU_OT_ARMOR || WITHIN(i, CUT_OT_ARMOR) : i >= GU_OT_WEAPON || WITHIN(i, CUT_OT_WEAPON);
+}
 
 /* entry kind: 0 empty, 1 armor (part in *c), 2 talisman, 3 weapon (class in *c), 4 other, 5 Palico (0 weapon, 1 head,
  * 2 body in *c) */
@@ -122,8 +157,7 @@ static int kind_of(const uint8_t *e, uint32_t *c)
 static int entry_added(const uint8_t *e)
 {
     uint32_t c, k = (uint32_t)kind_of(e, &c), i = rd16(e + 2);
-    return (k == 1 && i >= GU_ARMOR) || (k == 3 && i >= GU_WEAPONS[c]) ||
-           (k == 5 && i >= (c ? GU_OT_ARMOR : GU_OT_WEAPON));
+    return (k == 1 && armor_added(i)) || (k == 3 && weapon_added(c, i)) || (k == 5 && palico_added(c, i));
 }
 
 static void jewels_clean(uint8_t *j)            /* 3 x u16: the vanilla ones kept packed from the first */
@@ -141,7 +175,7 @@ static void entry_clean(const uint8_t *e, uint8_t *out)
     uint32_t c;
     cpy(out, e, ENTRY);
     jewels_clean(out + 6);
-    if (kind_of(out, &c) == 1 && rd16(out + 4) >= GU_ARMOR) {
+    if (kind_of(out, &c) == 1 && armor_added(rd16(out + 4))) {
         wr16(out + 4, 0);
         wr16(out, rd16(out) & ~(0x1Fu << 10));
     }
@@ -154,9 +188,34 @@ static void starter_entry(uint8_t *e)
     wr16(e + 2, STARTER_ID);
 }
 
-/* the bit maps keyed by an added ID: (offset, first added bit, bits), the order of tools/modsave.py bit_ranges() */
+/* the cut content's bits in the maps below GU's counts: {offset, first, end}, tools/modsave.py CUT_BITS */
+static const struct { uint32_t o; uint16_t first, end; } CUT_BITS[] = {
+    { 0x22497u, 2905, 2907 }, { 0x22497u, 2921, 2926 }, { 0x22497u, 2956, 2957 }, { 0x22497u, 2958, 2959 },
+    { 0x22497u, 2964, 2965 }, { 0x22497u, 2968, 2972 }, { 0x3907u, 2140, 2150 }, { 0x3907u, 2180, 2182 },
+    { 0x3907u, 2184, 2186 }, { 0x3907u, 2188, 2190 }, { 0x3907u, 2192, 2202 }, { 0x3907u, 2232, 2234 },
+    { 0x3907u, 2240, 2244 }, { 0x3b47u, 2076, 2086 }, { 0x3b47u, 2120, 2122 }, { 0x3b47u, 2124, 2126 },
+    { 0x3b47u, 2128, 2130 }, { 0x3b47u, 2132, 2142 }, { 0x3b47u, 2188, 2190 }, { 0x3b47u, 2196, 2200 },
+    { 0x3d87u, 2052, 2062 }, { 0x3d87u, 2084, 2086 }, { 0x3d87u, 2088, 2090 }, { 0x3d87u, 2092, 2094 },
+    { 0x3d87u, 2096, 2106 }, { 0x3d87u, 2132, 2134 }, { 0x3d87u, 2140, 2144 }, { 0x3fc7u, 1992, 2000 },
+    { 0x3fc7u, 2024, 2026 }, { 0x3fc7u, 2028, 2030 }, { 0x3fc7u, 2032, 2034 }, { 0x3fc7u, 2036, 2044 },
+    { 0x3fc7u, 2056, 2060 }, { 0x4207u, 2080, 2090 }, { 0x4207u, 2120, 2122 }, { 0x4207u, 2124, 2126 },
+    { 0x4207u, 2128, 2130 }, { 0x4207u, 2132, 2142 }, { 0x4207u, 2172, 2174 }, { 0x4207u, 2180, 2184 },
+    { 0x36d7u, 42, 43 }, { 0x37c7u, 27, 28 }, { 0x37c7u, 40, 41 }, { 0x37efu, 42, 43 }, { 0x3867u, 46, 47 },
+    { 0x388fu, 30, 31 }, { 0x38dfu, 34, 35 }, { 0x4447u, 461, 464 }, { 0x4447u, 476, 481 }, { 0x4447u, 492, 493 },
+    { 0x4447u, 495, 496 }, { 0x4447u, 499, 500 }, { 0x4447u, 503, 504 }, { 0x4447u, 507, 508 },
+    { 0x44cfu, 464, 465 }, { 0x44cfu, 466, 467 }, { 0x44cfu, 468, 469 }, { 0x44cfu, 483, 488 },
+    { 0x44cfu, 502, 503 }, { 0x44cfu, 506, 507 }, { 0x44cfu, 511, 512 }, { 0x44cfu, 517, 518 },
+    { 0x44cfu, 525, 526 }, { 0x4557u, 464, 465 }, { 0x4557u, 466, 467 }, { 0x4557u, 468, 469 },
+    { 0x4557u, 483, 488 }, { 0x4557u, 502, 503 }, { 0x4557u, 506, 507 }, { 0x4557u, 511, 512 },
+    { 0x4557u, 517, 518 }, { 0x4557u, 525, 526 },
+};
+#define GU_RANGES (1u + 10u + 45u + 8u + 6u)
+#define BIT_RANGES (GU_RANGES + COUNT(CUT_BITS))
+
+/* the bit maps keyed by an added ID: (offset, first added bit, end), the order of tools/modsave.py bit_ranges() */
 static uint32_t bit_range(uint32_t k, uint32_t *o, uint32_t *first)
 {
+    if (k >= GU_RANGES) { k -= GU_RANGES; *o = CUT_BITS[k].o; *first = CUT_BITS[k].first; return CUT_BITS[k].end; }
     if (k == 0) { *o = OBTAINED; *first = GU_ITEM_FIRST_ADDED; return 3008; }
     k--;
     if (k < 10) {
@@ -190,7 +249,6 @@ static uint32_t bit_range(uint32_t k, uint32_t *o, uint32_t *first)
     *first = k / 2 ? GU_OT_ARMOR_CREATE : GU_OT_WEAPON_CREATE;
     return 544;
 }
-#define BIT_RANGES (1u + 10u + 45u + 8u + 6u)
 
 /* ---------------------------------------------------------------------------------------------- split */
 
@@ -340,7 +398,7 @@ int ms_split(uint8_t *slot, const uint8_t *ext, const struct ms_quest *q, uint32
         if (entry_added(e36)) zero(cg, 44);
         else {
             jewels_clean(cg + 8);
-            if (kind_of(e36, &c) == 1 && rd16(cg + 0x28) >= GU_ARMOR) wr16(cg + 0x28, 0);
+            if (kind_of(e36, &c) == 1 && armor_added(rd16(cg + 0x28))) wr16(cg + 0x28, 0);
         }
         if (!same(cg, slot + o, 44)) put_bytes(&w, o, 44, cg);
     }

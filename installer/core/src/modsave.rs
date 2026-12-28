@@ -75,6 +75,37 @@ const DECO_CREATE: u32 = 275;
 const STARTER_CLASS: u32 = 1;
 const STARTER_ID: u32 = 1;
 const WEAPONS: [u32; 15] = [137, 129, 132, 127, 109, 0, 110, 127, 110, 115, 108, 126, 112, 83, 81];
+// MHXX's collaboration content (shared/mhxx/events): IDs of GU's own tables, below its counts, that GU left without a
+// name or a model and never gives out. (first, last), weapons (class, ID)
+const CUT_ITEMS: &[(u32, u32)] = &[(2905, 2906), (2921, 2925), (2956, 2956), (2958, 2958), (2964, 2964), (2968, 2971)];
+const CUT_ARMOR: &[(u32, u32)] = &[(670, 681), (712, 717), (1257, 1270)];
+const CUT_WEAPONS: &[(u32, u32)] = &[(1, 100), (7, 100), (7, 126), (8, 109), (11, 99), (12, 88), (14, 59)];
+const CUT_OT_WEAPON: &[(u32, u32)] =
+    &[(251, 252), (264, 268), (280, 280), (494, 494), (496, 496), (500, 500), (504, 504), (508, 508)];
+const CUT_OT_ARMOR: &[(u32, u32)] =
+    &[(246, 246), (248, 248), (262, 266), (281, 281), (504, 504), (507, 507), (512, 512), (518, 518), (526, 526)];
+/// its bits in the maps below GU's counts: (offset, first, end), tools/modsave.py CUT_BITS
+#[rustfmt::skip]
+const CUT_BITS: &[(usize, u32, u32)] = &[
+    (0x22497, 2905, 2907), (0x22497, 2921, 2926), (0x22497, 2956, 2957), (0x22497, 2958, 2959),
+    (0x22497, 2964, 2965), (0x22497, 2968, 2972), (0x3907, 2140, 2150), (0x3907, 2180, 2182),
+    (0x3907, 2184, 2186), (0x3907, 2188, 2190), (0x3907, 2192, 2202), (0x3907, 2232, 2234),
+    (0x3907, 2240, 2244), (0x3B47, 2076, 2086), (0x3B47, 2120, 2122), (0x3B47, 2124, 2126),
+    (0x3B47, 2128, 2130), (0x3B47, 2132, 2142), (0x3B47, 2188, 2190), (0x3B47, 2196, 2200),
+    (0x3D87, 2052, 2062), (0x3D87, 2084, 2086), (0x3D87, 2088, 2090), (0x3D87, 2092, 2094),
+    (0x3D87, 2096, 2106), (0x3D87, 2132, 2134), (0x3D87, 2140, 2144), (0x3FC7, 1992, 2000),
+    (0x3FC7, 2024, 2026), (0x3FC7, 2028, 2030), (0x3FC7, 2032, 2034), (0x3FC7, 2036, 2044),
+    (0x3FC7, 2056, 2060), (0x4207, 2080, 2090), (0x4207, 2120, 2122), (0x4207, 2124, 2126),
+    (0x4207, 2128, 2130), (0x4207, 2132, 2142), (0x4207, 2172, 2174), (0x4207, 2180, 2184),
+    (0x36D7, 42, 43), (0x37C7, 27, 28), (0x37C7, 40, 41), (0x37EF, 42, 43), (0x3867, 46, 47),
+    (0x388F, 30, 31), (0x38DF, 34, 35), (0x4447, 461, 464), (0x4447, 476, 481), (0x4447, 492, 493),
+    (0x4447, 495, 496), (0x4447, 499, 500), (0x4447, 503, 504), (0x4447, 507, 508),
+    (0x44CF, 464, 465), (0x44CF, 466, 467), (0x44CF, 468, 469), (0x44CF, 483, 488),
+    (0x44CF, 502, 503), (0x44CF, 506, 507), (0x44CF, 511, 512), (0x44CF, 517, 518),
+    (0x44CF, 525, 526), (0x4557, 464, 465), (0x4557, 466, 467), (0x4557, 468, 469),
+    (0x4557, 483, 488), (0x4557, 502, 503), (0x4557, 506, 507), (0x4557, 511, 512),
+    (0x4557, 517, 518), (0x4557, 525, 526),
+];
 const ARMOR_CREATE: [u32; 5] = [563, 554, 538, 517, 548];
 const WEAPON_CREATE: [u32; 15] = [95, 82, 84, 86, 84, 0, 98, 82, 81, 80, 90, 86, 75, 66, 63];
 const WEAPON_CLASS: [usize; 2] = [0x240, 0x23B47];
@@ -175,8 +206,16 @@ fn setbits(s: &mut [u8], o: usize, b: u32, n: u32, v: u32) {
     }
 }
 
+fn within(i: u32, r: &[(u32, u32)]) -> bool {
+    r.iter().any(|&(a, b)| (a..=b).contains(&i))
+}
+
 fn item_added(i: u32) -> bool {
-    i >= ITEM_FIRST_ADDED || (DECO_LO..=DECO_HI).contains(&i)
+    i >= ITEM_FIRST_ADDED || (DECO_LO..=DECO_HI).contains(&i) || within(i, CUT_ITEMS)
+}
+
+fn armor_added(i: u32) -> bool {
+    i >= ARMOR || within(i, CUT_ARMOR)
 }
 
 /// entry kind: 0 empty, 1 armor (part), 2 talisman, 3 weapon (class), 4 other, 5 Palico (0 weapon, 1 head, 2 body)
@@ -195,9 +234,13 @@ fn kind_of(e: &[u8]) -> (u32, u32) {
 fn entry_added(e: &[u8]) -> bool {
     let (k, c) = kind_of(e);
     let i = rd16(e, 2);
-    (k == 1 && i >= ARMOR)
-        || (k == 3 && i >= WEAPONS[c as usize])
-        || (k == 5 && i >= if c != 0 { OT_ARMOR } else { OT_WEAPON })
+    match (k, c) {
+        (1, _) => armor_added(i),
+        (3, _) => i >= WEAPONS[c as usize] || CUT_WEAPONS.contains(&(c, i)),
+        (5, 0) => i >= OT_WEAPON || within(i, CUT_OT_WEAPON),
+        (5, _) => i >= OT_ARMOR || within(i, CUT_OT_ARMOR),
+        _ => false,
+    }
 }
 
 /// 3 x u16: the vanilla ones kept packed from the first
@@ -212,7 +255,7 @@ fn entry_clean(e: &[u8]) -> [u8; ENTRY] {
     let mut out = [0u8; ENTRY];
     out.copy_from_slice(&e[..ENTRY]);
     jewels_clean(&mut out[6..12]);
-    if kind_of(&out).0 == 1 && rd16(&out, 4) >= ARMOR {
+    if kind_of(&out).0 == 1 && armor_added(rd16(&out, 4)) {
         wr16(&mut out, 4, 0);
         let v = rd16(&out, 0) & !(0x1F << 10);
         wr16(&mut out, 0, v);
@@ -227,10 +270,14 @@ fn starter_entry() -> [u8; ENTRY] {
     e
 }
 
-const BIT_RANGES: usize = 1 + 10 + 45 + 8 + 6;
+const GU_RANGES: usize = 1 + 10 + 45 + 8 + 6;
+const BIT_RANGES: usize = GU_RANGES + CUT_BITS.len();
 
-/// the bit maps keyed by an added ID: (offset, first added bit, bits), the order of tools/modsave.py bit_ranges()
+/// the bit maps keyed by an added ID: (offset, first added bit, end), the order of tools/modsave.py bit_ranges()
 fn bit_range(k: usize) -> (usize, u32, u32) {
+    if k >= GU_RANGES {
+        return CUT_BITS[k - GU_RANGES];
+    }
     if k == 0 {
         return (OBTAINED, ITEM_FIRST_ADDED, 3008);
     }
@@ -469,7 +516,7 @@ pub fn split(
                 cg = [0; 44];
             } else {
                 jewels_clean(&mut cg[8..14]);
-                if kind_of(&e36).0 == 1 && rd16(&cg, 0x28) >= ARMOR {
+                if kind_of(&e36).0 == 1 && armor_added(rd16(&cg, 0x28)) {
                     wr16(&mut cg, 0x28, 0);
                 }
             }

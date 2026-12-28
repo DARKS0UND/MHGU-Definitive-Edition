@@ -20,6 +20,7 @@ behind, and they are added too):
 | Armor (box entry types 1..5, layered looks) | ID 1287 and up (armorSeriesData) |
 | Weapon (box types 7..21 = class 0..14) | ID at or past GU's count of the class: 137 129 132 127 109 0 110 127 110 115 108 126 112 83 81 |
 | Palico gear (Palico box types 22 weapon, 23 head, 24 body) | weapon ID 509 and up (otWeaponData), armor ID 527 and up (otArmorData) |
+| MHXX's collaboration items and gear (shared/mhxx/events) | GU's own IDs below those counts, records without a name or a model there: `CUT_ITEMS`, `CUT_ARMOR`, `CUT_WEAPONS`, `CUT_OT_WEAPON`, `CUT_OT_ARMOR` (tools/modsave.py) |
 | Quest | the appended block from index 1509 (allocations.toml `quest_append`; until 2026-12-18 also renamed GU DUMMY slots, `quest_slots`) |
 | Smithy and other bit maps | bits at or past GU's count (table below) |
 
@@ -60,6 +61,10 @@ behind, and they are added too):
 | Hunter's Notes large monsters / NEW | 0x32B7 / 0x32C7 (128 bits) | 123 |
 | Meownster hunts per rank | 0x11CFD4 + 12 k (96 bits) | 89 |
 | Palico Smithy listed / NEW, kind k (0 weapon, 1 head, 2 body) | 0x4447 + 136 k / + 68 (544 bits) | the create rows: 508 weapons, 526 armor (GU's saves set every bit below them, none past) |
+
+The items obtained and the listed maps (hunter armor and weapons, Palico) also give up the bits of the collaboration
+items and gear, which are below those counts (`CUT_BITS`: a listed bit is the piece's create row). Their NEW marks stay
+in GU's file.
 
 Not split (other players' data, or nothing of the mod can be there today): stored Guild Cards and the inbox (0x2C6BD,
 0xC9BA5) and Hunters for Hire (0x11B693), which come from other players; the Palicoes for hire (0x2A606, 24 x 324 B:

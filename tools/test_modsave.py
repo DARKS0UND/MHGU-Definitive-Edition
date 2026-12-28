@@ -259,6 +259,7 @@ def main(paths):
     h[M.WORN_CACHE + 48:M.WORN_CACHE + 48 + M.ENTRY] = h[M.EQBOX + M.ENTRY * 3:M.EQBOX + M.ENTRY * 4]
     one('an added helm in the header copy', h)
     one('Palico gear', M.palico_case(synthetic(quests)))   # worn, in a set, on the card, in a Prowler's header copy
+    one('the cut content', M.cut_case()[0])
     w = synthetic(quests)                            # the worn added weapon with nothing to replace it
     for j in range(M.EQBOX_N):
         if not any(w[M.EQBOX + M.ENTRY * j: M.EQBOX + M.ENTRY * (j + 1)]):
