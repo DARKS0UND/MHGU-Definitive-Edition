@@ -201,6 +201,7 @@ int apex_tab_input_c(uint32_t *regs)
  * draw. Apex mode itself ends earlier, at the quest's accept (quest.c), and the screens draw on until they close:
  * tied to it, the header turned yellow for those frames (playtest 2026-12-09) */
 static int s_look;
+static void tickets_on(uint8_t *menu, int on);   /* below */
 
 /* 0x782018 in the confirm (r0 = the cursor row, r4 = the menu): GU's slot for the row; the Frenzy row is Special
  * Permit's in Apex mode */
@@ -223,6 +224,7 @@ int apex_tab_draw_c(uint32_t *regs)
     uint32_t cursor = regs[R1];
     void *gui, *msg;
     apex_dev_mode(0);
+    if (s_look) tickets_on(menu, 1);
     s_look = 0;
     if (!rows_on(menu)) return 0;
     gui = FIELD(void *, panel, 0x24);
@@ -268,6 +270,8 @@ int apex_tab_draw_c(uint32_t *regs)
  * - Tickets (C, S for the parts' meaning): the header's part 14 holds the [ Owned ] / [ Req. ] bracket, each row
  *   16..23's part 9 Null_ticket the count (part 10) and the ticket image (part 11), element 61 Anm_ticket the quest
  *   list's owned count. Apex quests are free (decision 8), so all of them are hidden after GU's draw shows them.
+ *   GU itself shows only element 61 again (C: its row draw only writes part 10's text), so the parts come back when
+ *   the look ends: until then the Special Permit's costs stayed hidden while the counter was open.
  *   The rows keep GU's yellow; part 2 is the row's own permit icon.
  * - Card (C): 0x613790 labels element 44's title part with "Special Permit" (r5 = the quest record, ID at +8; its
  *   decoration title07 has no red sequence in counter_down.gui, so only the text changes). */
@@ -296,18 +300,22 @@ int apex_quest_hdr_seq_c(uint32_t *regs) { hdr_seq(regs); return 0; }      /* 0x
 int apex_dev_hdr_text_c(uint32_t *regs)  { hdr_text(regs); return 0; }     /* 0x617ec0 */
 int apex_quest_hdr_text_c(uint32_t *regs) { hdr_text(regs); return 0; }    /* 0x618434 */
 
+static void tickets_on(uint8_t *menu, int on)
+{
+    void *panel = ui_obj(menu, 2);
+    part_on(panel, HDR_ELEM, HDR_TICKET, on);
+    for (uint32_t e = ROW_FIRST; e < ROW_FIRST + 8; e++)
+        for (uint32_t p = ROW_TICKET; p <= ROW_TICKET + 2; p++) part_on(panel, e, p, on);
+}
+
 /* 0x782e04, after the state's draw (r4 = the menu) */
 int apex_list_tickets_c(uint32_t *regs)
 {
     uint8_t *menu = (uint8_t *)(uintptr_t)regs[R4];
     uint32_t state = menu[0x3c];
-    void *panel;
     if (!s_look || (state != 5 && state != 7 && state != 10 && state != 11)) return 0;
-    panel = ui_obj(menu, 2);
-    part_on(panel, HDR_ELEM, HDR_TICKET, 0);
-    for (uint32_t e = ROW_FIRST; e < ROW_FIRST + 8; e++)
-        for (uint32_t p = ROW_TICKET; p <= ROW_TICKET + 2; p++) part_on(panel, e, p, 0);
-    if (state != 10) elem_on(panel, OWNED_ELEM, 0);
+    tickets_on(menu, 0);
+    if (state != 10) elem_on(ui_obj(menu, 2), OWNED_ELEM, 0);
     return 0;
 }
 
