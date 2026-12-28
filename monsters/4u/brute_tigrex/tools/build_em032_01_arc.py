@@ -40,7 +40,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))     # core converters + paths.py
 import paths
 sys.path.insert(0, paths.GU_PY)
 from romfs import RomFS
-import alloc, arcpack, emc, emdata4u, frenzy_arc, lmt, mod as modlib, mrl, portdata, tex
+import alloc, arcpack, emc, emdata4u, frenzy_arc, frenzy_rock, lmt, mod as modlib, mrl, portdata, tex
 
 NAME = 'brute_tigrex'
 ALLOC = alloc.monster(NAME)
@@ -317,7 +317,8 @@ def main():
 
     # ---- verify before writing anything
     ents, fnotes = frenzy_arc.parent_files('em032_01', ents)      # last: the asserts above compare with GU's files
-    notes += fnotes
+    ents, rnotes = frenzy_rock.add(ents)
+    notes += fnotes + rnotes
     arc = arcpack.build(ents)
     ver, back = arcpack.read(arc)
     assert ver == 0x11 and len(back) == len(ents)

@@ -58,7 +58,7 @@ sys.path.insert(0, HERE)
 import paths
 sys.path.insert(1, paths.GU_PY)
 from romfs import RomFS
-import alloc, arcpack, dt_convert, efl4u2gu, emc, emdata4u, frenzy_arc, frenzy_snd, guemu, gu_schema, lmt, portdata, snd4u2gu, tex
+import alloc, arcpack, dt_convert, efl4u2gu, emc, emdata4u, frenzy_arc, frenzy_rock, frenzy_snd, guemu, gu_schema, lmt, portdata, snd4u2gu, tex
 import hdtex                      # HD_TEX: upscaled textures (hd-textures branch test)
 import mod as modlib
 import apex_ai, items_apex, orbs_apex, rock_apex, routes_native, shots_apex
@@ -751,6 +751,9 @@ def build(entry, img, rom, review):
     notes += pn
     ents, sn = frenzy_snd.add(ents)              # the parent's sounds as emNNN_15.arc has them: the same shared paths
     notes += sn
+    if entry == 'apex_tigrex':
+        ents, rn = frenzy_rock.add(ents)
+        notes += rn
     voice = 'sound\\se\\em\\%s\\snd_%s' % (dst_tag, dst_tag)
     add, sn = frenzy_snd.apex(par.ents, sp['e4a'], voice)
     ents += add

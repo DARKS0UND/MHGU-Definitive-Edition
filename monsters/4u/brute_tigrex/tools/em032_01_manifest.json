@@ -528,6 +528,7 @@
   "code: PEL u list 2 record 2901, qe008_024 element 1",
   "aura: MODEL effect\\base\\cm\\cm000\\cm000_000: 1 materials",
   "aura: MODEL effect\\base\\qe\\qe001\\qe001_000: 2 materials",
-  "aura: 1 files added (['qe008_024']), 14 shipped by the port already"
+  "aura: 1 files added (['qe008_024']), 14 shipped by the port already",
+  "frenzy rocks: shell\\em\\em032_15_shell00\\em032_15_00, 85 files added"
  ]
 }

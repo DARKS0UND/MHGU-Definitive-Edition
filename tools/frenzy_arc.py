@@ -48,7 +48,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths
 sys.path.insert(1, paths.GU_PY)
 from romfs import RomFS
-import arcpack, efl4u2gu, emdata4u, frenzy_snd, mod as modlib, mod4u2gu, mrl, mrl_anim, mrl_build, routes_hm, tex
+import arcpack, efl4u2gu, emdata4u, frenzy_rock, frenzy_snd, mod as modlib, mod4u2gu, mrl, mrl_anim, mrl_build, routes_hm, tex
 import hdtex                      # HD_TEX: upscaled textures (hd-textures branch test)
 
 T = dict(MOD=0x58A15856, MRL=0x2749C8A8, TEX=0x241F5DEB, XFS=0x7CD0E77E)
@@ -778,6 +778,9 @@ if __name__ == '__main__':
     if gid in SPECIES:                  # the frenzy arcs (AREA_ONLY's Gore arc: area data only)
         ents = arcpack.read(data)[1]
         ents, sn = frenzy_snd.add(ents)
+        if gid == 'em032_00':
+            ents, rn = frenzy_rock.add(ents)
+            sn += rn
         add, pn = virus_patches(RomFS(paths.GU_ROMFS), ents)
         data, notes = arcpack.build(ents + add), notes + sn + pn
     os.makedirs(os.path.dirname(os.path.abspath(dst)), exist_ok=True)

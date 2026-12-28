@@ -19,22 +19,31 @@
  * 3..5 / 38..40), Apex Deviljho (monsters/4u/apex/module/apex_shells.c: every request of Deviljho's stomp family 213 he
  * owns, his copy with the Apex kinds 1 / 2), Apex Rajang (monsters/4u/apex/module/apex_shells.c: the family-170 post of
  * his Apex lift 1/61 only, his copy held at 4U's joint), Molten Tigrex (monsters/4u/molten_tigrex/module/em032_02.c: the
- * family-189 post of his 7/58 rock only, his copy with kind 18). Multiplayer: every
+ * family-189 post of his 7/58 rock only, his copy with kind 18), a frenzied or Apex Tigrex / Brute Tigrex (every
+ * request of that family 189: tools/frenzy_rock.py's copy, 4U's frenzy rock; issue #100). Multiplayer: every
  * machine runs GU's handlers and posts its own shells; the swap is local and lasts one call. Log: "mhgu-de: shell
  * swap". */
 #include <stdint.h>
 #include "game.h"
 #include "util.h"
 #include "port.h"
+#include "frenzy.h"
 #include "shellswap.h"
 
 enum { R0, R1, R2, R3, R4, R5, R12, LR };
+
+#define TIGREX_ROCKS  189u              /* GU's shell id of em032_00_shell00, which only Tigrex's class posts */
+#define FRZ_ROCK_HASH 0x7a9bf0ceu       /* path hash of our copy em032_15_shell00 (tools/frenzy_rock.py) */
+#define T_SHELL       0x4aa69872u
+static uint32_t frz_rock_fid(uint32_t id) { return id == TIGREX_ROCKS ? FRZ_ROCK_HASH : 0; }
+static int frz_rock_any(uint32_t id) { return id == TIGREX_ROCKS; }
+static const struct shellswap s_frz_rock = { 0xffff, "frenzy", frz_rock_fid, frz_rock_any };   /* no monster's ID */
 
 static const struct shellswap *const s_ports[] = { &em076_01_shellswap, &em069_01_shellswap, &em013_06_shellswap,
                                                    &em009_01_shellswap, &em003_01_shellswap, &em002_01_shellswap,
                                                    &em001_01_shellswap, &em043_03_shellswap, &em023_03_shellswap,
                                                    &em066_01_shellswap, &em021_01_shellswap, &em065_01_shellswap,
-                                                   &em032_02_shellswap };
+                                                   &em032_02_shellswap, &s_frz_rock };
 #define NPORTS (sizeof s_ports / sizeof s_ports[0])
 #define MAX_LOG 60u
 
@@ -52,7 +61,7 @@ static const struct shellswap *port_of(void *owner)
     if (!owner) return 0;
     for (uint32_t i = 0; i < NPORTS; i++)
         if (FIELD(uint16_t, owner, EN_ID) == s_ports[i]->em) return s_ports[i];
-    return 0;
+    return frenzy_active(owner) ? &s_frz_rock : 0;     /* 4U's own test: frenzied or Apex now (0x7152a4, 0x715344) */
 }
 
 static void note(const struct shellswap *p, const char *what, uint32_t id, uint32_t fid)
@@ -95,7 +104,7 @@ int shellswap_req_c(uint32_t *regs)         /* 0x48c5e4, before the cache read: 
     if (!p) return 0;
     uint32_t id = regs[R1], fid = p->fid(id);
     if (!fid) { note(p, "", id, 0); return 0; }
-    void *def = fileResource(0, fid);
+    void *def = p == &s_frz_rock ? port_resource(fid, T_SHELL) : fileResource(0, fid);
     if (!def) { note(p, " (copy not loaded)", id, 0); return 0; }
     s_slot = (uint32_t *)(uintptr_t)(regs[R4] + 0x1c + 4 * id);
     s_saved = *s_slot;

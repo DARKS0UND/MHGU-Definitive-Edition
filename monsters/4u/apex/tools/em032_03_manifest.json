@@ -474,6 +474,7 @@
   "virus patches: GU Gore's PEL u list 2 records [30, 31] as effect\\pel\\em\\em071_15u (1 EFLs, 7 files), PTS em071_15u; 3 files added, 10301 bytes",
   "sound: 4U's fake-sleep condition back in the call at [(22, 20), (22, 168)]",
   "sound: + 4U requests [190, 600, 601, 602, 605, 606, 607, 608, 609, 610, 611, 612, 613, 614, 621, 622, 623, 628, 629, 635, 636, 637, 638, 651, 652, 653, 654, 655, 656, 657, 658, 659, 661, 662, 663, 664, 699, 700, 191, 192], bank groups [30, 31, 32, 33, 34, 100] (4U's [10, 30, 31, 32, 33, 34], 36 entries)",
+  "frenzy rocks: shell\\em\\em032_15_shell00\\em032_15_00, 85 files added",
   "sound: + 4U requests [190, 801, 802, 805, 806, 807, 808, 809, 810, 851, 852, 853, 854, 855, 856, 857, 858, 859, 861, 862, 863, 864, 191, 872, 875, 876, 877, 192], bank groups [90, 91, 92, 93, 94, 100] (4U's [10, 90, 91, 92, 93, 94], 29 entries)"
  ]
 }
