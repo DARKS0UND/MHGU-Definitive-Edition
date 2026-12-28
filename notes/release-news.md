@@ -24,6 +24,9 @@ written for players; write the section before `release.py package`.
 - Tower Summit plays MH4U's battle theme for monsters without their own.
 - Berserk Tetsucabra in the Ring Hollow on hub G★3.
 - Ported weapons are upgrade trees with levels, like GU's own; weapons in older saves become levels of their tree.
+- The 15 MHXX event quests GU left out, on the hub: USJ, Sanrio, Capcom, Macross Delta and Hunter x Hunter, with their
+  armor, weapons and Palico gear.
+- Their Guild Card titles and backgrounds, at the Trader.
 
 **Fixed**
 - The Battlequarters' keep behind the north ledge is back.
@@ -46,6 +49,15 @@ written for players; write the section before `release.py package`.
 - Dalamadur's attacks no longer hurt his other half.
 - Dah'ren Mohran: the inhaled sand stops with his beam, and the HUD map shows the second area.
 - The Everwood's HUD map opens on the current area.
+- Frenzied and Apex monsters have their MH4U voices.
+- Frenzy smoke stays purple while the monster is enraged, and no longer goes missing beside a subspecies.
+- Khezu and Red Khezu have MH4U's frenzy look, and a frenzied Brute Tigrex has red eyes.
+- Red Khezu comes frenzied as an intruder in "Serpent Serenade".
+- Frenzied and Apex Tigrex, and frenzied Brute Tigrex, throw MH4U's frenzy rocks.
+- Molten Tigrex's claw explosions show and sound on every hit, in MH4U's colours.
+- The effects of eight ported monsters are no longer too bright.
+- Sunken Hollow's columns break after half the damage, as in MH4U.
+- The Special Permit costs stay on the quest counter after the Apex Deviant tab.
 
 ## v6.0.1
 **Fixed**

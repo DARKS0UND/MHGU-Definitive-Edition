@@ -4,7 +4,7 @@ name = "events"
 kind = "utility"           # a shared package (shared/<game>/<name>): the installer's Utility kind
 title = "MHXX Events"
 game = "mhxx"              # the game it is ported from
-version = "0.1.0"          # bump on every published change of its data file or models
+version = "1.0.0"          # bump on every published change of its data file or models
 requires_core = "6.1.0"
 
 [titles]                   # per installer language
