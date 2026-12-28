@@ -33,9 +33,12 @@ INPUTS = [
      'Ryujinx: right-click MHGU > Manage Title Updates > 1.4.0, then Extract Data > ExeFS into dump/gu_exefs'),
     (paths.GU_ROMFS + '/nativeNX/loc/arc/quest/gq.arc', '5d28425a975459e62630d32685d5e5bc84d4798180e282d3a5110d1a5bafe95a',
      'MHGU v1.4 RomFS', 'Ryujinx: Manage Title Updates > 1.4.0, then Extract Data > RomFS into dump/gu_romfs'),
+    ('dump/mhxx/romfs/nativeNX/arc/player/com/m/670', None, 'MHXX v1.5.1 RomFS (shared/mhxx/events)',
+     'Ryujinx: select the 1.5.1 update of MHXX, then Extract Data > RomFS into dump/mhxx/romfs'),
 ]
-# MH3U is a warning, not a failure, until the first 3U port ships (contributors with only 4U + GU still build)
-OPTIONAL = os.path.join(paths.ROOT, 'dump', '3u') + os.sep
+# MH3U is a warning, not a failure, until the first 3U port ships (contributors with only 4U + GU still build), and so
+# is MHXX, which one package reads
+OPTIONAL = tuple(os.path.join(paths.ROOT, 'dump', g) + os.sep for g in ('3u', 'mhxx'))
 MADE = []      # (path, SHA-256 or None, what, fix): the outputs of tools/setup.py, filled from its STEPS below
 
 failed = 0

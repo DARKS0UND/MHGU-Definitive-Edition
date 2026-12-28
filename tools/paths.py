@@ -40,6 +40,9 @@ DUMP_WIIU = os.path.join(DUMP_3U, 'wiiu')
 RPX_3U = (sorted(glob.glob(os.path.join(DUMP_WIIU, 'update', 'code', '*.rpx'))) or
           [os.path.join(DUMP_WIIU, 'update', 'code', 'MH3G_Cafe_EU.rpx')])[0]
 
+# MHXX (Switch, 1.5.1), extracted: only shared/mhxx/events reads it
+MHXX_ROMFS = os.path.join(DUMP, 'mhxx', 'romfs')
+
 GU_EXEFS = os.environ.get('GU_EXEFS', os.path.join(DUMP, 'gu_exefs'))
 GU_ROMFS = os.environ.get('GU_ROMFS', os.path.join(DUMP, 'gu_romfs'))
 GU_CODE = os.environ.get('GU_CODE', os.path.join(DUMP, 'gu_main'))
@@ -48,7 +51,7 @@ GU_MAIN = os.path.join(GU_CODE, 'mem.bin')           # MHGU 1.4 main, flat
 
 
 # the games packages are ported from, each a folder under monsters/, maps/ and shared/
-GAMES = ('4u', '3u')
+GAMES = ('4u', '3u', 'mhxx')
 _PACKAGES = None
 
 

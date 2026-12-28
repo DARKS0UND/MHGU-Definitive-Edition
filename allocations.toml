@@ -2813,6 +2813,14 @@ quests = [350, 524, 741, 944, 10239, 10339, 10689, 10684, 10563, 11136, 11282, 2
           11290, 11291, 11292, 11293, 11294, 11295, 11369]
 append_after = "great_jaggi"            # after the last monster entry: no earlier quest's list index moves
 
+[[shared]]
+name = "events"                         # shared/mhxx/events: MHXX's event quests and gear cut from GU (issue #99). Every ID is
+                                        # GU's own (records, recipes, quest list entries): the data file only brings the
+                                        # quests' slots (module/events.c) and the text GU left as DUMMY (module/gear.c TXTD)
+append_after = "azure_rathalos"
+
+[shared.append]                         # no record appended: the table gives the package its data file
+
 # ---- reservations (tools/alloc.py check_reserved): IDs of a port in progress before its [[monster]] entry -------------
 # Nothing is built from them. The registry index, appended name entry and Notes entry are positional: the entry takes
 # the next free ones when it becomes a [[monster]] (monsters/<game>/<name>/notes/plan.md says which it expects).

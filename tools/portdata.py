@@ -23,6 +23,9 @@ Sections (written by the monster tools, consumed by module/*.c):
   TBLA  u32 n, n x {u32 path suffix, u32 flags, u32 alloc, free, ctor, parse, u16 mem size, u16 file record size,
         u32 base, u32 count, u32 records}: records appended to a GU table when it holds exactly `base`   (gear.c)
   TXTA  u32 n, n x {u32 GMD name, u32 base, u32 count, u32 strings}: u32 strings[L][count] appended (gear.c)
+  TXTD  u32 n, n x {u32 GMD name, u32 count, u32 indexes, u32 strings}: u32 strings[5][count], the Western languages:
+        string indexes[k] of GU's own table replaced while it reads DUMMY or @ (shared/mhxx/events)         (gear.c)
+  EVTQ  u32 n, n x {u32 quest ID, u32 size, u32 archive, u32 resource name}: event quests served from here  (events.c)
   NOTE  u8 list record[16], u8 unlock record[8], u32 after (entry it is listed after)               (notes.c)
   NAME  u32 monsterName entry, u32 name[L]                                                           (items.c)
   SKIL  u32 n, n x {u32 skill, u32 grants[3]}: having `skill` also answers yes for the granted GU skills (gear.c)
@@ -129,6 +132,22 @@ def txta(texts, langs=LANGS):
     for _, _, strs in texts:
         for lang in strs:
             for x in lang: s.str(x)
+    return s
+
+
+def txtd(texts):
+    """TXTD from [(GMD name, [{string index: text} per language of LANGS])]"""
+    s = Section('TXTD')
+    s.u32(len(texts))
+    off = 4 + 16 * len(texts)
+    for name, strs in texts:
+        s.str(name)
+        s.u32(len(strs[0]), off, off + 4 * len(strs[0]))
+        off += 4 * len(strs[0]) * (1 + len(LANGS))
+    for _, strs in texts:
+        s.u32(*strs[0])
+        for lang in strs:
+            for x in lang.values(): s.str(x)
     return s
 
 
@@ -320,6 +339,15 @@ def decode(tag, b, nl=len(LANGS)):
             out.append(dict(gmd=cstr(b, nm), base=base,
                             text=[[cstr(b, u(so + 4 * (cnt * l + i))[0]) for i in range(cnt)] for l in range(nl)]))
         return out
+    if tag == 'TXTD':
+        out = []
+        for k in range(u(0)[0]):
+            nm, cnt, io, so = u(4 + 16 * k, 4)
+            out.append(dict(gmd=cstr(b, nm), index=list(u(io, cnt)),
+                            text=[[cstr(b, u(so + 4 * (cnt * l + i))[0]) for i in range(cnt)] for l in range(len(LANGS))]))
+        return out
+    if tag == 'EVTQ':
+        return [dict(quest=q, arc=b[o:o + size]) for q, size, o, _ in (u(4 + 16 * k, 4) for k in range(u(0)[0]))]
     if tag == 'NOTE':
         return dict(list=b[:16].hex(), unlock=b[16:24].hex(), after=u(24)[0])
     if tag == 'NAME':

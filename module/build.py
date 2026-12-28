@@ -161,6 +161,10 @@ HOOKS = [
     ('quest_award_star', 0x3B87EC),  # clear-award counter 0x3b85d8, r9 = the ID's star: a ported quest counts under
                                      # its questData star in its class (village, hub, G; Black Diablos' 113NN on G4,
                                      # the 4U quest batch's, quest.c)
+    ('event_quest_open', 0x3A2C0), ('event_quest_take', 0x3AAE8),   # a cut event quest from its data file, not the save
+                                                                    # (events.c)
+    ('trader_word', 0x7A84A8), ('trader_scene', 0x7A85B4),   # the Trader sells the card titles / backgrounds GU left out
+                                                             # (events.c)
     ('quest_award_dup', 0x3B9718),   # the same counter's later-twin walk, answered from a table (quest.c, MID_EXIT)
     ('intruder_came', 0x3A1808), # scheduler state 6, an intruder slot spawned (r1 = the manager): MH4U's second
                                  # intruder armed on our tours (quest.c)
@@ -1812,7 +1816,7 @@ def main():
                                             'wystone_ui.c', 'wystone_ot.c', 'se4u.c', 'itembox.c', 'equipbox.c',
                                             'apex_tab.c', 'title.c', 'area4u.c', 'area_kinds.c', 'flyin4u.c',
                                             'spots4u.c', 'small_port.c', 'emc4u.c', 'patrol4u.c', 'route4u.c',
-                                            'resultskip.c', 'melody_hud.c')]
+                                            'resultskip.c', 'melody_hud.c', 'events.c')]
     for d in mods:                                     # every registered monster's code, registry order
         srcs += sorted(glob.glob(os.path.join(d, '*.c')))
     srcs += [os.path.join(OUT, 'port_monsters.c'), os.path.join(OUT, 'tables.S')]

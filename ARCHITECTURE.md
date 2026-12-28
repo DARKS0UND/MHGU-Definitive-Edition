@@ -2,7 +2,7 @@
 
 MHGU Definitive Edition (MH4U Port before 2.0.0) adds Monster Hunter 4 Ultimate and Monster Hunter 3 Ultimate monsters
 (with their quests, armor, weapons and skills) to Monster Hunter Generations Ultimate (Switch, v1.4); each package's
-`game` (`package.toml`: "4u" or "3u") says which game it is ported from, and it sits in that game's folder
+`game` (`package.toml`: "4u", "3u" or "mhxx") says which game it is ported from, and it sits in that game's folder
 (`monsters/4u/<name>`, `maps/3u/<map>`...). Everything is **added**; no GU monster, quest or item is replaced.
 Ported so far: Gogmazios, Dalamadur / Shah Dalamadur, Tigerstripe Zamtrios, Stygian Zinogre, Black Gravios, Monoblos,
 Tidal Najarala, Shrouded Nerscylla, Desert Seltas Queen / Desert Seltas, G-rank Crimson Fatalis. In progress: the Magnet
@@ -156,6 +156,7 @@ Raw inputs (from your own consoles / games)
   3u/3ds/base/          MH3U (EUR) decrypted .3ds ROM (no update exists; optional until a 3U port ships)
   3u/wiiu/base/ update/ MH3U Wii U (EUR) game and v32 update, decrypted folders code/ content/ meta/ (optional;
                         the larger textures and sounds 3U ports take, notes/3u-formats.md)
+  mhxx/romfs/           MHXX (Switch, 1.5.1) RomFS, extracted: the models and card images shared/mhxx/events copies
   3u/extdata/           optional: 3U event quest extdata, decrypted (quest1..4; notes/3u-formats.md)
   gu_exefs/             MHGU v1.4 ExeFS (Ryujinx Extract Data, update 1.4 selected): main, main.npdm, rtld, sdk
   gu_romfs/             MHGU v1.4 RomFS (Ryujinx Extract Data, update 1.4 selected): nativeNX/... (12 GB)

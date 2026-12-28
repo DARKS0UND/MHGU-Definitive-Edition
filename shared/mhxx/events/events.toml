@@ -1,0 +1,775 @@
+# The package's content and its English text, translated from MHXX's Japanese and checked against GU's own Chinese.
+# "/" = a line break, "" = a string that stays GU's. A number is GU's own ID: nothing here is a new record.
+
+[[quest]]                  # hub Low Rank; Studio Pass
+id = 1010001
+title = "USJ: Giant Glavenus Clash"
+client = "Woman in Golden Lune"
+description = "The most thrilling, dynamic show/around, brought to you by USJ:/it's The Flames of Wilds Live!/Slashing blades! Searing flames/at blinding speed! Come and/feel the greatest hunt ever!"
+other = "Rhenoplos/Maccao"
+objective = "Hunt a Glavenus"
+failure = "Reward hits 0, or time/expires"
+subquest = "Hunt a Great Maccao"
+
+[[quest]]                  # Lazy Egg
+id = 1010002
+title = "Sanrio: Let's Laze Around"
+client = "Listless Egg"
+description = "Work tomorrow? What a drag. I/don't wanna go... *sigh*... Huh?/If I swapped places with another/egg, no one would notice? Am I/a genius or what? Okay, go get/me some random egg. I'll be/here, lazing around."
+other = "Rhenoplos/Maccao"
+objective = "Deliver 3 Wyvern Eggs"
+failure = "Reward hits 0, or time/expires"
+subquest = "Sever Glavenus's tail"
+
+[[quest]]                  # Soulstone, GU's own item
+id = 1010003
+title = "Capcom: Burning Spirits"
+client = "Rookie Partner Hunter"
+description = "Make a monster your friend, then/hunt together. That's partner/hunting! I tried to befriend a/Rathalos, but I think I just/made it mad! So, Hunter, please/do something about them!"
+other = "Aptonoth/Velociprey"
+objective = "Hunt 3 Rathalos"
+failure = "Reward hits 0, or time/expires"
+subquest = "None"
+
+[[quest]]                  # Studio U Pass
+id = 1010005
+title = "USJ: Rondo of Two Illusions"
+client = "Woman in Golden Lune"
+description = "The most fantastic, exciting/show around, brought to you by/USJ: it's the Double Rondo of/Illusion! The kirin weave a/dance so beautiful and fierce,/it'll leave you numb!"
+other = "None"
+objective = "Slay 2 Kirin"
+failure = "Reward hits 0, or time/expires"
+subquest = "None"
+
+[[quest]]                  # hub High Rank; Studio X Pass
+id = 1010113
+title = "USJ: A Gorgeous Dance"
+client = "Woman in Golden Lune"
+description = "The most gorgeous, beautiful/show around, brought to you by/USJ: it's the Excellent Dream/Dance Parade! Bewitching dances/and a parade of splendid/illusions! Don't you dare miss/these two beauties on stage!"
+other = "None"
+objective = "Hunt all large monsters"
+failure = "Reward hits 0, or time/expires"
+subquest = "Mount and topple monster twice"
+
+[[quest]]                  # Studio G Pass
+id = 1010114
+title = "USJ: Volt and Flame Unleashed"
+client = "Man in Silver Sol"
+description = "The craziest, greatest show/around, brought to you by USJ:/it's Rage of the Monsters Live!/Two hyper monsters in an all-out/assault! A dance of lightning/and flame! A thrill like never/before awaits you!"
+other = "None"
+objective = "Hunt all large monsters"
+failure = "Reward hits 0, or time/expires"
+subquest = "Mount & topple monster 3 times"
+
+[[quest]]                  # Studio W Pass
+id = 1010115
+title = "USJ: A Dream of Ice and Fire"
+client = "Man in Silver Sol"
+description = "The most thrilling, extreme/attraction around, brought to/you by USJ: it's Blaze Dance/Beat! Overwhelming cold and/heat! Join in this nonstop,/first-ever entertainment!"
+other = "None"
+objective = "Hunt all large monsters"
+failure = "Reward hits 0, or time/expires"
+subquest = "Mount & topple monster 3 times"
+
+[[quest]]                  # Salmon Fillet
+id = 1010116
+title = "Sanrio: Save the Fish!"
+client = "Heroine of Fillet World"
+description = "A big fish is angry, and now all/the other fish are scared... At/this rate, every last one of/them will disappear! Please,/help everyone! I'll have a/tasty fillet ready for you..."
+other = "Aptonoth/Jaggi"
+objective = "Hunt a Plesioth"
+failure = "Reward hits 0, or time/expires"
+subquest = "Wound Plesioth's head & top fin"
+
+[[quest]]                  # Macross Delta Coin
+id = 1010117
+title = "Macross Delta: New Valkyries"
+client = "A Certain Instructor"
+description = "It is I, the Instructor! This/time, you will do special/training based on the legend of/the Valkyries! Like them, who/roamed land and sky, you'll hunt/in all conditions! Succeed, and/a special item is yours!"
+other = "None"
+objective = "Hunt all large monsters"
+failure = "Reward hits 0, or time/expires"
+subquest = "None"
+
+[[quest]]                  # Concert Ticket
+id = 1010169
+title = "Sanrio: In Hellfire's Embrace"
+client = "Fallen Angel of Hellfire!"
+description = "Yo, livestock! I should be the/coolest and hottest thing alive,/but I hear there's a cooler/monster in the Frozen Seaway?!/It's on! Or so I'd say, but I/hate the cold... Go hunt it for/me instead!"
+other = "Popo/Zamite"
+objective = "Hunt a Barioth"
+failure = "Reward hits 0, or time/expires"
+subquest = "Mount and topple monster twice"
+
+[[quest]]                  # Studio O Pass
+id = 1010173
+title = "USJ: Trail of the Radiant Star"
+client = "Man in Silver Sol"
+description = "The coolest, most special show/around, brought to you by USJ:/it's Speed of the Shooting Star!/Behold a high-altitude hunting/show that unfolds at a speed/beyond imagination!"
+other = "Altaroth/Bnahabra"
+objective = "Slay a Valstrax"
+failure = "Reward hits 0, or time/expires"
+subquest = "Wound Valstrax's back"
+
+[[quest]]                  # hub G Rank; Hunter License
+id = 1011003
+title = "Hunter x Hunter: Final Exam"
+client = "Old Man with a Topknot"
+description = "Hmm. It seems bugs have shown up/in the Primal Forest. Would you/go and hunt them for me? I'd say/it's about a B in difficulty./Complete this quest, and you may/call yourself a Hunter. Does it/make your blood boil?"
+other = "Altaroth/Genprey"
+objective = "Hunt all large monsters/except Seltas"
+failure = "Reward hits 0, or time/expires"
+subquest = "Hunt a Seltas"
+
+[[quest]]                  # Studio XX Pass
+id = 1011009
+title = "USJ: Storm on the Sacred Peak"
+client = "Woman in Golden Lune"
+description = "The most thrilling, awesome show/around, brought to you by USJ:/it's Storm on Sacred Mountain!/Hunting entertainment no one has/ever seen before will shoot you/right through the heart!"
+other = "None"
+objective = "Slay an Amatsu"
+failure = "Reward hits 0, or time/expires"
+subquest = "Wound Amatsu's front legs"
+
+[[quest]]                  # Prowler, High Rank; Super Lazy Egg
+id = 1110113
+title = "Sanrio: Let's Laze, Meow"
+client = "Listless Egg"
+description = "Work again today? What a drag. I/don't wanna go... *sigh*... If I/swapped with another egg, I/wouldn't have to go, right? Am I/a genius? So, Prowler over/there, go find me some random/egg."
+other = "Great Thunderbug/Giaprey"
+objective = "Deliver 2 Carnivore Eggs"
+failure = "Reward hits 0, or time/expires"
+subquest = "None"
+
+[[quest]]                  # Prowler, G Rank; Studio N Pass
+id = 1111007
+title = "USJ: Horns Gone Wild"
+client = "Man in Silver Sol"
+description = "The craziest, most amazing show/around, brought to you by USJ:/it's Horns Horns Horns! Take your/eyes off those dreadful horns/for even a moment, and who knows/what'll happen! No blinking!"
+other = "None"
+objective = "Break both of Diablos's horns"
+failure = "Reward hits 0, time expires,/or target is slain/captured"
+subquest = "None"
+
+[[item]]
+id = 2905
+name = "Studio Pass"
+description = "A one-day pass to USJ. Also/a permit to forge special/armor and Palico gear."
+
+[[item]]
+id = 2906
+name = "Lazy Egg"
+description = "An egg that looks utterly lazy./You can't even be bothered to/cook it... 'I'll try tomorrow.'"
+
+[[item]]
+id = 2921
+name = "Studio X Pass"
+description = "USJ's special pass./Also a permit to forge special/weapons and armor."
+
+[[item]]
+id = 2922
+name = "Studio G Pass"
+description = "USJ's gold pass./Also a permit to forge special/weapons and armor."
+
+[[item]]
+id = 2923
+name = "Studio W Pass"
+description = "USJ's wonderful pass./Also a permit to forge special/weapons and armor."
+
+[[item]]
+id = 2924
+name = "Salmon Fillet"
+description = "A tasty-looking salmon fillet./You can feel how much it wants/to be enjoyed..."
+
+[[item]]
+id = 2925
+name = "Macross Delta Coin"
+description = "A coin engraved with a beautiful/Valkyrie. It comes with plans/for Palico gear."
+
+[[item]]
+id = 2956
+name = "Studio U Pass"
+description = "USJ's unique pass./Also a permit to forge special/weapons and armor."
+
+[[item]]
+id = 2958
+name = "Super Lazy Egg"
+description = "An outrageously lazy egg. It/won't do anything at all.../'Ugh... Such a drag...'"
+
+[[item]]
+id = 2964
+name = "Hunter License"
+description = "Proof that you are a Hunter. The/finest technology guards against/fakes. Surprisingly plain."
+
+[[item]]
+id = 2968
+name = "Concert Ticket"
+description = "A ticket to a Shingan Crimsonz/concert. With crimson minds' eyes/we watch this stagnant world."
+
+[[item]]
+id = 2969
+name = "Studio O Pass"
+description = "USJ's original pass./Also a permit to forge special/weapons and armor."
+
+[[item]]
+id = 2970
+name = "Studio XX Pass"
+description = "USJ's very special pass./Also a permit to forge special/weapons and armor."
+
+[[item]]
+id = 2971
+name = "Studio N Pass"
+description = "USJ's new pass./Also a permit to forge special/weapons and armor."
+
+# Armor. Parts: head, chest, arms, waist, legs. Suffixes as GU's: Mizuha S = MHXX's Ha, X above it.
+
+[[armor]]                  # Blademaster; model 690 for the four sets
+id = 670
+names = ["Promising Helm", "Promising Mail", "Promising Vambraces", "Promising Faulds", "Promising Greaves"]
+descriptions = [
+    "Helm of USJ's grand ideals./The light of hope in its eyes/shines up to the high heavens.",
+    "Mail of USJ's grand ideals. Its/blue orb stands for a heart that/longs for a shining future.",
+    "Vambraces of USJ's ideals. Its/brave fists protect everyone/who lives beneath the heavens.",
+    "Faulds of USJ's grand ideals./Their divine glow grants the/power to repel any hardship.",
+    "Greaves of USJ's grand ideals./Footsteps toward a dream lead/to a certain future.",
+]
+
+[[armor]]                  # Gunner
+id = 671
+names = ["Halcyon Helm", "Halcyon Mail", "Halcyon Vambraces", "Halcyon Faulds", "Halcyon Greaves"]
+descriptions = [
+    "Helm of USJ's grand dreams. In/its eyes lives a matchless will/that guides the brightest stars.",
+    "Mail of USJ's grand dreams./Dance across a sky of light in/its beautiful golden robes.",
+    "Vambraces of USJ's dreams./Noble fingertips show the lost/the way to a better tomorrow.",
+    "Faulds of USJ's grand dreams./Gold and blue starlight gives/off a dazzling sparkle.",
+    "Greaves of USJ's grand dreams./Gear for those who race along/an endless river of stars.",
+]
+
+[[armor]]                  # Blademaster
+id = 714
+names = ["Lucid Crown", "Lucid Robe", "Lucid Vambraces", "Lucid Faulds", "Lucid Greaves"]
+descriptions = [
+    "Crown of USJ's fair ideals./Its pure flower of light blooms/at night, soothing all hearts.",
+    "Robe of USJ's fair ideals. The/garb of a celestial maiden/blessed by the twinkling stars.",
+    "Vambraces of USJ's ideals./Their gentle palms bring warm/light and the greatest joy.",
+    "Faulds of USJ's fair ideals./Fed by countless smiles, the/blue star shines even brighter.",
+    "Greaves of USJ's fair ideals./Their trail of light will one/day give birth to a starry world.",
+]
+
+[[armor]]                  # Gunner
+id = 715
+names = ["Dreamy Crown", "Dreamy Robe", "Dreamy Vambraces", "Dreamy Faulds", "Dreamy Greaves"]
+descriptions = [
+    "Crown of USJ's fair dreams./Its single flower of light/outshines the whole galaxy.",
+    "Robe of USJ's fair dreams. Its/soft veil leads the princess to/the far side of the sky.",
+    "Vambraces of USJ's dreams./Their fingertips point to a/world of stars full of wonder.",
+    "Faulds of USJ's fair dreams./The sash is as lovely as a/flower on the Milky Way.",
+    "Greaves of USJ's fair dreams./Walk the path of ideals toward/a tale of hope yet untold.",
+]
+
+[[armor]]                  # Blademaster; model 247
+id = 672
+names = ["Blue Star Hat", "Blue Star Suit", "Blue Star Sleeves", "Blue Star Belt", "Blue Star Boots"]
+descriptions = [
+    "Worn by the stars of USJ. A/charming hat that invites/everyone to a world of dreams.",
+    "Worn by the stars of USJ. Gives/you the courage to face even a/gigantic shark.",
+    "Worn by the stars of USJ. Grants/the power to fend off any threat/and rescue your friends.",
+    "Worn by the stars of USJ. Holds/a faith that never wavers, even/when surrounded by fire.",
+    "Worn by the stars of USJ. Boots/that let you move as nimbly/as a panther.",
+]
+
+[[armor]]                  # Gunner
+id = 673
+names = ["Blue Star Cap", "Blue Star Vest", "Blue Star Cuffs", "Blue Star Coat", "Blue Star Shoes"]
+descriptions = [
+    "Worn by the stars of USJ. Gives/off a glow, as if plucked from/the heart of the galaxy.",
+    "Worn by the stars of USJ. Grit,/wisdom and courage will carve/out the future.",
+    "Worn by the stars of USJ. Grants/the power to help people and/do good in the world.",
+    "Worn by the stars of USJ. Holds/a will that never flinches, even/before an ancient king.",
+    "Worn by the stars of USJ. Each/step brings the glow of dreams/and lights up the dark of night.",
+]
+
+[[armor]]                  # Blademaster; model 313
+id = 674
+names = ["Star Rook Helm", "Star Rook Mail", "Star Rook Vambraces", "Star Rook Coil", "Star Rook Greaves"]
+descriptions = [
+    "Guards the radiance of USJ./Built to withstand even a wave/of thrills beyond imagination.",
+    "Guards the radiance of USJ. As/gorgeous as if it had stepped/off the silver screen.",
+    "Guards the radiance of USJ. A/spinner of tales holds joys of/every color in these hands.",
+    "Guards the radiance of USJ./Dazzling ornaments that make/everyone turn to look.",
+    "Guards the radiance of USJ./Light steps wander through dreams/as encounters color memories.",
+]
+
+[[armor]]                  # Gunner
+id = 675
+names = ["Star Rook Cap", "Star Rook Vest", "Star Rook Guards", "Star Rook Coat", "Star Rook Leggings"]
+descriptions = [
+    "Guards the sparkle of USJ. Given/to those who will pass on its/moving tales for all time.",
+    "Guards the sparkle of USJ. Armor/that leapt out of the brilliant/world of the silver screen.",
+    "Guards the sparkle of USJ. Gear/of a poet who was given the/role of storyteller.",
+    "Guards the sparkle of USJ. So/splendid, it shines even in the/middle of a grand ball.",
+    "Guards the sparkle of USJ. For/guides who lead people's dreams/and add color to their tales.",
+]
+
+[[armor]]                  # Blademaster; model 565
+id = 676
+names = ["Star Knight Helm", "Star Knight Mail", "Star Knight Vambraces", "Star Knight Coil", "Star Knight Greaves"]
+descriptions = [
+    "Born of USJ's magic of light./Don this helm, and the door to/an unknown adventure opens.",
+    "Born of USJ's magic of light. It/promises its wearer a journey/full of wonder and discovery.",
+    "Born of USJ's magic of light. The/soft glow of countless dreams/dwells in its fingertips.",
+    "Born of USJ's magic of light. Its/fine engravings trace a path as/light as a dance in the sky.",
+    "Born of USJ's magic of light. A/world of wonder and delight/unfolds with every step.",
+]
+
+[[armor]]                  # Gunner
+id = 677
+names = ["Star Knight Cap", "Star Knight Vest", "Star Knight Guards", "Star Knight Coat", "Star Knight Leggings"]
+descriptions = [
+    "Born of USJ's magic of dreams./Don this cap to receive the/blessing of countless stars.",
+    "Born of USJ's magic of dreams./Engraved with fond memories of/thrills and excitement.",
+    "Born of USJ's magic of dreams. A/glow like a handful of stars/enchants all who see it.",
+    "Born of USJ's magic of dreams./Its elegant ornaments evoke a/swan spreading its wings.",
+    "Born of USJ's magic of dreams./Step where the stars lead you,/into a world of shining light.",
+]
+
+[[armor]]                  # Blademaster, no waist piece; model 693
+id = 678
+names = ["Fake Egg Head Tights", "Fake Egg Body Tights", "Fake Egg Arm Tights", "(None)", "Fake Egg Leg Tights"]
+descriptions = [
+    "Skintight yellow headgear. Just/putting it on gives you an air/of indescribable sorrow.",
+    "A skintight yellow top. Under/its lazy chest hide ulterior/motives it can't quite conceal.",
+    "Skintight yellow sleeves. These/arms are used to carry a very/lazy egg around.",
+    "",
+    "Skintight yellow leggings. They/run around every day, covering/for a very lazy egg.",
+]
+
+[[armor]]                  # Gunner
+id = 679
+names = ["Fake Egg Head Suit", "Fake Egg Body Suit", "Fake Egg Arm Suit", "(None)", "Fake Egg Leg Suit"]
+descriptions = [
+    "Snug yellow headgear. Just/putting it on gives you the air/of one whose toil goes unpaid.",
+    "A snug yellow top. Its lazy/chest hides a heart that is/easily hurt.",
+    "Snug yellow sleeves. These arms/are used to perform a/surprisingly delicate dance.",
+    "",
+    "Snug yellow leggings. Any trouble/the lazy egg causes is solved/with a quick, deep bow.",
+]
+
+[[armor]]
+id = 680
+same_as = 678
+suffix = " S"
+
+[[armor]]
+id = 681
+same_as = 679
+suffix = " S"
+
+[[armor]]
+id = 712
+same_as = 670
+suffix = " S"
+
+[[armor]]
+id = 713
+same_as = 671
+suffix = " S"
+
+[[armor]]
+id = 716
+same_as = 714
+suffix = " S"
+
+[[armor]]
+id = 717
+same_as = 715
+suffix = " S"
+
+[[armor]]                  # Blademaster, no waist piece (GU has its text); model 744
+id = 1257
+names = ["Gon Head", "Gon Suit", "Gon Arms", "", "Gon Legs"]
+descriptions = [
+    "Headgear of self-reproach for/not saving a benefactor, mixed/with rage at a sworn enemy.",
+    "Chest gear etched with resolve:/'I don't care if I can never/use my powers again.'",
+    "Arm gear that hides a power/attainable only by compressing/one's own life.",
+    "",
+    "Leg gear with a strength that/even a born genius gains only by/throwing everything away.",
+]
+
+[[armor]]                  # Gunner
+id = 1258
+names = ["Gon Hair", "Gon Body", "Gon Hands", "", "Gon Trousers"]
+descriptions = [
+    "No one knows how, but this gear/forces its wearer to grow until/the foe can be defeated.",
+    "Chest gear that takes the form/one should only reach after/endless training.",
+    "Arm gear that must have struck/the enemy's head over and over,/long after it was in shreds.",
+    "",
+    "What price was paid for this?/Leg gear with a shape unlike/anyone you know.",
+]
+
+[[armor]]                  # Blademaster; model 743 for the four sets
+id = 1259
+names = ["Blazing Kasa", "Blazing Mail", "Blazing Vambraces", "Blazing Faulds", "Blazing Hakama"]
+descriptions = [
+    "USJ's tireless passion took form/as headgear. Its burning gaze is/fixed upon a dream.",
+    "USJ's tireless passion took form/as chest gear. The word/'compromise' isn't in its heart.",
+    "USJ's tireless passion took form/as arm gear. These trusty arms/are sure to seize the dream.",
+    "USJ's tireless passion took form/as waist gear, with a noble/spirit that moves the world.",
+    "USJ's tireless passion took form/as leg gear. It charges into the/future without ever stopping.",
+]
+
+[[armor]]                  # Gunner
+id = 1260
+names = ["Kindled Kasa", "Kindled Mail", "Kindled Vambraces", "Kindled Faulds", "Kindled Hakama"]
+descriptions = [
+    "USJ's will to take on challenges/took form as headgear. Its gaze/burns as it faces the future.",
+    "USJ's will to take on challenges/took form as chest gear. 'Give/up' isn't in its heart.",
+    "USJ's will to take on challenges/took form as arm gear. These/strong arms will seize ideals.",
+    "USJ's will to take on challenges/took form as waist gear, with a/belief that thrills the world.",
+    "USJ's will to take on challenges/took form as leg gear. It pushes/on toward tomorrow, nonstop.",
+]
+
+[[armor]]                  # Blademaster
+id = 1261
+names = ["Poetic Kasa", "Poetic Mail", "Poetic Vambraces", "Poetic Faulds", "Poetic Greaves"]
+descriptions = [
+    "USJ's beautiful dream took form/as headgear. It lends you a gaze/as fresh as a waka poem.",
+    "USJ's beautiful dream took form/as chest gear, as if the spirit/of harmony were made real.",
+    "USJ's beautiful dream took form/as arm gear. Its supple arms/light the way to the future.",
+    "USJ's beautiful dream took form/as waist gear. Its bearing is/full of the will to improve.",
+    "USJ's beautiful dream took form/as leg gear. It never stops/striving, day after day.",
+]
+
+[[armor]]                  # Gunner
+id = 1262
+names = ["Harmonic Kasa", "Harmonic Mail", "Harmonic Vambraces", "Harmonic Faulds", "Harmonic Greaves"]
+descriptions = [
+    "USJ's beautiful ideal took form/as headgear. You can see people/at ease and having fun.",
+    "USJ's beautiful ideal took form/as chest gear. It overflows with/courtesy and respect.",
+    "USJ's beautiful ideal took form/as arm gear. Its graceful arms/light a hope for tomorrow.",
+    "USJ's beautiful ideal took form/as waist gear. Its bearing gives/off an air of dignity.",
+    "USJ's beautiful ideal took form/as leg gear. It never stops/moving forward, ever.",
+]
+
+[[armor]]
+id = 1263
+same_as = 1259
+suffix = " S"
+
+[[armor]]
+id = 1264
+same_as = 1260
+suffix = " S"
+
+[[armor]]
+id = 1265
+same_as = 1261
+suffix = " S"
+
+[[armor]]
+id = 1266
+same_as = 1262
+suffix = " S"
+
+[[armor]]
+id = 1267
+same_as = 1259
+suffix = " X"
+
+[[armor]]
+id = 1268
+same_as = 1260
+suffix = " X"
+
+[[armor]]
+id = 1269
+same_as = 1261
+suffix = " X"
+
+[[armor]]
+id = 1270
+same_as = 1262
+suffix = " X"
+
+# Weapons. Names and descriptions of the first and final form; the Ultimate Form has GU's own sentence.
+
+[[weapon]]                 # model w01/131
+class = 1
+id = 100
+names = ["Star Knight Sword", "Eternal Sword", "Infinity Sword"]
+descriptions = [
+    "A sword charged with the magic/of light and dreams. Its blue/trail binds believing hearts.",
+    "The Star Knight Sword's final/form. Its beautiful blue light/shines on forever.",
+]
+
+[[weapon]]                 # model w07/075
+class = 7
+id = 100
+names = ["Starlight Gate", "Eternal Gate", "Infinity Gate"]
+descriptions = [
+    "A blade that raises the curtain/on a longed-for tale. Its blue/arc is sung across the stars.",
+    "The Starlight Gate's final form./It glows in an endless galaxy as/the tale of dreams goes on.",
+]
+
+[[weapon]]                 # model w07/186
+class = 7
+id = 126
+names = ["Fervor Blade", "Eternal Fervor", "Boundless Fervor"]
+descriptions = [
+    "The wielder's hot blood burns/within. That very passion lights/the flames along its blade.",
+    "The Fervor Blade's final form./Undying passion cloaks it in/everlasting flame.",
+]
+
+[[weapon]]                 # GU's model
+class = 8
+id = 109
+names = ["Red Tomahawk", "Crimson Tomahawk", "Purgatory Tomahawk"]
+descriptions = [
+    "The beloved arm of a man who/came down wrapped in hellfire./One swing snuffs out all souls.",
+    "The Red Tomahawk's final form,/made manifest by a miracle in/a cursed crimson soul.",
+]
+
+[[weapon]]                 # model w11/163
+class = 11
+id = 99
+names = ["Crimson Twinstars", "Eternal Twinstars", "Illusory Twinstars"]
+descriptions = [
+    "Twin stars of the heavens fused/into blades. Their two blazing/lights shine on the world's hope.",
+    "The Crimson Twinstars' final/form. An eternal flame, sign of/two ever-evolving crafts.",
+]
+
+[[weapon]]                 # model w12/143
+class = 12
+id = 88
+names = ["Gudetama Frypan", "Hot Gudetama Frypan", "Searing Gudetama Pan"]
+descriptions = [
+    "We asked a lazy egg to become a/hunting horn. Somehow, it/doesn't feel very motivated.",
+    "The Gudetama Frypan's final/form. Let's laze together. Sorry/it's as unmotivated as ever.",
+]
+
+[[weapon]]                 # model w14/015
+class = 14
+id = 59
+names = ["Star Rook Axe", "Grand Star Axe", "Grand Cross Axe"]
+descriptions = [
+    "A charge blade that opens doors/to another world. Its impact/spins tales beyond imagining.",
+    "The Star Rook Axe's final form./The grand tale woven by this/shining axe has only just begun.",
+]
+
+# Palico gear ("+" = MHXX's Ha, as GU). A set without a head piece leaves that text to GU.
+
+[[palico_weapon]]
+id = 251
+name = "F Meowstar Gunbai"
+description = "The war fan of a strategist/aiming for the world's best./Lucky stars win hunts, meow!"
+
+[[palico_weapon]]
+id = 264
+same_as = 251
+suffix = "+"
+
+[[palico_weapon]]
+id = 252
+name = "F Spirits Blade"
+description = "A sword of strange stone that/holds monsters' power. Drawing/it sends out a blast of fire."
+
+[[palico_weapon]]
+id = 280
+same_as = 252
+suffix = " S"
+
+[[palico_weapon]]
+id = 265
+name = "F Star Cat World"
+description = "Weapon of a Palico who dreams/of becoming a USJ star. I'll/soar around the world, meow!"
+
+[[palico_weapon]]
+id = 266
+name = "F Magical Baton"
+description = "A magic baton that guides the/stars of the night sky. One wave/makes the hunt a dream world."
+
+[[palico_weapon]]
+id = 267
+name = "F KIRIMI Wand"
+description = "A curious wand that casts tasty/spells on dinner tables. The/magic words are still a secret."
+
+[[palico_weapon]]
+id = 268
+name = "F Meowkyrie Weapon"
+description = "The weapon of a Meowkyrie who/takes to the sky. Its lightning/slashes hit beyond measure."
+
+[[palico_weapon]]
+id = 494
+name = "F Fervor Naginata"
+description = "Don't underestimate a cat, meow!/The flames on this blade will/sweep up the whole world!"
+
+[[palico_weapon]]
+id = 496
+same_as = 494
+suffix = "+"
+
+[[palico_weapon]]
+id = 508
+same_as = 494
+suffix = " X"
+
+[[palico_weapon]]
+id = 500
+name = "F Quail Bacon Skewer"
+description = "A juicy water weapon. It seems/to be saying something, but it's/too quiet to make out."
+
+[[palico_weapon]]
+id = 504
+same_as = 500
+suffix = " X"
+
+[[palico_armor]]
+id = 246
+names = ["F Meowstar Helm", "F Meowstar Haori"]
+descriptions = [
+    "The helm of a strategist who/aims for the world's best. Snap/it on and feel the wits grow!",
+    "The haori of a strategist who/aims for the world's best. Its/bright embroidery shows rank.",
+]
+
+[[palico_armor]]
+id = 262
+same_as = 246
+suffix = "+"
+
+[[palico_armor]]
+id = 248
+names = ["F Spirits Helm", "F Spirits Mail"]
+descriptions = [
+    "A helm of strange stone that/holds monsters' power. The more/fired up you are, the hotter.",
+    "Armor of strange stone that/holds monsters' power. A bond/with monsters may soon sprout.",
+]
+
+[[palico_armor]]
+id = 281
+same_as = 248
+suffix = " S"
+
+[[palico_armor]]
+id = 263
+names = ["F Star Cat Hat", "F Star Cat Suit"]
+descriptions = [
+    "For a Palico who dreams of being/a USJ star. Its lavish trim is a/step closer to stardom.",
+    "For a Palico who dreams of being/a USJ star. A handmade outfit,/ready to join the parade.",
+]
+
+[[palico_armor]]
+id = 264
+names = ["F Magical Cat Hat", "F Magical Cat Robe"]
+descriptions = [
+    "Packed with sparkling, endless/dreams. In the shining night sky/a longed-for tale begins.",
+    "Countless lights twinkle on it./Colorful tales unfold as the/picture book's pages turn.",
+]
+
+[[palico_armor]]
+id = 265
+names = ["", "F KIRIMI Costume"]
+descriptions = [
+    "",
+    "Learn how a fish fillet feels./If they'll be eaten with joy,/monsters are welcome too!",
+]
+
+[[palico_armor]]
+id = 266
+names = ["F Meowkyrie Head", "F Meowkyrie Suit"]
+descriptions = [
+    "Headgear of a Meowkyrie who/races through the sky. A strange/love song echoes in your head.",
+    "Suit of a Meowkyrie who races/through the sky. Its stylish/wings make for fast hunts.",
+]
+
+[[palico_armor]]
+id = 504
+names = ["F Blazing Kasa", "F Blazing Mail"]
+descriptions = [
+    "USJ's tireless passion took form/as Palico headgear. Let's get/the whole world excited, meow!",
+    "USJ's tireless passion took form/as Palico armor. It never stops/taking on challenges, meow!",
+]
+
+[[palico_armor]]
+id = 507
+same_as = 504
+suffix = "+"
+
+[[palico_armor]]
+id = 526
+same_as = 504
+suffix = " X"
+
+[[palico_armor]]
+id = 512
+names = ["", "F Gudetama-ish Suit"]
+descriptions = [
+    "",
+    "Felyne clothes that make you/look like Gudetama. So good that/even the voice changes...?",
+]
+
+[[palico_armor]]
+id = 518
+same_as = 512
+suffix = " X"
+
+[[palico_skill]]
+id = 60
+name = "Fillet Lunch"
+description = "Meal effects stay active/even after you faint."
+
+[[palico_skill]]
+id = 61
+name = "Lazybones"
+description = "The Support Gauge fills more/slowly, but Defense goes up./(Palicoes slack off more)"
+
+[[palico_skill]]
+id = 62
+name = "Songstress"
+description = "Extends the duration of/Go, Fight, Win."
+
+[card_titles]              # Guild Card title words: string of GC_Title_1 = text
+873 = "Universal"
+874 = "Studios"
+875 = "USJ"
+876 = "Wonder"
+877 = "World's Best"
+882 = "Macross Delta"
+883 = "Valkyrie"
+884 = "Songstress"
+920 = "Capcom TV!"
+921 = "Connected"
+1203 = "Nen"
+1204 = "287th Exam"
+1205 = "Phantom Troupe"
+1206 = "Zodiacs"
+1209 = "Attraction"
+1210 = "Reborn!"
+1211 = "Too Much!"
+1212 = "WOW!"
+1213 = "Gudetama"
+1214 = "Hard-Boiled"
+1215 = "What a Drag"
+1216 = "Cooked"
+1217 = "Plasmagica"
+1218 = "Purupuru Nyan"
+1219 = "Shingan"
+1220 = "Apocalypse"
+1221 = "Ace Attorney"
+1222 = "Objection!"
+
+[card_backgrounds]         # string of GC_background = text; its image is arc/ui/gc/<string + 1>.arc
+59 = "Plaza Capcom"
+60 = "USJ"
+66 = "Great Ace Attorney"
+72 = "Gudetama"
+79 = "Capcom TV!"
+92 = "Spirits"
+123 = "Hunter x Hunter"
+127 = "USJ 2"
+130 = "Gudetama 2"
+131 = "SHOW BY ROCK!!"
+
+[models]                   # MHXX archives GU lacks, copied as they are: folders and files under nativeNX/arc
+player = [247, 313, 565, 690, 693, 743, 744]       # player/com/m and f
+palico = ["048", "103", "167", "215"]              # otomo/mod
+weapon = ["w01/131", "w07/075", "w07/186", "w11/163", "w12/143", "w14/015"]

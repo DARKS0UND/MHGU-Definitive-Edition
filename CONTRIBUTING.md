@@ -67,6 +67,7 @@ Everything comes from games you own. The tools check versions by SHA-256 (`tools
 | *(optional)* 3U DLC extdata | `dump/3u/extdata/` | Your 3DS extdata of MH3U (Checkpoint): `quest1`..`quest4` hold the downloaded event quests. |
 | *(optional for now)* MH3U **EUR**, decrypted `.3ds` | `dump/3u/3ds/base/` | GodMode9, as MH4U (3U never got an update). Needed once a 3U monster ships; until then `doctor.py` only warns. |
 | *(optional for now)* MH3U **Wii U EUR** game and **v32 update**, decrypted | `dump/3u/wiiu/base/`, `dump/3u/wiiu/update/` | [dumpling](https://github.com/emiyl/dumpling) on your Wii U: the game's and the update's `code/ content/ meta/` folders. 3U ports take their textures and sounds from it (larger than the 3DS ones). |
+| *(optional)* MHXX **Switch**, updated to **v1.5.1**, RomFS | `dump/mhxx/romfs/` | Ryujinx, as MHGU's RomFS. Only `shared/mhxx/events` uses it: the models of the gear left out of MHGU. |
 
 Only the EUR 4U and 3U are supported: the tools read fixed code addresses of EUR 4U v1.1, EUR 3U and the EUR Wii U
 3U v32. Both MHGU extractions must be **v1.4**, the version the mod targets (`doctor.py` tells you if the update was

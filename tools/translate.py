@@ -21,9 +21,10 @@ English or 4U text they translate:
   [items]     "<GU item ID>.name" / ".desc" = { text, en }    data file ITEM records
   [quests]    "<quest ID>.<field>" = { text, en }             questData GMDs (fields: QUEST_FIELDS)
 `en` = the first 8 hex digits of the English string's SHA-1 when it was translated: a changed English string makes
-the key stale. Chinese (GAME) needs every key; French, Spanish, German and Italian (LATIN) only the OWN_TEXT quests'
-and own_items' (the Wystone rework's stones). Line breaks are GU's \\r\\n, written "\\r\\n" in TOML. The data file languages chT / chS come from
-zh_TW / zh_CN (portdata.py ZH, packed by portdata.pack); a key a file lacks shows English.
+the key stale. Chinese (GAME) needs every key; French, Spanish, German and Italian (LATIN) only the OWN_TEXT quests',
+own_items' (the Wystone rework's stones) and shared/mhxx/events'. Line breaks are GU's \\r\\n, written "\\r\\n" in
+TOML. The data file languages chT / chS come from zh_TW / zh_CN (portdata.py ZH, packed by portdata.pack); a key a file
+lacks shows English.
 """
 import glob, hashlib, json, os, struct, sys, tomllib
 
@@ -83,8 +84,9 @@ def game_text(lang, table, key, en, missing=None):
 # ---- the keys the mod needs ----
 def needed(code=None):
     """[(table, key, English)] of every string the data files and quests carry (their source sections and arcs); for a
-    LATIN code only the OWN_TEXT quests' and own_items' strings"""
-    import alloc, portdata
+    LATIN code only the OWN_TEXT quests' and own_items' strings, and those GU left out in the West (TXTD, EVTQ: its
+    Chinese has them)"""
+    import alloc, arcpack, portdata
     out, mine = [], own_items()
     for m in alloc.data_entries():
         e = m['name']
@@ -103,6 +105,14 @@ def needed(code=None):
                             out.append(('monsters', e, en))
                         elif en: out.append(('text', '%s.%d' % (t['gmd'], t['base'] + i), en,
                                              t['gmd'] == 'itemData' and (t['base'] + i) // 2 in mine))
+            elif tag == 'TXTD' and code in LATIN:
+                for t in portdata.decode(tag, body):
+                    out += [('text', '%s.%d' % (t['gmd'], i), en, True) for i, en in zip(t['index'], t['text'][0])]
+            elif tag == 'EVTQ' and code in LATIN:
+                for q in portdata.decode(tag, body):
+                    out += [('quests', '%d.%s' % (q['quest'], f), en, True)
+                            for path, _, arc in arcpack.read(q['arc'])[1] if path.startswith('eng\\quest\\questData\\')
+                            for f, en in zip(QUEST_FIELDS, quest_strings(arc))]
             elif tag == 'ITEM':
                 for gu, name, desc in item_texts(body, 0):
                     out += [('items', '%d.name' % gu, name), ('items', '%d.desc' % gu, desc)]
@@ -112,6 +122,13 @@ def needed(code=None):
             seen.add((t, k))
             uniq.append((t, k, en))
     return uniq
+
+
+def quest_strings(data):
+    """a questData GMD's strings"""
+    sys.path.insert(0, paths.GU_PY)
+    import gmd
+    return gmd.gmd_strings(data)
 
 
 def item_texts(body, lang):

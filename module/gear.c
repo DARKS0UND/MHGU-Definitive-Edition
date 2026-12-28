@@ -594,6 +594,30 @@ uint8_t *port_gmd_live(const char *name)
     return 0;
 }
 
+/* TXTD: GU's strings of the gear and items it left out in the West (shared/mhxx/events), replaced only while they read
+ * DUMMY or @: GU's Chinese has them, and another mod's text stays. */
+static void gmd_fill_dummy(uint8_t *msg, const char *name, uint32_t lang)
+{
+    const char **str = FIELD(const char **, msg, 0x98);
+    const uint8_t *s;
+    for (int m = 0; str && m < PORT_DATA_N; m++) {
+        if (!(s = port_section(m, "TXTD", 0, 0))) continue;
+        for (uint32_t i = 0; i < PORT_U32(s, 0); i++) {
+            const uint8_t *t = s + 4 + 16 * i;
+            uint32_t cnt = PORT_U32(t, 4), done = 0;
+            if (!str_eq(name, (const char *)s + PORT_U32(t, 0))) continue;
+            for (uint32_t k = 0; k < cnt; k++) {
+                uint32_t e = PORT_U32(s, PORT_U32(t, 8) + 4 * k);
+                if (e >= FIELD(uint32_t, msg, 0x88) || !str[e]) continue;
+                if (!str_eq(str[e], "DUMMY") && !str_eq(str[e], "@")) continue;
+                str[e] = PORT_STR(s, PORT_U32(t, 12) + 4 * (cnt * lang + k));
+                done++;
+            }
+            logf("mhgu-de: text %s: %u of %u DUMMY strings filled", name, done, cnt);
+        }
+    }
+}
+
 /* called by items.c for every rGUIMessage load (name = GMD internal name, lang = data file language index).
  * TXTA entry (16 B): GMD name, base (expected string count), count, strings (u32 offsets [5][count]) */
 #define TXTA_NAMES_MAX 128
@@ -606,9 +630,9 @@ void gmd_text_loaded(uint8_t *msg, const char *name, uint32_t lang)
     static int n_names, ready;                  /* n_names > TXTA_NAMES_MAX: too many to keep, no filter */
     if (!__atomic_load_n(&ready, __ATOMIC_ACQUIRE)) {
         int c = 0;
-        for (int m = 0; m < PORT_DATA_N; m++) {
+        for (int m = 0; m < 2 * PORT_DATA_N; m++) {      /* each data file's TXTA, then each one's TXTD */
             const uint8_t *s;
-            for (int k = 0; (s = port_section(m, "TXTA", k, 0)) != 0; k++)
+            for (int k = 0; (s = port_section(m % PORT_DATA_N, m < PORT_DATA_N ? "TXTA" : "TXTD", k, 0)) != 0; k++)
                 for (uint32_t i = 0, n = PORT_U32(s, 0); i < n; i++) {
                     const char *t = (const char *)s + PORT_U32(s + 4 + 16 * i, 0);
                     int d = 0;
@@ -644,6 +668,7 @@ void gmd_text_loaded(uint8_t *msg, const char *name, uint32_t lang)
                 gmd_append(msg, PORT_U32(t, 4), s, s + PORT_U32(t, 12) + 4 * cnt * lang, cnt, name);
             }
     }
+    if (lang < PORT_LANGS) gmd_fill_dummy(msg, name, lang);
 }
 
 /* 0x272910: rPlayerWeaponList (weapon\wNN\pwl\pl_wNN) load exit. One 20-B record per model number, +4 mGmkMotNo =
