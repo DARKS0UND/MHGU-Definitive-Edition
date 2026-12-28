@@ -302,6 +302,8 @@ typedef int (*selfInt_t)(void *self);
 #define tiredOn    FN(selfInt_t, 0x816d0)            /* not Apex, W+0x51c 2 / 3 [4U 0x92e998] (C) */
 typedef void (*animPlay_t)(void *mat, uint32_t slot, uint32_t index);
 #define animPlay   FN(animPlay_t, 0xb0cab0)          /* [4U 0x636b64] (C) */
+typedef void (*animStop_t)(void *mat);
+#define animStop   FN(animStop_t, 0xb0ca04)          /* [4U 0x638728] (C) */
 typedef int (*atFrame_t)(void *self, float frame);
 #define atFrame    FN(atFrame_t, 0xb0a30)            /* [4U 0x941dbc] (S, the ports' pair) */
 typedef void (*cond0Set_t)(void *self, uint32_t v);
@@ -1294,6 +1296,25 @@ static void play(void *self, const char *name)
     logf("frenzy: %x material animation %s on %u of %u materials", FIELD(uint16_t, self, EN_ID), name, hits, n);
 }
 
+/* Khezu's class tints him itself (4U 0x7fc36c, C), with four animations of its own. GU's twin 0xd216a4 kept the states
+ * (work [+0xcac0] +0x48) and the frenzied byte +0x49 that brings the tint back after his charge, but not what sets the
+ * byte (4U 0x7fc398) and starts the tint (0x7fc470: from the calm and enraged states only, a charge ends on it) */
+static void khezu_look(void *self, int on)
+{
+    static const char *const s_start[2] = { "Virus_Body_start", "Virus_Alpha_start" };
+    uint8_t *w = FIELD(uint8_t *, self, 0xcac0);
+    logf("frenzy: 3 tint %s in class state %u", on ? "on" : "off", w[0x48]);
+    w[0x49] = (uint8_t)on;
+    if (!on || w[0x48] > 1) return;
+    for (uint32_t i = 0; i < 2; i++) {
+        void *m = FIELD(void *, w, 0x30 + 4 * i);
+        animStop(m);
+        animPlay(m, 0, (uint32_t)animFind(FIELD(void *, m, 0x74), s_start[i]));
+        FIELD(float, m, 0x54) = 0.0f;
+    }
+    w[0x48] = 9;
+}
+
 /* the class action start of 4U's frenzy action (vt47: W+0x53a = 1, 0x9482d4, W+0x544 = 1) */
 static void frenzy_start(struct frz *f, const char *how)
 {
@@ -1863,7 +1884,8 @@ int frenzy_frame_c(uint32_t *regs)
             { "VirusLv1_to_Normal", 0, "VirusLv1_to_VirusLv2" },
             { "VirusLv2_to_Normal", "VirusLv2_to_VirusLv1", 0 } };
         uint8_t to = f->apex ? 2 : f->on;
-        play(self, s_to[f->look][to]);
+        if (f->id == 3) khezu_look(self, to);
+        else play(self, s_to[f->look][to]);
         f->look = to;
     }
     return 0;

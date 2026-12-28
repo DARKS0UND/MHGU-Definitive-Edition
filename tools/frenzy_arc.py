@@ -90,6 +90,9 @@ PASS_THROUGH = {}
 # overlays sampling the body atlas where GU's keeps 4U's layout (R2 Q5): Kut-Ku, Rajang, Seltas Queen, Khezu, Deviljho
 GU_ATLAS = ('em008_00', 'em023_00', 'em069_00', 'em003_00', 'em043_00')
 LV1 = ('Normal_to_VirusLv1', 'VirusLv1_to_Normal')
+# Khezu's own tint: 4U's uEm036 (0x7fc36c, names 0xfe55dc) and its GU twin 0xd216a4 pick these by name (C;
+# module/frenzy.c khezu_look), his 4U materials have no Normal_to_VirusLv1
+OWN_LV1 = {'em003_00': ('Virus_Body_start', 'Virus_Body_Taiden_End', 'Virus_Alpha_start', 'Virus_Alpha_Taiden_End')}
 LV2 = ('Normal_to_VirusLv2', 'VirusLv2_to_Normal', 'VirusLv1_to_VirusLv2', 'VirusLv2_to_VirusLv1')
 # 4U material -> GU material where GU renamed it (the frenzy entries go on the GU one): picked by name (same mNN
 # and role) and checked by geometry (share of the 4U material's vertices within 1 unit of the GU material's: C).
@@ -652,7 +655,7 @@ def build(gid, lv2=False, ids=AURA_IDS + START_IDS + OVERCOME_IDS):
         anims4 = mrl_anim.material_anims(r4b)[1]
     except struct.error as ex:
         raise SystemExit('%s: 4U em%03d MRL animations not readable by tools/mrl_anim.py (%s)' % (gid, e4, ex))
-    want = {mrl.name_hash(n): n for n in LV1 + (LV2 if lv2 else ())}
+    want = {mrl.name_hash(n): n for n in LV1 + OWN_LV1.get(gid, ()) + (LV2 if lv2 else ())}
     notes = []
     # material animations on GU's materials of the same name (or MATERIAL_MAP's)
     anims, conv = {}, {}
@@ -684,6 +687,15 @@ def build(gid, lv2=False, ids=AURA_IDS + START_IDS + OVERCOME_IDS):
         old = [dict(name=e['name'], frames=e['frames'], flags=e['flags'], tracks=e['tracks']) for e in old]
         assert not old or mrl_anim.build(old) == m['anim'], '%s: GU animation block of %08x does not round-trip' % (gid, h)
         conv[i] = cbw, mrl_anim.gu_entries(sel, cbw, extra=spec)
+        for e in conv[i][1]:
+            # TRACK_MAP has no 4U reflection. Khezu's charge raises GU's to white; 4U's frenzied and normal Taiden_End
+            # lower it with the same keys, so his takes GU's own normal track (else the shine hides his tint after it)
+            if want[e['name']].endswith('_Taiden_End'):
+                normal = mrl.name_hash(want[e['name']].removeprefix('Virus_'))
+                shine = [t for o in old if o['name'] == normal for t in o['tracks']
+                         if mrl_anim.var_name(0x22, t['cb'], t['var']) == ('CBMaterial', 'fReflectiveColor')]
+                e['tracks'] += shine
+                e['flags'] += 4 * len(shine)        # the track count is flags bits 2..15
         anims[i] = mrl_anim.build(old + conv[i][1])
         dropped = sum(1 for e in sel for t in e['tracks'] if mrl_anim.var_name(0x20, t['cb'], t['var']) not in mrl_anim.TRACK_MAP)
         gname = [n for n in mg['material_names'] if mrl.name_hash(n) == h][0]
