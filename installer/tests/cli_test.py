@@ -158,6 +158,9 @@ def main():
         for d in (ryu, eden, os.path.join(sd, 'atmosphere'), recomp, folder):
             os.makedirs(d)
         open(os.path.join(recomp, 'mhgurecomp' + EXE), 'w').close()
+        # without it the installer goes to the player's own Recomp saves (saves.rs recomp_saves) and writes to them
+        with open(os.path.join(recomp, 'mhgurecomp.ini'), 'w', encoding='utf-8') as f:
+            f.write('SaveLocation = %s\n' % os.path.join(recomp, 'save'))
         other = os.path.join(sd, 'atmosphere/contents', TID, 'romfs/other_mod/file.bin')
         os.makedirs(os.path.dirname(other))
         open(other, 'w').write('theirs')
