@@ -22,7 +22,8 @@ and repaired, removed again, with the saves of those places migrated. Code map i
   so every part extracts on its own, by any unzip tool, into the same folder.
 - Update zips (4.0.3 on), `Zip-update-<from>-to-<release>-installer-only.zip`, for the installer alone: the files whose
   path and sha256 the release `<from>` did not have, one zip per `<from>`: the newest release tag before this one, the
-  newest X.Y.0 and the newest X.0.0, each once; X.Y.0 and X.0.0 from 4.0.3 on, so 4.1.0 and 5.0.0 are the first
+  newest X.Y.0 and the newest X.0.0, and the newest pre-release published since that newest tag (the bug report form's
+  list), each once; X.Y.0 and X.0.0 from 4.0.3 on, so 4.1.0 and 5.0.0 are the first
   (tools/release.py update_bases, write_updates; the release's text warns against extracting one by hand). One past
   2 GiB is left out.
 - The HD textures, `Zip-MHGU-Definitive-Edition-HD-<release>.zip` (`release.py package --hd`): its own mod folder,

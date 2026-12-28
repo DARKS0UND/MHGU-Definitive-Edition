@@ -362,8 +362,8 @@ That brings limits Ryujinx does not have; check them after a change to `module/`
 A release is one GitHub release on this repository: the installer's files and the mod's all-in-one zip (what the
 installer installs, and what players extract by hand; past GitHub's 2 GiB per file, its parts `.part1.zip`,
 `.part2.zip`..., each a zip of its own) and its update zips (the files changed since the previous release, the newest
-X.Y.0 and the newest X.0.0 from 4.1.0 and 5.0.0 on: the installer's alone, never extracted by hand), drafted, published
-by hand. (Releases 2.0.0 to 3.1.1 put the
+X.Y.0 and the newest X.0.0 from 4.1.0 and 5.0.0 on, and the newest pre-release since the previous release: the
+installer's alone, never extracted by hand), drafted, published by hand. (Releases 2.0.0 to 3.1.1 put the
 mod's zips on [MHGU-Definitive-Edition-Packages](https://github.com/Scrimas/MHGU-Definitive-Edition-Packages), one per
 package.)
 
@@ -393,7 +393,8 @@ package.)
 6. Check the draft, then publish it: it becomes this repository's Latest release, which the installer installs.
 
 Pre-releases: `release.py all --hd <pack> --pre N` (version `<core>-pre.N`), published as GitHub pre-releases; the installer
-offers them only when its Settings switch is on.
+offers them only when its Settings switch is on. Take one that is never published out of the bug report form's list: the
+next release would make an update zip from it.
 
 ## Human note and AI notes
 

@@ -28,9 +28,10 @@ main).
 A release is one zip, Zip-MHGU-Definitive-Edition-<release>-all-in-one.zip (issue #34; from 4.0.0 on the only download:
 the installer takes it whole too). Past GitHub's 2 GiB limit per release file it comes in parts instead,
 ...-all-in-one.part1.zip, .part2.zip...: each a whole zip of whole files (no split volumes), so any unzip tool extracts
-each part on its own and the parts fill the same folder. Beside it, up to three update zips for the installer alone,
+each part on its own and the parts fill the same folder. Beside it, up to four update zips for the installer alone,
 Zip-update-<from>-to-<release>-installer-only.zip: the files that changed since the newest release tag before this one,
-the newest X.Y.0 and the newest X.0.0 from 4.0.3 on (each once; dump/release/v<from>/manifest.json says what it held),
+the newest X.Y.0 and the newest X.0.0 from 4.0.3 on, and since the newest published pre-release after that newest tag
+(each once; dump/release/v<from>/manifest.json says what it held),
 so that a place on one of them downloads only that; the release's text warns against extracting one by hand. The zip
 extracts into the game's mod directory ('<mods>/contents/<title>/' for Ryujinx, '<load>/<TITLE>/' for the yuzu family)
 as one 'MHGU Definitive Edition' folder, the files of every package: core = exefs/{subsdk1, <build id>.ips} +
@@ -459,16 +460,21 @@ def write_all_in_one(out, rel, members):
     return names
 
 
-def update_bases():
-    """the releases this one's update zips start from, each once: the newest release tag before it, and the newest
-    X.Y.0 and X.0.0 tags before it from UPDATES_SINCE on"""
+def update_bases(rel):
+    """the releases rel's update zips start from, each once: the newest release tag before it, the newest X.Y.0 and
+    X.0.0 tags before it from UPDATES_SINCE on, and the newest pre-release since that newest tag. Pre-releases come from
+    the bug report form's list, not the tags: one can be tagged and never published (6.1.0-pre.3)"""
     r = subprocess.run(['git', '-C', ROOT, 'tag', '--list', 'v*'], capture_output=True, text=True, check=True)
-    now = vtuple(core()['version'])
+    key = lambda v: (vtuple(v.split('-')[0]), int(v.split('.')[-1]) if '-' in v else 1 << 30)   # X.Y.Z after its pre.N
+    now = key(rel)[0]
     tags = sorted((vtuple(t[1:]) for t in r.stdout.split() if re.fullmatch(r'v\d+\.\d+\.\d+', t)), reverse=True)
     tags = [t for t in tags if t < now]
     later = [t for t in tags if t >= UPDATES_SINCE]
     picks = [tags[:1], [t for t in later if t[2] == 0][:1], [t for t in later if t[1:] == (0, 0)][:1]]
-    return list(dict.fromkeys('%d.%d.%d' % t for p in picks for t in p))
+    with open(BUG_FORM, encoding='utf-8') as f:
+        pres = re.findall(r'"(\d+\.\d+\.\d+-pre\.\d+)"', f.read())
+    pres = sorted((p for p in pres if key(p)[0] > tags[0] and key(p) < key(rel)), key=key)
+    return list(dict.fromkeys(['%d.%d.%d' % t for p in picks for t in p] + pres[-1:]))
 
 
 def write_updates(out, rel, members, files):
@@ -481,7 +487,7 @@ def write_updates(out, rel, members, files):
     sums = {f['path']: f['sha256'] for fs in files.values() for f in fs}
     cut = len(MOD_NAME) + 1
     jobs, made = [], []
-    for base in update_bases():
+    for base in update_bases(rel):
         mf = os.path.join(ROOT, 'dump', 'release', 'v' + base, 'manifest.json')
         if not os.path.exists(mf):
             sys.exit('%s missing: the update zip from %s is made against it (gh release download v%s --repo %s '
