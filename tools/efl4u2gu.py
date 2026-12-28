@@ -248,7 +248,12 @@ def filter_4u_to_gu(b):
 #    blend index (unit +0 byte 3) is kept by Capcom (57 / 58 converted units identical). -> cleared.
 #    (2026-10-19, blend-6 helper, C: the combiner index is base + Intensity (r9 = state bits 26-29, 0x35bf68) and the
 #    set-up table 0xe352a0 = scale 0 / 1 / 2 per index, written to the combiner's scale field (0x35bb48) = PICA RGB
-#    scale 1x / 2x / 4x (I: PICA encoding). So GU draws Intensity 1 / 2 units at 1/2 / 1/4 of 4U's brightness.)
+#    scale 1x / 2x / 4x (I: PICA encoding).)
+#    GU has the factor at unit +0x20 (float), and 4U's files hold it there too: 2^Intensity in every unit of the 179
+#    enemy arcs, no exception (C, 2026-12-23). GU's generator setup 0xa596a4 copies +0x20 / +0x24 to its +0x188 / +0x18c,
+#    0xa6a2a4 writes them into each particle (called by the spawn functions of all 21 particle types), and Capcom's own
+#    conversions keep +0x20 with 4U's colour. So the colours stay 4U's: multiplying them too drew the effects twice as
+#    bright (issue #100).
 #  Blend index (unit +0 byte 3) needs no mapping (C): 4U draw 0x35c4e8 / model helper 0x64284c -> shader handle table
 #    0xe39f34 (copied by 0x229f68), GU particle draw 0xb95038 / model helper 0xb007fc -> table 0x16a23f8 (copied by
 #    0xc7a3cc): indices 0..15 name the same blend states (0 BSBlendAddAlpha, 1 BSBlendBlendAlpha, 5 BSBlendRevSubAlpha,
@@ -402,25 +407,24 @@ def dust_to_palette(files, src, mixed_soil=None, keep=False):
     return done
 
 
-def intensity_word(word, n, hue=False):
-    """a colour word (bytes R, G, B, A) at 4U's Intensity n: RGB x 2^n, clamped, alpha kept (UNIT_INTENSITY: PICA RGB scale, the alpha has none).
-    hue: RGB x min(2^n, 255 / brightest channel) instead, so no channel clamps and the colour keeps 4U's hue (opt-in, intensity='hue'). The plain clamp turns a
-    saturated colour pale: Ash Kecha Wacha's fire balls em090_000 / _009 / _011 (4U ffa84c / ffc165 / fec580 ... at Intensity 1) became ffff98 / ffffca / ffffff
-    = white shots in the user's test 1 (2026-12-10), where 4U clamps colour x texture per pixel and keeps the orange wherever the texture is below half."""
+def intensity_word(word, n):
+    """a colour word (bytes R, G, B, A) at 4U's Intensity n: RGB x 2^n, clamped, alpha kept (UNIT_INTENSITY: PICA RGB scale, the alpha has none):
+    what 4U shows at a white texel. The converter does not write it: GU's units have the same factor at +0x20 (UNIT_INTENSITY)."""
     b = struct.pack('<I', word)
-    if hue:
-        top = max(b[:3])
-        k = min(1 << n, 255.0 / top) if top else 1
-        return struct.unpack('<I', bytes(min(255, int(round(c * k))) for c in b[:3]) + b[3:])[0]
     return struct.unpack('<I', bytes(min(255, c << n) for c in b[:3]) + b[3:])[0]
 
 
-def intensity_bake(out, n, hue=False):
-    """unit bytes: 4U's Intensity n into its colour words and colour curve keys (opt-in, spec intensity). Without it a unit that 4U draws at 2x / 4x comes out at 1/2 / 1/4: Tidal
-    Najarala's snow dust em093_003 is ffa5a5a5 x the Frozen Seaway soil x 2 = white in 4U and a grey (136, 146, 150) in GU (user's test 2026-11-06: "die fehlen noch"). The clamp sits
-    on the colour here, in 4U on colour x texture, so GU never gets brighter than 4U. Particle units only (types 0, 1, 2: UNIT_INTENSITY's evidence). hue: intensity_word's."""
+def glow_word(word, n):
+    """a colour word raised toward 4U's Intensity n only as far as no channel clamps, so it keeps 4U's hue"""
+    b = struct.pack('<I', word)
+    k = min(1 << n, 255.0 / max(1, *b[:3]))
+    return struct.unpack('<I', bytes(min(255, round(c * k)) for c in b[:3]) + b[3:])[0]
+
+
+def glow_bake(out, n):
+    """unit bytes: glow_word into its colour words and colour curve keys (spec glow)"""
     for o in (0x48, 0x4c):
-        struct.pack_into('<I', out, o, intensity_word(struct.unpack_from('<I', out, o)[0], n, hue))
+        struct.pack_into('<I', out, o, glow_word(struct.unpack_from('<I', out, o)[0], n))
     a = struct.unpack_from('<I', out, 0x40)[0] >> 16
     while a and a + 4 <= len(out):
         h = struct.unpack_from('<I', out, a)[0]
@@ -429,14 +433,14 @@ def intensity_bake(out, n, hue=False):
         if h >> 24 == 0:
             for i in range(h & 0xFF):
                 for o in (a + 8 + 12 * i, a + 12 + 12 * i):
-                    struct.pack_into('<I', out, o, intensity_word(struct.unpack_from('<I', out, o)[0], n, hue))
+                    struct.pack_into('<I', out, o, glow_word(struct.unpack_from('<I', out, o)[0], n))
         a += 4 + 12 * (h & 0xFF)
 
 
-def unit_4u_to_gu(blk, utype, area=None, block_area=None, intensity=False):
+def unit_4u_to_gu(blk, utype, area=None, block_area=None, glow=False):
     """area: the colour baked into mode-5 units (None = none, 'code' = code-coloured file); block_area: the colour
-    baked into the mode-0 / mode-5 units of an area-block file (4U multiplies every one of them); intensity: bake 4U's
-    Intensity into the colours (intensity_bake, opt-in)."""
+    baked into the mode-0 / mode-5 units of an area-block file (4U multiplies every one of them); glow: glow_bake the
+    additive (blend 0) particle units."""
     level = (struct.unpack_from('<I', blk, 0x18)[0] & UNIT_INTENSITY) >> 12
     w = struct.unpack_from('<I', blk, 0x18)[0] & ~UNIT_INTENSITY
     if utype in (0, 1, 2):
@@ -465,14 +469,14 @@ def unit_4u_to_gu(blk, utype, area=None, block_area=None, intensity=False):
                     for o in (a + 8 + 12 * i, a + 12 + 12 * i):
                         struct.pack_into('<I', out, o, area_multiply(struct.unpack_from('<I', blk, o)[0], area))
             a += 4 + 12 * (h & 0xFF)
-    if intensity and level and utype in (0, 1, 2):
-        intensity_bake(out, level, intensity == 'hue')
+    if glow and level and utype in (0, 1, 2) and not blk[3]:
+        glow_bake(out, level)
     return bytes(out)
 
 
-def convert_efl(d, log=None, soil=M19A03_AREA_SOIL, intensity=False):
+def convert_efl(d, log=None, soil=M19A03_AREA_SOIL, glow=False):
     """soil = RGBA of the area colour 4U multiplies in (the stage's area_color_soil; default the Battlequarters');
-    intensity: unit_4u_to_gu's (opt-in, spec intensity)"""
+    glow: unit_4u_to_gu's (spec glow)"""
     p = efl_parse(d)
     out_blocks, newoff = [], {}
     pos = p['first']
@@ -482,7 +486,7 @@ def convert_efl(d, log=None, soil=M19A03_AREA_SOIL, intensity=False):
     for o, size, k in p['blocks']:
         blk = d[o:o + size]
         if k and k[0] == 1:
-            blk = unit_4u_to_gu(blk, k[1], area, block_area, intensity)
+            blk = unit_4u_to_gu(blk, k[1], area, block_area, glow)
             if k[1] in (0, 1, 2) and hdtex.has_efx(blk[0x70:blk.index(b'\0', 0x70)].decode('ascii')):
                 blk = hd_unit(blk, k[1])
         if k == (1, 9):
@@ -1247,9 +1251,9 @@ def effect_set(spec, log):
     optional extra2 [(EFL path, record)] (code posts appended to that GU list 2 only), solid_fill (convert_effect_mod),
     solid_fills {model path: fill} (per model, over solid_fill), blend_fills {model path: fill} (the colourless meshes
     of its other materials, convert_effect_mod blend_fill), solid_templates {model path: template key}
-    (convert_model), intensity (intensity_bake), intensity_only (EFL names baked even without intensity), world (ids of the MEF / extra records the port's code posts at a
-    point it computes itself: GU's world tail, no joint, offset or rotation) and mef_rotation (list 1's joint records
-    take their rotation source from MEF_BODY)."""
+    (convert_model), world (ids of the MEF / extra records the port's code posts at a point it computes itself: GU's
+    world tail, no joint, offset or rotation) and mef_rotation (list 1's joint records take their rotation source from
+    MEF_BODY)."""
     S = sources(spec['arc'], spec['stage_unpacked'])
     world = spec.get('world', ())
 
@@ -1280,14 +1284,12 @@ def effect_set(spec, log):
     for p in sorted(efls):
         d4 = S[(p, T['EFL'])]
         l = []
-        name = p.rsplit(chr(92), 1)[-1]
-        conv['EFL'][p] = convert_efl(d4, l, spec['soil'], (spec.get('intensity', False) and name not in spec.get('intensity_skip', ()))
-                                     or name in spec.get('intensity_only', ()))   # intensity_skip: EFL names kept at 1x (opt-in, Shrouded Nerscylla's ground dust); intensity_only: EFL names baked while the set stays 1x (opt-in; Dah'ren used it 0.2.19 only, now no user)
+        conv['EFL'][p] = convert_efl(d4, l, spec['soil'], spec.get('glow', False))
         hide = spec.get('hide_grey_models', ())
         if hide == 'chunks':
             conv['EFL'][p] = hide_grey_models(conv['EFL'][p], d4, l, CHUNK_MODELS)
         elif p.split('\\')[-1] in hide:
-            conv['EFL'][p] = hide_grey_models(conv['EFL'][p], d4, l)
+            conv['EFL'][p] = hide_grey_models(conv['EFL'][p], d4, l, spec.get('hide_models'))
         _, bad = check_efl(conv['EFL'][p])
         assert not bad, (p, bad)
         log.append('EFL %s: %d entries, %d B -> %d B%s' % (p, efl_parse(d4)['n'], len(d4), len(conv['EFL'][p]),

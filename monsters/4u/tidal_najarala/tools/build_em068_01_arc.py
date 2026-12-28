@@ -827,7 +827,7 @@ def effects(S, gu_pel_u, gu_pel_c, gu_psls, notes):
     spec = dict(arc=SRC_4U, stage_unpacked=[], mef=MEFS[0], em_efl='effect\\efl\\em\\em093\\', groups=groups,
                 extra=[(groups[r['grp']] % r['file'], r) for r in own],
                 lmts=[(P4 + 'mot\\em093_%d' % b, PSL % b) for b in BANKS], pel=PEL_U, soil=seaway_soil(notes),
-                list2=shell_list2(efl4u2gu.pel_lists(gu_pel_u)[2]), extra2=extra2, solid_fill=SOLID_FILL, intensity=True,
+                list2=shell_list2(efl4u2gu.pel_lists(gu_pel_u)[2]), extra2=extra2, solid_fill=SOLID_FILL,
                 solid_templates={SCALE_MODEL: SCALE_TEMPLATE})
     log = []
     out = efl4u2gu.effect_set(spec, log)

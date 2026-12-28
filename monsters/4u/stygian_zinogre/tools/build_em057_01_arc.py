@@ -21,7 +21,7 @@ notes/phase1-variant-map.md). The source facts are in notes/phase1-assets.md.
                                            records (Stygian's own ids 3000..3041, which the shared motions name next
                                            to Zinogre's 2000..2041), em049's EFL family + the nine em048 EFLs
                                            em049.arc ships, one PSL per motion list; PEL list 2 = GU em057_00u's +
-                                           our code posts 3200..3299 (SHELL_FX); 4U's Intensity baked (INTENSITY_1X);
+                                           our code posts 3200..3299 (SHELL_FX);
                                            PEL u list 1 + GU Zinogre's dust 4000.. for GU's maps (GU_DUST)
       shell\\em\\em057_01_shell01\\...      shell family: GU em057_00_shell01 renamed, HDS / HTS for Stygian's shells
                                            (shell_family(); def file ID SHELL_FILE_ID, no manifest field)
@@ -256,17 +256,6 @@ MEF_B0 = {42: 5, 43: 5, 3000: 6, 3001: 7, 3019: 2, 3020: 3, 3021: 3, 3022: 3, 30
 # Gogmazios' id rule (efl4u2gu pel_follows, em089's ids 3000 / 3001) until 2026-11-19. S: 4U 0xc4838c updates every
 # effect whose +0x274 flags are set (the ground flag) from its owner each frame, so they move with him there too.
 FOLLOW_IDS = (3000, 3001)
-# 4U's Intensity baked into his own effects (issue #86: aura, charge bursts, howl and bolt effects; Tidal Najarala's
-# switch, efl4u2gu spec intensity). True, not 'hue': True gives clamp(2^I x colour) x texel where 4U draws
-# clamp(2^I x colour x texel), so it is never brighter than 4U (C, the converter's math). Until 1.0.13 none was baked:
-# every Intensity-1 / -2 particle unit drew at 1/2 / 1/4 of 4U (C, unit +0x18 bits 12-15). Kept at 1x: 4U's common
-# families (qe*: the DUST_1X lesson of Shrouded Nerscylla / Desert Seltas / Berserk Tetsucabra, x2 dust draws
-# white-yellow in GU) and every own file whose baked units carry the Arena soil (Seltas 0.1.8 lesson): em048_006 008
-# 014, em049_003 018 (all their Intensity-1 units are soil units, C). Baked although mixed: em048_021 (2 blue electric
-# units, 4U (158, 255, 255), 1x gave (79, 163, 202); 3 soil units) and em049_007 (5 orange units; 2 soil units): the
-# intensity audit (2026-12-14, C), their soil units go x2 with them (4U's value). Model units (type 5) are never baked.
-INTENSITY_1X = tuple('qe%03d_%03d' % (g, k) for g in (0, 6, 8, 13) for k in range(64)) + (
-    'em048_006', 'em048_008', 'em048_014', 'em049_003', 'em049_018')
 # the ground records on a joint of em048_0 (Zinogre's, shipped in em049.arc) and em049_1 (MEF flags 2 + 4: 4U
 # 0xc4838c keeps them at the joint, on the ground, turned with the body, every frame; issue #8: his charged bolts off
 # their spot, the tail swipe's em048_008 standing up) -> id: (joint, offset, rotation in degrees, MEF flags) =
@@ -648,9 +637,8 @@ def effects(S, gu_pel_u, gu_pel_c, code, notes):
                 groups=groups, extra=[(groups[49] % r['file'], dict(r, follow=True) if r['id'] in FOLLOW_IDS else r)
                                       for r in own],
                 lmts=[(P48 + 'mot\\em048_%d' % b, PSL % b) for b in BANKS], pel=PEL_U, soil=arena_soil(notes),
-                list2=list2, extra2=extra2, hide_grey_models='chunks',   # issue #6 white debris (efl4u2gu.CHUNK_MODELS)
-                world=set(GROUND_JOINT), mef_rotation=True,   # issue #8: 3031 on the tail joint turned with the body
-                intensity=True, intensity_skip=INTENSITY_1X)  # issue #86: 4U's Intensity (INTENSITY_1X)
+                list2=list2, extra2=extra2,
+                world=set(GROUND_JOINT), mef_rotation=True)   # issue #8: 3031 on the tail joint turned with the body
     log = []
     out = efl4u2gu.effect_set(spec, log)
     for f, (word, count) in BOLT_MASKS.items():

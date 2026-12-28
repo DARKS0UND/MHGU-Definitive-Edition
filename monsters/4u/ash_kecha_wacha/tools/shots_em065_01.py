@@ -159,9 +159,7 @@ def pel_u(G, S4, notes):
     for efl4 in sorted(set(seen.values())):
         p = EFL_4U + efl4
         d4 = S4[(p, E.T['EFL'])]
-        # 'hue' (test 1, 2026-12-10, user: the shots are white): the plain Intensity bake clamped the orange colours of
-        # these fire balls to ffff98 .. ffffff; the hue bake keeps 4U's orange (efl4u2gu.intensity_word)
-        new[p] = E.convert_efl(d4, intensity='hue')
+        new[p] = E.convert_efl(d4)
         assert not E.check_efl(new[p])[1], p
         need |= set(E.efl_paths(d4))
     conv, log = {'TEX': {}, 'EAN': {}, 'MRL': {}, 'MOD': {}}, []

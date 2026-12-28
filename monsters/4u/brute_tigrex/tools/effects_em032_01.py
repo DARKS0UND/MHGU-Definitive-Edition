@@ -19,7 +19,7 @@ EFLs (4U paths: no GU file uses effect\\efl\\em\\em012), and his bank-2 PSL is G
 frames (PSL kind 4 = PEL u list 1, Red Khezu's KIND_U1); GU's own slots on the same animations stay (the user's rule:
 where GU has the animation, GU's effects and tracks stay, the monster's own effects come on top). Effect colour: the
 converter's default soil (G: whether em012_000 / 002 take the area colour is not checked; Kut-Ku's steppe_soil rule not
-applied, his quests are on four maps). hide_grey_models 'chunks' (issue #6) as every port.
+applied, his quests are on four maps).
 """
 import os, struct, sys
 
@@ -198,8 +198,7 @@ def effects(gfile, gman_path, notes):
     have = {rid(r) for k in (0, 1, 2) for _, r in records(*gu_lists[k])}
     assert not set(MEF_IDS) & have, 'GU\'s PEL u has one of his ids'
     spec = dict(arc=SRC_4U, stage_unpacked=[], mef=MEF_HIS, em_efl=EM_EFL, groups=EFX_GROUPS, extra=[], lmts=[],
-                pel=PEL_U, soil=efl4u2gu.M19A03_AREA_SOIL, list2=gu_lists[2], hide_grey_models='chunks',
-                mef_rotation=True)
+                pel=PEL_U, soil=efl4u2gu.M19A03_AREA_SOIL, list2=gu_lists[2], mef_rotation=True)
     log = []
     out = efl4u2gu.effect_set(spec, log)
     # 4U's night soil on the night Dunes (Black Diablos' 11378; the user, 2026-12-20), unchanged elsewhere

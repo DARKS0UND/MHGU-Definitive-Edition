@@ -29,9 +29,8 @@ here, but the frenzy start 1/9 / 1/14 (core).
   0x92e998), frenzied (0x93731c) 128 / 256 -> groups 51 / 52 = the red twins of 14 / 15. The old note "51 stays hidden"
   was wrong. module/frenzy.c s_eye_swap: while frenzied the eye GU's states chose (14 / 15) is swapped for 51 / 52;
   frenzy_frame puts it back before the next parts states (S for that order: its group-50 check). s_look row now 0 / 0.
-- Motion EFLs em090_004 / _005 / _012 and its frenzy aura (em090_017 / _018 / _102) now intensity='hue' (the plain
-  bake clamped them pale: 40 / 8 / 28 and 48 / 4 / 8 bytes differ). frenzy_arc.add_aura(intensity=...) opt-in; other
-  ports keep the default.
+- His fire EFLs keep 4U's colours (since 2026-12-23): GU applies 4U's Intensity from the unit's +0x20
+  (tools/efl4u2gu.py UNIT_INTENSITY); the 'hue' bake of 2026-12-10 doubled it.
 - Look compared with 4U em090 (render on its 4U mesh): colours, atlas and parts equal; body02 ('solid_sphere', spec
   0.5) and diffuse 1.0 (Capcom's own Kecha conversion) left as they are.
 - AI: every op-0x2a stage case of its table is GU's (11 / 13 / 250 / 254, same as GU em065_00, scanned); area moves:
@@ -135,11 +134,7 @@ here, but the frenzy start 1/9 / 1/14 (core).
   _011 were converted with the plain Intensity bake (efl4u2gu intensity_word: RGB x 2, clamped per channel). 4U's
   orange units at Intensity 1 (ffa84c, ffc165, fec580, d0cb95 ...) came out ffff98, ffffca, ffffff, ffffff: pale /
   white. 4U clamps colour x texture per pixel, so its balls stay orange wherever the texture is below half. Fix:
-  tools/shots_em065_01.py converts them with intensity='hue' (new opt-in in tools/efl4u2gu.py: RGB x min(2, 255 /
-  brightest channel), no channel clamps, 4U's hue kept): ffa84c stays ffa84c, e0b450 -> ffcd5b. Only these 3 EFLs
-  changed in em065_01.arc (byte compare). Other ports' conversions unchanged (default path untouched). The motion
-  effects (tools/effects_em065_01.py) still use the plain bake: not checked against 4U here (follow-up if the user
-  sees pale fire there).
+  a bake that kept the hue, and since 2026-12-23 no bake at all (tools/efl4u2gu.py UNIT_INTENSITY).
 - **No area change: NOT FOUND (time-boxed).** Log: no `area4u:` line for em 0x141 (its AR4U has the hops 3 -> 2 / 3
   -> 8), so GU's engine never started a move. Checked equal in shape to GU Kecha Wacha's and to Plum's (which moved
   in the same test): map_info block 11 (areas 2/3/4/8/9, timers set for every area, area 3 = 120 / 120 / 270 s),

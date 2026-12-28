@@ -74,7 +74,7 @@ uShell001 16, 010 = uShell003 216), so her em096_NNN; id 1 (the shot's impact) =
 em070_00_500 and cm202_* stay GU's.
 
 ## Effects
-- effect_set with intensity and SOLID_FILL as Tidal's, colour = the Dunes' (4U day map; GU has only that).
+- effect_set with SOLID_FILL as Tidal's, colour = the Dunes' (4U day map; GU has only that).
   gu_common_effects: GU's cm* effects where her motions are GU's, her em096_* stay. On the Dunes GU's common records are
   the same as Diablos', so they draw as there. Slot mode 1 -> end mode 1.
 - Ground: 5 MEF records carry the ground flag; module/em070_01_fx.c places the remaining ones as Tidal's records and
@@ -106,19 +106,15 @@ em070_00_500 and cm202_* stay GU's.
   GU's post: 0xa3e98 -> 0x6ff74(this, 2, 1400, req), req+0xd0 = vt+0x130(this) = this+0xfd0 (0x6be88), the same slots
   in her vtable and Diablos' (116 / 76 / 253). Also ruled out: GU Diablos' dig-in sand (record 370 em007_00_000) and
   eruption (em007_00_004 as 1402 / 1403) in place of 4U's.
-- Brightness: 4U's Intensity 1 baked x2 into the soil-multiplied grey gives qe006_010 (255, 230, 162), em096_200 (252,
-  198, 140): yellow in game. DUST_1X draws qe006_010, em096_200 and her fall dust qe006_001 at 1x ((147, 115, 82) /
-  (126, 99, 70), close to GU's Dunes sand elements of cm202_002 (159, 127, 95)) through efl4u2gu's opt-in spec key
-  intensity_skip (default unchanged: Tidal's and Monoblos' outputs are not touched). Their units are alpha-blended at 1x;
-  4U draws them at 2x / 4x.
+- Brightness: 4U's Intensity is not baked into the colours (since 2026-12-23, tools/efl4u2gu.py UNIT_INTENSITY). The bake
+  had doubled it: yellow dig-in dust (0.1.9) and near-white fall dust (0.1.13) in game.
 - Night Dunes (2026-12-20, the user's screenshots on 6.1.0-pre.2): the dig-in cloud glowed white, the burst's was light
   tan: their units carry intensity 2.0 (+0x20; GU's own dust 1.0). A dark tint was rejected; the user wants 4U's colours.
   Her five dust files (em096_040 / 200 / 201, qe006_001 / 010) now take GU's stage palette per area
   (efl4u2gu.dust_to_palette), which holds 4U's night soil (maps/4u/dunes_night). Shapes unchanged. Untested in game.
-- Grey chunks: hide_grey_models 'chunks' hides the grey chunk model units of qe006_010 (dig-in, entry 2) and em096_200
-  (burst, entries 8 9 11 21 22), and by the same rule those of em096_102 (entry 1; 4U code posts 1031 / 1032),
-  em096_201 (entry 3), qe000_000 (6 entries; code post 1012) and qe000_001 (5 entries; code post 1004). GU draws them
-  near white (issue #6).
+- Grey chunks: shown since 2026-12-23, as 4U draws them (qe006_010 entry 2, em096_200 entries 8 9 11 21 22, em096_102
+  entry 1, em096_201 entry 3). Hidden from 0.1.14 on because the solid one drew near white: the converter's 4U emission 0,
+  fixed in #103. Untested in game.
 - GU's web line sound (0xf9f2ec, slot 130): variant 0 only in GU; two mid hooks let it run for her. 4U has no reader of
   its state byte in the class (inferred: GU's own addition); deviation from 4U, by the rule "GU effects on the same
   animation".
@@ -209,8 +205,6 @@ without it to thunder. Body volumes are GU's file.
 6. GU's web line sound; GU's common effects (not GU Nerscylla's forest debris cm200_067, not the discovery commons);
    4U's dig-in dust kept beside GU's; her turn dust removed.
 7. Ground records do not ride the joint.
-8. The grey rock chunks of her dig-in and burst dust are hidden (GU draws them near white), as on Black Gravios,
-   Dalamadur and Stygian Zinogre (issue #6); her dig-in, burst and fall dust are drawn at 1x brightness.
 
 ## Open
 - Spawn positions on GU's Dunes: 4U's floats, area 7 (2650, -275, 597), area 4 (-74, 119, 1743): the geometry is

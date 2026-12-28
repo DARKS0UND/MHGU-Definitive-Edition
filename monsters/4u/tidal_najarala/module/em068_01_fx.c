@@ -4,7 +4,7 @@
  * pel_ground_records). MEF flags 0x227: bit 1 = every frame x, z from the joint + the offset turned by her angles, y = her ground W+0x624 (0xc4838c.., 0xc49a84); bit 5 = scale x her size
  * (0xc47f98). Ground kind from her ground record W+0x5f0, attribute word +8 (0xc09908: 0x800000 -> 5, 0x200 -> 3, 6 -> 1, 0x1040 -> 2, 8 -> 4, else 0); the effect keeps the elements
  * whose ground word meets (2 << kind) | 1 (0xc08060). em093_003's elements: 0x22 (kinds 0, 4), 0x54 (kinds 1, 3, 5). The colour is the stage's soil, baked (seaway_soil), and 4U's Intensity 1
- * doubles it: white (efl4u2gu.intensity_bake).
+ * doubles it: white (GU: the unit's +0x20, efl4u2gu.UNIT_INTENSITY).
  * GU: no record tail sits on the ground, and every set draws at once unless the request names one (notes of Stygian's em057_01_psl). Hook on the PSL post 0x70028 where kind 4 (PEL u) is
  * sure: 0x700d4 (movw r0, #0x73e0; add r1, r2, r3, lsl #1), r5 = this, r2 = PSL entry data, r3 = slot, r7 = the request (the fifth argument, sp + 0x20 here). The request takes:
  *  - the ground set (req+0x14 bit 19, req+0x6c), by Stygian's ray (GU's twin of W+0x5f0 is not identified) and 4U's bit rule on GU's word (S). Map 14 has no lava, so a word that the

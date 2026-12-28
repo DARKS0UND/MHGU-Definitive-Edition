@@ -25,8 +25,8 @@ names hold here unless written otherwise). GU's classes run them as variant 1 an
                                      from the MEF, list 2 = GU's (the GU class posts its ids: shell and code effects stay GU's, a DEVIATION where 4U's
                                      differ: notes/plan.md "Effects"), a PSL per motion list; GU's common effects where their motions are GU's (the
                                      user's rule), and there GU's dust instead of their own 4U sand (the rule on environment effects);
-                                     4U ground-flag records as world records on their ground (module/seltas_fx.c); grey rock chunks hidden
-                                     (hide_grey_models 'chunks', issue #6), 4U's common dust and their own sand at 1x (DUST_1X, own_sand())
+                                     4U ground-flag records as world records on their ground (module/seltas_fx.c); their own rock
+                                     model hidden (effects())
       sound call / waves / bank / request   tools/snd4u2gu.py monster_entries
       dt_tune\\<ours>_dttune        their 4U values (tools/dt_convert.py on GU's file) + GU's retunes of the species where their 4U bytes equal the
                                      species' (dttune())
@@ -65,15 +65,6 @@ T = dict(MOD=0x58A15856, MRL=0x2749C8A8, TEX=0x241F5DEB, LMT=0x76820D81, XFS=0x7
 GU_RS = {a for _, (a, _) in mrl.records(0x22).items() if a and a.startswith('RS')}     # GU's rasterizer states
 BS = chr(92)
 HIDDEN_GROUPS = (50,)
-# 4U's common dust at 1x (Shrouded Nerscylla's DUST_1X: 4U's Intensity 1 baked x2 draws it white-yellow in GU); their own sand too (own_sand(),
-# since 0.1.4; every soil-coloured file since 0.1.8); their other own effects keep the bake
-DUST_1X = tuple('qe006_%03d' % k for k in range(64))
-# Her shot (0.1.13; the contributor on 0.1.12: "now and then the Queen fires about 3 huge shots, they are lit too brightly"): her 7/9 7/15 7/34 7/79
-# post three of GU's shell 0x127 on our copy (tools/shots_seltas.py: flight em095_020, hit em095_021; her ground splash em095_021 too). Their
-# particle units carry 4U's Intensity 1 (C: em095_020 units ff708c87 / ffb5fff0, em095_021 ff609e90 / ff7fb299), and x2 clamps them to nearly
-# white (b5fff0 -> ffffff); his flight em094_201 has no such unit (his shots look right to the contributor). At 1x like the dust: a DEVIATION from 4U's
-# brightness, for GU's look (the dust's lesson: 4U's x2 draws too bright in GU).
-SHOT_1X = ('em095_020', 'em095_021')
 SOLID_FILL = (127, 127, 127, 255)       # colourless 4U solid effect meshes: vertex RGB 127 = 1.0
 # Her underside glow 'XfB__m03_add' (0.1.17; the contributor on 0.1.16: "on the Queen's tail the textures on its underside look odd"):
 # a 4U constant-colour additive overlay (CBMaterialConstant, RSMeshBias10; mesh 29, g14: 112 vertices on the underside of her thorax and abdomen, 90 of
@@ -620,41 +611,26 @@ def pel_ground_records(e, pel, S, notes):
 
 
 def soil_units(d):
-    """(units 4U multiplies by the area (soil) colour, other units with an Intensity level) of a 4U EFL: an area colour block (header +0x2c
+    """units 4U multiplies by the area (soil) colour in a 4U EFL: an area colour block (header +0x2c
     word 0 bit 4, +0xc byte 2 = 0) multiplies its mode-0 / mode-5 units, else only mode-5 units take it (tools/efl4u2gu.py convert_efl)"""
     b = efl4u2gu.efl_colour_block(d)
     block = bool(b and b[0] & 0x10 and not (b[3] >> 16) & 0xFF)
-    soil, other = 0, 0
+    soil = 0
     for o, _, k in efl4u2gu.efl_parse(d)['blocks']:
         if not (k and k[0] == 1) or k[1] not in (0, 1, 2):
             continue
-        w = struct.unpack_from('<I', d, o + 0x18)[0]
-        mode = w & efl4u2gu.UNIT_COLOUR_MODE
+        mode = struct.unpack_from('<I', d, o + 0x18)[0] & efl4u2gu.UNIT_COLOUR_MODE
         if mode == efl4u2gu.UNIT_AREA_MODE or (block and mode == 0):
             soil += 1
-        elif w & efl4u2gu.UNIT_INTENSITY:
-            other += 1
-    return soil, other
+    return soil
 
 
 def own_sand(e, S, groups):
     """their own 4U sand and dust: every own EFL whose units 4U multiplies by the area (soil) colour (soil_units), the ones their MEF ground-flag
-    records name and the others. Drawn at 1x like 4U's common dust (DUST_1X): 4U's Intensity 1 baked x2 into the soil-multiplied grey made them
-    bright yellow-white in GU (the contributor on 0.1.3, 2026-11-09: "glaring yellow, almost white"), e.g. the Queen's em095_000 unit 11: (178, 178, 178) x
-    the Dunes soil x 2 = (255, 230, 162), at 1x (147, 115, 81), the brown of GU's own Dunes dust (cm202_002's sand (159, 127, 95), Shrouded
-    Nerscylla's lesson). Up to 0.1.7 only the ground-flag ones: the contributor on 0.1.4 (2026-11-10, "glaring yellow" when the Queen pulls him out of the
-    ground) saw her em095_028 / 029 (her call 7/72, motion 0x465) at (255, 231, 163); his em094_006 / 007 and her em095_023 were x2 as well.
-    Each such file holds soil units only (asserted), so no other unit loses its Intensity."""
+    records name and the others"""
     mef = efl4u2gu.mef_records(S[(e.c['mef'], efl4u2gu.T['MEF'])])
     ground = {(groups[r['grp']] % r['file']).split(BS)[-1] for r in mef if r['flags'] & efl4u2gu.MEF_GROUND and r['grp'] == e.c['em']}
-    out = set()
-    for (p, t), d in S.items():
-        if t != efl4u2gu.T['EFL'] or not p.startswith(e.c['efl_dir']):
-            continue
-        soil, other = soil_units(d)
-        if soil:
-            assert not other, ('an own EFL with soil units and other units at an Intensity: 1x would dim the others', p)
-            out.add(p.split(BS)[-1])
+    out = {p.split(BS)[-1] for (p, t), d in S.items() if t == efl4u2gu.T['EFL'] and p.startswith(e.c['efl_dir']) and soil_units(d)}
     assert ground <= out, ('a ground-flag file without soil units', ground - out)
     return tuple(sorted(out))
 
@@ -664,18 +640,16 @@ def effects(e, S, gu_pel_u, gu_pel_c, gu_psls, soil, notes):
     groups = {e.c['em']: e.c['efl']}
     groups.update({g: 'effect\\efl\\qe\\qe%03d\\qe%03d_%%03d' % (g, g) for g in (0, 3, 6, 8, 13)})
     sand = own_sand(e, S, groups)
-    notes.append('effects: their own sand at 1x %s' % (sand,))
+    notes.append('effects: their own sand %s' % (sand,))
     spec = dict(arc=e.src4u, stage_unpacked=[], mef=e.c['mef'], em_efl=e.c['efl_dir'], groups=groups, extra=[],
                 lmts=[(e.c['mot4u'] % b, e.psl % b) for b in e.c['banks']], pel=e.pel_u, soil=soil,
-                list2=efl4u2gu.pel_lists(gu_pel_u)[2], solid_fill=SOLID_FILL, intensity=True, intensity_skip=DUST_1X + sand + SHOT_1X,
-                hide_grey_models='chunks')
+                list2=efl4u2gu.pel_lists(gu_pel_u)[2], solid_fill=SOLID_FILL)
     log = []
     out = efl4u2gu.effect_set(spec, log)
     # Their own rock model (0.1.16; the contributor on 0.1.15: at one of her moves "stones on the ground, completely black"): their
     # ground EFLs (the soil-coloured ones, own_sand) also draw grey rock units with their own effect model ef_em09N,
-    # which the shared rule (hide_grey_models 'chunks': CHUNK_MODELS only) does not name; GU draws them black. The same
-    # rule as the project's (issue #6: grey 4U rock-chunk model units dropped, "gone entirely") on those files with
-    # their model: C, the units of em095_000 / 011 / 012 / 013 / 014 (her steps and slides, 7/61 7/63's 0x493 0x448
+    # which GU draws black (cause not found: its materials have 4U emission 1, so not the shared chunks' white,
+    # efl4u2gu.convert_model). Those units are dropped, as issue #6's: C, the units of em095_000 / 011 / 012 / 013 / 014 (her steps and slides, 7/61 7/63's 0x493 0x448
     # 0x494); his files hold none. A DEVIATION from 4U as issue #6's.
     model = 'ef_' + e.c['efl_dir'].rstrip(BS).split(BS)[-1]
     for name in sand:

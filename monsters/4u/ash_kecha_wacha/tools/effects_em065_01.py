@@ -318,9 +318,7 @@ def add(ents, S, K, gfile, gpath, notes):
         path = EFL_4U % r['file']
         if path not in new_efl:
             d4 = S[(path, T_EFL)]
-            # 'hue' (looks pass 2026-12-10): the plain Intensity bake clamped the fire colours of em090_004 / _005 / _012
-            # per channel (40 / 8 / 28 bytes differ from the hue bake: paler than 4U), as its shots in test 1
-            new_efl[path] = E.convert_efl(d4, intensity='hue')
+            new_efl[path] = E.convert_efl(d4)
             assert not E.check_efl(new_efl[path])[1], path
             need |= set(E.efl_paths(d4))
         body1 += E.pel_record(path, r, S, motion=True, mef_rotation=True)

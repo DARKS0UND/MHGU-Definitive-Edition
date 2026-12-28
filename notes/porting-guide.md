@@ -423,10 +423,9 @@ testable alone (a smithy check or one quest).
 - **A subspecies' motions can be its parent's, and GU holds those finer (Tidal Najarala).** Compare tracks, not only frames: all 170 of
   her shared slots were 4U em023's track for track, and GU's em068_00 stores the same animations at 11 / 9-bit rotation against 7. With
   an equal skeleton take GU's tracks and keep the 4U event blocks (tools/lmt.py with_tracks). A long chain of bones adds up coarse rotations.
-- **"The ground effects are missing" can mean grey, at the joint (Tidal Najarala).** A 4U dust unit with Intensity 1 draws at 2x and with
-  the soil baked in it can be white in 4U and grey in GU (efl4u2gu spec `intensity`, opt-in; the shipped sets stay as they are). MEF flag bit
+- **"The ground effects are missing" can mean grey, at the joint (Tidal Najarala).** MEF flag bit
   1 puts the effect on the owner's ground every frame, GU's tail places it at the joint, inside the body: a world record with the point from a
-  hook on the PSL post (monsters/4u/tidal_najarala/module/em068_01_fx.c). The grey chunks hidden on brown stages are snow on a white one.
+  hook on the PSL post (monsters/4u/tidal_najarala/module/em068_01_fx.c).
   `tools/fxsheet.py ... --4u ...` shows each unit's Intensity and colour words beside 4U's.
 - **GU's common dust cm202_* holds a set per ground, and 0x100 is the snow set (Tidal Najarala).** Sets by element ground word: 0x22 / 0x2 plain, 0x54
   water, 0x4, 0x8 lava, 0x80 dark, 0x100 white; Capcom bakes 0x100 into the records of monsters of snow. A port on snow can play GU's file with that
@@ -711,9 +710,8 @@ Notes: monsters/4u/tigerstripe_zamtrios/notes/ (plan, phase1-variant-map, missin
 - A copied GU hit entry with no 4U record behind it still carries the parent's status bytes (+0x10 / +0x11 / +0x13
   flags, +0x14 value): give it the subspecies' (the Desert Seltas' shots paralyse, the Seltas' do not).
 - Their own 4U sand and dust: every own EFL whose units 4U multiplies by the area colour (soil), not only the ones MEF
-  ground-flag records name, has the same Intensity bake as 4U's common dust: at 1x it is GU's Dunes brown, baked x2 it
-  is bright yellow-white (Desert Seltas Queen's pull of him out of the sand, 0.1.8). And where GU's motion has its own
-  dust (cm202_*), their own sand goes for it too (the rule on environment effects), not only 4U's common qe*
+  ground-flag records name. Where GU's motion has its own dust (cm202_*), their own sand goes for it too (the rule on
+  environment effects), not only 4U's common qe*
   (build_seltas_arc.py own_sand(), soil_units(), gu_common_effects).
 - An AI group the parent's table leaves empty may hold a script in the subspecies' 4U table (the Queen's g14 s0): carry
   4U's scripts past GU's count when GU's class asks for that group where 4U's does.
@@ -745,7 +743,8 @@ Notes: monsters/4u/tigerstripe_zamtrios/notes/ (plan, phase1-variant-map, missin
   drops to 0 (0x4e4b18), so a monster restored after its death is discovered again (the sting at 0x4e5240, and the
   hunter's startle). A partner that comes back keeps the mark while its owner fights (seltas_mark, seltas_sting).
 - Issue #6's rule on grey 4U rock units goes by effect model: a subspecies' own effect model with grey chunks
-  (ef_em095 in her ground EFLs) needs the same rule (hide_grey_models with its model); GU drew them black.
+  (ef_em095 in her ground EFLs) needs the same rule (hide_grey_models with its model); GU drew them black (cause not
+  found). The shared chunk models drew white: 4U emission 0 on the solid one, fixed in convert_model (#103).
 - 4U constant-colour material animations (CBMaterialConstant: the Seltas Queens' underside glow 'XfB__m03_add', its
   entries 'Normal' = off, 'Angry_Start' / 'Angry_Repeat' / 'Angry_End') have no TRACK_MAP entry, so the converter
   dropped every track and the overlay stayed on, lit. Capcom's conversion: $Globals.fConstantColor on its constant
@@ -975,8 +974,11 @@ Notes: monsters/4u/tigerstripe_zamtrios/notes/ (plan, phase1-variant-map, missin
   before MRL and MOD: with the textures after them he was drawn plain white (0.2.3).
 - **Pass float results on.** A GU getter returning in s0 followed by a setter reading s0 (0xbf6e8 -> 0xbf7bc) must be
   typed float / (self, float) in C: void typedefs leave s0 to chance (tools/fncheck.py MISSING finds them).
+- **Never bake 4U's unit Intensity into the colours** (2026-12-23, C: tools/efl4u2gu.py UNIT_INTENSITY). Every 4U unit
+  also holds it as the float 2^n at +0x20, which GU multiplies in as it is. Until then eight ports and the frenzy auras
+  baked it as well and drew twice as bright, clamped towards white (issue #100); the "glaring yellow" dust and white
+  shots of their first tests were that, not GU's light (S).
 - **4U dust is grey x the area's soil colour** (2026-12-20): don't bake one soil. efl4u2gu.dust_to_palette() hands those
   effects to GU's stage palette (rPec, per area, as GU's own dust) and soil_palette() writes a 4U map's soils into it, at 4U's
-  brightness of 1.22 x soil (module/efx.c efx_soil_c raises GU's lerp factor for those maps). 4U's
-  unit Intensity is GU's +0x20: baking it into the colour too draws the dust twice as bright. Call it after the PEL is
+  brightness of 1.22 x soil (module/efx.c efx_soil_c raises GU's lerp factor for those maps). Call it after the PEL is
   final (a later record tail switches the palette off again).

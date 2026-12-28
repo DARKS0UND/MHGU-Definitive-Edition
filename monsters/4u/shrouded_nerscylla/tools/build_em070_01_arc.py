@@ -455,17 +455,8 @@ GU_FOREST = {'cm200_067'}
 #   The glitter: her discovery motion 0x3e (bank 0 slot 62; the log: script 5/0, action 2/0 motion 0x3e, only there) is GU's with GU Nerscylla's common cm202_021 (PEL c 31, frame 2) and cm202_020
 #   (30, frame 51); her PEL c posts name no ground set, so every ground's elements draw at once (sand, water, snow: S, the look). GU_DROP takes them out there.
 KEEP_4U = {(4, 33): {504}}
-# 0.1.10 (the user on 0.1.9, log 2026-11-08 13-17-24: the 4U dust at the dig-in shows "irgendwie gelb"): 4U's Intensity 1 baked as x2 into the soil-multiplied grey turns qe006_010 into (255, 230, 162)
-#   and em096_200 into (252, 198, 140) (C, dustcol); GU lights it brighter still. At 1x they come out (147, 115, 82) / (126, 99, 70), the brown of GU's own Dunes dust (cm202_002's sand elements
-#   ff5f7f9f = (159, 127, 95), C). So the dig-in and burst dust stay 1x: a DEVIATION from 4U's brightness, for the colour the user expects. Her other effects keep the bake.
-# 0.1.14 (the maintainer's test of 0.1.13, PR #23, 2026-11-09: "When she dives underground or is toppled, some efx is broken and appear as near-pure white"): two causes (C, her 4U EFLs).
-#   (1) Rock chunks: the dig-in dust qe006_010 (504; motions 0x409, 0x40c, 0x421) draws one grey model unit (e4e4e6) of the shared chunk model qe000_001, the burst em096_200 (502 / 503;
-#   0x422) five (999999 .. bfbfbf) of cm000_000 / qe001_000. GU washes these grey chunk models out to near white (issue #6, tools/efl4u2gu.py HIDE_GREY_MODELS notes), so they are hidden
-#   as on Black Gravios, Dalamadur and Stygian Zinogre (spec hide_grey_models 'chunks', efl4u2gu.CHUNK_MODELS): a DEVIATION from 4U, which draws them. The dust itself stays. The rule also
-#   hides the chunk units of em096_102, em096_201, qe000_000 and qe000_001 (4U code posts 1031 / 1032, 1012, 1004).
-#   (2) Her 4U fall dust qe006_001 (500 / 501) still had the x2 bake that made the dig-in dust white before 0.1.10. It is left only where GU's motion has no common effect of its own: 501 in
-#   0x304, one of her bank-3 reaction motions (the others play GU's common dust). Now 1x as well, the brown of the dig-in and burst dust.
-DUST_1X = ('qe006_010', 'em096_200', 'qe006_001')
+# her dig-in, burst and fall dust: 4U's common files that take the stage palette with her own (effects())
+DIG_DUST = ('qe006_010', 'em096_200', 'qe006_001')
 # 2026-12-20 (the user: every sand and dust effect in 4U's exact colour; her quests are on the night Dunes): 4U multiplies the area's night soil in per area, so one baked colour can't be right. Her dust
 #   takes GU's stage palette like GU's own dust (efl4u2gu.dust_to_palette), and maps/4u/dunes_night's palette holds 4U's night soil.
 DIABLOS_POSTS = {}
@@ -683,8 +674,7 @@ def burrow_trail(rom, ents, notes):
 
 
 def effects(S, gu_pel_u, gu_pel_c, gu_psls, notes):
-    """her effects (tools/efl4u2gu.py effect_set) -> [(path, type, data)]. hide_grey_models 'chunks' since 0.1.14: GU draws the grey rock-chunk models of her dig-in and burst near white (DUST_1X
-    notes). Effects of 4U's ground flag: the list of what remains after GU's common effects is logged, notes/plan.md "Ground"."""
+    """her effects (tools/efl4u2gu.py effect_set) -> [(path, type, data)]. Effects of 4U's ground flag: the list of what remains after GU's common effects is logged, notes/plan.md "Ground"."""
     groups = {96: EFL96}
     groups.update({g: 'effect\\efl\\qe\\qe%03d\\qe%03d_%%03d' % (g, g) for g in (0, 3, 6, 8, 13)})
     # the 4U condition bits (MEF byte 0) that module/em070_01_fx.c s_b0 gives the core PSL gate (module/b0gate.c)
@@ -694,13 +684,12 @@ def effects(S, gu_pel_u, gu_pel_c, gu_psls, notes):
     assert rows and all(b0.get(int(i)) == int(b) for i, b in rows), 'module/em070_01_fx.c s_b0 differs from her MEF'
     spec = dict(arc=SRC_4U, stage_unpacked=[], mef=MEF, em_efl='effect\\efl\\em\\em096\\', groups=groups, extra=[],
                 lmts=[(P4 + 'mot\\em096_%d' % b, PSL % b) for b in BANKS], pel=PEL_U, soil=dunes_soil(notes),
-                list2=shell_list2(efl4u2gu.pel_lists(gu_pel_u)[2]), solid_fill=SOLID_FILL, intensity=True, intensity_skip=DUST_1X,
-                hide_grey_models='chunks')
+                list2=shell_list2(efl4u2gu.pel_lists(gu_pel_u)[2]), solid_fill=SOLID_FILL)
     log = []
     out = efl4u2gu.effect_set(spec, log)
     out[(PEL_U, efl4u2gu.T['PEL'])] = pel_ground_records(out[(PEL_U, efl4u2gu.T['PEL'])], S, notes)
-    # her own and 4U's common dig dust (core arcs); the common rock effects keep hide_grey_models' layout
-    dust = {k: d for k, d in efl4u2gu.sources(SRC_4U, []).items() if k in S or k[0].split('\\')[-1] in DUST_1X}
+    # her own and 4U's common dig dust (core arcs)
+    dust = {k: d for k, d in efl4u2gu.sources(SRC_4U, []).items() if k in S or k[0].split('\\')[-1] in DIG_DUST}
     notes.append('4U dust on the stage palette: %s' % ', '.join(efl4u2gu.dust_to_palette(out, dust)))
     her_u, gu_c = pel_names(out[(PEL_U, efl4u2gu.T['PEL'])], 1), {}
     for li in (1, 2):

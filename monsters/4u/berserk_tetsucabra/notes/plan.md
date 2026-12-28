@@ -86,7 +86,8 @@ stay).
 ## Effects
 - tools/efl4u2gu.py effect_set: its EFLs and the qe families its MEF names, PEL u list 1 from the MEF, list 2 = GU's.
   GU's common effects on the motions GU shares with it, and there GU's dust instead of its 4U sand (the rule on
-  environment effects); its 4U common dust and own sand at 1x (the Desert Seltas' lesson).
+  environment effects); 4U's Intensity not baked and the shared grey rock chunks shown since
+  2026-12-23 (tools/efl4u2gu.py UNIT_INTENSITY; the chunks' white was the converter's, #103; untested in game).
 - 23 4U ground-flag records as world records on its ground (module/berserk_fx.c, called from Tidal Najarala's two PSL
   hook sites); the ground kind by 4U's bit rule, 0x1040 (lava) keeps kind 2. Area colour: the median of the Sunken Hollow
   and Volcanic Hollow soils (GU bakes one colour per file, a DEVIATION).

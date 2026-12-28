@@ -11,7 +11,7 @@ One column per EFL (the --4u one first), from the file bytes only:
               holds no RGB itself. A GU file's block is printed raw.
   units       every unit block (unit type, first entry naming it): colour words +0x48 / +0x4c (bytes R, G, B, A, as
               efl4u2gu area_multiply reads them; not for type 9, whose colour moved), colour mode +0x18 bits 0-3, 4U
-              Intensity +0x18 bits 12-15 (x2 / x4 RGB in 4U, gone in GU), and the colour curve keys (prop 0)
+              Intensity +0x18 bits 12-15 (x2 / x4 RGB in 4U; in GU the float at +0x20), and the colour curve keys (prop 0)
   PEL         records of the arc's PELs naming this EFL (GU arcs): RGBA +0x60 drawn with its selectors: +0x70 on
               (0x327cb8 recolours only at 1), +0x56 / +0x73 (a table colour instead of +0x60), mode +0x71 (0 RGBA lerp,
               1 replace, 2 multiply, 3 RGB lerp), factor f32 +0x68
@@ -39,7 +39,7 @@ LINE = 15
 
 
 def colour_curves(blk):
-    """[(frame, colour, colour)] of a unit's colour curve keys (prop 0; layout of efl4u2gu.intensity_bake)"""
+    """[(frame, colour, colour)] of a unit's colour curve keys (prop 0; layout of efl4u2gu.unit_4u_to_gu)"""
     out, a = [], struct.unpack_from('<I', blk, 0x40)[0] >> 16
     while a and a + 4 <= len(blk):
         h = struct.unpack_from('<I', blk, a)[0]

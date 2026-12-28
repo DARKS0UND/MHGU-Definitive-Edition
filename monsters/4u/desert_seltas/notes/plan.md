@@ -116,8 +116,7 @@ species' 6 / 13 share mask 1 of em025_001. 4U plays request 201 of the owner's b
   asserts the 4U facts). That GU applies the record colour through the shell kinds is inferred (the record's +0x70 is
   0).
 - Her two shots' EFLs carry 4U's Intensity 1 (em095_020 ff708c87 / ffb5fff0, em095_021 ff609e90 / ff7fb299), which the
-  x2 bake makes nearly white; his em094_201 has none. build_seltas_arc.py SHOT_1X draws em095_020 / 021 at 1x
-  (deviation, as the dust). Verified in game.
+  x2 bake made nearly white; his em094_201 has none. Not baked since 0.1.13. Verified in game.
 
 ### Status bytes
 - Paralysis = attack record +0x10 bit 2. Every hit of his shots paralyses, which matches 4U.
@@ -324,24 +323,22 @@ back is often shifted instead of pointing to the abdomen.
 - tools/efl4u2gu.py effect_set: their EFLs and the qe families their MEF names under 4U paths, PEL u list 1 from the
   MEF, list 2 = GU's (the GU class posts its ids: shell and code effects stay GU's, a deviation where 4U's differ).
 - GU's common effects on the motions GU shares with them; 4U's ground-flag records as world records on their ground
-  (module/seltas_fx.c on Tidal Najarala's two PSL hook sites, which call it first); grey rock chunks hidden
-  (hide_grey_models 'chunks', issue #6); 4U's common dust qe006_* at 1x (DUST_1X).
-- Their sand at 1x (own_sand()): every own EFL whose units 4U multiplies by the soil (area colour block or mode-5
-  units) had 4U's Intensity 1 baked x2 into the soil-multiplied grey, e.g. em095_000 (178, 178, 178) -> (255, 230,
-  162), bright yellow in game. At 1x: (147, 115, 81), the brown of GU's Dunes dust (the built arcs read back). Files:
-  his em094_006 / 007 / 008 / 010 / 011, hers em095_000 / 011..014 / 023 / 024 / 028 / 029 (each holds soil units
-  only, asserted). Her pull (7/72, motion 0x465: em095_028 x4 + em095_029; then 0x477: em095_025 / 026, not
-  soil-coloured) is included. Deviation from 4U's brightness, for GU's look.
+  (module/seltas_fx.c on Tidal Najarala's two PSL hook sites, which call it first). The shared grey rock chunks are
+  shown since 2026-12-23, as 4U draws them: they drew white through the converter's 4U emission 0, fixed in #103.
+  Seen 2026-12-28 ("Pestering Pest"): brown sand, no white or black stones.
+- 4U's Intensity is not baked into the colours (since 2026-12-23, tools/efl4u2gu.py UNIT_INTENSITY): the bake had doubled
+  it, bright yellow sand and white shots in game. Their own soil files (own_sand()): his em094_006 / 007 / 008 / 010 /
+  011, hers em095_000 / 011..014 / 023 / 024 / 028 / 029.
 - Where GU's motion has its own dust (cm202_*), their own ground sand is left out for it (the rule on environment
   effects): her walk 0x8 (517, every 15 frames next to GU's steps), 0x48 (7), 0x403 / 0x419 (501), 0x422 / 0x42b (522,
-  523), 0x424 / 0x425 (21, 17); his 0x41, 0x21c, 0x21d (4). Their 4U sand stays (at 1x) where GU's motion has no dust
+  523), 0x424 / 0x425 (21, 17); his 0x41, 0x21c, 0x21d (4). Their 4U sand stays where GU's motion has no dust
   or GU has no such motion: his hover sand (4) in 0x119 0x218 0x21b 0x21e 0x226, his dig in / out (his own em094_010 /
   011; GU has no effect for this move, so 4U's sand is used as long as it is not glaring yellow), her steps and slides
   in her own 4U motions (the arc log lists every one).
 - Her rock units: her ground EFLs em095_000 / 011 / 012 / 013 / 014 draw grey model units with her own effect model
-  ef_em095 (3 materials), which the shared 'chunks' rule (CHUNK_MODELS) does not name (4U ff333333 / 727272 / 828282 /
-  999999 / cdcdcd / 787878 / 8e8e8e); GU draws them black. effects() runs hide_grey_models with {ef_em09N} on their own
-  soil EFLs (9 units, her five files; issue #6's rule, deviation). His ef_em094: none. Verified: no black stones.
+  ef_em095 (3 materials), apart from the shared chunk models (4U ff333333 / 727272 / 828282 / 999999 / cdcdcd / 787878 /
+  8e8e8e); GU draws them black (cause not found). effects() runs hide_grey_models with {ef_em09N} on their own soil EFLs
+  (9 units, her five files; issue #6's rule, deviation). His ef_em094: none. Verified: no black stones.
 
 ## Routes
 tools/routes_seltas.py: their 4U maps on GU's maps (area_link / area_eat / map_info / area_select): Desert Seltas on

@@ -25,8 +25,7 @@ hold here unless written otherwise). GU's class uEm066_00 runs it as variant 1; 
                                      from the MEF, list 2 = GU's (the GU class posts its ids: shell and code effects stay GU's), a PSL per motion
                                      list; GU's common effects where its motions are GU's (the user's rule), and there GU's dust instead of its own
                                      4U sand (the rule on environment effects); 4U ground-flag records as world records on its ground
-                                     (module/berserk_fx.c); grey rock chunks hidden (hide_grey_models 'chunks', issue #6), 4U's common dust and its
-                                     own sand at 1x (DUST_1X, own_sand())
+                                     (module/berserk_fx.c)
       sound call / waves / bank / request   tools/snd4u2gu.py monster_entries
       dt_tune\\em066_01_dttune       its 4U values (tools/dt_convert.py on GU's file) + GU's retunes of the species where its 4U bytes equal the
                                      species' (dttune())
@@ -63,9 +62,6 @@ GU_RS = {a for _, (a, _) in mrl.records(0x22).items() if a and a.startswith('RS'
 BS = chr(92)
 HIDDEN_GROUPS = (50,)                   # its 4U frenzy look (no GU state names group 50): hidden in GU's base state 0, which GU's slot 132
                                         # 0xf6681c applies every frame before its conditional states 4 / 7 / 9 / 11 / 13 (C)
-# 4U's common dust at 1x (Shrouded Nerscylla's DUST_1X: 4U's Intensity 1 baked x2 draws it white-yellow in GU); its own sand too (own_sand(),
-# the Desert Seltas' 0.1.4 lesson); its other own effects keep the bake
-DUST_1X = tuple('qe006_%03d' % k for k in range(64))
 SOLID_FILL = (127, 127, 127, 255)       # colourless 4U solid effect meshes: vertex RGB 127 = 1.0
 # Its constant-colour additive materials (CBMaterialConstant: 'XfB_0__m04_sekinetu', the red-hot glow with its 4U animation
 # 'Face_Light', and 'XfB_0__m03_Virs') on Capcom's constant template, as the Desert Seltas' (monsters/4u/desert_seltas/tools/
@@ -665,13 +661,6 @@ def pel_ground_records(e, pel, S, notes):
     return res
 
 
-def own_sand(e, S, groups):
-    """its own 4U EFLs that MEF ground-flag records name: its sand / dust on the ground, drawn at 1x like 4U's common dust (DUST_1X): 4U's
-    Intensity 1 baked x2 into the soil-multiplied grey reads bright yellow-white in GU (the Desert Seltas' lesson, the user 2026-11-09)"""
-    mef = efl4u2gu.mef_records(S[(e.c['mef'], efl4u2gu.T['MEF'])])
-    return tuple(sorted({(groups[r['grp']] % r['file']).split(BS)[-1] for r in mef if r['flags'] & efl4u2gu.MEF_GROUND and r['grp'] == e.c['em']}))
-
-
 # Its code-posted effects (PEL list 2 after GU em066_00u's records: efl4u2gu effect_set extra2), from the 4U requests
 # (C): 9100 = its hot shield rock, 4U 0x7591b4 for em 91: uEffect002 51 (table 0xfd0b94: group 67 element 5 =
 # em091_005) at joint 131, offset (0, -230, 140), scale 1.0, mask -1, following the joint (module/berserk_rock.c
@@ -984,8 +973,6 @@ def effects(e, S, gu_pel_u, gu_pel_c, gu_psls, soil, notes):
     """its effects (tools/efl4u2gu.py effect_set) -> [(path, type, data)]"""
     groups = {e.c['em']: e.c['efl']}
     groups.update({g: 'effect\\efl\\qe\\qe%03d\\qe%03d_%%03d' % (g, g) for g in (0, 3, 6, 8, 13)})
-    sand = own_sand(e, S, groups)
-    notes.append('effects: its own ground effects at 1x %s' % (sand,))
     # the 4U condition bits (MEF byte 0) that module/berserk_fx.c s_b0_em066_01 gives the core PSL gate (module/b0gate.c): each table row
     # is a MEF record with that bit. The MEF's other b0 records (0, 517..519) are posted by none of its motions (tools/gate4u.py: the
     # gate acts on PSL posts only)
@@ -1005,8 +992,7 @@ def effects(e, S, gu_pel_u, gu_pel_c, gu_psls, soil, notes):
     assert all((p, efl4u2gu.T['EFL']) in S4 for p, _ in CODE_FX), "a CODE_FX EFL is not in its 4U arc or 4U's core arcs"
     spec = dict(arc=e.src4u, stage_unpacked=[], mef=e.c['mef'], em_efl=e.c['efl_dir'], groups=groups, extra=[],
                 lmts=[(e.c['mot4u'] % b, e.psl % b) for b in e.c['banks']], pel=e.pel_u, soil=soil,
-                list2=efl4u2gu.pel_lists(gu_pel_u)[2], extra2=CODE_FX, solid_fill=SOLID_FILL, intensity=True, intensity_skip=DUST_1X + sand,
-                hide_grey_models='chunks')
+                list2=efl4u2gu.pel_lists(gu_pel_u)[2], extra2=CODE_FX, solid_fill=SOLID_FILL)
     log = []
     out = efl4u2gu.effect_set(spec, log)
     out[(e.pel_u, efl4u2gu.T['PEL'])] = pel_ground_records(e, out[(e.pel_u, efl4u2gu.T['PEL'])], S, notes)

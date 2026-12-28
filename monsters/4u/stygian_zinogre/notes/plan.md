@@ -259,20 +259,11 @@ state equal GU's (nothing sets the flags).
 
 ## Issue #86 changes (1.0.14, 2026-12-14, not played)
 C = read in code / data, S = strong, G = guess.
-- Intensity bake (build_em057_01_arc.py INTENSITY_1X, efl4u2gu spec intensity=True, Tidal's switch). 4U EFL particle
-  units carry Intensity (unit +0x18 bits 12-15, PICA RGB x2 / x4, C); the converter cleared it, so every Intensity-1 /
-  -2 unit drew at 1/2 / 1/4 of 4U (C). True = clamp(2^I x colour) x texel against 4U's clamp(2^I x colour x texel):
-  never brighter than 4U (C, the converter's math), paler than 4U only where 4U's own core goes white. Kept at 1x: the
-  common qe000 / 006 / 008 / 013 families (DUST_1X lesson) and the own soil files em048_006 008 014, em049_003 018 (all
-  their Intensity-1 units are soil units, C). Baked although mixed (intensity audit, C): em048_021 (2 blue electric
-  units, 4U (158, 255, 255), were (79, 163, 202); its 3 soil units x2 with them) and em049_007 (record 3008, motion
-  0x218: 5 orange units; its 2 soil units x2 with them). Changed files (arc compare, C): em049_000 aura (3 of its 4 I1
-  units; the fourth is white, a no-op), em049_011 enraged aura (3), em049_010 last howl (1), em049_013, em049_019 (4 of
-  5), em049_020, em049_022 (1 of 2), em049_023, em048_030 frenzy aura start (3), em048_031 (2), em048_102 (2). Unchanged
-  (white or models only): em049_002 / 004 / 005 charge bursts, em049_012 / 021 (I0). Brightest-channel factors x1.00 ..
-  x2.00 (em049_000 x1.05 / 1.25 / 1.05, em049_011 x1.06 / 1.00 / 1.45, em048_030 x1.96 / 1.89 / 1.96); the other channels
-  double, so saturated colours become paler. The back slam's em049_018 is soil dust (kept 1x): its "missing lightning"
-  is not explained by Intensity (C: its lightning units are I0) and may remain.
+- Intensity: 1.0.14 baked 4U's Intensity into his own effects' colours. Taken out on 2026-12-23: GU applies it from the
+  unit's +0x20 (C, tools/efl4u2gu.py UNIT_INTENSITY), so the bake doubled it. His grey rock chunks (issue #6) are shown
+  again since then: their white was the converter's 4U emission 0, fixed in #103. Seen 2026-12-28 ("Infernal
+  Overlord"): neither washed out nor white. The back slam's em049_018 is soil dust: its "missing lightning" is not
+  explained by Intensity (C: its lightning units are I0).
 - GU dust on GU maps (build_em057_01_arc.py GU_DUST / gu_dust_records / gu_dust_first, em057_01_efx.c k_gjoint column
   gu, gjoint_post). 4U picks the plain ground set on snow too (C, ground kinds of every 4U stage) and tints it by the
   stage's soil at run time (C); the arc bakes the Arena's soil into every map, so his dust was brown on the Frozen Seaway.
@@ -290,7 +281,7 @@ C = read in code / data, S = strong, G = guess.
   GU Zinogre's records of the same motions (em057_01_efx.c k_ice, the slam hits 3203 / 3253 in sz_efx_world), his bolts
   in the same files stay (BOLT_MASKS). Other maps unchanged. Untested in game.
 - Not changed: his own em048 / em049 soil dust (14, 9 10 15 16 20 25, 18, 3000 3001 3008: still the Arena soil on every
-  map; 18 = em048_021 and 3008 = em049_007 now with 4U's Intensity, see above), qe006_005 13 / 19 (no ground flag), his lightning and bolt records, models and materials.
+  map; 18 = em048_021 and 3008 = em049_007), qe006_005 13 / 19 (no ground flag), his lightning and bolt records, models and materials.
 - Open (study-stygian-86): which move E1 is, E2 (4U shows the upward-sweep bolt only charged, C), A1 / A2 logs, G1 hull
   tips, G2 material, A3-A5 hunger engine (design decision).
 

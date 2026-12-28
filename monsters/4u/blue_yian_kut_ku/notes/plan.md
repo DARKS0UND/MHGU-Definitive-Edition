@@ -221,9 +221,9 @@ no sound, white effects, no smoke.
   (build_em008_01_arc.py sound_call): every request they name is in GU's request file with 4U's entry; record +6 = the
   motion's last frame, GU's rule (120 of 120).
 - White: em008_000 (3001, 0x467 frame 6) draws two grey rock-chunk models (qe001_000 aaaaaa, qe000_001 9e9e9e), which
-  GU washes out to near white (issue #6): hidden (hide_grey_models 'chunks', as every other port). Its smoke and
-  qe006_000's (3000, 0x466 frame 3) stay 4U's at 1x (soil files: Desert Seltas' DUST_1X rule).
-- Not verified in game. If the smoke still does not show: his em008_000 at 4U's x2 (Intensity 1).
+  GU washes out to near white (issue #6): hidden (hide_grey_models 'chunks'). Its smoke and
+  qe006_000's (3000, 0x466 frame 3) stay 4U's (Intensity not baked).
+- Not verified in game.
 
 ## 2026-12-14 supply box as in 4U (0.2.9)
 All three quests take 4U m00707's box (quest4u.box_4u: start box + deliveries by 4U's trigger records, questData

@@ -216,7 +216,7 @@ def convert(S, notes):
     out, need = [], set()
     for n in (5, 16):
         d4 = S[(EFL_4U % n, T_EFL)]
-        d = efl4u2gu.convert_efl(d4, intensity=True)
+        d = efl4u2gu.convert_efl(d4)
         assert not efl4u2gu.check_efl(d)[1], EFL_4U % n
         assert len(EFL_HIS % n) == len(EFL_4U % n)
         out.append((EFL_HIS % n, T_EFL, d))

@@ -168,11 +168,8 @@ tools/mrl_anim.py `material_anims(d, tail)`: em093's MRL ends 4 B before its las
 The 4U effect: em093_003 (= em023_003), 2 billboard elements of cm000, on 18 MEF records + 2018, with events in nearly
 every move (joints 10, 145, 4, 5, 6, 8, 13 ...). Converted as is, it differed from 4U in four ways:
 1. Colour. ffa5a5a5 x the stage's soil (211, 226, 233) x 4U's Intensity 1 = RGB scale 2 (unit +0x18 bits 12-15; the 3DS
-   combiner, tools/efl4u2gu.py UNIT_INTENSITY) = white in 4U. GU has no such field and the converter clears it (grey
-   (136, 146, 150) on a white stage). Spec `intensity` (opt-in, efl4u2gu.intensity_bake): every particle unit of her
-   set takes 2^n in its colour words and curve keys, clamped; alpha stays. Texture cm000 averages RGB 212 where it is
-   visible, so the clamp on the colour instead of on colour x texture costs little. Model units keep their colours:
-   Intensity on them is not proven.
+   combiner, tools/efl4u2gu.py UNIT_INTENSITY) = white in 4U. GU has the factor at the unit's +0x20 (2.0 in 4U's file
+   too), so the converted colour stays 4U's (since 2026-12-23; before, it was multiplied into the colour as well).
 2. Height. 0x391b50 copies the MEF flags; 0x227 has the ground flag: 0xc4838c.. takes x, z from the joint + the offset
    turned by her angles and y from her ground W+0x624 every frame (0xc49a84; on water, lava, poison kinds another height
    W+0x618, not ported). GU has no such tail and efl4u2gu's PEL_TAIL places the effect at the joint: inside her body. Her
