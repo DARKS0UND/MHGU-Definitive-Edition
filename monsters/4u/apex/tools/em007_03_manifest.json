@@ -3,7 +3,7 @@
  "id": "0x307",
  "registry_index": 157,
  "file_id_base": "0x10bc0",
- "file_count": 13,
+ "file_count": 14,
  "manifest": [
   {
    "field": 0,
@@ -89,10 +89,10 @@
   },
   {
    "field": 13,
-   "file_id": "0x8459",
-   "path": "sound\\se\\em\\em007_00\\snd_em007_00",
+   "file_id": "0x10bcd",
+   "path": "sound\\se\\em\\em007_03\\snd_em007_03",
    "type": "0x1bcc4966",
-   "source": "shared (em007_00, its file ID)"
+   "source": "Apex (own, 4U voices)"
   },
   {
    "field": 14,
@@ -414,6 +414,12 @@
    "path": "enemy\\area_select\\em007_03",
    "type": "0x15e98d21",
    "path_hash": "0x28e3ff05"
+  },
+  {
+   "file_id": "0x10bcd",
+   "path": "sound\\se\\em\\em007_03\\snd_em007_03",
+   "type": "0x1bcc4966",
+   "path_hash": "0xaf3681dd"
   }
  ],
  "notes": [
@@ -458,6 +464,8 @@
   "area_eat map 5: GU's record of the species kept",
   "map_info block 5 (GU's species: masks 04be 0080 0020): areas [1, 2, 3, 4, 5, 7, 10], eat [7], sleep [5], stay timers its 4U (s) {1: (120, 90, 180), 2: (180, 150, 240), 3: (90, 60, 210), 4: (120, 90, 210), 5: (120, 120, 210), 7: (180, 150, 270), 10: (60, 60, 90)}",
   "area_select map 5 (its own) from its 4U routing (g0 s1), sleep [5]: {1: [(2, 4, [(3, 30), (4, 70)]), (0, 255, [(3, 70), (4, 30)])], 2: [(0, 255, [(7, 100)])], 3: [(2, 1, [(1, 30), (4, 70)]), (0, 255, [(1, 70), (4, 30)])], 4: [(2, 1, [(1, 10), (3, 30), (10, 60)]), (2, 3, [(1, 30), (3, 10), (10, 60)]), (2, 5, [(1, 30), (3, 40), (10, 30)]), (2, 10, [(1, 60), (3, 30), (10, 10)]), (0, 255, [(1, 30), (3, 40), (10, 30)])], 5: [(0, 255, [(4, 100)])], 7: [(4, 255, [(2, 70), (10, 30)]), (2, 2, [(2, 30), (10, 70)]), (2, 10, [(2, 70), (10, 30)]), (0, 255, [(2, 70), (10, 30)])], 10: [(2, 4, [(4, 30), (7, 70)]), (0, 255, [(4, 70), (7, 30)])]}",
-  "virus patches: GU Gore's PEL u list 2 records [30, 31] as effect\\pel\\em\\em071_15u (1 EFLs, 7 files), PTS em071_15u; 3 files added, 10301 bytes"
+  "virus patches: GU Gore's PEL u list 2 records [30, 31] as effect\\pel\\em\\em071_15u (1 EFLs, 7 files), PTS em071_15u; 3 files added, 10301 bytes",
+  "sound: + 4U requests [190, 601, 602, 603, 604, 605, 607, 608, 609, 610, 611, 612, 620, 621, 622, 623, 624, 637, 638, 651, 652, 653, 699, 191, 192], bank groups [30, 100] (4U's [10, 30], 23 entries)",
+  "sound: + 4U requests [190, 801, 802, 803, 804, 805, 807, 851, 852, 853, 899, 191, 871, 872, 873, 874, 192], bank groups [100, 101] (4U's [10, 60], 15 entries)"
  ]
 }

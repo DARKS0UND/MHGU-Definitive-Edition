@@ -3,7 +3,7 @@
  "id": "0x344",
  "registry_index": 158,
  "file_id_base": "0x10c00",
- "file_count": 5,
+ "file_count": 6,
  "manifest": [
   {
    "field": 0,
@@ -83,10 +83,10 @@
   },
   {
    "field": 13,
-   "file_id": "0x1098d",
-   "path": "sound\\se\\em\\em068_01\\snd_em068_01",
+   "file_id": "0x10c05",
+   "path": "sound\\se\\em\\em068_03\\snd_em068_03",
    "type": "0x1bcc4966",
-   "source": "shared (em068_01, its file ID)"
+   "source": "Apex (own, 4U voices)"
   },
   {
    "field": 14,
@@ -354,6 +354,12 @@
    "path": "enemy\\hagi\\hagi_s4_em068_03",
    "type": "0x33a84e14",
    "path_hash": "0xca4fd196"
+  },
+  {
+   "file_id": "0x10c05",
+   "path": "sound\\se\\em\\em068_03\\snd_em068_03",
+   "type": "0x1bcc4966",
+   "path_hash": "0xb0ebeb7b"
   }
  ],
  "notes": [
@@ -369,6 +375,8 @@
   "dttune +0xb4 (4U etd word 24, ailment block, S): bytes [8, 10] of 12 from the 4U Apex, [9, 11] kept as the parent's (retuned there)",
   "dtbase: 5 bytes of the 4U em093 -> em120 differences applied",
   "parent files kept beside their own copies (named by path): ['effect\\\\pel\\\\em\\\\em068_01u']",
-  "virus patches: GU Gore's PEL u list 2 records [30, 31] as effect\\pel\\em\\em071_15u (1 EFLs, 7 files), PTS em071_15u; 3 files added, 10301 bytes"
+  "virus patches: GU Gore's PEL u list 2 records [30, 31] as effect\\pel\\em\\em071_15u (1 EFLs, 7 files), PTS em071_15u; 3 files added, 10301 bytes",
+  "sound: + 4U requests [190, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 614, 615, 620, 621, 622, 623, 624, 626, 628, 630, 636, 637, 638, 649, 651, 652, 653, 699, 191, 192], bank groups [101] (4U's [10], 2 entries)",
+  "sound: + 4U requests [800, 801, 802, 803, 804, 805, 806, 807, 808, 809, 810, 811, 812, 813, 814, 815, 849, 851, 852, 853, 899, 871, 874, 877, 881], bank groups [90] (4U's [90], 23 entries)"
  ]
 }

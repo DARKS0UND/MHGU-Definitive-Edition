@@ -2291,6 +2291,31 @@ int frenzy_tigrex_look_c(uint32_t *regs)
     return 0;
 }
 
+/* GU 0x4ed63c, the request ID a sound entry (r1) asks for: +2 kind (8 = a monster's), +0x10 ID, +0x1c unit, +0x20
+ * request file. 4U 0x306c60 asks for ID + 500 when the monster is frenzied (0x93731c) and the request has attribute 5
+ * or 12 (C). tools/frenzy_snd.py ships an ID + 500 only for those; the three ports below hold 4U's unused 600 (its
+ * 100 has no attribute). An Apex (pose 9) asks for ID + 700 at attribute 7 or 12, numbered + 5000 in its own file
+ * (frenzy_snd.py APEX). Under 300: GU's own 800..827 are no frenzied voices */
+#define APEX_VOICE 5000
+#define reqEntry FN(reqEntry_t, 0xb68280)
+typedef void *(*reqEntry_t)(void *file, uint32_t id);
+
+int frenzy_voice_c(uint32_t *regs)
+{
+    void *e = (void *)regs[R1], *unit = FIELD(void *, e, 0x1c);
+    uint32_t id = FIELD(uint32_t, e, 0x10), em, add;
+    if (!unit || FIELD(uint8_t, e, 2) != 8 || id >= 300) return 0;
+    if (frenzy_pose(unit) == 9) add = APEX_VOICE;
+    else if (frenzy_active(unit) == 1) add = 500;
+    else return 0;
+    em = FIELD(uint16_t, unit, EN_ID);
+    if (id == 100 && (em == DESERT_SELTAS_EM_ID || em == DESERT_SELTAS_QUEEN_EM_ID || em == TIGERSTRIPE_ZAMTRIOS_EM_ID))
+        return 0;
+    if (!reqEntry(FIELD(void *, e, 0x20), id + add)) return 0;
+    regs[R0] = id + add;
+    return 1;
+}
+
 int frenzy_active(void *self)
 {
     struct frz *f = find(self);

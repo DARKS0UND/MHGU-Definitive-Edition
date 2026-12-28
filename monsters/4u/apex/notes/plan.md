@@ -35,6 +35,9 @@ Parent arc + frenzy layer + Apex look (frenzy_arc.build --lv2) + the Apex MEF re
   always ships (module/port.c file_id_c).
 - The parent's PEL u stays in the arc too: the parent's shell def names it by path.
 - 8 arcs, 14.5..17.4 MB, 123 MB in all.
+- Voices: each arc has a request + bank of its own (sound\se\em\emNNN_03, manifest field 13, IDs after every other one):
+  GU's with 4U's Apex recordings added as request id + 5000, asked for at pose 9 (module/frenzy.c frenzy_voice;
+  notes/frenzy-apex.md). The parent's sound file stays in the arc: its shells name it by path. 0.1 to 0.35 MB more per arc.
 - 4U's Apex arcs equal the base arcs in every shared file. They add renamed motion / sound copies and the group-120
   EFLs. 4U's MEF also has 1031 / 1032 (the base em's files 102 / 103) in every species: purpose not traced, not added.
 

@@ -282,6 +282,47 @@ def req_build(r4, common_gu, strs, keep_volume=False, extra=()):
 
 # ------------------------------------------------------------------ sound call
 
+def call_records(d):
+    """[(record id, u16 +6, {frame: [command bytes]})] of a sound call (MSS: both games). A list: GU's em004 / em007 /
+    em066 / em076 calls have an id twice"""
+    n = struct.unpack_from('<I', d, 8)[0] & 0xFFFFFF
+    pairs = [struct.unpack_from('<II', d, 0x410 + 8 * i) for i in range(n)]
+    out = []
+    for (k, o), end in zip(pairs, [x for _, x in pairs[1:]] + [len(d)]):
+        r = d[o:end]
+        rid, count, w6, w8, dflt = struct.unpack_from('<IHHII', r, 0)
+        ev = [struct.unpack_from('<II', r, 16 + 8 * i) for i in range(count)]
+        stops = [x for _, x in ev[1:]] + [len(r)]
+        assert (rid, w8, r[dflt:dflt + 4]) == (k, 0xFFFFFFFF, b'\xff\xff\0\0'), ('sound call record', k)
+        frames = {}
+        for (frame, x), stop in zip(ev, stops):
+            m = struct.unpack_from('<H', r, x + 2)[0]
+            co = [struct.unpack_from('<I', r, x + 4 + 4 * i)[0] for i in range(m)] + [stop - x]
+            frames[frame] = [r[x + a:x + b] for a, b in zip(co, co[1:])]
+        out.append((k, w6, frames))
+    return out
+
+
+def call_bytes(d, recs):
+    """the sound call d with its records rebuilt from call_records' form"""
+    pairs, body = [], b''
+    base = 0x410 + 8 * len(recs)
+    for k, w6, frames in recs:
+        dflt = 16 + 8 * len(frames)
+        ev, blob = [], b'\xff\xff\0\0'
+        for frame, cmds in frames.items():
+            ev.append((frame, dflt + len(blob)))
+            co, x = [], 4 + 4 * len(cmds)
+            for c in cmds:
+                co.append(x)
+                x += len(c)
+            blob += struct.pack('<HH%dI' % len(cmds), frame, len(cmds), *co) + b''.join(cmds)
+        pairs.append((k, base + len(body)))
+        body += struct.pack('<IHHII', k, len(frames), w6, 0xFFFFFFFF, dflt) + b''.join(
+            struct.pack('<II', *e) for e in ev) + blob
+    return d[:0x410] + b''.join(struct.pack('<II', *q) for q in pairs) + body
+
+
 def call_build(d):
     magic, ver = struct.unpack_from('<4sI', d, 0)
     assert magic == b'MSS\0' and ver == MSS_V4, (magic, hex(ver))

@@ -11,6 +11,7 @@
  * indices themselves and are not in the table. Multiplayer: attacks are armed on every machine, as GU's; damage stays
  * with the controlling machine (GU's rule). */
 #include "em057_01.h"
+#include "frenzy.h"
 #include "alloc.h"
 
 enum { R0, R1, R2, R3, R4, R5, R12, LR };
@@ -83,12 +84,12 @@ int em057_01_glow_c(uint32_t *regs)
  *   the reverse, so his roars lost their howl (issue #8).
  * - 100 (the same frame: 151 when set, else 199): 4U (0x943970) = the monster's area W+0x14c is the local player's
  *   [*0xfb6b7c + 0xc90]; GU has no case 100 (0).
- * The others his table reads give the same in both (C: 14 17 18 24 32 36 37 use the same helpers / fields); 96 is 4U's
- * W+0x790d in {1, 6} (GU: no case, 0), a byte this port never stores (sz_snd_w790d stubs: 2 / 7 only) (S). Entry hook:
- * return 1 = the getter returns regs[R0].
- * The site is shared (a site has one hook, Nachtrag 9): Great Jaggi's 4U conditions 104 / 96 are answered first by
+ * The others his table reads give the same in both (C: 14 17 18 24 32 36 37 use the same helpers / fields). Entry hook: return
+ * 1 = the getter returns regs[R0].
+ * The site is shared (a site has one hook, Nachtrag 9): Great Jaggi's 4U condition 104 is answered first by
  * em093_sndvar (monsters/4u/great_jaggi/module/em093.c), which answers only for his ID (0x5d) and leaves regs untouched
- * otherwise, so Stygian's path below is unchanged. */
+ * otherwise; 96 is answered for every monster: 4U W+0x790d in {1, 6} (0x9438c0: the fake sleep 1/42, the Apex one),
+ * GU has no case for it (0). frenzy_pose = the core's copy of that byte; its sounds: tools/frenzy_snd.py. */
 typedef uint32_t (*fix_playerArea_t)(void);
 #define fixPlayerArea FN(fix_playerArea_t, 0x4971c)    /* the local player's area [*0xfb6b7c +0xc90] */
 
@@ -98,6 +99,11 @@ int em057_01_sndvar_c(uint32_t *regs)
 {
     void *self = (void *)regs[R0];
     if (em093_sndvar(regs)) return 1;
+    if (self && regs[R1] == 96) {
+        uint8_t pose = frenzy_pose(self);
+        regs[R0] = pose == 1 || pose == 6;
+        return 1;
+    }
     if (!self || FIELD(uint16_t, self, EN_ID) != STYGIAN_ZINOGRE_EM_ID) return 0;
     if (regs[R1] == 30) {
         uint8_t num = FIELD(uint8_t, self, EN_ACT_NUM);

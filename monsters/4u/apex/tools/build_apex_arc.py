@@ -58,7 +58,7 @@ sys.path.insert(0, HERE)
 import paths
 sys.path.insert(1, paths.GU_PY)
 from romfs import RomFS
-import alloc, arcpack, dt_convert, efl4u2gu, emc, emdata4u, frenzy_arc, guemu, gu_schema, lmt, portdata, tex
+import alloc, arcpack, dt_convert, efl4u2gu, emc, emdata4u, frenzy_arc, frenzy_snd, guemu, gu_schema, lmt, portdata, snd4u2gu, tex
 import hdtex                      # HD_TEX: upscaled textures (hd-textures branch test)
 import mod as modlib
 import apex_ai, items_apex, orbs_apex, rock_apex, routes_native, shots_apex
@@ -114,6 +114,8 @@ T = dict(MOD=0x58A15856, MRL=0x2749C8A8, XFS=0x7CD0E77E, EMC=0x3AABBA02, PEL=0x5
 OWN_ORDER = [0, 3, 17, 32, 33, 37, 40, 41, 42, 43, 16, 46, 47, 48, 49, 50, 8, 22]
 # own fields added after EXTRA had shipped: their IDs come after the EXTRA files' (append only)
 OWN_LATE = [30]
+# the sound request (tools/frenzy_snd.py apex): its ID comes after every other
+VOICES = 13
 BODY = 30                         # manifest field: bodydata (notes/assets.md)
 # own files without a manifest field, IDs after the fields' (append only): an entry's shell family copies (the def's
 # file ID = the module's define, checked by shells_check)
@@ -747,10 +749,17 @@ def build(entry, img, rom, review):
     add, pn = frenzy_arc.virus_patches(rom, ents)
     ents += add
     notes += pn
+    ents, sn = frenzy_snd.add(ents)              # the parent's sounds as emNNN_15.arc has them: the same shared paths
+    notes += sn
+    voice = 'sound\\se\\em\\%s\\snd_%s' % (dst_tag, dst_tag)
+    add, sn = frenzy_snd.apex(par.ents, sp['e4a'], voice)
+    ents += add
+    notes += sn
+    own[VOICES] = voice, snd4u2gu.TG['REQ']
     # ---- manifest
     manifest, new_files, src = list(par.man), [], {}
-    assert set(own) <= set(OWN_ORDER + OWN_LATE), 'add new own fields at the end of OWN_LATE: %s' % (
-        set(own) - set(OWN_ORDER + OWN_LATE))
+    assert set(own) <= set(OWN_ORDER + OWN_LATE + [VOICES]), 'add new own fields at the end of OWN_LATE: %s' % (
+        set(own) - set(OWN_ORDER + OWN_LATE + [VOICES]))
     late = NATIVE_LATE.get(entry, [])
     def own_ids(order, what='Apex (own)'):
         for k in [k for k in order if k in own]:
@@ -766,6 +775,7 @@ def build(entry, img, rom, review):
     own_ids(OWN_LATE)
     if entry in EXTRA_LATE: extra_ids()
     own_ids(late, 'Apex (own, 4U area data)')    # own since 0.0.7: after every shipped ID (NATIVE_LATE)
+    own_ids([VOICES], 'Apex (own, 4U voices)')   # own since 2026-12-23: after those
     assert not new_files or new_files[-1][0] <= last_id, 'file IDs past the allocations.toml range'
     for k in range(51):
         if k not in own and manifest[k] != -1: src[k] = 'shared (%s, its file ID)' % sp['parent']

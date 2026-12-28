@@ -3,7 +3,7 @@
  "id": "0x339",
  "registry_index": 155,
  "file_id_base": "0x10b40",
- "file_count": 15,
+ "file_count": 16,
  "manifest": [
   {
    "field": 0,
@@ -83,10 +83,10 @@
   },
   {
    "field": 13,
-   "file_id": "0x7cdb",
-   "path": "sound\\se\\em\\em057_00\\snd_em057_00",
+   "file_id": "0x10b4f",
+   "path": "sound\\se\\em\\em057_03\\snd_em057_03",
    "type": "0x1bcc4966",
-   "source": "shared (em057_00, its file ID)"
+   "source": "Apex (own, 4U voices)"
   },
   {
    "field": 14,
@@ -414,6 +414,12 @@
    "path": "enemy\\body_data\\em057_03_bodydata",
    "type": "0x1ac7b52d",
    "path_hash": "0xd59b2957"
+  },
+  {
+   "file_id": "0x10b4f",
+   "path": "sound\\se\\em\\em057_03\\snd_em057_03",
+   "type": "0x1bcc4966",
+   "path_hash": "0x832c6f4a"
   }
  ],
  "notes": [
@@ -462,6 +468,9 @@
   "NOT converted: 4U emd sections differing Apex / base (word: bytes) [(45, 14)] (S: part / hitzone tables, Phase 5a)",
   "parent files kept beside their own copies (named by path): ['effect\\\\pel\\\\em\\\\em057_00u']",
   "shell family shell\\em\\em057_03_shell01\\em057_03_01: GU shell\\em\\em057_00_shell01\\em057_00_01 (row 247) + HDS 3 (4U uShell044 5..9, HTS r130) and 4 (4U uShell003 207, HTS r280) (59 files)",
-  "virus patches: GU Gore's PEL u list 2 records [30, 31] as effect\\pel\\em\\em071_15u (1 EFLs, 7 files), PTS em071_15u; 3 files added, 10301 bytes"
+  "virus patches: GU Gore's PEL u list 2 records [30, 31] as effect\\pel\\em\\em071_15u (1 EFLs, 7 files), PTS em071_15u; 3 files added, 10301 bytes",
+  "sound: 4U's fake-sleep condition back in the call at [(15, 22), (15, 134), (15, 284)]",
+  "sound: + 4U requests [190, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 621, 622, 623, 624, 625, 626, 627, 628, 630, 631, 632, 635, 636, 637, 638, 641, 642, 643, 644, 645, 646, 651, 652, 653, 654, 655, 699, 191, 192], bank groups [30, 100] (4U's [10, 30], 43 entries)",
+  "sound: + 4U requests [190, 800, 801, 802, 803, 804, 805, 806, 807, 808, 809, 810, 811, 812, 813, 832, 841, 842, 843, 844, 845, 846, 851, 852, 853, 854, 855, 856, 857, 191, 873, 874, 875, 878, 192], bank groups [100, 101] (4U's [10, 80], 31 entries)"
  ]
 }

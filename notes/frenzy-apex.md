@@ -176,9 +176,18 @@ ptr +0x18 move speed table; f32 +0x1c move speed cap; ptr +0x20 attack speed tab
 - Voice ids: 4U 0x306a68 takes the request's attribute (0xbcac58(.., 2)): 5 -> +500 while frenzied, 7 -> +700 at pose
   9, 12 -> +700 at pose 9 else +500 while frenzied. 4U's monster requests carry the variants (em042 / 099 / 021 / 027 /
   088 / 036: 105 / 107 / 112 -> 605 / 607 / 612, Tigrex also 1012); GU's converted requests of the same species have
-  no 6xx ids at all (em007 / 043 / 066 / 070 / 077 / 003 / 032). Not ported: it needs the 4U request entries, banks and
-  waves of every species converted into the frenzy / Apex arcs and the ports (tools/snd4u2gu.py can) plus a hook at
-  GU's request-id resolver (its pair of 0x306a68 not traced).
+  no 6xx ids at all (em007 / 043 / 066 / 070 / 077 / 003 / 032). The + 500 ones are ported since 2026-12-23
+  (issue #100): tools/frenzy_snd.py adds 4U's requests and bank groups to GU's files, on GU's own waves, in every arc
+  that ships them; module/frenzy.c frenzy_voice (GU 0x4ed63c = 4U 0x306c60, C) asks for id + 500 while frenzied. The
+  Apex + 700 ones too (2026-12-23): 4U's Apex arcs em112 .. em115 / em119 .. em122 hold recordings of their own for them,
+  at attributes 7 (Seregios only) and 12, and play them at pose 9 only. An Apex spawned as one is not "frenzied"
+  (W+0x53a stays 0), so it never plays a + 500. Each Apex arc has a request + bank of its own
+  (sound\se\em\emNNN_03, manifest field 13): GU's with those requests numbered + 5000, free in every GU file (GU uses
+  800..827 = 200..227 + 600). Its shells still name the parent's file, which stays in the arc. Heard 2026-12-28
+  ("Advanced: Tigrex In Effect"; the other Apexes not yet).
+- Fake-sleep sounds: at pose 1 or 6 (condition 96) 4U's sound call plays request 190 (-> 191 / 192, a quieter growl
+  150 and 200 later) and a struggle / death voice instead of the yawn (C). GU dropped the three requests everywhere and
+  the condition from most calls; tools/frenzy_snd.py puts them back.
 
 ### Frenzy vs Apex in 4U
 | | frenzy | Apex |
@@ -828,6 +837,5 @@ Scan of all 620 4U quests (500 ROM, 120 DLC; table in dump/frenzy_quests.csv, gi
   is not the cause: the monsters looked the same while Battlequarters 1.1.0's arena sky blinked off and on (2026-12-06,
   its looping Draw keys: monsters/4u/gogmazios/notes/stage.md).
 - The GU_ATLAS / ON_GU_MATERIAL texture choice for Yian Kut-Ku, Khezu, Deviljho overlays.
-- Voice ids +500 / +700 (not ported).
 - Which GU rank is 4U's rank class 2.
 - Overcome scripts and reactions listed under "Ports (list B)".

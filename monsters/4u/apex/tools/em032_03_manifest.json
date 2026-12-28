@@ -3,7 +3,7 @@
  "id": "0x320",
  "registry_index": 159,
  "file_id_base": "0x10c40",
- "file_count": 15,
+ "file_count": 16,
  "manifest": [
   {
    "field": 0,
@@ -86,10 +86,10 @@
   },
   {
    "field": 13,
-   "file_id": "0x7ad7",
-   "path": "sound\\se\\em\\em032_00\\snd_em032_00",
+   "file_id": "0x10c4f",
+   "path": "sound\\se\\em\\em032_03\\snd_em032_03",
    "type": "0x1bcc4966",
-   "source": "shared (em032_00, its file ID)"
+   "source": "Apex (own, 4U voices)"
   },
   {
    "field": 14,
@@ -423,6 +423,12 @@
    "path": "enemy\\body_data\\em032_03_bodydata",
    "type": "0x1ac7b52d",
    "path_hash": "0x3076d1f2"
+  },
+  {
+   "file_id": "0x10c4f",
+   "path": "sound\\se\\em\\em032_03\\snd_em032_03",
+   "type": "0x1bcc4966",
+   "path_hash": "0xc1603ad1"
   }
  ],
  "notes": [
@@ -465,6 +471,9 @@
   "hardness: 4U em121 hard records [0, 3, 4, 5, 8, 9, 10, 12, 13, 14, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 41, 42] (24); GU records flagged [0, 3, 4, 5, 8, 9, 10, 12, 13, 14, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 41, 42] (GU had []); 4U hard volumes no GU record is: []; GU records with no 4U twin (left soft): []",
   "NOT converted: 4U emd sections differing Apex / base (word: bytes) [(45, 24)] (S: part / hitzone tables, Phase 5a)",
   "parent files kept beside their own copies (named by path): ['effect\\\\pel\\\\em\\\\em032_00u']",
-  "virus patches: GU Gore's PEL u list 2 records [30, 31] as effect\\pel\\em\\em071_15u (1 EFLs, 7 files), PTS em071_15u; 3 files added, 10301 bytes"
+  "virus patches: GU Gore's PEL u list 2 records [30, 31] as effect\\pel\\em\\em071_15u (1 EFLs, 7 files), PTS em071_15u; 3 files added, 10301 bytes",
+  "sound: 4U's fake-sleep condition back in the call at [(22, 20), (22, 168)]",
+  "sound: + 4U requests [190, 600, 601, 602, 605, 606, 607, 608, 609, 610, 611, 612, 613, 614, 621, 622, 623, 628, 629, 635, 636, 637, 638, 651, 652, 653, 654, 655, 656, 657, 658, 659, 661, 662, 663, 664, 699, 700, 191, 192], bank groups [30, 31, 32, 33, 34, 100] (4U's [10, 30, 31, 32, 33, 34], 36 entries)",
+  "sound: + 4U requests [190, 801, 802, 805, 806, 807, 808, 809, 810, 851, 852, 853, 854, 855, 856, 857, 858, 859, 861, 862, 863, 864, 191, 872, 875, 876, 877, 192], bank groups [90, 91, 92, 93, 94, 100] (4U's [10, 90, 91, 92, 93, 94], 29 entries)"
  ]
 }

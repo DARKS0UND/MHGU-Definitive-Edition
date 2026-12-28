@@ -121,28 +121,20 @@ void em093_action_start(void *self, uint32_t cat, uint32_t num)
     if (cat == 11 && num == 18) { GJ_W(float, self, GW_14) = 252.0f; GJ_W(uint8_t, self, GW_10) = 0; }
 }
 
-/* 4U's two sound-call conditions of his call table (Nachtrag 9, the user's "Ja einbauen"; C): GU's getter 0xb1d1c
- * (self, var) answers 0 for both, 4U's 0x9431f4 (jump table 0x94320c) answers:
- *   104 (0x943728): em 15 (W+0x1c0) and the action number W+0x1cb (any category) in 10..13 -> 1, else 0;
- *   96 (0x9438c0): W+0x790d (the frenzy pose) 1 or 6 -> 1, else 0. Every store to W+0x790d for em 15 (his vt47 1/42 =
- *       1, 1/43 = 3, 1/44 / 1/45 = 4, 0x71adf4 = 2; the frame's frenzy start 2 / 3 / 4, overcome 0, spawn 4 / 0, Apex 9)
- *       says 1 = his frenzy fake sleep 1/42; 6 is the Apex fake sleep, kept as 4U's test. frenzy_pose = the core's copy.
+/* 4U's sound-call condition 104 of his call table (Nachtrag 9, the user's "Ja einbauen"; C): GU's getter 0xb1d1c
+ * (self, var) answers 0, 4U's 0x9431f4 (jump table 0x94320c; 0x943728) answers 1 for em 15 (W+0x1c0) with the action
+ * number W+0x1cb (any category) in 10..13, else 0. Its other one, 96, is every monster's (em057_01_sndvar_c).
  * Called first by Stygian's hook on the same site (em057_01_sndvar_c: a site has one hook); 1 = answered (regs[R0]).
  * Only his sounds' choice: no new sound. Multiplayer: every machine plays its own sounds; the inputs (his ID, the
- * action number GU's action message carries, the pose his action starts write on every machine) are the same on all. */
+ * action number GU's action message carries) are the same on all. */
 int em093_sndvar(uint32_t *regs)
 {
     void *self = (void *)regs[0];
-    uint8_t num, pose;
+    uint8_t num;
     if (!self || FIELD(uint16_t, self, EN_ID) != EM093_ID) return 0;
     if (regs[1] == 104) {
         num = FIELD(uint8_t, self, EN_ACT_NUM);
         regs[0] = num >= 10 && num <= 13;
-        return 1;
-    }
-    if (regs[1] == 96) {
-        pose = frenzy_pose(self);
-        regs[0] = pose == 1 || pose == 6;
         return 1;
     }
     return 0;

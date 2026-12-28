@@ -305,7 +305,8 @@ HOOKS = [
     ('em057_01_start', 0xEEFED0),  # uEm057_00 slot 129 action start: 4U's start work for variant 1 (em057_01_start.c)
     ('em057_01_glow', 0xEF3214),   # uEm057_00 slot 132 material charge glow (GU only): skipped for variant 1 (_fix.c)
     ('em057_01_sndvar', 0xB1D1C),  # uFestaEnemy slot 282 sound-call condition getter: 4U's vars 30 / 100 (_fix.c);
-                                    # shared: Great Jaggi's 4U vars 104 / 96 first (monsters/4u/great_jaggi em093_sndvar)
+                                    # shared: Great Jaggi's 4U var 104 first (monsters/4u/great_jaggi em093_sndvar), 96
+                                    # for every monster (a frenzied one's fake sleep)
     ('em057_01_efx', 0xF060C4),    # uEm057_00 slot 116 effect gateway: 4U Stygian's records for variant 1 (_efx.c)
     ('em057_01_pstance', 0xEF4484),  # mid hooks (return 0) at GU's pillar frame loops, whose posts GU removed: the 4U
     ('em057_01_pwalk1', 0xEF6450),   # posts for variant 1: charge stance 1/6.. (ef4280 step 1), charge walk 2/40 steps
@@ -599,6 +600,7 @@ HOOKS = [
     ('frenzy_gate_7', 0xFDDDF8), ('frenzy_gate_8', 0xFE1158), ('frenzy_gate_9', 0xFEBCCC),
     ('frenzy_tigrex_look', 0xE2557C),  # GU Tigrex's variant-0 parts states after their rageOn: 4U's rage look while
                                        # frenzied or Apex (frenzy.c)
+    ('frenzy_voice', 0x4ED63C),    # the request ID a sound entry asks for: a frenzied monster's voices (id + 500)
     # 4U's Wystones (wystone.c)
     ('wystone_brace', 0x1793F8),   # hunter damage-taken calc 0x178b00 at its float -> int: Brace x0.75, Element malus
     ('wystone_sharp', 0x178418),   # blade hit helper 0x178030 before its sharpness change: Force malus (r6 x2)

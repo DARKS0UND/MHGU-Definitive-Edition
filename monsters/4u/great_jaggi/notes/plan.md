@@ -158,6 +158,7 @@ module/em093_pack.c (12 hooks, list and evidence in its header; core module/buil
   action number W+0x1cb 10..13 -> 1) and 96 (0x9438c0: W+0x790d 1 or 6 -> 1 = his frenzy fake sleep 1/42; every store
   of the byte for em 15 read) used by his call table; GU's getter 0xb1d1c answered 0 for both. em093.c em093_sndvar,
   called first from Stygian's em057_01_sndvar hook (one hook per site; Stygian unchanged: other IDs fall through).
+  Since 2026-12-23 the hook answers 96 for every monster (issue #100), em093_sndvar only 104.
   No new sound: only 4U's choice among his own call table's branches. Not played.
 - Open, not pack code: 4U 0xb41d04 (hunter side: em 10 / 15 -> 4, callers 0xb427a8 / 0xca5cbc, not traced further);
   W+0x78b8 (think-list timer, GU this+0x758c; its only writer for him is 0x933e60 in 13/0, the event stub above).

@@ -3,7 +3,7 @@
  "id": "0x317",
  "registry_index": 153,
  "file_id_base": "0x10ac0",
- "file_count": 18,
+ "file_count": 19,
  "manifest": [
   {
    "field": 0,
@@ -83,10 +83,10 @@
   },
   {
    "field": 13,
-   "file_id": "0x7a2f",
-   "path": "sound\\se\\em\\em023_00\\snd_em023_00",
+   "file_id": "0x10ad2",
+   "path": "sound\\se\\em\\em023_03\\snd_em023_03",
    "type": "0x1bcc4966",
-   "source": "shared (em023_00, its file ID)"
+   "source": "Apex (own, 4U voices)"
   },
   {
    "field": 14,
@@ -435,6 +435,12 @@
    "path": "shell\\em\\em023_03_shell22\\em023_03_22",
    "type": "0x4aa69872",
    "path_hash": "0x90fc6bef"
+  },
+  {
+   "file_id": "0x10ad2",
+   "path": "sound\\se\\em\\em023_03\\snd_em023_03",
+   "type": "0x1bcc4966",
+   "path_hash": "0x2c4809a6"
   }
  ],
  "notes": [
@@ -479,6 +485,8 @@
   "NOT converted: 4U emd sections differing Apex / base (word: bytes) [(43, 82)] (S: part / hitzone tables, Phase 5a)",
   "parent files kept beside their own copies (named by path): ['effect\\\\pel\\\\em\\\\em023_00u']",
   "shell family shell\\em\\em023_03_shell22\\em023_03_22: GU shell\\em\\em023_00_shell22\\em023_00_22 (row 170), every kind held at joint 8 + [30.0, -113.0, -160.0] (4U 1/61: [62.0, -135.0, -378.0]; GU: 1/57's 12 + [10.0, -90.0, -15.0]); 19 files",
-  "virus patches: GU Gore's PEL u list 2 records [30, 31] as effect\\pel\\em\\em071_15u (1 EFLs, 7 files), PTS em071_15u; 3 files added, 10301 bytes"
+  "virus patches: GU Gore's PEL u list 2 records [30, 31] as effect\\pel\\em\\em071_15u (1 EFLs, 7 files), PTS em071_15u; 3 files added, 10301 bytes",
+  "sound: + 4U requests [190, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 625, 626, 627, 628, 629, 630, 635, 636, 637, 638, 651, 652, 653, 699, 191, 192], bank groups [30, 100] (4U's [10, 30], 39 entries)",
+  "sound: + 4U requests [190, 801, 802, 803, 804, 805, 806, 807, 808, 809, 812, 813, 814, 815, 816, 817, 818, 819, 820, 851, 852, 853, 899, 191, 872, 879, 887, 888, 192], bank groups [90, 100] (4U's [10, 90], 27 entries)"
  ]
 }
