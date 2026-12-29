@@ -720,16 +720,20 @@ static uint32_t intr_rand(uint32_t *s)
     return *s;
 }
 
+/* the seed of the quest whose second intruder was handled. Cleared by each quest's objective init (port_guest_add), as
+ * GU clears +0x165e there (0x3aca30): a player who left and joins the same quest again late (MHGU Recomp's late join)
+ * gets the same seed */
+static uint32_t s_intr_seed;
+
 int intruder_came_c(uint32_t *regs)
 {
-    static uint32_t s_done;     /* the seed of the quest whose second intruder was handled */
     uint8_t *m = (uint8_t *)(uintptr_t)regs[R1];
     uint32_t id = port_quest_id(), rec, seed, h = 2166136261u, i, pick = 3, r, minute, chance, limit;
     if (!m || port_tour_of(id) < 0 || m[QM_INTR_N] != 0 || m[QM_INTR] > 2) return 0;
     rec = FIELD(uint32_t, m, QM_REC);
     seed = FIELD(uint32_t, m, QM_SEED);
-    if (!rec || seed == s_done) return 0;           /* the second intruder came (or there is none): GU counts it */
-    s_done = seed;
+    if (!rec || seed == s_intr_seed) return 0;      /* the second intruder came (or there is none): GU counts it */
+    s_intr_seed = seed;
     for (i = 0; i < 4; i++) h = (h ^ (id >> 8 * i & 0xffu)) * 16777619u;
     for (i = 0; i < 4; i++) h = (h ^ (seed >> 8 * i & 0xffu)) * 16777619u;
     h = (h ^ m[QM_INTR]) * 16777619u;
@@ -806,6 +810,7 @@ void port_guest_add(uint8_t *quest)
 {
     uint8_t *rec = quest ? FIELD(uint8_t *, quest, 0xa4) : 0;
     uint32_t qid = quest ? FIELD(uint32_t, quest, 0xe0) : 0;
+    s_intr_seed = 0;
     for (uint32_t i = 0; rec && i < GUEST_ADDS; i++) {
         const struct guest_add *g = &s_guest_adds[i];
         int m = port_by_em(g->id);
