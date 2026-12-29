@@ -522,17 +522,20 @@
   "motion list 0 = em090_00's (shared)",
   "motion list 3 = em090_00's (shared)",
   "command table = em090_00's (shared)",
-  "em090_01 effects: 66 entries (tools/efl4u2gu.py effect_set), 30 code-post records from MEF _1 + 23 of the class (dala_efx.c)",
+  "em090_01 effects: 64 entries (tools/efl4u2gu.py effect_set), 30 code-post records from MEF _1 + 23 of the class (dala_efx.c)",
   "  MODEL effect\\base\\cm\\cm000\\cm000_000: 1 materials",
   "  MODEL effect\\base\\cm\\cm000\\cm000_001: 1 materials",
   "  MODEL effect\\base\\em\\em110\\ef_em110: 3 materials",
   "  MODEL effect\\base\\qe\\qe000\\qe000_001: 1 materials",
   "  MODEL effect\\base\\qe\\qe001\\qe001_000: 2 materials",
-  "  PEL effect\\pel\\em\\em090_01u: 104 records x 2 lists; PSL x3 from LMT event group 2",
+  "  PSL anim 2: GU roar air (id 1) in slot 1, frames 164..396 (4U rings 164..396)",
+  "  PSL anim 22: GU roar air (id 1) in slot 1, frames 234..386 (4U rings 234..386)",
+  "  PSL anim 42: GU roar air (id 1) in slot 1, frames 207..486 (4U rings 207..486)",
+  "  PEL effect\\pel\\em\\em090_01u: 103 records x 2 lists; PSL x3 from LMT event group 2",
   "em090_01 PEL list 1: end mode 1 on the 53 records of MEF slot mode 1 (stop at the event range end, as 4U): 3 4 5 8 9 10 12 13 15 19 21 54 55 101 103 104 105 106 156 157 203 204 252 253 2000 2001 2003 2004 2005 2006 2007 2009 2010 2011 2012 2013 2014 2015 2016 2017 2018 2019 2023 2501 2502 2503 2504 2505 2506 2507 2508 2612 2613",
   "em110 sound: 75 waves (75 used by the bank), bank 7 groups / 86 entries, request 161 entries (0 common-bank entries from GU Kushala, 0 converted), sound call 62116 B",
   "em090_01 XFS: 12 states, visible at spawn [0, 4, 6, 8, 11, 100, 101, 102, 103, 104]",
   "em090_01 data: 70 attacks, 27 hitsize groups, bodydata 61 / cambodydata 34 records (4U em110)",
-  "arc: 292 own / shared files + 792 donor chain files"
+  "arc: 290 own / shared files + 792 donor chain files"
  ]
 }

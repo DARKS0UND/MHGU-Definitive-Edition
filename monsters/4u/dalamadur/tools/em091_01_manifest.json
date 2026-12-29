@@ -452,6 +452,6 @@
   "command table = em091_00's (shared)",
   "em091_01 XFS: 12 states, visible at spawn [1, 16, 18, 20, 107]",
   "em091_01 data: 24 attacks, 11 hitsize groups, bodydata 24 / cambodydata 19 records (4U em111)",
-  "arc: 301 own / shared files + 792 donor chain files"
+  "arc: 299 own / shared files + 792 donor chain files"
  ]
 }

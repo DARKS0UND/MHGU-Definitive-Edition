@@ -459,6 +459,11 @@ def emc_em_switch(cmd):
     return emc.build(out, ver)
 
 
+# GU's roar air is drawn larger than 4U's rings: 3.0 for 2.2 on Najarala, the widest rings of a monster both games have
+# (4U em023_0 record 1, GU em068_00c record 60; Lao-Shan Lung, GU's largest that roars: 6.0). 4U's rings: 5.0 here
+ROAR_GROWTH = 3.0 / 2.2
+
+
 def pel_slot_end(pel, ids):
     """PEL v15 -> (PEL, sorted ids changed): end mode +0x3a = 1 on the list-1 records (the PSL posts, slot kind 4)
     whose id is in `ids` (4U MEF slot mode 1). List 2 (code posts) keeps the tail's mode: without a PSL controller an
@@ -573,7 +578,8 @@ def effects(em4, gu, soil, notes):
     spec = dict(arc=os.path.join(ROOT, 'dump/4u/romfs/data/%s.arc' % em4), stage_unpacked=[],
                 mef='effect\\mef\\em\\%s_0' % em4, em_efl='effect\\efl\\em\\%s\\' % em4, groups=groups, extra=extra,
                 lmts=[(P4M.replace('em024', em4) + 'mot\\%s_%d' % (em4, b), psl % b) for b in BANKS], pel=pel,
-                soil=soil, list2=None, hide_grey_models='chunks')   # issue #6 white debris (efl4u2gu.CHUNK_MODELS)
+                soil=soil, list2=None, hide_grey_models='chunks',   # issue #6 white debris (efl4u2gu.CHUNK_MODELS)
+                roar=dict(gu='em024_00', scale=5.0 * ROAR_GROWTH))
     log = []
     out = efl4u2gu.effect_set(spec, log)
     notes.append('%s effects: %d entries (tools/efl4u2gu.py effect_set), %d code-post records from MEF _1 + %d of '

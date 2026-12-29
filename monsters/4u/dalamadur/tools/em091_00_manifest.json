@@ -480,6 +480,6 @@
   "em091_00 XFS: 12 states, visible at spawn [1, 16, 18, 20, 107]",
   "em091_00 data: 24 attacks, 11 hitsize groups, bodydata 24 / cambodydata 19 records (4U em083)",
   "walk collision: 3 files (4U em083 joints [140, 141, 142])",
-  "arc: 295 own / shared files + 792 donor chain files"
+  "arc: 293 own / shared files + 792 donor chain files"
  ]
 }

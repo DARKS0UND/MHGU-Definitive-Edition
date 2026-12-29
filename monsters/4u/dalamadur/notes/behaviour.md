@@ -253,6 +253,9 @@ Zamtrios' known ids). PEL ids (both PELs, the tails post their head's, manifest 
   at joint 4 offset (0, -500, 1100) or joint 101 offset (500, 1300, -700); sibling 0x326c40 reads work+0x54. Posted
   as PEL 2960 / 2961 (dala_efx_heat). Head slot 30 (0x76c77c) drops the work+0x68 effect controller once its unit is
   no longer alive; dala_efx_heat does the same for its handle.
+- Roar (0/2, 0/22, 0/42, both Dalamadur): GU's roar air (cm202_050) in place of 4U's qe013_003 burst and qe013_004 rings
+  since 2026-12-29, on joint 137 at the rings' offset, from the burst to the last ring. Scale 6.8 = 4U's 5.0 x 3.0 / 2.2,
+  the growth of Najarala's from 4U to GU (tools/efl4u2gu.py `roar`; not seen in game). Deviation, design decision.
 - Open: the scale 8 of cm000_002 vs the model scale (Gogmazios' uEffect002 came out 2.5x too big through the monster:
   check in game); the radial blur 0xc0819c (1.3-1.11 / 2.x, joint 5: logged, no calibrated GU blur, as Gogmazios'
   roar).

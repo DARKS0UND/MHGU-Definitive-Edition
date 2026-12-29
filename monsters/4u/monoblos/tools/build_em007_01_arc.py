@@ -659,82 +659,18 @@ def pel_ids(body):
     return ids
 
 
-# His roar (bank-4 motion 4 = 0x404: 1/21 1/34 2/7) starts 4U's radial blur at the head at frame 112 (0xc0819c: a new
-# uMhRadialBlurFilter, 200 B, area-gated, C; GU has no spawn helper for it, dalamadur dala_efx.c), not an EFL. GU's
-# Diablos plays its roar air in that animation instead (PEL c id 90 = cm202_050 on joint 3, the only slot of GU's
-# bank-0 motion 4, the same animation as his 0x404, tools: bank0). As Black Gravios' roars (the user chose GU's look
-# there): GU's air slot with GU's frames goes into his bank-4 motion-4 entry, next to his own 4U slots. DEVIATION.
-ROAR_MOTIONS4 = (4,)
-
-
-def psl_entry(psl, i):
-    """(frames, slot mask, ids[32], kinds[32], per-frame bits) of PSL entry i, or None (black_gravios' layout:
-    entry {u32 frames, u16 0, u8 32, u8 0, u32 data, u32 0}; data {u32 mask, u16 id[32], u32 kind[32], u32 0[32], u32
-    runs, u32 run offset}; runs {u32 bits, u32 frames})"""
-    o = struct.unpack_from('<I', psl, 8 + 4 * i)[0] if i < struct.unpack_from('<H', psl, 6)[0] else 0
-    if not o: return None
-    frames, _, _, _, da, _ = struct.unpack_from('<IHBBII', psl, o)
-    mask = struct.unpack_from('<I', psl, da)[0]
-    ids = list(struct.unpack_from('<32H', psl, da + 4))
-    kinds = list(struct.unpack_from('<32I', psl, da + 68))
-    assert not any(struct.unpack_from('<32I', psl, da + 196)), ('PSL entry rest', i)       # psl_put writes zeros there
-    nr, ra = struct.unpack_from('<II', psl, da + 0x144)
-    per = [b for k in range(nr) for b, f in [struct.unpack_from('<II', psl, ra + 8 * k)] for _ in range(f)]
-    return frames, mask, ids, kinds, per
-
-
-def psl_put(out, i, frames, mask, ids, kinds, per):
-    """entry i of the PSL bytearray out -> a new data block appended at the end (black_gravios' psl_put)"""
-    assert len(per) == frames - 1, ('PSL runs', i)
-    o = struct.unpack_from('<I', out, 8 + 4 * i)[0]
-    runs = []
-    for b in per:
-        if runs and runs[-1][0] == b: runs[-1][1] += 1
-        else: runs.append([b, 1])
-    while len(out) % 16: out.append(0)
-    data_at = len(out)
-    out += struct.pack('<I32H32I32I', mask, *ids, *kinds, *([0] * 32))
-    out += struct.pack('<II', len(runs), data_at + 0x144 + 8)
-    out += b''.join(struct.pack('<II', b, f) for b, f in runs)
-    if o:
-        struct.pack_into('<II', out, o + 8, data_at, 0)
-    else:
-        while len(out) % 16: out.append(0)
-        struct.pack_into('<I', out, 8 + 4 * i, len(out))
-        out += struct.pack('<IHBBII', frames, 0, 32, 0, data_at, 0)
-
-
-def roar_air(psl4, gu_psl0, notes):
-    """his bank-4 PSL with GU's roar air slot (PEL c id 90, kind 3) of GU's bank-0 motion 4 in ROAR_MOTIONS4"""
-    out = bytearray(psl4)
-    gf, gmask, gids, gkinds, gper = psl_entry(gu_psl0, 4)
-    air = [k for k in range(32) if gmask >> k & 1 and (gids[k], gkinds[k]) == (90, 3)]
-    assert len(air) == 1, 'GU\'s roar (bank 0 motion 4) has no single air slot'
-    for m in ROAR_MOTIONS4:
-        assert m < struct.unpack_from('<H', out, 6)[0], ('bank-4 PSL ends before motion', m)
-        e = psl_entry(out, m)
-        if e: f, mask, ids, kinds, per = e
-        else: f, mask, ids, kinds, per = gf, 0, [0] * 32, [0] * 32, [0] * (gf - 1)
-        assert f == gf, ('his roar and GU\'s differ in frames', f, gf)
-        k = next(k for k in range(32) if not mask >> k & 1)
-        mine = [(ids[j], kinds[j]) for j in range(32) if mask >> j & 1]
-        ids[k], kinds[k] = 90, 3
-        per = [b | ((gper[x] >> air[0] & 1) << k) for x, b in enumerate(per)]
-        psl_put(out, m, f, mask | 1 << k, ids, kinds, per)
-        on = [x for x, b in enumerate(gper) if b >> air[0] & 1]
-        notes.append('roar: bank-4 motion %d: his 4U slots %s + GU\'s air (cm202_050, PEL c 90) in slot %d, frames '
-                     '%d..%d' % (m, mine, k, min(on), max(on)))
-    return bytes(out)
-
-
-def effects(gu_pel_u, gu_psl0, notes):
-    """his effects -> ([(path, type, data)], {field: (path, type)}): see above"""
+def effects(gu_pel_u, notes):
+    """his effects -> ([(path, type, data)], {field: (path, type)}): see above. His roar (bank-4 motion 4 = 0x404: 1/21
+    1/34 2/7) is GU Diablos' bank-0 motion 4: it takes GU's roar air instead of 4U's rings (efl4u2gu ROAR_4U). 4U's
+    radial blur at the head from frame 112 (0xc0819c: a new uMhRadialBlurFilter, 200 B, area-gated, C) is not an EFL and
+    has no GU spawn helper (dalamadur dala_efx.c)."""
     import efl4u2gu
     T4 = efl4u2gu.T
     gu_lists = efl4u2gu.pel_lists(gu_pel_u)
     assert gu_lists[0][0] == 0, 'GU em007_00u list 0 not empty'
     spec = dict(arc=SRC_4U, stage_unpacked=[], mef=MEF_4U, em_efl='effect\\efl\\em\\em101\\', groups=EFX_GROUPS,
-                extra=[], lmts=[(P4 + 'mot\\em101_4', PSL4)], pel=PEL_U, soil=dunes_soil(notes), list2=gu_lists[2])
+                extra=[], lmts=[(P4 + 'mot\\em101_4', PSL4)], pel=PEL_U, soil=dunes_soil(notes), list2=gu_lists[2],
+                roar=dict(gu='em007_00', banks={PSL4: 0}))
     log = []
     out = efl4u2gu.effect_set(spec, log)
     mine_lists = efl4u2gu.pel_lists(out.pop((PEL_U, T4['PEL'])))
@@ -748,7 +684,6 @@ def effects(gu_pel_u, gu_psl0, notes):
     lists = efl4u2gu.pel_lists(pel)
     assert pel_ids(lists[1][1]) == gu1 + pel_ids(mine[1]) and lists[2] == list2, 'merged PEL u layout'
     assert (PSL4, T4['PSL']) in out, 'no bank-4 PSL'
-    out[(PSL4, T4['PSL'])] = roar_air(out[(PSL4, T4['PSL'])], gu_psl0, notes)
     ents = [(p, t, d) for (p, t), d in out.items()] + [(PEL_U, T4['PEL'], pel)]
     notes.append('effects: PEL u = GU em007_00u (list 1: %d, list 2: %d) + his 4U em101_0 records (%d); PSL bank 4 '
                  'from 4U em101_4; banks 0..3 GU\'s; %d converted 4U files' % (
@@ -828,7 +763,7 @@ def main():
             notes.append('hurt volumes: his 4U em101 bodydata, %d records (GU Diablos: %d)' % (
                 n, struct.unpack_from('<I', gfile(30), 8)[0]))
     assert gman[22] == -1, 'GU em007_00 has a bank-4 PSL now'
-    files, fields = effects(gfile(17), gfile(18), notes)
+    files, fields = effects(gfile(17), notes)
     # his 4U dust in 4U's night soil on the night Dunes (1058 / 10785; the user, 2026-12-20), unchanged elsewhere (user rule)
     import efl4u2gu
     files = {(p, t): d for p, t, d in files}

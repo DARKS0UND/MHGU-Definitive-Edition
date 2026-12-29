@@ -610,6 +610,7 @@ def effects(soil, notes):
     assert '#define MISSLE_HASH    0x%08xu' % DA.phash(MISSLE) in src20, 'em092_shell020.c MISSLE_HASH != phash(MISSLE)'
     spec = dict(arc=SRC, stage_unpacked=[STAGE_4U], mef=mef_path, em_efl='effect\\efl\\em\\em046\\', groups=groups,
                 extra=extra, lmts=[(P4 + 'mot\\%s_%d' % (EM4, b), psl % b) for b in BANKS], pel=pel, soil=soil,
+                roar=dict(gu='em012_00', scale=3.0 * DA.ROAR_GROWTH),   # 4U's rings: 3.0
                 list2=None, model_renderer=[MISSLE],     # not in 'models': the effect converter can't read
                                                          # its vertex format 0x6180300a (the stage converter can)
                 # 0.2.18: ef_em046's colourless BSSolid meshes (groups 2-6, 11-13: the thrown rock, its landing

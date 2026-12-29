@@ -1237,6 +1237,10 @@ EFLs, 7430 GU PEL records, 5680 GU PSL motions.
   y (W+0x624 = GU rec+0x5b4) + height; pos = (x, ground y, z) + yaw-rotated offset * size factor (0x923fc8 = GU 0xbecf0)
   * s0; kind 1 -> tremor shell (em089_shell005.c) + 0xc08628 dust = group 1 file 64 = qe006_000, scale s0 * 0.8 -> PEL
   3100 (scale 0.64). Deviation: material variant 0xc094e8 ignored.
+- Roar effect: GU's roar air (cm202_050, Kushala Daora's PEL c record 90) in place of 4U's qe013_003 burst and qe013_004
+  rings since 2026-12-29, on the same joint and offset, from the burst to the last ring (0/4 206..426, 0/73 139..400);
+  scale 1.4 = Kushala's, whose 4U ring scales equal his (tools/efl4u2gu.py `roar`). Deviation, design decision: GU's look
+  on every port's roar.
 - [-] Roar radial blur: disabled (em089_efx_roar_blur logs only; record 3200 / em089_roarblur no longer built). 4U calls
   the code blur 0xc0819c from 47 sites (every roaring monster, same class ramp); GU enemy arcs hold only 17 EFL Filter
   units (cm202_050, em013/027/033/038/068/071/072/086), 4U 21; their words 32..35 (4U 28..31) are a colour + alpha
@@ -1647,7 +1651,7 @@ em089_022 / 024 / 030).
 - **Area colour multiply** (fix tools/efl4u2gu.py pel_colour / pel_record): the white effects' units are LIGHT GREY in
   the EFL; 4U MULTIPLIES them by a run-time colour, GU did nothing. Affected (scratch wh/mef.py, ucol.py): steps =
   MEF 42 / 43 (+ 13 / 14 / 18 / 19 / 44 / 45 / 69 / 70) em089_031 on joints 63 / 73 (billboards ff8b8b8b / ffa2a2a2 /
-  ffcccccc, model ff2f2f2f); roar motion 0/4 = 42 / 43 + 50 qe013_003 + 51 qe013_004; roar dust em089_032 = MEF 40 / 41
+  ffcccccc, model ff2f2f2f); roar motion 0/4 = 42 / 43 + 50 qe013_003 + 51 qe013_004 (GU's roar air since 2026-12-29); roar dust em089_032 = MEF 40 / 41
   (0/8, 0/25, 1/11, 2/70, 2/77, 2/78; a5 / a4 / 46 greys); explosion dust em089_021 (MEF 11 / 12 / 20 / 21 / 30 / 31 /
   68, models 7f / 4a, smoke 8b..db) and em089_023 (MEF 25); qe006 ground dust (15..17, 46..49, 1008, 3100); tail break
   3300 qe013_002 (ff / 9b / af / ad). Tar beam / puddles (em089_005 / 012 / 002 / 008 / 013..015) carry their real dark

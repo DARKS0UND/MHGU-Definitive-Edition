@@ -1096,7 +1096,7 @@ He fought 11 min without a crash (86 actions; 6/3 x21, 10/10 x11). The user's po
 1. Look exactly as in 4U: its own 4U model, skeleton, textures and colours; GU detail only where it still looks 4U
    (none added).
 2. No new or changed effects unless 4U has them. Effects added: only its own 4U MEF set (em046_0, 53 records: its
-   em046 EFLs and qe013). No GU effect, no invented one. Sand / dust of the map: the map package's rule (GU's).
+   em046 EFLs and qe013). No GU effect, no invented one, except the roar's (Deviations). Sand / dust of the map: the map package's rule (GU's).
 3. No invented detours or substitute moves. What cannot be done yet is listed below with its reason.
 4. The deck tilts as in 4U (Dah'ren drives the tilt); the gong is rebuilt as in 4U; HP <= 30 % sets the repel flag.
    All three are module work (below): the data for them is in place.
@@ -1134,6 +1134,9 @@ He fought 11 min without a crash (86 actions; 6/3 x21, 10/10 x11). The user's po
 ## Deviations (with reasons)
 - **Class:** its own class uEm092_00 (2026-12-10; `gu_class` removed from package.toml): a port of 4U uEm046 (below).
   Lao-Shan Lung stays the quests' stand-in id (em 0xc) and the dt donor only.
+- **Roar effect** (design decision, 2026-12-29): GU's roar air (cm202_050, Lao-Shan Lung's PEL c record 90) in place of
+  4U's qe013_003 burst and qe013_004 rings (bank 2 motions 0x25, 0x34), on joint 4 at the rings' offset, from the burst
+  to the last ring. Scale 4.1 = 4U's 3.0 x 3.0 / 2.2 (build_dalamadur_arc.py ROAR_GROWTH). Not seen in game.
 - **Subquests:** (until 0.2.14) dropped in all six quests. 4U's "break the horn" (m00608 / m10325 / m10707) and "wound
   the blowhole" (m02607) needed the own class's part codes; m01012's "slay 5 Delex" has no GU Delex. Since 0.2.15
   (2026-12-14) horn / blowhole are back as GU type 8 (top: "Supply box as in 4U"); only the Delex one stays dropped.

@@ -39,7 +39,9 @@ or data unless marked "inferred" (strong reading, not proven) or "guess".
   - 4U material animations (2 x 15 frames on body and fat body) not ported: GU's class asks for none.
   - fat body material type 1 (GU's rename) is inferred.
   - GU's own-bank requests 212 / 220 / 221 / 230 have no em092 wave group: silent if GU's code posts them.
-  - qe006 / qe013 effects ship under the same 4U paths in Gogmazios' arc (Battlequarters soil) and here (Dunes soil):
+  - Roar (deviation, design decision, 2026-12-29): GU Zamtrios' roar air (cm202_050, PEL c 60, frames 72..101) in place
+    of 4U's records 35 / 36 (qe013_003 / _004), tools/efl4u2gu.py `roar`.
+  - qe006 (until then qe013 too) effects ship under the same 4U paths in Gogmazios' arc (Battlequarters soil) and here (Dunes soil):
     in a quest with both, the first arc loaded wins.
 - Area data (a guess at first): GU uses Zamtrios only on stages 9, 14 and 20 (questData scan); its area_link /
   area_select / area_patrol / map_info may not cover stage 5. Resolved in area-move.md.

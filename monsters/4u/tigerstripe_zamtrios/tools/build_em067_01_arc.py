@@ -351,7 +351,8 @@ def effects(gu_pel_u, notes):
     groups.update({g: 'effect\\efl\\qe\\qe%03d\\qe%03d_%%03d' % (g, g) for g in (0, 6, 8, 13)})
     spec = dict(arc=SRC_4U, stage_unpacked=[], mef='effect\\mef\\em\\em092_0', em_efl='effect\\efl\\em\\em092\\',
                 groups=groups, extra=[], lmts=[(P4 + 'mot\\em092_%d' % b, PSL % b) for b in BANKS], pel=PEL_U,
-                soil=dunes_soil(notes), list2=ball_fx_list2(efl4u2gu.pel_lists(gu_pel_u)[2]), extra2=BLAST_FX)
+                soil=dunes_soil(notes), list2=ball_fx_list2(efl4u2gu.pel_lists(gu_pel_u)[2]), extra2=BLAST_FX,
+                roar=dict(gu='em067_00', banks={PSL % 0: 0}))
     log = []
     out = efl4u2gu.effect_set(spec, log)
     # 4U's night soil on the night Dunes (Shrouded Nerscylla's 11370; the user, 2026-12-20), unchanged elsewhere

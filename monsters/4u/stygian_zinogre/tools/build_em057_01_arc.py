@@ -638,6 +638,7 @@ def effects(S, gu_pel_u, gu_pel_c, code, notes):
                                       for r in own],
                 lmts=[(P48 + 'mot\\em048_%d' % b, PSL % b) for b in BANKS], pel=PEL_U, soil=arena_soil(notes),
                 list2=list2, extra2=extra2,
+                roar=dict(gu='em057_00', banks={PSL % 3: 3}),
                 world=set(GROUND_JOINT), mef_rotation=True)   # issue #8: 3031 on the tail joint turned with the body
     log = []
     out = efl4u2gu.effect_set(spec, log)

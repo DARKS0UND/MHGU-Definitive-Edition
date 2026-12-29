@@ -132,8 +132,9 @@ GU's em007 sound call keeps 4U em099's bank-4 records (keys 0x00 0x01 0x04 0x0e 
   soil colour (median of 4U m17 areas 1..11); bank-4 PSL (field 22) from his em101_4 motion events; banks 0..3 keep GU's
   PSLs (Diablos' animations: Black Gravios' rule).
 - Roar: 4U's radial blur 0xc0819c (uMhRadialBlurFilter) has no GU spawn helper (dalamadur dala_efx.c). His bank-4 roar
-  entry gets GU's air slot (PEL c 90 = cm202_050, joint 3, frames 109..151 of GU's bank-0 motion 4, the same animation)
-  next to his own 4U slot (roar_air). Deviation, as Black Gravios' roar air.
+  entry plays GU's air (PEL c 90 = cm202_050, joint 3, frames 109..151 of GU's bank-0 motion 4, the same animation) in
+  place of 4U's qe013_003 / _004 rings (tools/efl4u2gu.py `roar`; until 2026-12-29 both played). Deviation, as Black
+  Gravios' roar air.
 - Ground effect when burrowed (deviation, design decision: GU's Diablos look): 4U posts em101_019 (a mound while he lies
   burrowed, 6/8 6/9, handle class work+0x84) and em101_020 (dust every 6 frames of the burrowed run / travel, 6/12, 6/4
   6/15 6/16 6/20) through 0xc088d8 (group 76, elements 14 / 15). The port instead has the travels call GU's 0xa4a58(this,

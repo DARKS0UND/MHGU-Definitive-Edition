@@ -319,9 +319,12 @@ typedef float (*groundRay_t)(void *mgr, const float *from, const float *to, uint
  * the charged bolts 3030, the back slam 0x227 both 3000 (b0 6, uncharged) and 3001 (b0 7, charged)). Zinogre's roar
  * records 42 / 43 (em048_0, motion 0x314, b0 5): 4U 0x847274(k) sets bit 5 for k = 0, 2-5 (1/9 1/38, 1/37, 1/39 1/42
  * 1/43), not for k = 1 (1/34), and 1/2 (0x852fd8) plays 0x314 with no mask (tools/gate4u.py); GU ef45e0 stores 5 for
- * r1 0 / 2 only (1/34 = r1 1), its 1/2 (ef51a8) none, and em057_01_mv_f.c 5 for 1/39 1/42 1/43 (C). */
+ * r1 0 / 2 only (1/34 = r1 1), its 1/2 (ef51a8) none, and em057_01_mv_f.c 5 for 1/39 1/42 1/43 (C). His arc plays
+ * GU's roar air in their place (PEL c ROAR_AIR, build_em057_01_arc.py roar): it keeps their bit, ROAR_B0. */
+#define ROAR_AIR 60
+#define ROAR_B0  5
 static const uint16_t s_mef_b0[][2] = {
-    {42, 5}, {43, 5}, {3000, 6}, {3001, 7}, {3019, 2}, {3020, 3}, {3021, 3}, {3022, 3}, {3023, 4}, {3027, 4}, {3028, 4},
+    {3000, 6}, {3001, 7}, {3019, 2}, {3020, 3}, {3021, 3}, {3022, 3}, {3023, 4}, {3027, 4}, {3028, 4},
     {3029, 1}, {3030, 1}, {3031, 1}, {3033, 1}, {3040, 9}, {3041, 9},
 };
 
@@ -514,14 +517,16 @@ int em057_01_psl_c(uint32_t *regs)
     if (!self || !req || FIELD(uint16_t, self, EN_ID) != STYGIAN_ZINOGRE_EM_ID) return 0;
     /* PSL entry data = {u32 mask, u16 ids[32], u32 kinds[32], ..} (tools/efl4u2gu.py build_psl), slot = regs[3] */
     const uint8_t *ent = (const uint8_t *)regs[2];
-    /* kind 3 = PEL c (GU's common effects, 0x70028 dispatches by the slot's kind word, C): GU's own, untouched (his PSLs
-     * hold kind 4 only today; a GU common id 0 / 1 would otherwise match k_gjoint's 4U ids 0 / 1) */
-    if (ent && regs[3] < 32 && FIELD(uint32_t, ent, 0x44 + 4 * regs[3]) != 4) return 0;
     uint32_t id = ent && regs[3] < 32 ? FIELD(uint16_t, ent, 4 + 2 * regs[3]) : 0, b0 = mef_b0(id);
+    /* kind 3 = PEL c (GU's common effects, 0x70028 dispatches by the slot's kind word, C): GU's own, untouched but for
+     * the roar's condition (a GU common id 0 / 1 would otherwise match k_gjoint's 4U ids 0 / 1) */
+    int common = ent && regs[3] < 32 && FIELD(uint32_t, ent, 0x44 + 4 * regs[3]) != 4;
+    if (common) b0 = id == ROAR_AIR ? ROAR_B0 : 0;
     if (b0 && FIELD(uint8_t, self, EN_MOVECLASS) != b0) {
         regs[R0] = 0;                                   /* no effect, GU's own "no record" result */
         return 1;
     }
+    if (common) return 0;
     uint8_t *rec = REC(self);
     uint32_t out[16] = { 0 };
     uint8_t hit = 0;

@@ -464,6 +464,9 @@ build.py checks the moved pairs (no pc-relative, no branch); the efa930 / eefda4
   a code-made blur needs the untraced draw registration and a guessed 4U -> GU strength mapping.
 - Decision: keep the blur as a deviation (sz_effect_c0819c stays a logged stub, as Gogmazios / Dalamadur). The roar's
   effect must move with the head as in 4U; it was spawned on the ground for all ported monsters.
+- Roar air (2026-12-29, deviation, design decision): his roar 0x314 plays GU Zinogre's cm202_050 (PEL c 60, frames
+  63..86) in place of 4U's records 42 / 43 (qe013_003 / _004). It keeps their 4U condition (bit 5: 1/9 1/37 1/38 1/39
+  1/42 1/43, not 1/34 or 1/2; em057_01_efx.c ROAR_B0), which GU's Zinogre does not have.
 - Roar effect : 4U's motion-effect post 0x391b50 copies the MEF record flags into the effect (+0x274
   bits, 0xc4800c(flag bit 0) -> 0xafeeb8 sets every unit's local-space bit), and the effect's slot 6 (0xc481f8 ->
   0xc4838c, the per-frame slot by alignment with the shell vtables, inferred) takes the record's joint world position as the

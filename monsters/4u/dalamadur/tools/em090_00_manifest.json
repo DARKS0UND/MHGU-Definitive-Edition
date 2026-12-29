@@ -629,15 +629,18 @@
   "em090_00 material XfB__m00_ang: template add, 1 animations",
   "em090_00 material XfB__m02_inn: template unlit, 3 animations",
   "em090_00_tail material XfB__m00_body2: template solid_e1, sphere em024_03_BM",
-  "em090_00 effects: 56 entries (tools/efl4u2gu.py effect_set), 18 code-post records from MEF _1 + 23 of the class (dala_efx.c)",
+  "em090_00 effects: 54 entries (tools/efl4u2gu.py effect_set), 18 code-post records from MEF _1 + 23 of the class (dala_efx.c)",
   "  MODEL effect\\base\\cm\\cm000\\cm000_000: 1 materials",
   "  MODEL effect\\base\\cm\\cm000\\cm000_001: 1 materials",
   "  MODEL effect\\base\\em\\em024\\ef_em024: 2 materials",
   "  MODEL effect\\base\\qe\\qe000\\qe000_001: 1 materials",
   "  MODEL effect\\base\\qe\\qe001\\qe001_000: 2 materials",
+  "  PSL anim 2: GU roar air (id 1) in slot 1, frames 164..396 (4U rings 164..396)",
+  "  PSL anim 22: GU roar air (id 1) in slot 1, frames 234..386 (4U rings 234..386)",
+  "  PSL anim 42: GU roar air (id 1) in slot 1, frames 207..486 (4U rings 207..486)",
   "  PSL anim 30 slot 2: MEF id 55 has no PEL record (not in the MEF)",
   "  PSL anim 47 slot 2: MEF id 55 has no PEL record (not in the MEF)",
-  "  PEL effect\\pel\\em\\em090_00u: 93 records x 2 lists; PSL x3 from LMT event group 2",
+  "  PEL effect\\pel\\em\\em090_00u: 92 records x 2 lists; PSL x3 from LMT event group 2",
   "em090_00 PEL list 1: end mode 1 on the 41 records of MEF slot mode 1 (stop at the event range end, as 4U): 3 4 5 8 9 10 12 13 15 19 21 54 101 103 104 105 106 156 157 203 204 252 253 2000 2003 2004 2005 2006 2007 2009 2010 2011 2012 2013 2014 2015 2016 2017 2018 2019 2023",
   "em024 sound: 73 waves (73 used by the bank), bank 7 groups / 84 entries, request 162 entries (0 common-bank entries from GU Kushala, 0 converted), sound call 62116 B",
   "em090_00 XFS: 12 states, visible at spawn [0, 4, 6, 8, 11, 100, 101, 102, 103, 104]",
@@ -651,6 +654,6 @@
   "field 43: placeholder enemy\\area_select\\em024_00 (donor em024_00, renamed)",
   "field 44: placeholder enemy\\area_patrol\\em024_00 (donor em024_00, renamed)",
   "shell family shell\\em\\em090_00_shell00\\em090_00_00: 108 files from shell\\em\\em024_00_shell00\\em024_00_00; HDS 15 entries, HTS 9 groups (4U volumes 0x102dfe0[0], 0x102dfe0[1], 0x102dfe0[2], 0x1019e50[39], 0x101efbc[95], 0x101efbc[96], 0x101efbc[97], 0x102b370[17], 0x1025b58[22])",
-  "arc: 279 own / shared files + 792 donor chain files"
+  "arc: 277 own / shared files + 792 donor chain files"
  ]
 }

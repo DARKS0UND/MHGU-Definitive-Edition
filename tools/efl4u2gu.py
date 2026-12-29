@@ -34,7 +34,7 @@ What is converted (all formats were compared on both games' code and on corpora,
   PSL  rProofEffectMotSequenceList v2 x 4 (one per motion list), from the 4U LMT animation event group 2 (MEF id
        remap[32] + run-length {bits, frames} events): same encoding in GU; slot kind 4 = PEL u list 1.
 """
-import os, re, struct, sys, zlib, collections
+import os, re, struct, sys, zlib, collections, itertools
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -851,6 +851,10 @@ def pel_record(path, r, S=None, soil=M19A03_AREA_SOIL, motion=False, mef_rotatio
     struct.pack_into('<4f', st, 0x10, *r['rot'], 0.0)
     struct.pack_into('<4f', st, 0x20, *r['scl'], 0.0)
     struct.pack_into('<HH', st, 0x30, r['id'], r['joint'] & 0xFFFF)
+    p = path.encode('ascii')
+    if 'gu' in r:                    # a GU record placed by the MEF record (gu_roar): the rest of it stays GU's
+        st[0x34:] = r['gu'][0x34:]
+        return bytes([len(p)]) + p + b'\x01\x00' + bytes(st)
     if r.get('world'):
         st[0x34:] = PEL_TAIL_WORLD
     elif motion and 'follow' not in r and mef_follows(r):
@@ -871,7 +875,6 @@ def pel_record(path, r, S=None, soil=M19A03_AREA_SOIL, motion=False, mef_rotatio
     if 'mask' in r:                  # a code post's own element mask (4U request masks such as 0x2101; MEF records
         mask = r['mask'] & 0xFFFFFFFF  # carry no 'mask' key: unchanged for every existing record)
     struct.pack_into('<I', st, 0x48, mask)
-    p = path.encode('ascii')
     return bytes([len(p)]) + p + b'\x01\x00' + bytes(st)
 
 
@@ -920,8 +923,43 @@ def lmt_events(d):
     return out
 
 
-def build_psl(lmt, known_ids, log=None):
-    """one PSL per motion list: entry per animation with group-2 effect slots whose MEF id has a PEL record."""
+# The roar (DEVIATION, the maintainer 2026-12-29: GU's look on every port). 4U draws a burst, then ring pulses (common
+# effects qe013_003 / _004); GU blurs the air instead (cm202_050: PEL c list 1, PSL kind 3), one unbroken run.
+ROAR_4U = ('qe013_003', 'qe013_004')
+ROAR_AIR = 'effect\\cm\\cm202_050'
+
+
+def gu_roar(gu, bank=None):
+    """({PEL c id: 160-B record} of GU monster `gu`'s roar air, {motion: (id, frames, first, last)} it plays it in, for
+    its motion list `bank`)"""
+    ents = {p: d for p, _, d in arcpack.read(gu_rom().read('/nativeNX/arc/enemy/%s.arc' % gu))[1]}
+    recs, plays = {}, {}
+    n, body = pel_lists(ents['effect\\pel\\em\\%sc' % gu])[1]
+    i = 0
+    for _ in range(n):
+        at = i + 1 + body[i] + 2
+        if body[i + 1:at - 2].decode('ascii') == ROAR_AIR:
+            recs[struct.unpack_from('<H', body, at + 0x30)[0]] = body[at:at + 160]
+        i = at + 160
+    assert recs, 'GU %s has no roar air' % gu
+    if bank is not None:
+        psl = ents['effect\\psl\\enemy\\%s\\%s\\mot\\%s_%d' % (gu[:5], gu, gu, bank)]
+        for m, o in enumerate(struct.unpack_from('<%dI' % struct.unpack_from('<H', psl, 6)[0], psl, 8)):
+            if not o: continue
+            frames, _, da = struct.unpack_from('<3I', psl, o)
+            ids, kinds = struct.unpack_from('<32H', psl, da + 4), struct.unpack_from('<32I', psl, da + 68)
+            nr, ra = struct.unpack_from('<II', psl, da + 0x144)
+            per = [b for k in range(nr) for b, f in [struct.unpack_from('<II', psl, ra + 8 * k)] for _ in range(f)]
+            for k in range(32):
+                on = [x for x, b in enumerate(per) if b >> k & 1]
+                if on and kinds[k] == 3 and ids[k] in recs: plays[m] = (ids[k], frames, on[0], on[-1])
+    return recs, plays
+
+
+def build_psl(lmt, known_ids, log=None, rings=(), air=None):
+    """one PSL per motion list: entry per animation with group-2 effect slots whose MEF id has a PEL record. rings: the
+    MEF ids of 4U's roar (ROAR_4U); their slots become one: GU's roar air of the same motion (air = gu_roar's
+    motions, its frames), or without air the ring pulses' own id from the burst to the last pulse."""
     anims = lmt_events(lmt)
     n = len(anims)
     entries = []
@@ -934,11 +972,25 @@ def build_psl(lmt, known_ids, log=None):
         fired = 0
         for b, _ in evs or (): fired |= b
         for k, r in enumerate(remap):
+            if r in rings: continue
             if not r and not fired >> k & 1: continue    # unused slots hold 0 too, but MEF id 0 is an effect like the
             if r in known_ids:                           # others (em024_0 / em046_0 / em101_0: the roar's qe013_003)
                 mask |= 1 << k; ids[k] = r
             elif log is not None:
                 log.append('PSL anim %d slot %d: MEF id %d has no PEL record (not in the MEF)' % (i, k, r))
+        roar = [k for k, r in enumerate(remap) if r in rings and fired >> k & 1]
+        if roar:
+            per = [b for b, f in evs for _ in range(f)]
+            on = [x for x, b in enumerate(per) if any(b >> k & 1 for k in roar)]
+            slot = next(k for k in roar if per[on[-1]] >> k & 1)
+            ids[slot], gu_frames, first, last = (remap[slot], frames, on[0], on[-1]) if air is None else air[i]
+            assert gu_frames == frames, ('the roar and GU\'s differ in frames', i, frames, gu_frames)
+            mask |= 1 << slot
+            off = sum(1 << k for k in roar)
+            evs = [(b, len(list(g))) for b, g in itertools.groupby(
+                b & ~off | int(first <= x <= last) << slot for x, b in enumerate(per))]
+            log.append('PSL anim %d: GU roar air (id %d) in slot %d, frames %d..%d (4U rings %d..%d)' % (
+                i, ids[slot], slot, first, last, on[0], on[-1]))
         if not mask or not evs:
             entries.append(None); continue
         # run lengths: 4U totals = frames (114/114 em089 motions), GU PSLs total frames - 1 (every Kushala motion)
@@ -947,6 +999,7 @@ def build_psl(lmt, known_ids, log=None):
             evs[-1][1] -= 1
             if evs[-1][1] <= 0: evs.pop()
         kinds = [4 if mask >> k & 1 else 0 for k in range(32)]
+        if roar and air is not None: kinds[slot] = 3
         data = struct.pack('<I32H32I32I', mask, *ids, *kinds, *([0] * 32))
         assert len(data) == 0x144
         entries.append((frames, data, evs))
@@ -1181,7 +1234,8 @@ def em089_spec():
     return dict(arc=SRC_EM089, stage_unpacked=STAGE_UNPACKED, mef=MEF_PATH, em_efl='effect\\efl\\em\\em089\\',
                 groups=GROUP_EFL, extra=extra_records(), lmts=[(LMT_PATH % i, PSL[i]) for i in range(4)], pel=PEL_U,
                 soil=M19A03_AREA_SOIL, list2=None, models=[TAR_COAT_MODEL], hide_grey_models=HIDE_GREY_MODELS,
-                model_renderer=MODEL_RENDERER_MODELS, solid_fills=SOLID_FILLS)
+                model_renderer=MODEL_RENDERER_MODELS, solid_fills=SOLID_FILLS,
+                roar=dict(gu='em024_00', scale=1.4))     # Kushala's own size: 4U gives both the same ring scales
 
 
 def em089_set(log):
@@ -1227,8 +1281,10 @@ def effect_set(spec, log):
     solid_fills {model path: fill} (per model, over solid_fill), blend_fills {model path: fill} (the colourless meshes
     of its other materials, convert_effect_mod blend_fill), solid_templates {model path: template key}
     (convert_model), world (ids of the MEF / extra records the port's code posts at a point it computes itself: GU's
-    world tail, no joint, offset or rotation) and mef_rotation (list 1's joint records take their rotation source from
-    MEF_BODY)."""
+    world tail, no joint, offset or rotation), mef_rotation (list 1's joint records take their rotation source from
+    MEF_BODY) and roar (GU's roar air for 4U's rings, ROAR_4U): dict(gu = a GU monster's arc) + banks {GU PSL path of
+    lmts: that monster's bank} when it roars in the same motions (its PEL c, which must be the port's too, plays), or
+    + scale: its record at 4U's joint and offset of the ring pulses."""
     S = sources(spec['arc'], spec['stage_unpacked'])
     world = spec.get('world', ())
 
@@ -1236,12 +1292,19 @@ def effect_set(spec, log):
         return dict(r, world=True, joint=-1, pos=(0.0, 0.0, 0.0), rot=(0.0, 0.0, 0.0)) if r['id'] in world else r
     mef = [placed(r) for r in mef_records(S[(spec['mef'], T['MEF'])])]
     efls = {p for (p, t) in S if t == T['EFL'] and p.startswith(spec['em_efl'])}
+    roar, rings = spec.get('roar', {}), set()
     pel_recs = []
     for r in mef:
         fam = spec['groups'].get(r['grp'])
         path = fam % r['file'] if fam else None
         if not path or (path, T['EFL']) not in S:
             log.append('MEF id %d: group %d file %d has no 4U EFL -> no PEL record' % (r['id'], r['grp'], r['file']))
+            continue
+        if roar and path.split('\\')[-1] in ROAR_4U:
+            rings.add(r['id'])
+            if 'scale' in roar and path.endswith(ROAR_4U[1]):
+                rec, = gu_roar(roar['gu'])[0].values()
+                pel_recs.append((ROAR_AIR, dict(r, gu=rec, scl=(roar['scale'],) * 3)))
             continue
         efls.add(path)
         pel_recs.append((path, r))
@@ -1296,7 +1359,8 @@ def effect_set(spec, log):
     out[(spec['pel'], T['PEL'])] = build_pel(pel_recs, S, spec['soil'], list2, spec.get('mef_rotation', False))
     known = {r['id'] for _, r in pel_recs}
     for lmt, psl in spec['lmts']:
-        out[(psl, T['PSL'])] = build_psl(S[(lmt, T['LMT'])], known, log)
+        air = gu_roar(roar['gu'], roar['banks'].get(psl))[1] if 'banks' in roar else None
+        out[(psl, T['PSL'])] = build_psl(S[(lmt, T['LMT'])], known, log, rings, air)
     lists = 'x 2 lists' if spec['list2'] is None else '(list 1) + %d GU records (list 2)' % spec['list2'][0]
     if extra2: lists += ' + %d code records %s' % (len(extra2), [r['id'] for _, r in extra2])
     log.append('PEL %s: %d records %s; PSL x%d from LMT event group 2' % (spec['pel'], len(pel_recs), lists,

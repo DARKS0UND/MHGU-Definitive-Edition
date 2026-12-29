@@ -523,6 +523,9 @@ Stop it with `ryutest.sh stop` (matches the cmdline: the gui process's /proc exe
   (0x221) stood up. efl4u2gu effect_set mef_rotation applies the 4U rule (Stygian only so far). In the other ports
   the rule would change +0x38 of 4 to 21 records each (`tools/fxaudit.py --ports`, ROT: changed / checked; records
   with an axis mask, roars among them, are not judged).
+- **The roar looks like GU's** (design decision, 2026-12-29): effect_set `roar` puts GU's roar air (cm202_050) in place of
+  4U's qe013_003 / _004: the GU monster's own record and frames where it roars in the same motion, else its record at
+  4U's joint and offset with a chosen scale. A 4U condition bit of the old records must follow to the new one (Stygian).
 - **MEF id 0 is an effect.** An event slot that names no record holds 0 as well, so test the slot's event bits, not the
   id (`build_psl`, `gate4u.py`): until 2026-12-29 eleven ports lost theirs (the opening burst of five roars,
   Gogmazios' charge at the mouth in 12 motions).
