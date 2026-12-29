@@ -673,7 +673,8 @@ if os.path.exists(_GEAR_HOOKS):
 # hooks whose C function always returns nonzero: the hooked function is replaced, its first two instructions
 # are never replayed (0x55bda4 is `mov r0, r1; b 0x50b64`: the branch cannot be displaced)
 REPLACE_HOOKS = {'name_index', 'item_box_sort', 'item_box_total', 'equip_box_empty', 'equip_box_first_empty',
-                 'ot_forge_list', 'ot_cycle', 'gj_pk_kind', 'gj_pk_rec', 'gj_pk_member', 'gj_pk_spawn'}
+                 'ot_forge_list', 'ot_cycle', 'gj_pk_kind', 'gj_pk_rec', 'gj_pk_member', 'gj_pk_spawn',
+                 'saved_town'}
 # mid-function hooks whose C function may return nonzero: the trampoline then jumps to this main offset (a point of
 # the same function, same stack frame) instead of returning to the caller. Third-party Forge plugins check the first
 # 0x20 bytes of the GU functions they hook against v1.4 (Key Quest Markers: 0x3b2174, 0xa4faf0; issue #10), so a hook
@@ -956,6 +957,7 @@ if 'CHEST_BOARD_OFF' not in os.environ.get('GOG_DEFINES', '').split():
 HOOKS += [('result_new', 0x3839E4),   # uUIResult's constructor's vptr store: a vtable copy whose update skips
           ('result_save', 0x6A2270),  # the result scene's save step before it opens "Save?": yes after a skip (MID_EXIT)
           ('quest_wait', 0x6A11C8)]   # the quest scene's wait before the results (entry): L + R + + ends it
+HOOKS += [('saved_town', 0x5105DC)]   # the town the save opens in: a hub stays a hub, replaced (main.c)
 # a Hunting Horn's melodies on the quest HUD (melody_hud.c)
 HOOKS += [('hud_new', 0x6656D4)]      # uUIHud's in-place constructor's vptr store: a vtable copy whose setup adds GU's list
 HOOKS += [('board_keys', 0x616C00)]    # the star boards' draw 0x616ba0 after its rows: the key quest badges (key_badge.c)

@@ -375,6 +375,21 @@ int name_index_c(uint32_t *regs)
     return 1;
 }
 
+/* 0x5105dc(sLobby): entering a town keeps its number (sGameControl [0x188ca48] +0x4c) at sLobby +0x474, a byte the
+ * character's save holds as it is (written 0x507d44, read 0x507e20) and the title screen opens (0x6a6e34, its only
+ * reader). GU keeps a hub as its village: Bherna's (0) as Bherna (1), the Hunter's Pub (7) as Soaratorium (6), though
+ * 0x6a6e34 opens both hubs too (0x12750, the offline class when not connected). Here a hub is kept as itself; the
+ * rest as GU: 5 as Bherna, 6 and 7 as Bherna while Soaratorium is locked. Replacement hook. */
+typedef int (*town_open_t)(uint32_t town);
+#define town_open FN(town_open_t, 0x557ac4)
+int saved_town_c(uint32_t *regs)
+{
+    uint32_t town = FIELD(uint8_t, *(uint8_t **)MAIN(0x188ca48u), 0x4c);
+    if (town == 5 || town > 7 || (town >= 6 && !town_open(6))) town = 1;
+    FIELD(uint8_t, regs[R0], 0x474) = (uint8_t)town;
+    return 1;
+}
+
 /* stats_hunted (0x3a3930) and save_hunts (0x523104) moved to save.c with the other save readers */
 
 /* 0x687b0(mgr) caches the enemy resident tables (file IDs 0xde1a..0xde1f) in mgr+0x257c..0x2590 (C); hook 0x6880c,
