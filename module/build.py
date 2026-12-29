@@ -959,7 +959,7 @@ HOOKS += [('result_new', 0x3839E4),   # uUIResult's constructor's vptr store: a 
 HOOKS += [('hud_new', 0x6656D4)]      # uUIHud's in-place constructor's vptr store: a vtable copy whose setup adds GU's list
 HOOKS += [('board_keys', 0x616C00)]    # the star boards' draw 0x616ba0 after its rows: the key quest badges (key_badge.c)
 HOOKS += [('efx_soil', 0x321584)]     # the stage dust palette's getter 0x3214f0, once per posted effect (efx.c)
-HOOKS += [('hud_hide', 0x6667DC)]     # uUIHud's hide of its slots one by one (quest end): the list's slot too
+HOOKS += [('hud_hide', 0x6667DC)]     # uUIHud's hide of its slots one by one (quest end): the list's and banner's too
 if 'NET_GEAR_LOG' in os.environ.get('GOG_DEFINES', '').split():   # diagnostic: gear packets in a lobby (itembox.c)
     HOOKS += [('net_gear_send', 0x227D68)]
 # the Battlequarters' fourth area (4U m19 area 2; maps/4u/battlequarters/package.toml [stage_area3], stage_alias.c "More
@@ -1832,7 +1832,8 @@ def main():
                                             'wystone_ui.c', 'wystone_ot.c', 'se4u.c', 'itembox.c', 'equipbox.c',
                                             'apex_tab.c', 'title.c', 'area4u.c', 'area_kinds.c', 'flyin4u.c',
                                             'spots4u.c', 'small_port.c', 'emc4u.c', 'patrol4u.c', 'route4u.c',
-                                            'resultskip.c', 'melody_hud.c', 'key_badge.c', 'events.c')]
+                                            'resultskip.c', 'melody_hud.c', 'key_badge.c', 'events.c',
+                                            'quest_banner.c')]
     for d in mods:                                     # every registered monster's code, registry order
         srcs += sorted(glob.glob(os.path.join(d, '*.c')))
     srcs += [os.path.join(OUT, 'port_monsters.c'), os.path.join(OUT, 'tables.S')]

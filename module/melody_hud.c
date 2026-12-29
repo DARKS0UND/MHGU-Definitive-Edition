@@ -31,6 +31,7 @@
 #include "util.h"
 #include "wystone_ui.h"
 #include "melody_hud.h"
+#include "quest_banner.h"
 
 enum { R0, R1, R2, R3, R4, R5, R12, LR };
 
@@ -337,6 +338,7 @@ static void hud_setup(void *hud)
 int hud_hide_c(uint32_t *regs)
 {
     slot_hide((void *)(uintptr_t)regs[R0], HUD_SLOT);
+    quest_banner_hide((void *)(uintptr_t)regs[R0]);
     return 0;
 }
 
