@@ -459,6 +459,15 @@ testable alone (a smithy check or one quest).
   Palico gear: tools/palico4u2gu.py, the armor pipeline plus the cat GU's Palico pieces draw themselves (GU has no
   base cat: model 000's face / fur, cut and the XFS set by 4U's per-model masks, notes/palico-gear.md "Models"); its
   `sound` mode makes a weapon's otomo/wp_se arc (a GU arc of the pair's material class with 4U's two waves).
+- **SnS blade oils.** 4U has none; GU shows them in two ways. The four item oils light a shell around the blade: mesh
+  group 21 with an additive material of type 2 (sphere map weapon\common\env_w033_BM, alpha 0 -> 1 -> 0 in 60 frames);
+  0x30b2bc shows the group and writes the oil's colour (Affinity red, Destroyer green, Stamina blue, Mind's Eye white).
+  All 123 GU blades have it (C), so a 4U blade without it stays dark: weapon4u2gu.py adds the layer to every SnS blade,
+  and a new blade needs a line in OIL_GU_SHELL or OIL_OWN_SHELL. The layer is written in Capcom's one-bone format
+  0xA8FAB018 with the tangent 49 49 49 7f: as 0x14D40022 with zero tangents it showed solid white for every oil. Chaos
+  Oil's flames (effect\cm\cm123_013, posted by uShellPlEffectW01 0x4537f4 on the blade's root) need nothing from the
+  model (C): they slide along the grip's axis whatever the blade's shape, so on a blade beside that axis they float next
+  to it, in GU too (GU blades 136 and 189 lie 14.7 and 14.6 units off it, Gogmazios' 12.9).
 - **Weapon sounds.** tools/wsnd4u2gu.py `gogma <4U pl_*.arc dir>` -> arc/weapon/wNN/snd/<model>.arc, then mSrqrNo =
   mModelID in the weapon record. GU banks / requests are class templates: only the waves, key -> wave and the
   request IDs come from 4U. mSndMaterial (bone / iron hit set) has no 4U source. `check` / `selftest` verify.

@@ -354,6 +354,138 @@ def shield_bone0(md):
         all(ib == m['invbind'][0] for ib in m['invbind'])
 
 
+# ---- SnS blade oils. GU draws an oiled blade with a shell around it: mesh group 21, an additive material of type 2 with
+# only a sphere map, its alpha pulsing 0 -> 1 -> 0 in 60 frames; 0x30b2bc shows the group while an oil lasts and writes
+# the oil's colour (red, green, blue, white) into the type-2 materials. All 123 GU blades have the layer; 4U has no
+# oils, so none of its blades does (C, 2026-12-29).
+OIL_GROUP, OIL_TYPE, OIL_ENV = 21, 2, 'weapon\\common\\env_w033_BM'
+OIL_MATERIAL = 1            # GU blade whose oil material is copied: 99 of the 123 have the same parameter block
+# 4U blade -> GU blade of the same shape, whose own shell fits it
+OIL_GU_SHELL = {4: 6, 13: 172, 36: 24, 38: 27, 42: 30, 51: 6, 61: 27, 62: 10, 101: 43, 102: 58,
+                103: 9, 104: 44, 106: 48, 112: 116}
+# 4U blade without one -> height (z) where its shell starts, above the guard as on GU's blades (of a double-ended blade only
+# the upper end glows: GU 183; of a club everything, grip included: GU 116). The shell is made from the blade's shadow
+# proxy (group 100), each welded vertex pushed OIL_PUSH along the sum of its normals, as Capcom made GU 116's (exact)
+OIL_OWN_SHELL = {32: 20, 47: 22, 55: 22, 59: 22, 66: 22, 97: 30, 105: 22, 115: -99}
+OIL_PUSH = 3.0
+GU_1WEIGHT = 0xA8FAB018     # GU's 20-B one-bone vertex: s16 pos[3], u16 bone, snorm8 N[4], T[4], f16 uv[2]
+
+
+def gu_shell(n):
+    """GU blade n's oil shell: (vertices (n, 6) = position + unit normal in model space, triangles)."""
+    path = 'weapon\\w01\\one%03d\\one%03d' % (n, n)
+    d = [x for p, th, x in entries(rom().read(gu_arc_path(1, n))) if th == T_MOD and p == path][0]
+    m = modlib.parse(d)
+    x, = [x for x in m['mesh_list'] if x['group'] == OIL_GROUP and x['fmt'] == GU_1WEIGHT]
+    o = m['offsets']['vb'] + x['streamOff'] + x['vertexStart'] * x['stride']
+    v = np.frombuffer(d[o:o + x['numVertices'] * x['stride']], np.uint8).reshape(-1, x['stride'])
+    pos = v[:, :6].copy().view('<i2') / 32767 * m['invbind'][0][0] + m['aabb'][:3]
+    nrm = v[:, 8:11].copy().view(np.int8) / 127
+    return np.hstack([pos, nrm]), np.array(mod4u2gu.strip_triangles(m['ib'], x['indexStart'], x['numIndices'])) - x['vertexStart']
+
+
+def own_shell(md, z0):
+    """oil shell made from a 4U blade's shadow proxy above z0 (OIL_OWN_SHELL): as gu_shell."""
+    m = modlib.parse(md)
+    at, normals, tris = {}, [], []
+    for x in m['mesh_list']:
+        if x['group'] != 100: continue
+        pos, nrm = mod4u2gu.read_4u_vertices(md, m, x)[:2]
+        ids = [at.setdefault(tuple(p), len(at)) for p in pos.tolist()]
+        normals += [np.zeros(3) for _ in range(len(at) - len(normals))]
+        for i, n in zip(ids, nrm): normals[i] += n[:3] / 127
+        tris += [[ids[i - x['vertexStart']] for i in t]
+                 for t in mod4u2gu.strip_triangles(m['ib'], x['indexStart'], x['numIndices'])]
+    nrm = np.array(normals)
+    size = np.linalg.norm(nrm, axis=1, keepdims=True)
+    if size.min() < 1e-3: raise SystemExit('the shadow proxy has two-sided cards (opposite normals at one point): no own shell')
+    nrm /= size
+    v = np.hstack([np.array(list(at)) * m['invbind'][0][0] + m['aabb'][:3] + OIL_PUSH * nrm, nrm])
+    corners = []
+    for t in tris:                      # cut at z0
+        poly = []
+        for a, b in zip(v[t], v[t[1:] + t[:1]]):
+            if a[2] >= z0: poly.append(a)
+            if (a[2] >= z0) != (b[2] >= z0): poly.append(a + (b - a) * (z0 - a[2]) / (b[2] - a[2]))
+        for i in range(1, len(poly) - 1): corners += [poly[0], poly[i], poly[i + 1]]
+    v, i = np.unique(np.round(corners, 4), axis=0, return_inverse=True)
+    return v, i.reshape(-1, 3)
+
+
+def add_shell(md, name, v, tris):
+    """4U blade MOD + the oil shell as a one-bone 0xD6784014 mesh of group OIL_GROUP, material `name`, in its own vertex
+    stream; the position cube and the bounds grow to hold it."""
+    m = modlib.parse(md)
+    o = m['offsets']
+    L, lo, hi = m['invbind'][0][0], np.array(m['aabb'][:3]), np.array(m['aabb'][4:7])
+    lo2, hi2 = np.minimum(lo, v[:, :3].min(0)), np.maximum(hi, v[:, :3].max(0))
+    L2 = max(L, (hi2 - lo2).max())
+    head = bytearray(md[:o['bones']])
+    r = max(m['sphere'][3], np.linalg.norm(v[:, :3] - m['sphere'][:3], axis=1).max())
+    struct.pack_into('<f', head, 0x4C, r)
+    struct.pack_into('<3f4x3f', head, 0x50, *lo2, *hi2)
+    bones = bytearray(md[o['bones']:o['groups']])
+    for b in range(m['bones']):         # inverse binds: cube side on the diagonal, cube corner - bone in the last row
+        ib = np.array(m['invbind'][b]).reshape(4, 4)
+        ib[(0, 1, 2), (0, 1, 2)] = L2
+        ib[3, :3] += lo2 - lo
+        struct.pack_into('<16f', bones, 24 * m['bones'] + 64 * (m['bones'] + b), *ib.ravel())
+    vb = bytearray(m['vb'])
+    for x in m['mesh_list']:
+        a = x['streamOff'] + x['vertexStart'] * x['stride']
+        rows = np.frombuffer(m['vb'][a:a + x['numVertices'] * x['stride']], np.uint8).reshape(-1, x['stride']).copy()
+        p = (rows[:, :12].copy().view('<f4') * L + lo - lo2) / L2
+        rows[:, :12] = p.astype('<f4').view(np.uint8)
+        vb[a:a + rows.size] = rows.tobytes()
+    vis = next(x for x in m['mesh_list'] if x['group'] == 0)
+    rows = np.zeros((len(v), 28), np.uint8)
+    rows[:, :12] = ((v[:, :3] - lo2) / L2).astype('<f4').view(np.uint8)
+    rows[:, 12:15] = np.round(v[:, 3:] * 127).astype(np.int8).view(np.uint8)
+    rows[:, 15] = 127
+    rows[:, 24] = m['skin_list'][vis['envelopes']].index(0)
+    rows[:, 26] = 255
+    idx = [i for t in tris.tolist() for i in t + [0xFFFF]][:-1]
+    vb += b'\0' * (-len(vb) % 4)
+    mesh = struct.pack('<HHIIIIIIIIBBHHHI', vis['drawMode'], len(v), OIL_GROUP | m['materials'] << 12 | 255 << 24,
+                       1 | 1 << 3 | 28 << 16 | vis['prim'] << 24, 0, len(vb), 0xD6784014, len(m['ib']) // 2, len(idx), 0,
+                       vis['skinBoneBegin'], vis['envelopes'], max(x['meshIndex'] for x in m['mesh_list']) + 1,
+                       0, len(v) - 1, 0)
+    vb += rows.tobytes()
+    groups = [md[o['groups'] + 32 * i:o['groups'] + 32 * i + 32] for i in range(m['groups'])]
+    c = (v[:, :3].min(0) + v[:, :3].max(0)) / 2
+    groups.append(struct.pack('<I12x4f', OIL_GROUP, *c, np.linalg.norm(v[:, :3] - c, axis=1).max()))
+    groups.sort(key=lambda g: g[:4])
+    parts = [bytes(bones), b''.join(groups), md[o['materials']:o['meshes']][:128 * m['materials']] +
+             name.encode('ascii').ljust(128, b'\0'),
+             md[o['meshes']:o['meshes'] + 48 * m['meshes']] + mesh + b'\0' * 4,      # no envelopes: convert makes GU's
+             bytes(vb), m['ib'] + struct.pack('<%dH' % len(idx), *idx)]
+    off = [len(head) + sum(len(p) for p in parts[:i]) for i in range(len(parts))]
+    struct.pack_into('<HHIII', head, 8, m['meshes'] + 1, m['materials'] + 1, m['vertices'] + len(v),
+                     len(parts[-1]) // 2, m['edges'] + len(tris))
+    struct.pack_into('<10I', head, 0x18, len(vb), m['textures'], len(groups), m['skins'], *off)
+    return bytes(head) + b''.join(parts)
+
+
+def shell_1weight(gmod):
+    """converted blade MOD -> the same with its oil shell in Capcom's vertex format: 114 of GU's 123 shells are GU_1WEIGHT
+    with the tangent 49 49 49 7f on every vertex, none is 0x14D40022 (C); in that one, with zero tangents, every oil
+    showed solid white in game (Dalamadur or Gogmazios SnS, MHGU Recomp, 2026-12-29)."""
+    m = modlib.parse(gmod)
+    i, = [i for i, x in enumerate(m['mesh_list']) if x['group'] == OIL_GROUP and x['fmt'] == mod4u2gu.GU_FMT]
+    x = m['mesh_list'][i]
+    o = m['offsets']['vb'] + x['streamOff'] + x['vertexStart'] * x['stride']
+    old = np.frombuffer(gmod[o:o + x['numVertices'] * x['stride']], np.uint8).reshape(-1, x['stride'])
+    v = np.zeros((len(old), 20), np.uint8)              # bone 0: add_shell binds the whole shell to it
+    v[:, :6], v[:, 8:12], v[:, 16:20] = old[:, :6], old[:, 8:12], old[:, 20:24]
+    v[:, 12:16] = (0x49, 0x49, 0x49, 0x7F)
+    gmod = bytearray(gmod)
+    gmod[o:o + v.size] = v.tobytes()
+    rec = m['offsets']['meshes'] + 48 * i
+    struct.pack_into('<I', gmod, rec + 8, 1 | 1 << 3 | 20 << 16 | x['prim'] << 24)
+    struct.pack_into('<I', gmod, rec + 0x14, GU_1WEIGHT)
+    return bytes(gmod)
+
+
 def convert(nn, src, idx, model=None, log=print, alpha=False, anim=False, shield0=False, opaque=False):
     pf = PFX[nn]
     n4 = int(re.search(r'pl_%s(\d+)\.arc$' % pf, src).group(1))
@@ -381,7 +513,8 @@ def convert(nn, src, idx, model=None, log=print, alpha=False, anim=False, shield
         gtex.append((gpath(p), tex.encode_gu(img, 'bc3')))
         a = src[..., 3:4].repeat(4, -1)
         gtex.append((gpath(p) + '+A', tex.encode_gu(np.ascontiguousarray(a), 'bc4')))
-    common = sorted({p for d in mrls.values() for th, p in mrl.read(d)['textures'] if th and '\\common\\' in p})
+    common = sorted({p for d in mrls.values() for th, p in mrl.read(d)['textures'] if th and '\\common\\' in p} |
+                    ({OIL_ENV} if nn == 1 else set()))
     gc = gu_common(common)
     for p in common:
         if p in gc:
@@ -474,6 +607,16 @@ def convert(nn, src, idx, model=None, log=print, alpha=False, anim=False, shield
             mats.append((names[m['name']], key, slots, states, {}, extra))
             log('  %-40s <- %s %s mat %d [%s] type %d%s' % (names[m['name']], t['gu'][0].split('weapon/')[1],
                 t['gu'][1].split('\\')[-1], t['gu'][2], how, mtype, an))
+        oil = nn == 1 and mp.split('\\')[-1].startswith('one')
+        if oil:
+            gp = 'weapon\\w01\\one%03d\\one%03d' % (OIL_MATERIAL, OIL_MATERIAL)
+            gm = [x for p, th, x in entries(rom().read(gu_arc_path(1, OIL_MATERIAL))) if th == T_MRL and p == gp][0]
+            gi, = [i for i, x in enumerate(mrl.read(gm)['mats']) if (x['words'][6] >> 21) & 0xFF == OIL_TYPE]
+            _ANIMATED['oil'] = gu_material({'gu': (gu_arc_path(1, OIL_MATERIAL), gp, gi)})[:3]
+            if OIL_ENV not in tpath: tpath.append(OIL_ENV)
+            oil_name = 'XfB_0__m02_one%s_add' % new
+            mats.append((oil_name, 'oil', {'tAlbedoMap': 0, 'tSphereMap': ti(OIL_ENV)}, (), {},
+                         {'mtype': OIL_TYPE, 'anim': _ANIMATED['oil'][2]}))
         out.append((gpath(mp), T_MRL, mrl_build.build(rom(), mats, tpath)))
         md2 = normalize_4u(md)
         if md2 is not md:
@@ -481,7 +624,15 @@ def convert(nn, src, idx, model=None, log=print, alpha=False, anim=False, shield
                 mp, sum(x['fmt'] == mod4u2gu.COLOUR_4U for x in modlib.parse(md)['mesh_list'])))
         rb = 0 if shield0 and nn == 1 and mp.split('\\')[-1].startswith('sld') and shield_bone0(md2) else None
         if rb is not None: log('  %s: every vertex on bone 0 (--shield-bone0: all bones share its bind)' % mp)
+        if oil:
+            if n4 not in OIL_GU_SHELL and n4 not in OIL_OWN_SHELL:
+                raise SystemExit('%s: no oil shell for this SnS blade: add %d to OIL_GU_SHELL or OIL_OWN_SHELL' % (mp, n4))
+            v, tris = gu_shell(OIL_GU_SHELL[n4]) if n4 in OIL_GU_SHELL else own_shell(md2, OIL_OWN_SHELL[n4])
+            md2 = add_shell(md2, oil_name, v, tris)
+            log('  %s: oil shell, %d vertices, %s' % (mp, len(v), 'GU blade %d\'s' % OIL_GU_SHELL[n4] if n4 in OIL_GU_SHELL
+                                                     else 'its own proxy\'s above z %g' % OIL_OWN_SHELL[n4]))
         gmod = mod4u2gu.convert(md2, vcolour=True, edges=True, rebind=rb)
+        if oil: gmod = shell_1weight(gmod)
         gmod, changed = drawmodes(gmod, out[-1][2])
         for name in changed: log('  %s: drawMode 0xECF3 (BSAddAlpha + DSZTest + RSMesh material)' % name)
         out.append((gpath(mp), T_MOD, gmod))
@@ -518,7 +669,7 @@ def check(path):
         hs = {zlib.crc32(x.encode()) ^ 0xFFFFFFFF for x in m['material_names']}
         have = {x['name'] for x in mrls.get(p, {'mats': []})['mats']}
         miss = hs - have
-        bad = [x for x in m['mesh_list'] if x['fmt'] not in (mod4u2gu.GU_FMT, mod4u2gu.COLOUR_GU, mod4u2gu.EDGE_FMT)
+        bad = [x for x in m['mesh_list'] if x['fmt'] not in (mod4u2gu.GU_FMT, mod4u2gu.COLOUR_GU, mod4u2gu.EDGE_FMT, GU_1WEIGHT)
                or x['material'] >= m['materials']]
         dms = collections.Counter('%04x' % x['drawMode'] for x in m['mesh_list'])
         print('  %-44s MOD materials %d, without MRL material %d, odd meshes %d, edge meshes %d, drawModes %s, '
