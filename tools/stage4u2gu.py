@@ -612,7 +612,7 @@ FILTER_MAP = [  # (GU object names, 4U object name, tracks)
 # heading, C; issue 7 test 2026-10-29).
 # Fog: 4U ColorFog type 1 has no curve (linear, S); GU's carries mCurve, 8 x knots then 8 y knots, and the host's is an
 # ease-out (y 0.38 at x 0.18: C) that put far more cyan on the middle distance than 4U. Type-1 areas get y = x;
-# 4U type 2 (exponential, mExponentDensity) keeps the host curve (its formula is not traced: G).
+# 4U type 2 (exponential, mExponentDensity) keeps the host curve unless port_filter gets fog_type.
 STAGE_LIGHTS = False
 AMBIENT_SCALE = 0.75
 
@@ -686,7 +686,10 @@ def camera_light(g, go, u, uo, done):
     done.append('EM02-InfiniteLight <- 4U CameraLight (mMode %d, mAttr %#x, camera space)' % (CAMERA_MODE, CAMERA_ATTR))
 
 
-def port_filter(gu, u4d, new=False):
+def port_filter(gu, u4d, new=False, fog_type=False):
+    """fog_type: also copy ColorFog's distance curve. Same types and formulas in both games (C: 4U 0xc29308, GU 0x8ee098):
+    2 = density x (1 - exp(-z / mExponentDensity^4)), 5 = density x exp(-mExponentDensity^4 / z). The Fortress host's 5
+    is a curve 4U's Battlequarters never uses, and GU has no compiled shader for Gogmazios' tar under it (issue 5)."""
     import sdl
     g = sdl.parse(gu); u = sdl.parse(u4d)
     go = {n: (c, tr) for i, n, c, tr in sdl.objects(g)}
@@ -697,7 +700,7 @@ def port_filter(gu, u4d, new=False):
         if not gn or un not in uo: continue
         gc, gt = go[gn[0]]; uc, ut = uo[un]
         assert gc == uc, (gn, un, hex(gc), hex(uc))
-        for k in tracks:
+        for k in tracks + (('mDistanceType', 'mExponentDensity') if fog_type and un == 'ColorFog' else ()):
             if k in gt and k in ut and gt[k]['kind'] == sdl.KIND_4U_TO_GU[ut[k]['kind']]:
                 sdl.set_values(g, gt[k], sdl.values(u, ut[k]), times=ut[k]['times'])
                 done.append('%s.%s' % (gn[0], k))
@@ -875,7 +878,8 @@ def build_area(area, report):
     if area in ALIAS_FILTERS and 'filters' not in KEEP:
         fpath = 'stage\\m26d\\m26%sd\\sdl\\m26%sd-f' % (area, area)
         k = [j for j, e in enumerate(out) if e[0] == fpath and e[1] == T_SDL][0]
-        d, done = port_filter(out[k][2], u4_find(ALIAS_FILTERS[area], T_SDL), new=area in NEW_AREAS)
+        d, done = port_filter(out[k][2], u4_find(ALIAS_FILTERS[area], T_SDL), new=area in NEW_AREAS,
+                              fog_type=True)
         out[k] = (fpath, T_SDL, d)
         report[area]['filter'] = dict(source=ALIAS_FILTERS[area], ported=done)
     report[area]['dropped_fortress_textures'] = len(drop)

@@ -760,6 +760,10 @@ jump table 0x837ac, evaluator 0x8e144; 4U interpreter 0x94f488, evaluator 0x92b5
   BSSolid + FTransparencyAlpha + FAlbedoMap + FBumpNormalMap, IASkinTBNLA2wt; other features = Rathian BODY mat 2;
   template constants kept: fShininess 50, fFresnelSchlick 0.9, fReflectiveColor 0.1). w7 alpha test ref 75 + bias
   nibble (5/10/12) from the 4U w7 (mrl_build 'alpha_ref' / 'bias').
+- Tar shader (#5, 2026-12-29, C: GU's shader key rebuilt offline + a captured frame): GU has compiled programs only, and
+  the tar's one (normal map + FTransparencyAlpha + cube, 2 lights) exists for vertex format 0x64593025 under fog type 2,
+  not for 0x14D40022 nor under the host's type 5: it was drawn by TMaterialDummy (unlit, no UV scroll), so it stood
+  still whatever its constants. mod4u2gu writes the valpha meshes as UV2_GU; the arena has 4U's fog type (stage.md 18).
 - Vertex alpha: each tar mesh split by triangle mean vtx.a (mod4u2gu.VALPHA_CLASSES: [0.375, 0.625) -> 0.5, >= 0.625 ->
   0.75, below dropped = never drawn by 4U in Liquid) into '<name>_va50' / '_va75' meshes + materials (same type mNN, w
   scaled by the class) -> em089_00 has 15 materials (GU material array is allocated per model, 0x88eff8: count * 4, no

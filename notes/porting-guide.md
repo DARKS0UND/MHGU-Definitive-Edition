@@ -771,6 +771,10 @@ Notes: monsters/4u/tigerstripe_zamtrios/notes/ (plan, phase1-variant-map, missin
 - (Found in a test of 0.1.18.) A 4U constant-colour additive material (CBMaterialConstant: overlays, glows) goes
   on Capcom's constant template even without animations; on the lit 'add' template it fogs up with distance (Desert
   Seltas' abdomen, build_seltas_arc.py ADD_CONST).
+- (Found on Gogmazios' tar, #5.) A material that stays flat, unlit and still whatever its constants has no compiled
+  shader: GU picks one by functions x textures x vertex format x lights x fog type and silently falls back to
+  TMaterialDummy. Compare the map's ColorFog mDistanceType with 4U's and the mesh's vertex format with GU's own meshes
+  of that material before touching the material.
 - GU's shell hit entry +0x14 is a second status bitfield (0x02 Seregios, 0x04 Malfestio, 0x10 Nakarkos, 0x20..0x80
   Mizutsune), not a value: a 4U byte there gives a new GU status (Desert Seltas' shots confused the hunter as
   Malfestio). Survey every GU entry before trusting an offset's meaning from one monster.

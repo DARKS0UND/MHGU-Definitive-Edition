@@ -468,8 +468,11 @@ def convert(d, push=None, valpha=(), edges=False, vcolour=False, rebind=None, vf
     (RSMeshBias5..12); GU's own overlay meshes are offset in the geometry instead, so the converter can bake a
     small lift that does not depend on the depth bias.
     valpha: material names split by per-vertex alpha (see VALPHA_CLASSES); the GU material list is then
-    split_names(material names, valpha), and each split mesh becomes one mesh per non-empty class (same vertices,
-    new index lists appended to the index buffer as one strip per triangle)."""
+    split_names(material names, valpha), and each split mesh becomes one mesh per non-empty class (new index lists
+    as one strip per triangle). Its classes share one UV2_GU vertex stream after the normal vertices; the source rows
+    stay in the main stream unused, as for vfade. The format matters: GU ships precompiled shaders only, and a normal
+    map + alpha test + cube material has one for UV2_GU under exponential fog, none for GU_FMT, where GU falls back to
+    the unlit TMaterialDummy without UV scroll (C: lookup 0xbd993c; issue 5, Gogmazios' tar)."""
     m = modlib.parse(d)
     assert m['version'] == 0xE6
     gu_dm = gu_drawmode_4u if drawmode_4u else gu_drawmode
@@ -504,7 +507,7 @@ def convert(d, push=None, valpha=(), edges=False, vcolour=False, rebind=None, vf
     streams = {}        # 4U streamOff -> GU stream base (bytes)
     recs = []           # [mesh record fields, envelopes, GU material index, 4U mesh]
     pend = []           # edge meshes to build: (normal record index, edge_geometry result, inputs)
-    pend_col = []       # vertex-colour meshes and vfade stripes: (record index, GU rows), after the normal vertices
+    pend_col = []       # vertex-colour, vfade and valpha meshes: (record indices, GU rows), after the normal vertices
     for x in m['mesh_list']:
         if vcolour and x['fmt'] == COLOUR_4U:
             enc, pos, gb, w = encode_gu_colour(d, m, x)
@@ -519,7 +522,7 @@ def convert(d, push=None, valpha=(), edges=False, vcolour=False, rebind=None, vf
             recs.append(([COLOUR_DM.get(x['drawMode'], gu_dm(x['drawMode'])), x['numVertices'], d0, d1, 0, 0,
                           COLOUR_GU, istart, x['numIndices'], 0, 0, len(e), x['meshIndex'], 0, x['numVertices'] - 1, 0],
                          e, gis[0], x))
-            pend_col.append((len(recs) - 1, enc))
+            pend_col.append(([len(recs) - 1], enc))
             continue
         pos, nrm, uv, gb, w, tan = read_4u_vertices(d, m, x)
         if rebind is not None and gb is not None:
@@ -573,7 +576,7 @@ def convert(d, push=None, valpha=(), edges=False, vcolour=False, rebind=None, vf
                               1 | (x['shape'] << 1) | (x['sort'] << 2) | (3 << 3) | (x['alpha'] << 8) | (GU_STRIDE << 16) |
                               (x['prim'] << 24) | (x['binflip'] << 30), 0, 0, GU_FMT, istart, len(idx), 0, 0, len(e), mi,
                               0, len(rows) - 1, 0], e, gi, x))
-                pend_col.append((len(recs) - 1, senc))
+                pend_col.append(([len(recs) - 1], senc))
                 n_vf += len(rows)
                 mi = next_mesh_index; next_mesh_index += 1
             continue
@@ -590,8 +593,7 @@ def convert(d, push=None, valpha=(), edges=False, vcolour=False, rebind=None, vf
         # draw-list SORT KEY (C, 0x893978..0x893a94: key = pass | (byte [| depth << 12]) << 5, mesh+8 = data1), so
         # it orders draws and changes no shading: the 4U value is kept for every mesh again (2026-10-18).
         alpha = x['alpha']
-        d1 = (1 | (x['shape'] << 1) | (x['sort'] << 2) | (min(4, nweights) << 3) | (alpha << 8) |
-              (mstride << 16) | (x['prim'] << 24) | (x['binflip'] << 30))
+        vstart = x['vertexStart']
         gis = gindex[x['material']]
         if len(gis) == 1:
             pieces = [(gis[0], x['indexStart'], x['numIndices'], x['meshIndex'])]
@@ -602,23 +604,29 @@ def convert(d, push=None, valpha=(), edges=False, vcolour=False, rebind=None, vf
                                                     x['vertexStart'])):
                 if not tris: continue
                 idx = []
-                for t in tris: idx += list(t) + [0xFFFF]
+                for t in tris: idx += [i - vstart for i in t] + [0xFFFF]
                 idx.pop()
                 start = len(ib) // 2
                 ib += struct.pack('<%dH' % len(idx), *idx)
                 mi = x['meshIndex'] if not pieces else next_mesh_index
                 if pieces: next_mesh_index += 1
                 pieces.append((gi, start, len(idx), mi))
+            pend_col.append((range(len(recs), len(recs) + len(pieces)), encode_gu_uv2(enc, uv)))
+            n_vf += x['numVertices']
+            fmt, mstride, vstart = UV2_GU, UV2_STRIDE, 0
+        d1 = (1 | (x['shape'] << 1) | (x['sort'] << 2) | (min(4, nweights) << 3) | (alpha << 8) |
+              (mstride << 16) | (x['prim'] << 24) | (x['binflip'] << 30))
         for gi, istart, icount, mi in pieces:
             run = bytes(ib[2 * istart:2 * (istart + icount)])
             istart = len(ib_out) // 2
             ib_out += run + b'\xff\xff'
             d0 = x['group'] | (gi << 12) | (x['lod'] << 24)
-            recs.append(([gu_dm(x['drawMode']), x['numVertices'], d0, d1, x['vertexStart'], sbase,
+            recs.append(([gu_dm(x['drawMode']), x['numVertices'], d0, d1, vstart, sbase,
                           fmt, istart, icount, 0, 0, len(e), mi,
-                          x['vertexStart'], x['vertexStart'] + x['numVertices'] - 1, 0], e, gi, x))
-    for ri, enc in pend_col:
-        recs[ri][0][5] = len(vb)               # own stream: vertexStart 0, streamOff = byte offset
+                          vstart, vstart + x['numVertices'] - 1, 0], e, gi, x))
+    for ris, enc in pend_col:
+        for ri in ris:
+            recs[ri][0][5] = len(vb)           # own stream: vertexStart 0, streamOff = byte offset
         vb += enc.tobytes()
     n_normal, n_edge_v, n_edge_t = len(recs), 0, 0
     for ri, (src, strips), enc, nrm, pm, gb, w in pend:
@@ -678,11 +686,12 @@ def convert(d, push=None, valpha=(), edges=False, vcolour=False, rebind=None, vf
 def check(d4, dg):
     m4 = modlib.parse(d4); mg = modlib.parse(dg)
     worst = dict(pos=0.0, w=0.0, uv=0.0)
-    first_g = {}                         # vertex-alpha split meshes share their source mesh's vertices
+    first_g = {}
     for xg in mg['mesh_list']:
-        if xg['fmt'] not in (EDGE_FMT, COLOUR_GU): first_g.setdefault(xg['vertexStart'], xg)
+        if xg['fmt'] not in (EDGE_FMT, COLOUR_GU, UV2_GU): first_g.setdefault(xg['vertexStart'], xg)
     for x4 in m4['mesh_list']:
-        if x4['fmt'] == COLOUR_4U: continue      # own stream (encode_gu_colour), not compared here
+        # own stream (encode_gu_colour, valpha), not compared here
+        if x4['fmt'] == COLOUR_4U or x4['vertexStart'] not in first_g: continue
         xg = first_g[x4['vertexStart']]
         pos, nrm, uv, gb, w, tan = read_4u_vertices(d4, m4, x4)
         if gb is None:

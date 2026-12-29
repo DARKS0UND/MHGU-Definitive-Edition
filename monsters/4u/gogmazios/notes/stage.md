@@ -698,7 +698,8 @@ hook on the gimmick spawner 0x50249c).
   values copied for same-class objects: env infinite light (EM01/DEF01 <- base01), hemisphere (EM03/DEF03 <-
   base01-Hemi), s2 light (incl. Draw), ColorFog (Draw, color, density, start, end), MhFilter (Draw + 8 gradient
   colors); arena: 4U draws no MhFilter -> MhFilter and MhFilter_top Draw 0. Arena fog = 4U dark blue (0.225, 0.248,
-  0.375) density 0.4. Not copied: bloom threshold/colour, tone curves, GU fog curve/distance type. Later lighting
+  0.375) density 0.4, type 2 (exponential), exponent 10 (stage4u2gu port_filter fog_type, #5; until then the Fortress'
+  type 5). Not copied: bloom threshold/colour, tone curves, GU fog curve. Later lighting
   rules for every ported map (the shadow follows 4U's sun, GU's EM02 as 4U's camera light, sky domes as sky objects):
   notes/frenzy-apex.md.
 - Arena sky (1.1.1): 4U's m19a03d-f is a 1-frame scheduler, so 4U only plays frame 0 of its sky00 (Draw 1); the
