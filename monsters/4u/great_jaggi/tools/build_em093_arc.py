@@ -44,7 +44,7 @@ sys.path.insert(0, os.path.join(ROOT, 'monsters', '4u', 'dalamadur', 'tools'))
 import build_dalamadur_arc as DA                    # noqa: E402  (pel_slot_end, manifest readers; registers 'solid_e1')
 sys.path.insert(0, os.path.join(ROOT, 'monsters', '4u', 'dahren_mohran', 'tools'))
 import build_em092_arc as DM                        # noqa: E402  (textures(), std_int(), visibility_xfs())
-import alloc, arcpack, efl4u2gu, emc, emdata4u, lcm4u2gu, leave4u, mod as modlib, mod4u2gu, mrl, mrl_anim, mrl_build, \
+import alloc, arcdiff, arcpack, efl4u2gu, emc, emdata4u, lcm4u2gu, leave4u, mod as modlib, mod4u2gu, mrl, mrl_anim, mrl_build, \
     portdata, snd4u2gu, tex
 
 T = DA.T
@@ -461,7 +461,7 @@ def cmd_table(S, img, notes, kinds_out=None):
     return out
 
 
-def effects(rom, notes):
+def effects(donor_pel, notes):
     """his 4U effects (tools/efl4u2gu.py effect_set): MEF em015_0 = PEL list 1, MEF slot mode 1 -> PEL end mode 1"""
     sys.path.insert(0, os.path.join(ROOT, 'monsters', '4u', 'blue_yian_kut_ku', 'tools'))
     import build_em008_01_arc as BK
@@ -495,12 +495,45 @@ def effects(rom, notes):
     out[(pel, efl4u2gu.T['PEL'])], ids = DA.pel_slot_end(out[(pel, efl4u2gu.T['PEL'])],
                                                          {r['id'] for r in mef if r['slot'] == 1})
     notes.append('PEL list 1: end mode 1 on the %d records of MEF slot mode 1: %s' % (len(ids), ' '.join(map(str, ids))))
+    out[(pel, efl4u2gu.T['PEL'])] = head_break_fx(out[(pel, efl4u2gu.T['PEL'])], donor_pel, notes)
     # his 4U dust takes 4U's soil of each area on the Sunken Hollow (the user, 2026-12-20), unchanged elsewhere
     notes.append('4U dust on the 4U maps\' palettes: %s' % ', '.join(
         efl4u2gu.dust_to_palette(out, efl4u2gu.sources(SRC, []), keep=True)))
     fields = {17: (pel, efl4u2gu.T['PEL'])}
     fields.update({18 + b: (psl % b, efl4u2gu.T['PSL']) for b in BANKS})
     return [(p, t, d) for (p, t), d in out.items()], fields
+
+
+def head_break_fx(pel, donor_pel, notes):
+    """PEL u with his head break effect as list-2 record 1002. GU posts list-2 record 1000 + 5 * part + count - 1 at a
+    part break (0xa44e8 -> 0xa3e98), and its break sound is tied to that effect. List 2 holds 4U's records under 4U's ids,
+    so his head (part 0, count 3) drew 4U's own 1002, qe008_000: bubbles on the head.
+    4U (0x944e80, C) posts qe013_002 there from the two break records of emd word 32, left and right of the head joint. GU
+    makes one effect per post (0x40978), so one record in their middle, as Capcom did with 4U Kut-Ku's pair (GU
+    em008_00u 1031): cm202_060, the effect GU posts for 4U's qe013_002, with 4U's joint, height and scale; the rest is
+    Great Maccao's head record 1001. Colour: 4U multiplies qe013_002 by the record's, GU blends cm202_060's white
+    particles to its own by a factor; Zinogre's 0.7 gives back his 4U colour (C, em048 / em057_00u 1000)."""
+    emd = emdata4u.load_4u(EM4)['emd']
+    a, b = (struct.unpack_from('<BB6xi4f4B', emd, emdata4u.hw(emd, 32) + 32 * k) for k in (0, 1))
+    assert a[:3] == b[:3] == (0, 3, 3) and a[3] == -b[3] and a[4:] == b[4:], ('4U %s break records' % EM4, a, b)
+    _, _, joint, _, y, z, scale, _, *bgr = a
+    n, body = efl4u2gu.pel_lists(donor_pel)[2]
+    path, _, gu = [r for r in arcdiff.pel_records(body, n) if struct.unpack_from('<H', r[2], 0x30)[0] == 1001][0]
+    assert path == 'effect\\cm\\cm202_060' and gu[efl4u2gu.PEL_COLOUR_ON:efl4u2gu.PEL_COLOUR_MODE + 1] == b'\1\3', path
+    rgb = bytes(round((c - 255 * 0.3) / 0.7) for c in bgr[::-1])
+    gu = bytearray(gu)
+    gu[efl4u2gu.PEL_COLOUR_RGBA:efl4u2gu.PEL_COLOUR_RGBA + 3] = rgb
+    struct.pack_into('<f', gu, efl4u2gu.PEL_COLOUR_RGBA + 8, 0.7)
+    new = efl4u2gu.pel_record(path, dict(id=1002, joint=joint, pos=(0.0, y, z), rot=(0.0, 0.0, 0.0),
+                                         scl=(scale,) * 3, gu=gu))
+    n, body = efl4u2gu.pel_lists(pel)[2]
+    recs = [bytes([len(q)]) + q.encode('ascii') + two + st for q, two, st in arcdiff.pel_records(body, n)]
+    at = [i for i, r in enumerate(recs) if struct.unpack_from('<H', r, len(r) - 160 + 0x30)[0] == 1002]
+    assert len(at) == 1 and pel.endswith(body), 'PEL u list 2: record 1002'
+    recs[at[0]] = new
+    notes.append('PEL list 2 record 1002 = the head break: %s, joint %d, (0, %g, %g), scale %.2g, colour %s x 0.7 (4U '
+                 '%s)' % (path.split('\\')[-1], joint, y, z, scale, tuple(rgb), tuple(bgr[::-1])))
+    return pel[:-len(body)] + b''.join(recs)
 
 
 def sound(rom, notes):
@@ -547,7 +580,7 @@ def main():
     kinds = {}
     own[37] = ('enemy\\cmd_tbl\\%s_cmdtbl' % GU, T['EMC']); ext.append(own[37] + (cmd_table(S, img, notes, kinds),))
     aat_sec = area_kinds_section(kinds)
-    fx, fxf = effects(rom, notes)
+    fx, fxf = effects(D[('effect\\pel\\em\\%su' % DONOR, efl4u2gu.T['PEL'])], notes)
     ext += fx; own.update(fxf)
     snd, sndf = sound(rom, notes)
     ext += snd; own.update(sndf)

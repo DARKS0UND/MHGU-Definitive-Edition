@@ -189,4 +189,7 @@ stays as it was on every other map.
   answered on count 2, now 3.
 - Open: the reporter's blue "?" that vanishes after about a second. S: a shiny drop's pickup point (GU 0xac0ec, icon 31),
   not the break, which spawns no item; why it vanishes is not known. A test log names each one ("item drop call").
-- Not ported: 4U's break effect on joint 3 (0x944e80 posts it from the record; GU's records have no effect fields).
+- 2026-12-29 (player report: poison bubbles at the head break; tested in game): GU posts PEL u list-2 record 1000 + 5 * part
+  + count - 1 at a break (0xa44e8 -> 0xa3e98, C), and list 2 held his 4U records under 4U's ids: 1002 = qe008_000 on the
+  head. Record 1002 is now 4U's break effect (0x944e80: qe013_002 left and right of joint 3) as GU's cm202_060, one post
+  in the middle of 4U's two (build_em093_arc.py head_break_fx()). The break sound is tied to that record.
