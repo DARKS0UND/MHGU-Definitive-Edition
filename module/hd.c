@@ -130,10 +130,11 @@ int hd_arc_c(uint32_t *regs)
  * entry's DTI, r3 = the entry; 0 skips the entry). GU never sets it (no writer of the three words). sResource keys a
  * resource by (path, DTI) and an arc reuses a resident one instead of reading its own copy (vt[0x34] 0xbca65c, the
  * async queue 0xbca058; C), so the filter loads a listed texture loose first, under the entry's own path: the file
- * name callback at sResource +0x13040 (0xbcb200, "%s\\%s.%s" of root, path and extension; GU only clears it) turns
- * <path>.tex into <path>_hd[N].tex for that load. N: the 4U maps' overlays reuse GU's texture names, each map with its
- * own picture (hdtex.py pack). Our reference is dropped once the arc holds its own (or four arcs later), so memory
- * and lifetime stay the arc's.
+ * name callback at sResource +0x13040 (0xbcb200, "%s\\%s.%s" of root, path and extension; GU only clears it, in
+ * sResource's constructor) turns <path>.tex into <path>_hd[N].tex for that load. Other mods use that callback too
+ * (Skin Loader keeps its own there, issue #124): ours is set once and calls the one it found. N: the 4U maps' overlays
+ * reuse GU's texture names, each map with its own picture (hdtex.py pack). Our reference is dropped once the arc holds
+ * its own (or four arcs later), so memory and lifetime stay the arc's.
  *
  * hd_files.lst, little-endian: "HDF1", u32 arcs, u32 files; per arc (sorted by hash) {u32 hash of its path, u32
  * first file, u32 files}; per file {u32 hash of its path, u32 type, u32 N}; hashes FNV-1a 32 (hdtex.py fnv). */
@@ -152,8 +153,12 @@ static uint32_t s_nheld;
 static const char *s_arc;           /* the arc being filtered: its path and its path's hash */
 static uint32_t s_arc_hash;
 static const hd_arc_rec *s_cur;
-static char s_want[PATH_MAX_GU + 1];
-static uint32_t s_want_n;
+typedef void (*rename_t)(char *buf, void *arg);
+static rename_t s_next;             /* the file name callback found when ours was set, and its argument */
+static void *s_next_arg;
+static char s_want[PATH_MAX_GU + 1];    /* the HD load running: path, its length (0: none running), N */
+static volatile uint32_t s_want_n;
+static uint32_t s_want_k;
 
 static uint32_t fnv(const char *p, uint32_t max)
 {
@@ -186,19 +191,31 @@ static int read_list(void)
     return ok;
 }
 
-/* sResource's file name callback while our load runs: "<root>\<path>.<ext>" -> "<root>\<path>_hd[N].<ext>" for that
+/* sResource's file name callback: while our load runs, "<root>\<path>.<ext>" -> "<root>\<path>_hd[N].<ext>" for that
  * path only (another thread's load passes unchanged) */
-static void hd_rename(char *buf, void *n)
+static void hd_rename(char *buf, void *arg)
 {
-    uint32_t len = 0, dot = 0;
+    (void)arg;
+    if (s_next) s_next(buf, s_next_arg);
+    uint32_t want = s_want_n, len = 0, dot = 0;
+    if (!want) return;
     for (; buf[len] && len < 500; len++)
         if (buf[len] == '.') dot = len;
-    if (dot < s_want_n || !same_n(buf + dot - s_want_n, s_want, s_want_n)) return;
+    if (dot < want || !same_n(buf + dot - want, s_want, want)) return;
     char suf[6] = { '_', 'h', 'd', 0, 0, 0 };
-    uint32_t k = (uint32_t)(uintptr_t)n, ns = 3;
-    if (k > 1) suf[ns++] = (char)('0' + k);
+    uint32_t ns = 3;
+    if (s_want_k > 1) suf[ns++] = (char)('0' + s_want_k);
     for (uint32_t i = len + 1; i-- > dot;) buf[i + ns] = buf[i];
     for (uint32_t i = 0; i < ns; i++) buf[dot + i] = suf[i];
+}
+
+static void set_rename(void)
+{
+    uint32_t *cb = &FIELD(uint32_t, *(void **)MAIN(RES_MGR), MGR_RENAME);
+    if (cb[0] == (uint32_t)(uintptr_t)hd_rename) return;    /* two threads at their first arc: never call ourselves */
+    s_next_arg = (void *)(uintptr_t)cb[1];
+    s_next = (rename_t)(uintptr_t)cb[0];
+    cb[0] = (uint32_t)(uintptr_t)hd_rename;
 }
 
 /* a new arc: drop our references the arcs now hold too (refcount 2 and up), or that are four arcs old */
@@ -216,19 +233,18 @@ static void release_held(void)
 static void load_file(void *dti, const uint8_t *e, uint32_t n)
 {
     void *mgr = *(void **)MAIN(RES_MGR);
-    uint32_t *cb = &FIELD(uint32_t, mgr, MGR_RENAME);
-    if (cb[0] || s_nheld == HELD_MAX) {
+    if (s_want_n || s_nheld == HELD_MAX) {
         static uint8_t s_said;
-        if (!s_said++) logf("mhgu-de: hd: %s, HD textures skipped", cb[0] ? "file name callback in use" : "too many");
+        if (!s_said++) logf("mhgu-de: hd: %s, HD textures skipped", s_want_n ? "another HD load running" : "too many");
         return;
     }
-    for (s_want_n = 0; s_want_n < PATH_MAX_GU && e[s_want_n]; s_want_n++) s_want[s_want_n] = (char)e[s_want_n];
-    s_want[s_want_n] = 0;
-    cb[1] = n;
-    cb[0] = (uint32_t)(uintptr_t)hd_rename;
+    uint32_t len = 0;
+    for (; len < PATH_MAX_GU && e[len]; len++) s_want[len] = (char)e[len];
+    s_want[len] = 0;
+    s_want_k = n;
+    s_want_n = len;
     uint8_t *r = (*(res_get_t **)mgr)[0x30 / 4](mgr, dti, s_want, 1);
-    cb[0] = 0;
-    cb[1] = 0;
+    s_want_n = 0;
     if (!r) return;
     if (FIELD(uint32_t, r, RES_FLAGS) & 0x10) logf("mhgu-de: hd: %s_hd load failed", s_want);
     s_held[s_nheld].res = r, s_held[s_nheld++].age = 0;
@@ -239,7 +255,10 @@ static uint32_t hd_filter(void *self, const char *arc, void *dti, const uint8_t 
 {
     (void)self;
     if (!hd_on()) return 1;
-    if (!s_list) s_list = read_list() ? 2 : 1;
+    if (!s_list) {
+        s_list = read_list() ? 2 : 1;
+        if (s_list == 2) set_rename();
+    }
     if (s_list != 2 || !arc || !dti || !e) return 1;
     uint32_t h = fnv(arc, PATH_MAX_GU);
     if (arc != s_arc || h != s_arc_hash) {
