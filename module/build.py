@@ -953,7 +953,8 @@ if 'CHEST_BOARD_OFF' not in os.environ.get('GOG_DEFINES', '').split():
               ('chest_board_row', 0x73723C)]     # uUILobbyHud_vt9 after its prompt rows (r4 = the HUD)
 # + on a quest result page: every reward to the box, the rest sold, the result pages run through, saved (resultskip.c)
 HOOKS += [('result_new', 0x3839E4),   # uUIResult's constructor's vptr store: a vtable copy whose update skips
-          ('result_save', 0x6A2270)]  # the result scene's save step before it opens "Save?": yes after a skip (MID_EXIT)
+          ('result_save', 0x6A2270),  # the result scene's save step before it opens "Save?": yes after a skip (MID_EXIT)
+          ('quest_wait', 0x6A11C8)]   # the quest scene's wait before the results (entry): L + R + + ends it
 # a Hunting Horn's melodies on the quest HUD (melody_hud.c)
 HOOKS += [('hud_new', 0x6656D4)]      # uUIHud's in-place constructor's vptr store: a vtable copy whose setup adds GU's list
 HOOKS += [('board_keys', 0x616C00)]    # the star boards' draw 0x616ba0 after its rows: the key quest badges (key_badge.c)

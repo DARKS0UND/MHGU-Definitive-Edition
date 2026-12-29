@@ -50,7 +50,8 @@ module/               Core C module (the shared engine of the port):
   items.c                 items appended to GU's tables
   itembox.c               the Item Box's slots 2300..4599: the loader and new-character hooks, the load's log (notes/item-box.md)
   equipbox.c              the Equipment Box at 4000 entries: the size calls' check, the loader hook, the box and heap logs (notes/equip-box.md)
-  resultskip.c            + on a quest result page: rewards to the box, the rest sold, the result pages run through, saved
+  resultskip.c            + on a quest result page: rewards to the box, the rest sold, the result pages run through, saved;
+                          L + R + + ends the wait before the results
   melody_hud.c            a Hunting Horn's melodies on the quest HUD: GU's Start-menu list in a HUD slot, re-laid
   key_badge.c             the badge on the quest boards' key and urgent quests
   bgm.c icons.c notes.c   music, UI icons, Hunter's Notes

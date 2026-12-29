@@ -1,5 +1,6 @@
 /* resultskip.c: + (pad 0x8) on a quest result page sends every reward to the Item Box, sells what does not fit,
- * runs the remaining result pages through at once and saves, back to the hub.
+ * runs the remaining result pages through at once and saves, back to the hub. Before that, L + R + + ends the wait
+ * between the quest's end and its results.
  *
  * uUIResult (vtable 0x175332c, 19 slots) is the result screen; its update, slot 9 (0x384848), runs page +0x3c
  * (2..5 the reward lists, 6 the second list of items and equipment, 7..0x11 the other pages, 0x12 the last one,
@@ -11,6 +12,11 @@
  * vtable at its vptr store 0x3839e4 (r0 = GU's vptr), as itembox.c's net manager: the update itself is not patched,
  * so MHGU Recomp keeps it compiled; of the screen, only the constructor (once per quest) runs in its interpreter.
  *
+ * Its sounds: "send to box" plays one per item (0x38a2dc: 0x1f, or 3 when the box refuses it) and each page one as it
+ * ends, so a skip played them all on top of each other. They all go through 0x54f260 to the sound manager's request
+ * functions, which queue nothing while the bank's request pointer is 0 (0x4eeb78: +0xc0, the menu sounds; 0x4ef2c4:
+ * +0xd8, the quest bank): both are 0 while a skipped page runs, and + plays one confirm sound itself.
+ *
  * The save: once the screen is done, the result scene (aResult, slot 8 0x6a2034) runs 0x6a2204 on its byte +6: 1 opens
  * "Save?", 2 takes the answer (yes: 0x3df850 on the save scene, GU's save over the character's own slot, its +0x88 = 1,
  * then 3), 3 runs it to its end (0x3e6434 until +0x68 = 0), 4 goes on to the hub. After a skip, 1 is answered yes
@@ -20,7 +26,14 @@
  * The hint: the bottom-right button bar is the UI manager's object 5, cUIOUnderKeyAssign (vptr 0x1777c60). Above its
  * ten regular hints it keeps up to four extra ones, +0x228 {buttonName glyph, label string} pairs (-1 = free), drawn
  * in its top rows by 0x6439ec (0x643c28); GU puts its "+ Help" there the same way (0x65e93c: 0x644198, then 0x6439ec
- * with the bar's own id +0x4c and flags +0x50 to redraw). */
+ * with the bar's own id +0x4c and flags +0x50 to redraw).
+ *
+ * The wait: once a quest is over, its scene (aQuest) runs 0x6a11c8 each frame, which counts +0xbc down (frames, first
+ * the quest manager's +0xd0: 60 s, 20 s after a capture or a failure); 0x6a1674 then shows the quest's outcome on the
+ * same counter (15 s when cleared), and the results follow. The chord sets the counter to 0, so GU's own code goes on
+ * as if the time were up: pressed once for the first wait, again for the second. Each machine counts for itself, and
+ * the scene leaves the quest's network room with the call "Return from Subquest" uses (0x3bf8c8), so a hunter who goes
+ * first leaves the others theirs (S, untested in multiplayer). */
 #include "game.h"
 #include "util.h"
 #include "wystone_ui.h"
@@ -30,13 +43,14 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR };
 #define RESULT_VT     0x175332cu
 #define RESULT_SLOTS  19
 #define RESULT_UPDATE 0x384848u
-#define PAD           0x188c670u   /* +0x6bfc pressed this frame */
+#define PAD           0x188c670u   /* +0x6bf4 held, +0x6bfc pressed this frame (0x3de064) */
+#define PAD_HELD      0x6bf4
 #define PAD_TRIG      0x6bfc
 #define BTN_OK        0x2000
 #define BTN_PLUS      0x0008       /* MT Framework's START bit in GU's pad word (strong: its layout fits every bit GU
                                     * reads, d-pad 0x10..0x80, confirm 0x2000, back 0x4000) */
+#define CHORD         (0x0300 | BTN_PLUS)   /* L 0x100, R 0x200 (0x86d3e4 maps the controller's buttons) */
 #define ITEM_DATA     0x18583a8u   /* rItemData manager pointer (GOT 0x1838bd0) */
-#define ITEM_BOX      0x1858438u   /* sItemBox pointer (GOT 0x183a81c) */
 #define EQUIP_BOX     0x1856fe8u   /* the Equipment Box pointer (GOT 0x1839394) */
 
 #define PAGE          0x3c
@@ -46,6 +60,14 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR };
 #define P6_LIST       0x7c         /* page 6: 0x34-byte entries, +0 kind (1 item, 2 equipment), +4 {id, count}, +8 gear */
 #define P6_COUNT      0x80
 #define PAGE_LAST     0x12
+
+#define SND_MGR       0x1896f5cu   /* the sound manager's pointer (GOT 0x1838be0) */
+#define SND_MENU      0xc0         /* its request pointers: menu sounds, quest bank */
+#define SND_QUEST     0xd8
+#define SE_CONFIRM    1
+
+#define QUEST_COUNT   6            /* aQuest's byte: 1 = 0x6a11c8 is counting */
+#define QUEST_LEFT    0xbc         /* s32, frames left */
 
 #define SAVE_SCENE    0x188c76cu   /* the save scene's pointer (GOT 0x1838ec0) */
 #define SAVE_YES      0x88         /* its byte 0x6a2204 sets on a yes */
@@ -61,9 +83,9 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR };
 
 typedef void (*update_t)(void *ui);
 typedef const uint8_t *(*item_record_t)(void *mgr, uint32_t id);   /* 0x194228 */
-typedef int (*box_room_t)(void *box, uint32_t id);                 /* 0x199390: 0 = no room for id */
 typedef uint32_t (*to_box_t)(void *ui, int16_t *entry);            /* 0x38a2dc: GU's "send to box", count left in */
 typedef uint32_t (*equip_add_t)(void *box, uint32_t a, void *gear); /* 0x143160: 0xffff = box full */
+typedef void (*play_se_t)(uint32_t bank, uint32_t se);             /* 0x54f260 */
 typedef void (*save_start_t)(void *save);                          /* 0x3df850 */
 typedef void *(*ui_mgr_t)(void *mgr, uint32_t a);                  /* 0x55d2b4 */
 typedef void *(*ui_obj_t)(void *unit, uint32_t index);             /* 0x65cb3c */
@@ -109,13 +131,11 @@ static void reward_list(uint8_t *ui, uint32_t page)
     uint32_t off = l == 1 ? 0x64 : l == 2 ? 0x6c : l == 3 ? 0x74 : 0x5c;
     int16_t *e = FIELD(int16_t *, ui, off);
     uint32_t n = FIELD(uint32_t, ui, off + 4), sent = 0, left = 0;
-    void *box = *(void **)MAIN(ITEM_BOX);
     for (uint32_t i = 0; i < n; i++, e += 2) {
         if (!e[0]) continue;
         const uint8_t *rec = item_record((uint16_t)e[0]);
         if (!rec || rec[0x16]) continue;   /* not a box item: the list's own end passes it on (0x3c6c6c) */
-        /* checked first: 0x38a2dc plays the error sound for every item the box refuses */
-        if (FN(box_room_t, 0x199390)(box, (uint16_t)e[0])) FN(to_box_t, 0x38a2dc)(ui, e);
+        FN(to_box_t, 0x38a2dc)(ui, e);
         if (e[0]) left++; else sent++;
     }
     logf("mhgu-de: result skip: page %u (list %u): %u to the box, %u left to sell", page, l, sent, left);
@@ -126,7 +146,7 @@ static void page6_list(uint8_t *ui)
 {
     uint8_t *e = FIELD(uint8_t *, ui, P6_LIST);
     uint32_t n = FIELD(uint32_t, ui, P6_COUNT), sent = 0, left = 0;
-    void *box = *(void **)MAIN(ITEM_BOX), *eq = *(void **)MAIN(EQUIP_BOX);
+    void *eq = *(void **)MAIN(EQUIP_BOX);
     for (uint32_t i = 0; i < n; i++, e += 0x34) {
         uint32_t *kind = (uint32_t *)e;
         int16_t *it = (int16_t *)(e + 4);
@@ -135,7 +155,7 @@ static void page6_list(uint8_t *ui)
             if ((FN(equip_add_t, 0x143160)(eq, 0, e + 8) & 0xffff) != 0xffff) *kind = 0;
         } else if (*kind == 1 && it[0]) {
             const uint8_t *rec = item_record((uint16_t)it[0]);
-            if (rec && !rec[0x12] && FN(box_room_t, 0x199390)(box, (uint16_t)it[0])) {
+            if (rec && !rec[0x12]) {
                 FN(to_box_t, 0x38a2dc)(ui, it);
                 if (it[1] == 0) *kind = 0;
             }
@@ -145,24 +165,12 @@ static void page6_list(uint8_t *ui)
     logf("mhgu-de: result skip: page 6: %u to the boxes, %u left to sell", sent, left);
 }
 
-static void result_update(void *p)
+/* a frame of the skip */
+static void skip_update(uint8_t *ui, uint8_t *pad)
 {
-    uint8_t *ui = p, *pad = *(uint8_t **)MAIN(PAD);
     uint32_t page = FIELD(uint32_t, ui, PAGE), sub = FIELD(uint32_t, ui, SUB);
     uint32_t trig = FIELD(uint32_t, pad, PAD_TRIG);
 
-    /* sub-state 2: every page's input state, so no dialog or item grid is left open */
-    if (s_ui != ui && (trig & BTN_PLUS) && page >= 2 && page < PAGE_LAST && sub == 2) {
-        s_ui = ui, s_page = 0, s_p6 = 0, s_save = 1;
-        logf("mhgu-de: result skip: + on page %u", page);
-    }
-    if (s_ui != ui) {
-        FN(update_t, RESULT_UPDATE)(ui);
-        page = FIELD(uint32_t, ui, PAGE);
-        hint(page >= 2 && page < PAGE_LAST);
-        return;
-    }
-    hint(0);
     if (page >= 2 && page <= 5 && s_page != page) {
         s_page = page;
         reward_list(ui, page);
@@ -194,6 +202,32 @@ static void result_update(void *p)
     }
 }
 
+static void result_update(void *p)
+{
+    uint8_t *ui = p, *pad = *(uint8_t **)MAIN(PAD), *snd = *(uint8_t **)MAIN(SND_MGR);
+    uint32_t page = FIELD(uint32_t, ui, PAGE), sub = FIELD(uint32_t, ui, SUB);
+    uint32_t trig = FIELD(uint32_t, pad, PAD_TRIG);
+
+    /* sub-state 2: every page's input state, so no dialog or item grid is left open */
+    if (s_ui != ui && (trig & BTN_PLUS) && page >= 2 && page < PAGE_LAST && sub == 2) {
+        s_ui = ui, s_page = 0, s_p6 = 0, s_save = 1;
+        FN(play_se_t, 0x54f260)(0, SE_CONFIRM);
+        logf("mhgu-de: result skip: + on page %u", page);
+    }
+    if (s_ui != ui) {
+        FN(update_t, RESULT_UPDATE)(ui);
+        page = FIELD(uint32_t, ui, PAGE);
+        hint(page >= 2 && page < PAGE_LAST);
+        return;
+    }
+    hint(0);
+    uint32_t menu = FIELD(uint32_t, snd, SND_MENU), quest = FIELD(uint32_t, snd, SND_QUEST);
+    FIELD(uint32_t, snd, SND_MENU) = FIELD(uint32_t, snd, SND_QUEST) = 0;
+    skip_update(ui, pad);
+    FIELD(uint32_t, snd, SND_MENU) = menu;
+    FIELD(uint32_t, snd, SND_QUEST) = quest;
+}
+
 /* constructor's vptr store */
 int result_new_c(uint32_t *regs)
 {
@@ -213,6 +247,19 @@ int result_save_c(uint32_t *regs)
     ((uint8_t *)(uintptr_t)regs[R5])[SCENE_SAVE] = 3;
     logf("mhgu-de: result skip: saving to slot %d", FIELD(int32_t, save, 0x40) + 1);
     return 1;
+}
+
+/* 0x6a11c8(r0 = the quest scene), each frame from the quest's end to its results */
+int quest_wait_c(uint32_t *regs)
+{
+    uint8_t *scene = (uint8_t *)(uintptr_t)regs[R0], *pad = *(uint8_t **)MAIN(PAD);
+    int32_t left = FIELD(int32_t, scene, QUEST_LEFT);
+    if (scene[QUEST_COUNT] == 1 && left > 0 && (FIELD(uint32_t, pad, PAD_HELD) & CHORD) == CHORD
+        && (FIELD(uint32_t, pad, PAD_TRIG) & CHORD)) {
+        FIELD(int32_t, scene, QUEST_LEFT) = 0;
+        logf("mhgu-de: quest end: wait ended with %d frames left (step %u)", left, scene[QUEST_COUNT + 1]);
+    }
+    return 0;
 }
 
 /* module_init, before any result screen */
