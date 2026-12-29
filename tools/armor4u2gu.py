@@ -52,7 +52,8 @@ identical bones / bounding box / material names):
   helms, 296 distinct over styles 0-27) and no 4U source was found: not in the 40-B head record (no byte or u16
   predicts them), no model- or record-indexed u8 / bit table in the v1.1 exe separates hide-all from show-all
   helms, not geometric (helm coverage of each hair group predicts the bit at 71 % vs 66 % for "always hidden").
-  So copied from a GU helm (placeholder, --xfs-from, default 354).
+  So copied from a GU helm (placeholder, --xfs-from, default 354); convert stops when it hides the face behind an open
+  helm (hollow()).
 - arc order TEX -> MRL -> MOD -> CTC -> XFS (a model fetches its MRL / textures by path while loading).
 """
 import collections, glob, hashlib, os, pickle, re, struct, sys, zlib
@@ -62,7 +63,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import paths
 sys.path.insert(0, paths.GU_PY)
-import arc, arcpack, mod as modlib, mod4u2gu, mrl, mrl_build, tex
+import arc, arcpack, mod as modlib, mod4u2gu, mrl, mrl_build, tex, xfs
 import hdtex                      # HD_TEX: upscaled textures (hd-textures branch test)
 
 GU_ROMFS = paths.GU_ROMFS
@@ -261,6 +262,53 @@ def ctc4u2gu(a):
     return bytes(out + a[p:])
 
 
+# ---------------------------------------------------------------- helm XFS check
+# A helm XFS that hides the face on an open helm leaves the hunter without a head (nine ported helms until 2026-12-29).
+# mDispFlag1 bits 10 and 13 go with the eyes (S: GU's helms that hide only part of the face set them where the eyes are
+# open). GU's 218 helms that clear one have a mask of their own behind the opening: hollow() is 0.029 at most; it was
+# 0.046 to 0.70 on the nine.
+FACE_4U = os.path.join(HERE, '..', 'dump', '4u', 'romfs', 'data', 'pl_%s_face000.arc')
+EYES = 1 << 10 | 1 << 13
+HOLLOW_MAX = 0.035
+
+
+def drawn_triangles(d):
+    """model-space triangles (n, 3, 3) of a 4U MOD's drawn meshes"""
+    m = modlib.parse(d)
+    out = []
+    for x in m['mesh_list']:
+        tris = mod4u2gu.strip_triangles(m['ib'], x['indexStart'], x['numIndices'])
+        if x['drawMode'] in mod4u2gu.PROXY_4U or not tris: continue
+        out.append(mod4u2gu.read_4u_vertices(d, m, x)[0][np.array(tris) - x['vertexStart']])
+    return np.concatenate(out).astype(np.float64) * m['invbind'][0][0] + np.array(m['aabb'][:3])
+
+
+def front_z(tris, x, y):
+    """z of the frontmost triangle over each point (x, y), -inf where there is none"""
+    a, b, c = tris[:, 0], tris[:, 1], tris[:, 2]
+    area = (b[:, 1] - c[:, 1]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 1] - c[:, 1])
+    a, b, c, area = (v[np.abs(area) > 1e-9] for v in (a, b, c, area))
+    px, py = x[:, None] - c[:, 0], y[:, None] - c[:, 1]
+    u = ((b[:, 1] - c[:, 1]) * px + (c[:, 0] - b[:, 0]) * py) / area
+    v = ((c[:, 1] - a[:, 1]) * px + (a[:, 0] - c[:, 0]) * py) / area
+    z = u * a[:, 2] + v * b[:, 2] + (1 - u - v) * c[:, 2]
+    return np.where((u >= 0) & (v >= 0) & (u + v <= 1), z, -np.inf).max(1)
+
+
+def hollow(sex, mod4):
+    """share of the face (seen from the front, 22 x 22 points from chin to brow) that a 4U helm leaves open with nothing
+    of its own within 3 units behind it"""
+    face = drawn_triangles([d for p, th, d in entries(open(FACE_4U % sex, 'rb').read()) if th == T_MOD][0])
+    lo, hi = face.min((0, 1)), face.max((0, 1))
+    x, y = (g.ravel() for g in np.meshgrid(np.linspace(0.6 * lo[0], 0.6 * hi[0], 22),
+                                           lo[1] + (hi[1] - lo[1]) * np.linspace(0.15, 0.7, 22)))
+    z = front_z(face, x, y)
+    helm = drawn_triangles(mod4)
+    facing = np.cross(helm[:, 1] - helm[:, 0], helm[:, 2] - helm[:, 0])[:, 2] > 0
+    seen = np.isfinite(z)
+    return ((front_z(helm, x, y) <= z) & (front_z(helm[facing], x, y) < z - 3))[seen].mean()
+
+
 def convert(src, idx, ctc=True, xfs_from=354, edges=True, opaque_tint=False, log=print, alpha=False,
             common_dir='/arc/player/com/', extra_mats=(), extra_tex=()):
     """common_dir: the GU folder whose arcs hold the common textures; extra_mats [(name, GU template (arc, MRL path,
@@ -357,6 +405,12 @@ def convert(src, idx, ctc=True, xfs_from=354, edges=True, opaque_tint=False, log
         out.append((by[T_CTC][0], T_CTC, ctc4u2gu(by[T_CTC][1])))
     if part == 'helm':
         gx = [d for p, th, d in entries(rom().read(gu_arc_path(sex, part, xfs_from))) if th == T_XFS][0]
+        if any(o['mDispFlag1'] & EYES != EYES for o in xfs.walk(xfs.parse(gx)) if 'mDispFlag1' in o):
+            share = hollow(sex, mod4)
+            if share > HOLLOW_MAX:
+                sys.exit("pl_%s_helm%03d is open (%.2f of the face) but GU %s/%03d's helm XFS hides the face: no head "
+                         'in game. Give it a GU helm of its shape (tools/steps.py armor xfs_from)'
+                         % (sex, n, share, sex, xfs_from))
         out.append((mod_path, T_XFS, gx))
         log('  XFS copied from GU %s/%03d/helm (placeholder)' % (sex, xfs_from))
     return arcpack.build(out)

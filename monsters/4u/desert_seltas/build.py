@@ -20,6 +20,8 @@ ENTRIES = ('desert_seltas', 'desert_seltas_queen')
 # Seltas Z 430 / 431 (tools/gear_seltas.py). --opaque-tint (notes/porting-guide.md, armor colour): changes nothing here, every tinted
 # (type 3) material of the 20 arcs already selects plain FTransparency, so GU draws the armor colour 0x07 in full (checked 2026-11-09)
 ARMOR = (430, 431)
+# helm XFS (hair and face shown): the GU helm of the same shape (notes/porting-guide.md)
+XFS_FROM = {430: 326, 431: 327}
 # class, 4U arc prefix, models (tools/gear_weapons_seltas.py): the arcs of the lines on their own 4U models; the LBG and GL lines are on GU's own
 # models 50 / 80 / 84 (GU's arcs). No sound arcs: each 4U arc holds a sound set GU ships (checked there)
 WEAPONS = (('01', 'one', ('101',)), ('02', 'ham', ('105',)), ('10', 'bow', ('082',)), ('11', 'sou', ('093',)))
@@ -43,7 +45,7 @@ STEPS = [
     ('name', 'NAME of both (4U names, 5 languages)', lambda: [py(os.path.join(T, 'name_seltas.py'))]),
     ('items', 'TBLA + TXTA (materials) + BUI4 of both', lambda: [py(os.path.join(T, 'items_seltas.py'))]),
     ('gear', 'armor records (Seltas Z, the Queen\'s entry)', lambda: [py(os.path.join(T, 'gear_seltas.py'))]),
-    ('armor', 'armor model arcs (20)', lambda: armor(ROMFS, ARMOR, '--opaque-tint')),
+    ('armor', 'armor model arcs (20)', lambda: armor(ROMFS, ARMOR, '--opaque-tint', xfs_from=XFS_FROM)),
     ('weapons', 'weapon model arcs (4)', weapons),
     ('gearw', 'weapon table records (7 lines, 12 weapons, both entries)', lambda: [py(os.path.join(T, 'gear_weapons_seltas.py'))]),
     ('notes', "Hunter's Notes entries 132 / 133", lambda: [py(os.path.join(T, 'notes_seltas.py'), flags=('-B',))]),

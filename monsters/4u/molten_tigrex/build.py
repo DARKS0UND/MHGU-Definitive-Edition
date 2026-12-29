@@ -17,18 +17,16 @@ T = os.path.join(MON, 'tools')
 ROMFS = os.path.join(MON, 'romfs')
 NAME = 'molten_tigrex'
 # Excello (HR) / Excello Z (G), Blademaster / Gunner: his 4U armor models (tools/gear_em032_02.py); --opaque-tint: the
-# 4U dye reaches every piece (prompt point 40). XFS_FROM: helm XFS (hair and face shown per hairstyle; no 4U source,
-# porting guide) from each template's GU model (tools/gear_em032_02.py asserts them)
+# 4U dye reaches every piece (prompt point 40).
 ARMOR = (5, 6, 442, 443)
-# GU Tigrex S 480 / 481 -> 84 / 85, Tigrex X 972 / 973 -> 338 / 339
-XFS_FROM = {5: 84, 6: 85, 442: 338, 443: 339}
+# helm XFS (hair and face shown): the GU helm of the same shape (notes/porting-guide.md)
+XFS_FROM = {5: 84, 6: 85, 442: 338, 443: 339, ('m', 5): 267, ('m', 6): 268}
 
 
 def armors():
     """steps.armor with 4U's three-digit source names (pl_m_helm005.arc), the GU folder
     as GU opens it, player\\com\\m\\005"""
-    for n in ARMOR:
-        yield from armor(ROMFS, (n,), '--opaque-tint', '--xfs-from', XFS_FROM[n], '--alpha-test-4u', pad=True)
+    return armor(ROMFS, ARMOR, '--opaque-tint', '--alpha-test-4u', pad=True, xfs_from=XFS_FROM)
 
 
 # class, 4U arc prefix, models, sound sets (tools/gear_weapons_em032_02.py check_pwl / sound_arcs): every 4U arc holds

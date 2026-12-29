@@ -22,6 +22,8 @@ NAME = 'white_monoblos'
 # --alpha-test-4u (#102): without it some pieces took a GU template with a stricter alpha test than 4U's, and the
 # albedo alpha, 4U's specular mask, cut them away
 ARMOR = (372, 373)
+# helm XFS (hair and face shown): the GU helm of the same shape (notes/porting-guide.md)
+XFS_FROM = {372: 374, 373: 375}
 # class, 4U arc prefix, models, sound sets (tools/gear_weapons_em007_05.py): every model arc of his weapons and the
 # sound set of each (each 4U arc holds its own model's set, checked there). His HBG's model 62 is Monoblos'
 # (monsters/4u/monoblos/build.py WEAPONS): not built here (one package per file)
@@ -31,7 +33,7 @@ WEAPONS = (('00', 'two', ('115',), ('115',)), ('02', 'ham', ('113',), ('113',)),
 
 
 def armors():
-    yield from armor(ROMFS, ARMOR, '--opaque-tint', '--alpha-test-4u')
+    yield from armor(ROMFS, ARMOR, '--opaque-tint', '--alpha-test-4u', xfs_from=XFS_FROM)
 
 
 def weapons():

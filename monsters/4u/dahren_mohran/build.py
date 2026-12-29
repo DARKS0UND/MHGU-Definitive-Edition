@@ -18,11 +18,14 @@ from steps import DUMP, py, armor, weapon, weapon_sound, main
 T = os.path.join(MON, 'tools')
 ROMFS = os.path.join(MON, 'romfs')
 NAME = 'dahren_mohran'
-# its 4U armor (tools/gear_em092.py), --opaque-tint (notes/porting-guide.md, armor colour). Helm XFS (hair and face shown
-# per hairstyle; no 4U source, porting guide): from its templates' GU models (GU Kushala Glare / Crest + S = 209 / 210,
-# Kushala Glare / Snarl X = 362 / 363). --alpha-test-4u: a material without an exact Capcom pair keeps 4U's alpha test.
+# its 4U armor (tools/gear_em092.py), --opaque-tint (notes/porting-guide.md, armor colour), --alpha-test-4u: a material
+# without an exact Capcom pair keeps 4U's alpha test. Helm XFS (hair and face shown; no 4U source, porting guide): from
+# its templates' GU models (GU Kushala Glare / Crest + S = 209 / 210, Kushala Glare / Snarl X = 362 / 363). Those hide the
+# face; five helms are open for one sex and showed no head with them, so they take a GU helm of their kind: the woman's
+# Yamato is the headband of 278, the other four have no GU copy (their donors' hair stays inside the helm in renders)
 ARMOR = (191, 192, 55, 56, 342, 343)     # Gloaming / Dayspring, Yamato / Mutsu, Grand Gloaming / Dayspring (B / G)
-XFS_FROM = {191: 209, 192: 210, 55: 209, 56: 210, 342: 362, 343: 363}
+XFS_FROM = {191: 209, 192: 210, 55: 209, 56: 210, 342: 362, 343: 363,
+            ('f', 55): 278, ('f', 191): 36, ('f', 342): 522, ('m', 192): 165, ('m', 56): 102}
 # class, 4U arc prefix, models, sound sets (tools/gear_weapons_em092.py, which checks this table): the model arcs of its
 # lines; a sound set per model whose 4U arc it converts (LS 051 / SA 049 hold the sets of 006 / 004: converted once)
 WEAPONS = (('01', 'one', ('059', '066'), ('059', '066')), ('02', 'ham', ('013',), ('013',)),
@@ -34,8 +37,7 @@ WEAPONS = (('01', 'one', ('059', '066'), ('059', '066')), ('02', 'ham', ('013',)
 def armors():
     """steps.armor with 4U's three-digit source names (pl_m_helm055.arc), the GU folder
     as GU opens it, player\\com\\m\\055"""
-    for n in ARMOR:
-        yield from armor(ROMFS, (n,), '--opaque-tint', '--xfs-from', XFS_FROM[n], '--alpha-test-4u', pad=True)
+    return armor(ROMFS, ARMOR, '--opaque-tint', '--alpha-test-4u', pad=True, xfs_from=XFS_FROM)
 
 
 def weapons():

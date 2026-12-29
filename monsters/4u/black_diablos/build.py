@@ -19,6 +19,8 @@ ROMFS = os.path.join(MON, 'romfs')
 # --alpha-test-4u (#102): without it some pieces took a GU template with a stricter alpha test than 4U's, and the
 # albedo alpha, 4U's specular mask, cut them away
 ARMOR = (376, 377)
+# helm XFS (hair and face shown): the GU helm of the same shape (notes/porting-guide.md)
+XFS_FROM = {376: 374, 377: 375}
 # class, 4U arc prefix, models, sound models (tools/gear_weapons_em007_02.py): every model arc of the line, and the
 # sound set of each model whose 4U arc holds its own set (IG 041 holds 023, GU's own snd/023: none converted)
 WEAPONS = (('00', 'two', ('109',), ('109',)), ('01', 'one', ('112',), ('112',)), ('03', 'lan', ('093',), ('093',)),
@@ -47,7 +49,7 @@ STEPS = [
     ('name', 'NAME (4U names, 5 languages)', lambda: [py(os.path.join(T, 'name_em007_02.py'))]),
     ('items', 'TBLA + TXTA (materials) + BUI4', lambda: [py(os.path.join(T, 'items_em007_02.py'))]),
     ('gear', 'armor records (Diablos Z)', lambda: [py(os.path.join(T, 'gear_em007_02.py'))]),
-    ('armor', 'armor model arcs (20)', lambda: armor(ROMFS, ARMOR, '--opaque-tint', '--alpha-test-4u')),
+    ('armor', 'armor model arcs (20)', lambda: armor(ROMFS, ARMOR, '--opaque-tint', '--alpha-test-4u', xfs_from=XFS_FROM)),
     ('weapons', 'weapon model + sound arcs', weapons),
     ('gearw', 'weapon table records (8 lines, 14)', lambda: [py(os.path.join(T, 'gear_weapons_em007_02.py'))]),
     ('notes', "Hunter's Notes entry 134", lambda: [py(os.path.join(T, 'notes_em007_02.py'), flags=('-B',))]),

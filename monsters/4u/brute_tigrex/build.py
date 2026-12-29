@@ -18,9 +18,8 @@ ROMFS = os.path.join(MON, 'romfs')
 # Tigrex U 86 / 87, Tigrex Z 440 / 441 (tools/gear_em032_01.py): his 4U armor models; --opaque-tint: the 4U dye reaches
 # every piece (prompt point 40)
 ARMOR = (86, 87, 440, 441)
-# helm XFS (hair and face shown per hairstyle; no 4U source, porting guide): each from its template's GU model
-# (GU Tigrex S 480 / 481 -> 84 / 85, Tigrex X 972 / 973 -> 338 / 339; gear_em032_01.py asserts them)
-XFS_FROM = {86: 84, 87: 85, 440: 338, 441: 339}
+# helm XFS (hair and face shown): the GU helm of the same shape (notes/porting-guide.md)
+XFS_FROM = {86: 101, 87: 102, 440: 338, 441: 339}
 
 
 def armors():

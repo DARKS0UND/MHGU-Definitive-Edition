@@ -23,8 +23,7 @@ Choices (Brute Tigrex's, listed for review):
   - Skills by GU tree name.
   - Level rows: the template's, the Hyper Tigrex scale swapped for his own scale of the tier (LEVEL_SWAP /
     LEVEL_SWAP_G; Tigrex Maw / Mantle stay: he carves them in 4U, C: items_em032_02.py OTHER_4U_GU; G, Brute's rule).
-  - Helm XFS (hair and face per hairstyle, build.py XFS_FROM): from the template's GU model (480 / 481 -> 84 / 85, 972 /
-    973 -> 338 / 339, asserted).
+  - Helm XFS (hair and face shown): build.py XFS_FROM.
   - Default dye = 4U's colour index.
 """
 import os, struct, sys
@@ -49,7 +48,6 @@ TEMPLATE_NAMES = {(480, 481): ('Tigrex Helm S', 'Tigrex Cap S'), (972, 973): ('T
 # tier -> ([(4U head ID, GU series)] Blademaster, [...] Gunner)
 ANCHORS = {'HR': ([(116, 480)], [(117, 481)]),       # 4U Tigrex S -> GU Tigrex S
            'G': ([(602, 972)], [(603, 973)])}        # 4U Tigrex X -> GU Tigrex X
-XFS_FROM = {5: 84, 6: 85, 442: 338, 443: 339}
 # 4U Ferocity (tree 11; Excello Helm / Cap / Coil / Coat, Helm Z / Cap Z: 1..4 points; its skill Bloodthirst = Focus +
 # Meat Lover in one) is no GU tree (C: no GU tree of its name or description in any language): GU FastCharge, Red
 # Khezu's rule (gear_em003_01.py, G): its meat half is lost, a DEVIATION
@@ -98,8 +96,7 @@ def check_gu(R, exe):
         assert t4[parts[0]] == HEAD_NAMES[pair], (pair, t4[parts[0]])
         for g in range(2):
             assert {model_4u(exe, pt, k + g) for (_, pt), k in zip(gear4u.PARTS, parts)} == {models[g]}, (pair, g)
-        for m, gu in zip(models, tpl):
-            assert struct.unpack_from('<H', series, 8 + 127 * gu + 11)[0] == XFS_FROM[m], (gu, XFS_FROM[m])
+        for m in models:
             assert not [f for f in R.files if f.startswith('/nativeNX/arc/player/com/') and '/%d/' % m in f], m
             assert not [i for i in range(n) if struct.unpack_from('<H', series, 8 + 127 * i + 11)[0] == m], m
 
@@ -133,8 +130,7 @@ def main():
     check_gu(R, exe)
     sys.path.insert(0, MON)
     import build as build_py
-    assert build_py.XFS_FROM == XFS_FROM and tuple(build_py.ARMOR) == tuple(sorted({m for p in PAIRS for m in p[3]})), \
-        'build.py ARMOR / XFS_FROM'
+    assert tuple(build_py.ARMOR) == tuple(sorted({m for p in PAIRS for m in p[3]})), 'build.py ARMOR'
     mats = items_em032_02.materials(R)
     specs = armor_specs(R, exe)
     for (pair, *_), s in zip(PAIRS, specs):

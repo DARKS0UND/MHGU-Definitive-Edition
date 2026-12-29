@@ -22,6 +22,8 @@ T = os.path.join(MON, 'tools')
 ROMFS = os.path.join(MON, 'romfs')
 # Wroth 410 / 411 (tools/gear_em013_06.py)
 ARMOR = (410, 411)
+# helm XFS (hair and face shown): the GU helm of the same shape (notes/porting-guide.md)
+XFS_FROM = {410: 406, 411: 407}
 # class, 4U arc prefix, model (tools/gear_weapons_em013_06.py). No sound arcs: each 4U arc holds a sound set GU ships
 # (checked there)
 WEAPONS = (('00', 'two', '108'), ('02', 'ham', '109'), ('06', 'lbg', '059'), ('07', 'swo', '091'), ('09', 'gun', '093'),
@@ -46,7 +48,7 @@ STEPS = [
      lambda: [py(os.path.join(T, 'name_em013_06.py'))]),
     ('items', 'BUI4 (break rewards)', lambda: [py(os.path.join(T, 'items_em013_06.py'))]),
     ('gear', 'armor records (Wroth)', lambda: [py(os.path.join(T, 'gear_em013_06.py'))]),
-    ('armor', 'armor model arcs (Wroth, 20)', lambda: armor(ROMFS, ARMOR)),
+    ('armor', 'armor model arcs (Wroth, 20)', lambda: armor(ROMFS, ARMOR, xfs_from=XFS_FROM)),
     ('weapons', 'weapon model arcs (8)', weapons),
     ('gearw', 'weapon table records (8 one-weapon lines)', lambda: [py(os.path.join(T, 'gear_weapons_em013_06.py'))]),
     ('quest', '11498 11499 11497 (4U m11036 m60249 m60215)',

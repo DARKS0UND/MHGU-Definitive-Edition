@@ -32,12 +32,14 @@ def py(script, *args, flags=(), timeout=None, venv=False):
     return [exe, '-X', 'utf8', *flags, script, *[str(a) for a in args]], timeout
 
 
-def armor(romfs, series, *flags, pad=False):
+def armor(romfs, series, *flags, pad=False, xfs_from=None):
     """armor model arcs: 4U pl_{m,f}_<part><n>.arc -> romfs/nativeNX/arc/player/com/<s>/<n>/<part>.arc, one
     tools/armor4u2gu.py process per sex and series (its five parts share the GU reads a process makes once); flags:
     convert options, e.g. '--opaque-tint'; pad: 4U's three-digit source names (pl_m_helm055.arc). The GU folder is
     three digits too: GU opens player\\com\\m\\%03d\\%s (main 0x1558120 / 0x155817a, C); unpadded until 2026-12-18,
-    every model below 100 was never found and the hunter kept his previous armor (Tigrex U, Yamato / Mutsu, Excello)"""
+    every model below 100 was never found and the hunter kept his previous armor (Tigrex U, Yamato / Mutsu, Excello);
+    xfs_from: {model: GU model whose helm XFS (hair and face shown) it takes}, a (sex, model) key for one sex only:
+    a set's two helms can be different models (notes/porting-guide.md)"""
     for s in 'mf':
         for n in series:
             out = os.path.join(romfs, 'nativeNX', 'arc', 'player', 'com', s, '%03d' % n)
@@ -46,8 +48,9 @@ def armor(romfs, series, *flags, pad=False):
             pairs = [x for p in ('helm', 'arm', 'wst', 'leg', 'body')
                      for x in (os.path.join(GS, 'armor', '4u', 'data', 'pl_%s_%s%s.arc' % (s, p, num)),
                                os.path.join(out, p + '.arc'))]
+            donor = ('--xfs-from', xfs_from.get((s, n), xfs_from[n])) if xfs_from else ()
             yield py('tools/armor4u2gu.py', 'convert', *pairs, os.path.join(GS, 'armor', 'out', 'mrl_index.pkl'),
-                     *flags)
+                     *flags, *donor)
 
 
 def weapon(romfs, cls, arc, model, *flags):

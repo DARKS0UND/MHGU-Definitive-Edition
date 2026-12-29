@@ -17,6 +17,8 @@ from steps import DUMP, py, armor, weapon, main
 
 T = os.path.join(MON, 'tools')
 ROMFS = os.path.join(MON, 'romfs')
+# helm XFS (hair and face shown): the GU helm of the same shape (notes/porting-guide.md)
+XFS_FROM = {436: 332, 437: 333}
 # class, 4U arc name (model = its last 3 digits); sounds = GU's sets (tools/gear_em067_01.py SRQR)
 WEAPONS = (('01', 'one104'), ('02', 'ham106'), ('03', 'lan090'), ('08', 'axe084'), ('09', 'gun089'), ('10', 'bow083'),
            ('11', 'sou095'), ('13', 'rod038'), ('14', 'gaxe034'))
@@ -35,7 +37,7 @@ STEPS = [
     ('items', 'ITEM (materials) + BUI (break rewards)', lambda: [py(os.path.join(T, 'items_em067_01.py'))]),
     ('quest', '11493, 11376 (4U m10821, m10830)', lambda: [py(os.path.join(T, 'build_em067_01_quest.py'))]),
     ('gear', 'armor + weapon table records', lambda: [py(os.path.join(T, 'gear_em067_01.py'))]),
-    ('armor', 'armor model arcs (Zamtrios Z 436 / 437)', lambda: armor(ROMFS, (436, 437))),
+    ('armor', 'armor model arcs (Zamtrios Z 436 / 437)', lambda: armor(ROMFS, (436, 437), xfs_from=XFS_FROM)),
     ('weapons', 'weapon model arcs', lambda: [weapon(ROMFS, int(c), a, a[-3:]) for c, a in WEAPONS]),
     ('batch', '11156 11171 (4U m60220 m60245; the 4U quest batch, shared/4u/quests/quests.toml owner)',
      lambda: [py('shared/4u/quests/tools/build_quests4u.py', '--package', 'tigerstripe_zamtrios')]),

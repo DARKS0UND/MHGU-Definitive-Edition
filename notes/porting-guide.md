@@ -455,7 +455,12 @@ testable alone (a smithy check or one quest).
   copied animation belongs to another weapon (Dalamadur's HBG strip scrolled the wrong way and showed other parts of
   the texture sheet); the flag converts the 4U animation instead when every track maps. Gogmazios and Tigerstripe
   were built without both flags.
-  The helm XFS (hair shown per hairstyle) has no derivable rule: copy a GU helm's and check hair in game.
+  The helm XFS (hair and face shown per hairstyle) has no derivable rule: copy a GU helm's (steps.armor xfs_from) and
+  check hair in game. Pick the donor by shape, not from the set's stat template, and for each sex: 119 of the first 160
+  ported helms are GU helms in other colours (same mesh, so the same XFS), and a set's two helms can be different
+  models (Yamato: a closed kabuto for men, a headband for women). A closed helm's XFS on an open one leaves the hunter
+  without a head: GU hides the face only on helms with a mask of their own behind the opening (all 218 of them), and
+  armor4u2gu.py stops on any other (hollow()). Hair is not checked.
   Palico gear: tools/palico4u2gu.py, the armor pipeline plus the cat GU's Palico pieces draw themselves (GU has no
   base cat: model 000's face / fur, cut and the XFS set by 4U's per-model masks, notes/palico-gear.md "Models"); its
   `sound` mode makes a weapon's otomo/wp_se arc (a GU arc of the pair's material class with 4U's two waves).

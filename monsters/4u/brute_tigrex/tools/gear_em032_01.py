@@ -18,8 +18,7 @@ Choices (Blue Kut-Ku's armor rules, listed for review):
   - Level rows: the template's, Tigrex's own materials swapped for his (LEVEL_SWAP / LEVEL_SWAP_G, C: the rows' items,
     `show`).
   - Recipe items GU lacks: SUBSTITUTES (listed there, G).
-  - Helm XFS (hair and face per hairstyle, build.py XFS_FROM): from the template's GU model (480 / 481 -> 84 / 85, 972 /
-    973 -> 338 / 339, asserted).
+  - Helm XFS (hair and face shown): build.py XFS_FROM.
   - Default dye = 4U's colour index.
 """
 import os, struct, sys
@@ -44,7 +43,6 @@ TEMPLATE_NAMES = {(480, 481): ('Tigrex Helm S', 'Tigrex Cap S'), (972, 973): ('T
 # tier -> ([(4U head ID, GU series)] Blademaster, [...] Gunner)
 ANCHORS = {'HR': ([(116, 480)], [(117, 481)]),       # 4U Tigrex S -> GU Tigrex S
            'G': ([(602, 972)], [(603, 973)])}        # 4U Tigrex X -> GU Tigrex X
-XFS_FROM = {86: 84, 87: 85, 440: 338, 441: 339}
 SERIES_NAMES_GU = ('Tigrex Helm U', 'Tigrex Cap U', 'Tigrex Helm Z', 'Tigrex Cap Z')
 TREE_4U_GU = {'SpeedSetup': 'Speed Setup'}   # 4U's 10-character tree name, GU's full one (the same tree, C)
 DROPPED_TREES = set()
@@ -76,8 +74,7 @@ def check_gu(R):
         assert (s[10 * tpl[0]], s[10 * tpl[1]]) == TEMPLATE_NAMES[tpl], (s[10 * tpl[0]], s[10 * tpl[1]])
         assert [t4[k] for k, _ in ANCHORS[tier][0] + ANCHORS[tier][1]] == list(TEMPLATE_NAMES[tpl]), (pair, 'anchors')
         assert t4[parts[0]] == pair.replace('Tigrex ', 'Tigrex Helm '), (pair, t4[parts[0]])
-        for m, gu in zip(models, tpl):
-            assert struct.unpack_from('<H', series, 8 + 127 * gu + 11)[0] == XFS_FROM[m], (gu, XFS_FROM[m])
+        for m in models:
             assert not [f for f in R.files if f.startswith('/nativeNX/arc/player/com/') and '/%d/' % m in f], m
             assert not [i for i in range(n) if struct.unpack_from('<H', series, 8 + 127 * i + 11)[0] == m], m
 
@@ -111,8 +108,7 @@ def main():
     check_gu(R)
     sys.path.insert(0, MON)
     import build as build_py
-    assert build_py.XFS_FROM == XFS_FROM and tuple(build_py.ARMOR) == tuple(sorted({m for p in PAIRS for m in p[3]})), \
-        'build.py ARMOR / XFS_FROM'
+    assert tuple(build_py.ARMOR) == tuple(sorted({m for p in PAIRS for m in p[3]})), 'build.py ARMOR'
     mats = items_em032_01.materials(R)
     specs = armor_specs(R, exe)
     for (pair, *_), s in zip(PAIRS, specs):
