@@ -88,10 +88,22 @@ def mask(m, like):
     return np.asarray(Image.fromarray(np.ascontiguousarray(m)).resize((like.shape[1], like.shape[0]), lz))
 
 
+def _tap_range(img, scale):
+    """(min, max) of the 2x2 4U texels bilinear filtering blends at the centre of each texel of img at `scale` x
+    (wrapping: textures tile): the range the 4U texture itself can show there"""
+    def taps(n):
+        i0 = np.floor((np.arange(n * scale) + 0.5) / scale - 0.5).astype(int) % n
+        return i0, (i0 + 1) % n
+    (y0, y1), (x0, x1) = taps(img.shape[0]), taps(img.shape[1])
+    q = [img[ys][:, xs] for ys in (y0, y1) for xs in (x0, x1)]
+    return np.minimum.reduce(q), np.maximum.reduce(q)
+
+
 def get(img, path, kind='body', clamp=False, scale=SCALE):
     """img = a decoded 4U texture (h, w, 4), path = its 4U path (or a ui key). HD_TEX: its upscale at `scale` x
     (Lanczos from the 4x file when scale differs); HD_TEX_GRAB: saved, img returned; neither: img.
-    clamp: keep every texel inside the range of the 2x2 4U texels it is filtered from (see below)."""
+    clamp: keep every texel inside the range of the 2x2 4U texels it is filtered from (see below); a model texture's
+    alpha always is."""
     from PIL import Image
     h, w = img.shape[:2]
     if kind == 'body':
@@ -122,15 +134,15 @@ def get(img, path, kind='body', clamp=False, scale=SCALE):
     if clamp:
         # The models leave faint alpha / colour where the 4U texture has none (qe001_BM's edge 0 -> 23, the qe000_BM
         # atlas up to 228 between its cells): in game that rim drew the particle's quad, a square around additive
-        # sprites (Gogmazios test 2026-12-13). Bound each texel by the 2x2 4U texels bilinear filtering blends at its
-        # centre (wrapping: textures tile), the range the 4U texture itself can show there.
-        def taps(n):
-            i0 = np.floor((np.arange(n * SCALE) + 0.5) / SCALE - 0.5).astype(int) % n
-            return i0, (i0 + 1) % n
-        (y0, y1), (x0, x1) = taps(h), taps(w)
-        q = [img[ys][:, xs] for ys in (y0, y1) for xs in (x0, x1)]
-        hd = np.clip(hd, np.minimum.reduce(q), np.maximum.reduce(q))
-    return hd if scale == SCALE else _lanczos(hd, w * scale, h * scale)
+        # sprites (Gogmazios test 2026-12-13).
+        hd = np.clip(hd, *_tap_range(img, SCALE))
+    out = hd if scale == SCALE else _lanczos(hd, w * scale, h * scale)
+    if kind == 'body' and '_NM' not in path:
+        # Lanczos undershoots beside a step in the alpha: where 4U keeps a specular mask in an alpha-tested texture just
+        # above the test's reference, texels fell under it and the model had pinholes (Great Jaggi: skin at 136,
+        # reference 128, 1.1 % of his 01_BM).
+        out = np.dstack([out[..., :3], np.clip(out[..., 3], *_tap_range(img[..., 3], scale))])
+    return out
 
 
 def ui_art(img, key, s):
