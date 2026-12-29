@@ -184,7 +184,9 @@ The recomp loads a new mod folder enabled unless mods/load_order.txt marks it `#
   launcher that skips appimage-run's sandbox), the release .exe a Start Menu shortcut; the newest version keeps the
   entry, an older copy takes it only when the file it names is gone. A self-update points the entry at the new file
   before the restart. `TryExec` hides a Linux entry whose AppImage is deleted; a Windows shortcut to a deleted .exe
-  stays until another copy starts. CI's Windows job checks the shortcut after the snapshot run.
+  stays until another copy starts. A taskbar pin is a copy of the shortcut, so each start points the pins and desktop
+  shortcuts left on a replaced .exe of its own folder at itself. CI's Windows job checks the Start Menu shortcut after
+  the snapshot run.
 - Fonts (`installer/gui/src/fonts.rs`): on Linux, Slint finds fonts through fontconfig, loaded at start (fontique's
   `fontconfig-dlopen`, as winit loads Wayland and xkbcommon): the AppImages need no libfontconfig. A system without
   fontconfig would show no text, and a fontconfig without fonts would stop the window from opening (fontique 0.11

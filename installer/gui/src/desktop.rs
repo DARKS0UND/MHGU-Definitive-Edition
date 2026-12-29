@@ -9,6 +9,9 @@
 //! The newest version keeps the entry: an older copy takes it only when the file it names is gone. A self-update
 //! (selfupdate.rs) renames the file to the new version: `moved` points the entry at the new file at once, so the menu
 //! keeps working even if the new version is not started before the old one is gone.
+//!
+//! Windows only: a taskbar pin is a copy of the shortcut, and a desktop shortcut the player's own, so `moved` does not
+//! reach them. Each start points those left on a replaced .exe at the running one (`win::repair`).
 
 use mhgu_de_core::VERSION;
 use mhgu_de_core::version::Version;
@@ -216,6 +219,7 @@ mod linux {
 #[cfg(windows)]
 mod win {
     use super::{VERSION, newer};
+    use mhgu_de_core::source::INSTALLER_ASSET;
     use std::os::windows::ffi::{OsStrExt, OsStringExt};
     use std::path::{Path, PathBuf};
     use windows::Win32::Storage::FileSystem::{
@@ -226,9 +230,10 @@ mod win {
         CoUninitialize, IPersistFile, STGM_READ,
     };
     use windows::Win32::UI::Shell::{
-        FOLDERID_Programs, IShellLinkW, KF_FLAG_DEFAULT, SHGetKnownFolderPath, SLGP_RAWPATH, ShellLink,
+        FOLDERID_Desktop, FOLDERID_Programs, FOLDERID_UserPinned, IShellLinkW, KF_FLAG_DEFAULT, SHCNE_UPDATEITEM,
+        SHCNF_FLUSH, SHCNF_PATHW, SHChangeNotify, SHGetKnownFolderPath, SLGP_RAWPATH, ShellLink,
     };
-    use windows::core::{Interface, PCWSTR, w};
+    use windows::core::{GUID, Interface, PCWSTR, w};
 
     /// The shortcut's name in the Start Menu.
     const LINK: &str = "MHGU Definitive Edition Installer.lnk";
@@ -243,6 +248,10 @@ mod win {
             return;
         }
         com(|| {
+            let pins = folder(&FOLDERID_UserPinned).map(|d| d.join("TaskBar"));
+            for dir in [pins, folder(&FOLDERID_Desktop)].into_iter().flatten() {
+                repair(&dir, &exe);
+            }
             let lnk = link_file()?;
             if let Some(cur) = target(&lnk) {
                 if same(&cur, &exe) {
@@ -268,6 +277,26 @@ mod win {
         save(lnk, new).map_err(|e| eprintln!("start menu: {}: {e}", lnk.display())).ok()
     }
 
+    /// The shortcuts in `dir` to an installer .exe that is gone from `exe`'s folder start `exe`: an update renamed it.
+    /// At each start and not in `moved`, which the old version runs: 6.2.0 and older leave them behind.
+    pub(super) fn repair(dir: &Path, exe: &Path) {
+        for lnk in std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()) {
+            if !lnk.extension().is_some_and(|e| e.eq_ignore_ascii_case("lnk")) {
+                continue;
+            }
+            let Some(old) = target(&lnk) else { continue };
+            let Some(name) = old.file_name().filter(|n| n.to_string_lossy().starts_with(INSTALLER_ASSET)) else {
+                continue;
+            };
+            if same(&old, &exe.with_file_name(name))
+                && !old.exists()
+                && let Err(e) = save(&lnk, exe)
+            {
+                eprintln!("shortcut: {}: {e}", lnk.display());
+            }
+        }
+    }
+
     /// Run `f` on a thread of its own with COM set up there: the window's thread keeps its own COM state, and the
     /// caller waits (an update quits right after `moved`).
     fn com<R: Send>(f: impl FnOnce() -> Option<R> + Send) -> Option<R> {
@@ -287,10 +316,14 @@ mod win {
     }
 
     fn link_file() -> Option<PathBuf> {
-        let p = unsafe { SHGetKnownFolderPath(&FOLDERID_Programs, KF_FLAG_DEFAULT, None) }.ok()?;
+        Some(folder(&FOLDERID_Programs)?.join(LINK))
+    }
+
+    fn folder(id: &GUID) -> Option<PathBuf> {
+        let p = unsafe { SHGetKnownFolderPath(id, KF_FLAG_DEFAULT, None) }.ok()?;
         let dir = PathBuf::from(unsafe { p.to_string() }.ok()?);
         unsafe { CoTaskMemFree(Some(p.0 as *const _)) };
-        Some(dir.join(LINK))
+        Some(dir)
     }
 
     fn wide(s: impl AsRef<std::ffi::OsStr>) -> Vec<u16> {
@@ -341,7 +374,11 @@ mod win {
             }
             link.SetIconLocation(PCWSTR(wide(exe).as_ptr()), 0)?;
             link.SetDescription(PCWSTR(wide(COMMENT).as_ptr()))?;
-            link.cast::<IPersistFile>()?.Save(PCWSTR(wide(lnk).as_ptr()), true)
+            let file = wide(lnk);
+            link.cast::<IPersistFile>()?.Save(PCWSTR(file.as_ptr()), true)?;
+            // Windows 11's taskbar rereads a changed pin only when told (Chromium's base/win/shortcut.cc does the same)
+            SHChangeNotify(SHCNE_UPDATEITEM, SHCNF_PATHW | SHCNF_FLUSH, Some(file.as_ptr().cast()), None);
+            Ok(())
         }
     }
 
@@ -515,5 +552,39 @@ mod tests {
         // the version an older copy compares with: this binary's resource (gui/build.rs, winresource)
         let v = win::file_version(&std::env::current_exe().unwrap());
         assert_eq!(v.as_deref(), VERSION.split('-').next());
+    }
+
+    /// CI's Windows job runs this: the taskbar's pins and the desktop's shortcuts after an update.
+    #[cfg(windows)]
+    #[test]
+    fn a_pin_left_on_a_replaced_exe_starts_the_new_one() {
+        let dir = std::env::temp_dir().join(format!("mhgu-de-installer-pins-{}", std::process::id()));
+        let (pins, other) = (dir.join("TaskBar"), dir.join("other"));
+        std::fs::create_dir_all(&pins).unwrap();
+        std::fs::create_dir_all(&other).unwrap();
+        let name = |v: &str| format!("MHGU-Definitive-Edition-Installer-{v}-x86_64.exe");
+        let new = dir.join(name("10.0.0"));
+        std::fs::write(&new, "x").unwrap();
+        std::fs::write(dir.join(name("8.0.0")), "x").unwrap();
+        // (the pin, the .exe it names, the one it names afterwards)
+        let cases = [
+            ("replaced", dir.join(name("9.0.0")), new.clone()),
+            ("still there", dir.join(name("8.0.0")), dir.join(name("8.0.0"))),
+            ("another folder", other.join(name("9.0.0")), other.join(name("9.0.0"))),
+            ("another program", dir.join("game.exe"), dir.join("game.exe")),
+        ];
+        let lnk = |pin: &str| pins.join(format!("{pin}.lnk"));
+        let after = win::with_com(|| {
+            for (pin, exe, _) in &cases {
+                win::save(&lnk(pin), exe).unwrap();
+            }
+            win::repair(&pins, &new);
+            Some(cases.each_ref().map(|(pin, ..)| win::target(&lnk(pin))))
+        });
+        let ok = after.clone().unwrap().iter().zip(&cases).all(|(a, (.., want))| {
+            a.as_ref().is_some_and(|a| win::same(a, want)) // while the folders exist: `same` resolves them
+        });
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(ok, "{after:?}, wanted {cases:?}");
     }
 }
