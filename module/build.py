@@ -75,6 +75,7 @@ HOOKS = [
     ('em_create', 0x4EBCC),    # monster factory (DTI table 0x1731e2c)
     ('quest_prep', 0x68A70),   # quest spawn prep: requests enemy\em%03d_%02d.arc for id r1
     ('em_arc_request', 0x15334C),  # (mgr, id): kind-48 arc request used by the quest loader (aQuest/sQuest)
+    ('boss_wanted', 0x3A45A8),  # running quest's boss loader 0x3a4554, r5 = the IDs it wants loaded: each once (main.c)
     ('em_record', 0x69C258),   # (res, index): per-index record of the global resource [[g]+0x2590] -> enemy+0x7628
     # small ports (small_port.c): resident small-monster record searches by the donor's em, set-record spawns
     ('small_res_a', 0x68DF4),  # (sEnemy, id) -> record +0: entry, r1 = ID

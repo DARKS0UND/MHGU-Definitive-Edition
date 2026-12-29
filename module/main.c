@@ -259,6 +259,20 @@ int em_arc_request_c(uint32_t *regs)
     return 0;
 }
 
+/* 0x3a45a8, in the running quest's boss loader 0x3a4554 (0x3a1c68 case 1) once 0x3aaf60 listed the IDs it wants loaded
+ * (r5, u16 x 5): each living boss's and the next one's, the same ID twice when they are one species. GU then loads a
+ * second copy, and the next pass releases it and waits in 0x3a4694 for that ID's arc to be gone, which the first copy
+ * holds for good: the fourth Shrouded Nerscylla of 11170 (waves 1 / 2 / 1) never came (#127). GU's own quests have a
+ * species in two slots at most, and its quest-start preload 0x3b512c lists each ID once. */
+int boss_wanted_c(uint32_t *regs)
+{
+    uint16_t *id = (uint16_t *)(uintptr_t)regs[R5];
+    for (uint32_t i = 1; i < 5; i++)
+        for (uint32_t j = 0; j < i; j++)
+            if (id[i] == id[j]) id[i] = 0;
+    return 0;
+}
+
 /* 0x69c258(res, index): record of a per-monster array resource (count at res+0x68, 137 entries); null for a ported
  * index -> enemy+0x7628 = 0 -> crash at 0x69c1cc. The monster borrows its donor's record. */
 int em_record_c(uint32_t *regs)
