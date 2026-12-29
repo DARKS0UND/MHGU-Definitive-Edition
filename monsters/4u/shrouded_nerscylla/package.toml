@@ -4,7 +4,8 @@ title = "Shrouded Nerscylla"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Temnoceran"       # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 # 0.1.20 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "0.1.30"      # 0.1.30 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); 4U's dust and
+version = "0.1.31"      # 0.1.31 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);
+                        # 0.1.30 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); 4U's dust and
                         # debris colours (#103);
                         # 0.1.29 (2026-12-19, 6.1.0-pre.2): Chinese quest text with GU's own names;
                         # 0.1.28 (2026-12-18): 4U event quests 11170 / 11289 (m60243 / m60203), the 4U quest batch;

@@ -6,7 +6,8 @@ kind = "monster"
 title = "Molten Tigrex"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Flying Wyvern"    # its class, GU's name (GU's Tigrex is one): the installer's subtitle in every language
-version = "0.1.10"      # bump on every published change of this monster's files (data, assets or code); 0.1.10
+version = "0.1.11"      # bump on every published change of this monster's files (data, assets or code); 0.1.11
+                        # (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119); 0.1.10
                         # (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); his own dtbparts, the
                         # head breaks at count 3 as its wound shows (#100); effect debris no longer white (#103);
                         # 0.1.9

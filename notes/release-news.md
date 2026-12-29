@@ -6,7 +6,7 @@ written for players; write the section before `release.py package`.
 
 ## v6.1.0
 **New**
-- 207 more MH4U quests: caravan quests on the village boards, guild and event quests on the hub, from Low Rank to
+- 138 more MH4U quests: caravan quests on the village boards, guild and event quests on the hub, from Low Rank to
   G★4.
 - 22 of them star ported monsters, from Gogmazios to Pink Rathian.
 - Ported and Apex monsters show up in these quests as second targets and intruders, and monsters come frenzied where
@@ -27,6 +27,10 @@ written for players; write the section before `release.py package`.
 - The 15 MHXX event quests GU left out, on the hub: USJ, Sanrio, Capcom, Macross Delta and Hunter x Hunter, with their
   armor, weapons and Palico gear.
 - Their Guild Card titles and backgrounds, at the Trader.
+- The result screen's + button also saves the game, for a real quick return to the hub.
+- With "Offer pre-releases" on, the installer offers its own pre-releases too.
+- For other mods: a file that lists the monsters and map of every quest of the mod, described in
+  [COMPATIBILITY.md](https://github.com/Scrimas/MHGU-Definitive-Edition/blob/main/COMPATIBILITY.md#quest-data-for-other-mods).
 
 **Fixed**
 - The Battlequarters' keep behind the north ledge is back.
@@ -35,8 +39,10 @@ written for players; write the section before `release.py package`.
 - No Low Rank quests on the maps GU opens in High Rank; 4U quests sit at their MH4U star.
 - Great Jaggi's Steppe quests are High Rank, with High Rank rewards.
 - Every ported quest counts toward its board star's clear award.
+- Imported quests have MH4U's own supply boxes: Hot Drinks on cold maps, traps for a capture.
+- Capture quests are listed as Capture, not Hunting.
+- Importing an MHX save puts its Palico gear in the Palico box.
 - Oroshi Kirin's ice burst hits where it is drawn.
-- My Sets past 40 are kept.
 - GU's own Chinese names for Konchu, Cephalos, Aces and the Elder Hall.
 - The smithy's gold crown follows GU's rule on ported weapons.
 - The armor of eight ported monsters, Najarala Z's among them, has no more holes.
@@ -48,6 +54,7 @@ written for players; write the section before `release.py package`.
 - Molten Tigrex's head breaks when its wound shows, and Tower Summit's theme plays in his quests.
 - Dalamadur's attacks no longer hurt his other half.
 - Dah'ren Mohran: the inhaled sand stops with his beam, and the HUD map shows the second area.
+- Dah'ren Mohran: a hunter who faints stays in the camp, and the rock in the ship no longer shows there.
 - The Everwood's HUD map opens on the current area.
 - Frenzied and Apex monsters have their MH4U voices.
 - Frenzy smoke stays purple while the monster is enraged, and no longer goes missing beside a subspecies.

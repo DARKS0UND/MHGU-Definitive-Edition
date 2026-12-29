@@ -4,7 +4,8 @@ kind = "monster"
 title = "Ash Kecha Wacha"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Fanged Beast"     # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
-version = "0.1.14"      # 0.1.14 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); effect debris
+version = "0.1.15"      # 0.1.15 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);
+                        # 0.1.14 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); effect debris
                         # no longer white (#103);
                         # 0.1.13 (2026-12-18): 4U event quests 11167 / 11174 (m60238 / m62202), the 4U quest batch;
                         # 0.1.12 (2026-12-17, a player's report, not played): the triple spit's launch sounds (202 /

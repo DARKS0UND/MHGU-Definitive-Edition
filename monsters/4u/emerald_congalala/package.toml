@@ -4,7 +4,8 @@ kind = "monster"
 title = "Emerald Congalala"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Fanged Beast"     # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
-version = "0.1.7"       # 0.1.7 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); no frenzy eyes
+version = "0.1.8"       # 0.1.8 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);
+                        # 0.1.7 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); no frenzy eyes
                         # while calm (#103);
                         # 0.1.6 (2026-12-18): 4U event quests 10575 / 11158 (m60124 / m60222), the 4U quest batch;
                         # 0.1.5 (2026-12-16, PR 89 Nachtrag 8, not played): 4U's patrol rounds (emd word 7, section
