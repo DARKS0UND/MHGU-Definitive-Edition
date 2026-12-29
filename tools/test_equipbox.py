@@ -6,11 +6,13 @@ MHGU 1.4 main (mem.bin, flat, at 0: unrelocated pointers are valid there) with t
 sEquipBox and sUserInfo. equipbox.c and the trampolines are compiled with the module's flags (main at 0: the module's
 main references resolve there) and entered where the game's hook window entries would jump (each size call, the
 loader's entry); savefile.c is a stub (save_equip_big = the gate, save_parsed_eq = the pair's entries). Checked, the
-4000-entry box (gate on) and the 2000-entry one (gate off) each against a model of GU's rules: the ctor (every entry
-of A, B and C constructed, D and E initialised, no write past the object), both boxes' size for every upgrade / flag
+4000-entry box (gate on) and the 2000-entry one (gate off) each against a model of GU's rules: the ctor (every entry of
+A, B and C constructed, D and E initialised, no write past the object), both boxes' size for every upgrade / flag
 count, the entry getter at the size's edges, E's getter, the dtor (every entry's dtor once), the new-character clear,
-the loader (entries 0..1999 and the Palico box from GU's stream, 2000..3999 from the pair or empty, GU's per-entry
-step on each). GU unpatched runs the same models with GU's 2000 first (so they are GU's rules). Exit 1 on any failure.
+the loader (entries 0..1999, the Palico box, My Sets 0..39 and the Palico sets from GU's stream, entries 2000..3999 and
+My Sets 40..199 from the pair or empty, GU's per-entry step on each), the Palico set getter, the rename of both kinds
+of set, where the MHX import puts each record. GU unpatched runs the same models with GU's 2000 first (so they are GU's
+rules). Exit 1 on any failure.
 
   python3 tools/test_equipbox.py
 """
@@ -33,20 +35,24 @@ ELF_BASE = 0x34000000
 PLT = (0x13EF000, 0x13F1000)
 G_USER, G_BOX = 0x1897F78, 0x1856FE8
 CTOR, DTOR, NEWCHAR, LOADER, SIZE, ENTRY, E_GET = 0x14133C, 0x141494, 0x141600, 0x14B0B0, 0x1418E0, 0x143894, 0x1488E8
+PALICO_SET, RENAME, MHX_IMPORT = 0x147C68, 0x148044, 0x14B2C8
 STUBS = {0x887810: 'base ctor', 0x88784C: 'base dtor', 0xDAD24: 'entry dtor', 0xDDD48: 'entry step',
-         0x3DF2A8: 'stream read', 0x141B70: 'My Sets names'}   # the last: 0x141600's My Sets reset (text lookups)
+         0x3DF2A8: 'stream read', 0x141B70: 'My Sets names',   # the last: 0x141600's My Sets reset (text lookups)
+         0x147250: 'set reset', 0x6AA9B8: 'MHX record'}
 N, PN = 4000, 1000
-LAYOUT = {   # (A, B, C, D, F, E, size) of each build
-    'GU': (0x1C, 0x157DC, 0x203BC, 0x35B7C, 0x399FC, 0x3A1CC, 0x3FBF4),
-    '4000': (0x1C, 0x2AF9C, 0x3FBF4, 0x35B7C, 0x6AB80, 0x6BB28, 0x73828)}
+SETS = 0x3E04C                             # My Sets, 136 B each: 40 in GU's file, 160 more in the pair
+LAYOUT = {   # (A, B, C, D, F, E, Palico sets, size) of each build
+    'GU': (0x1C, 0x157DC, 0x203BC, 0x35B7C, 0x399FC, 0x3A1CC, 0x3F58C, 0x3FBF4),
+    '4000': (0x1C, 0x2AF9C, 0x45248, 0x35B7C, 0x701D4, 0x7117C, 0x44BE0, 0x78E7C)}
 
 STUB_C = '''#include <stdint.h>
+#include "modsave.h"
 uint32_t g_main_base = 0;
 uint32_t g_big;
 const uint8_t *g_eq;
 int save_equip_big(void) { return (int)g_big; }
 const uint8_t *save_parsed_eq(void) { return g_eq; }
-uint8_t g_eq_buf[72000];
+uint8_t g_eq_buf[MS_EQ_DATA];
 int gear_tree_entry(uint32_t e) { (void)e; return 0; }
 '''
 
@@ -142,6 +148,7 @@ class Game:
         if addr == 0x3DF2A8:                                              # (stream, dst, n): the next n bytes
             uc.mem_write(r1, self.stream[:r2])
             self.stream = self.stream[r2:]
+        if addr == 0x6AA9B8: self.calls['MHX record'][-1] = self.u32(r1 + 12)   # its destination
         uc.reg_write(A.UC_ARM_REG_PC, uc.reg_read(A.UC_ARM_REG_LR))
 
     def on_import(self, uc, addr, size, _):                               # the C library calls GU's code makes
@@ -153,6 +160,7 @@ class Game:
         elif name == 'memset': uc.mem_write(r0, bytes([r1 & 0xFF]) * r2)
         elif name.startswith('__aeabi_memcpy') or name.startswith('__aeabi_memmove') or name in ('memcpy', 'memmove'):
             uc.mem_write(r0, bytes(uc.mem_read(r1, r2)))
+        elif name == 'strncpy': uc.mem_write(r0, bytes(uc.mem_read(r1, r2)).split(b'\0')[0].ljust(r2, b'\0'))
         else: sys.exit('%s: import %s called (lr %#x)' % (self.label, name, uc.reg_read(A.UC_ARM_REG_LR)))
         uc.reg_write(A.UC_ARM_REG_PC, uc.reg_read(A.UC_ARM_REG_LR))
 
@@ -192,7 +200,7 @@ def entries(n, rng):
 def run_box(g, big, rng):
     """the models on one build; big: the gate (the 4000 build only)"""
     bad = []
-    Ao, Bo, Co, Do, Fo, Eo, size = g.lay
+    Ao, Bo, Co, Do, Fo, Eo, Po, size = g.lay
     na = 2000 if g.label == 'GU' else N
     lab = '%s%s' % (g.label, ' gate on' if big else ' gate off' if g.syms else '')
     if g.syms: g.set('g_big', big)
@@ -232,9 +240,9 @@ def run_box(g, big, rng):
     junk = bytes(rng.randrange(256) for _ in range(44))
     for k in range(2000, na): g.uc.mem_write(OBJ + Ao + 44 * k + 4, junk[4:40])   # the last character's
     hunter, palico, sets = entries(2000, rng), entries(PN, rng), bytes(rng.randrange(256) for _ in range(5440 + 1632))
-    pair = entries(2000, rng) if big else None
+    pair = entries(2000, rng) + bytes(rng.randrange(1, 256) for _ in range(160 * 136)) if big else None
     if g.syms:
-        g.uc.mem_write(g.syms['g_eq_buf'], pair or bytes(72000))
+        if pair: g.uc.mem_write(g.syms['g_eq_buf'], pair)
         g.set('g_eq', g.syms['g_eq_buf'] if pair else 0)
     before = [g.read(Ao + 44 * k, 44) for k in range(na)]
     g.stream, g.calls = hunter + palico + sets, {}
@@ -250,7 +258,27 @@ def run_box(g, big, rng):
             bad.append('%s: loader: entry %d' % (lab, k)); break
     if any(g.read(Bo + 44 * k + 4, 36) != palico[36 * k:36 * k + 36] for k in range(PN)):
         bad.append('%s: loader: the Palico box' % lab)
-    if g.read(0x3E04C, len(sets)) != sets: bad.append('%s: loader: My Sets / Palico sets' % lab)
+    if g.read(SETS, 5440) + g.read(Po, 1632) != sets: bad.append('%s: loader: My Sets / Palico sets' % lab)
+    if pair and g.read(SETS + 5440, 160 * 136) != pair[72000:]: bad.append('%s: loader: My Sets 40..199' % lab)
+    if len(g.calls.get('set reset', [])) != (160 if g.syms and not pair else 0):
+        bad.append('%s: loader: %d sets reset' % (lab, len(g.calls.get('set reset', []))))
+    # the Palico set getter; the rename (box, 0 = My Set / 1 = Palico set, index, name): 42 B, the last one 0
+    got = [g.call(PALICO_SET, OBJ, k) for k in range(25)]
+    if got != [OBJ + Po + 68 * k for k in range(24)] + [0]: bad.append('%s: Palico set 0 at %#x' % (lab, got[0]))
+    g.uc.mem_write(STREAM, b'N' * 42)
+    for kind, base, step, n in ((0, SETS, 136, 200 if g.syms else 40), (1, Po, 68, 24)):
+        for k in (0, 1, n - 1):
+            g.writes.clear()
+            g.call(RENAME, OBJ, kind, k, STREAM)
+            at = base + step * k
+            if g.read(at, 42) != b'N' * 41 + b'\0' or g.writes != [at + 41]:
+                bad.append('%s: rename of set %d, kind %d (wrote at %s)' % (lab, k, kind, [hex(w) for w in g.writes]))
+    # the MHX import (box, sPastEquipBox): 1400 hunter entries, 700 Palico, 40 My Sets, 24 Palico sets
+    g.calls = {}
+    g.call(MHX_IMPORT, OBJ, STREAM)
+    if g.calls['MHX record'] != [OBJ + base + step * k for base, step, n in (
+            (Ao, 44, 1400), (Bo, 44, 700), (SETS, 136, 40), (Po, 68, 24)) for k in range(n)]:
+        bad.append('%s: MHX import: a record at the wrong place' % lab)
     # the new-character init (mode 0): GU's clear (0xdac14) of every entry of both boxes
     g.writes.clear()
     g.call(NEWCHAR, OBJ, 0)

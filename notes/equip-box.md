@@ -368,7 +368,8 @@ Open for the runtime phase:
 - The sites marked "(S)" in the bounds table (0x145798, E's functions, 0x149658): confirm per hunter entry.
 - 0x141d30 / 0x141df0 (callers 0x681f50): what reset they are (G).
 - sPastEquipBox 0x6a8a10 / the MHX import 0x14b2c8 (from 0x6a96c0): fills the hunter box from an MHX save with its
-  own 1000 / 300 constants; bounded by its own counts, untouched by the design (S).
+  own 1000 / 300 constants; bounded by its own counts. Not untouched: its 700 Palico records went to GU's +0x157dc,
+  entries 2000..2699 of the 4000-entry hunter box, until #122 ("200 sets", Missed sites).
 - The installer's view of the pair (saves.rs): built, "Built (phase 3: the installer)".
 
 ## Go / no-go
@@ -464,8 +465,9 @@ entries: the Switch path on a PC).
 equipment pair read / merged / ... written and committed / NOT written / blocked`; the heap lines as before.
 
 **Tests**: tools/test_equipbox.py (GU's ctor, dtor, both sizes for every upgrade / flag, the entry getter at the
-edges, E's getter, the loader with the hook, the new-character clear: GU at 2000 against the models, then the
-patched words with the trampolines and equipbox.c compiled, gate on and off); tools/test_savefile.py's pair scenarios
+edges, E's getter, the loader with the hook, the Palico set getter, both renames, the MHX import's destinations, the
+new-character clear: GU at 2000 against the models, then the patched words with the trampolines and equipbox.c
+compiled, gate on and off); tools/test_savefile.py's pair scenarios
 (the round trip with a worn index past 1999, the alternation, the unchanged save, a stop between the pair's commit and
 GU's write, a slot packed under another character's box, a blocked pair, the gate off, no heap, D10 with a pair). Not
 run by a test: the box screens (sort, filters, the menus' C / F reads): GU's sort needs the equipment data managers.
@@ -580,6 +582,13 @@ C unless marked.
   not encode and each loop adds before it compares) and the ctor's clear of the sets (0x141438, 0x1ba0 -> 0x71f4).
   Kept: GU's loader / saver (5440 B: sets 0..39, GU's file), the MHX import (0x14b46c: 40 MHX sets), every Palico
   bound. "No set" is 0xff (0x148340, 0x1436c0): all 11 UI callers test `cmp #255`, 199 is below.
+- **Missed sites (#122, fixed after 6.1.0-pre.4).** `offsets` sees no conditional add, no two adds more than 5 words
+  apart and no movw / movt more than 9 apart, so three sites kept GU's offsets (C, unicorn). The Palico set getter
+  0x147c68 (`addlo` at 0x147c7c, 25 UI callers) gave My Sets 40..51 for the Palico sets, two rows a set: the list
+  showed "---" and blank names in turn, while the loader, the saver and the register / rename methods used the right
+  place. The rename 0x148044 shares one `movt #3` (0x1480a4) between both kinds: its closing 0 went to My Sets 40..51
+  (`PALICO_RENAME`). The MHX import 0x14b340 / 0x14b358, since the 4000-entry box: above. A dataflow pass over
+  sEquipBox's methods and its global's loaders finds no other (S).
 - **Nothing outside sEquipBox builds a set offset** (scan of the whole binary for 0x3c000..0x40000 immediates and
   literal pools); the rest of the game reaches sets through its methods: the save-area strip 0x3e8254 -> 0x143390 ->
   0x1436c0, the Melding Pot 0x6ddf38 -> 0x1436c0, sell / delete 0x70301c -> 0x147b80. Multiplayer, the Guild Card and
