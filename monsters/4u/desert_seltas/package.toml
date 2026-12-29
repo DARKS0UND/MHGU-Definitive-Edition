@@ -9,7 +9,9 @@ main = "desert_seltas_queen"  # the entry the installer shows (name, icon; "with
                               # keeps him first (its order orders the appended quests)
 class = "Neopteron"        # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 # 0.1.24 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "0.1.33"      # 0.1.33 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);
+version = "0.1.34"      # 0.1.34 (2026-12-30, 6.2.0): 4U's effect ID 0 plays; blade oils light its Sword & Shield; helms
+                        # with the XFS of a GU helm of their shape;
+                        # 0.1.33 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);
                         # 0.1.32 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); 4U's dust and
                         # debris colours (#103);
                         # 0.1.31 (2026-12-18): 4U event quest 11175 (m62204), the 4U quest batch;
@@ -113,7 +115,8 @@ version = "0.1.33"      # 0.1.33 (2026-12-29, 6.1.0): 4U's own supply box in its
                         # Queen's 4U reactions (module seltas_react.c; GU ends them at once for a variant), HP log;
                         # 0.1.1: the Queen's 4U AI script g14 s0 in her table, her attackdata = GU's (notes/plan.md
                         # History); 0.1.0: the first build
-requires_core = "6.1.0"    # 6.1.0: the weapons' trees (module/gear.c tree_step); oldest core module (exefs) that runs this version: 3.0.0 plus their hooks, the guests of
+requires_core = "6.2.0"    # 6.2.0: the condition of the Queen's effect 0 (seltas_fx.c);
+                           # 6.1.0: the weapons' trees (module/gear.c tree_step); oldest core module (exefs) that runs this version: 3.0.0 plus their hooks, the guests of
                            # a quest (allocations.toml guest_in) and per-entry GU classes (package.toml gu_classes):
                            # the next core release (the maintainer sets its number, as for PR #23)
 requires = ["frenzy", "dunes_night"]      # packages it needs besides the core (maps/<game>/<name>): the Dunes and the Ancestral Steppe are

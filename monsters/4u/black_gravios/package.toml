@@ -5,7 +5,9 @@ title = "Black Gravios"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Flying Wyvern"    # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 # 1.0.7 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "1.0.17"      # 1.0.17 (2026-12-29, 6.1.0): quest 10783 is listed as Capture;
+version = "1.0.18"      # 1.0.18 (2026-12-30, 6.2.0): blade oils light its Sword & Shield; helms with the XFS of a GU
+                        # helm of their shape;
+                        # 1.0.17 (2026-12-29, 6.1.0): quest 10783 is listed as Capture;
                         # 1.0.16 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); armor keeps
                         # 4U's alpha test (#102); effect debris no longer white (#103);
                         # 1.0.15 (2026-12-16, PR 89 Nachtrag 9, not played): 4U's group 16 (his frenzy start

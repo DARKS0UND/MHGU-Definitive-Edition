@@ -4,7 +4,9 @@ kind = "monster"
 title = "Purple Gypceros"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Bird Wyvern"      # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
-version = "0.1.9"       # 0.1.9 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);
+version = "0.1.10"      # 0.1.10 (2026-12-30, 6.2.0): 4U's Immenseness Ticket among 11299's rewards (#126); blade oils
+                        # light its Sword & Shield;
+                        # 0.1.9 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);
                         # 0.1.8 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108);
                         # 0.1.7 (2026-12-18): 4U event quest 11299 (m60219), the 4U quest batch; 4U's frenzy look
                         # (tint, frenzy eye, aura) for the 4U quests' m10825 (its rows: module/frenzy.c 0x109, same
@@ -47,7 +49,8 @@ version = "0.1.9"       # 0.1.9 (2026-12-29, 6.1.0): 4U's own supply box in its 
                         # Sunken Hollow's climb rule (sunken_hollow 0.4.4 climb_species = [3], core
                         # 3.3.0, as in 4U): no wall or ceiling for him there; his log names his posture and
                         # starts anew when a quest is played again)
-requires_core = "6.1.0"    # oldest core module (exefs) that runs this version: 0.1.7's frenzy look (frenzy.c 0x109)
+requires_core = "6.2.0"    # 6.2.0: the Immenseness Tickets (star_knight.bin);
+                           # oldest core module (exefs) that runs this version: 0.1.7's frenzy look (frenzy.c 0x109)
 requires = ["sunken_hollow"]   # m00708 / m10812 are on the Sunken Hollow (maps/4u/sunken_hollow)
 code = "em009_01"          # C prefix of its module code (hooks gated on GU variant 1)
 gu_class = "uEm009_00"     # GU's Gypceros class runs it as variant 1 (module/build.py: registry DTI = donor's)

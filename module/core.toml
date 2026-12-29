@@ -3,7 +3,11 @@
 # version (tools/release.py). Bump on every published change of the module or of any data file.
 name = "core"
 title = "MHGU Definitive Edition core"
-version = "6.1.0"          # 6.1.0: 511 board rows, every ported quest appended (no GU DUMMY entry renamed),
+version = "6.2.0"          # 6.2.0: key quest badges, the quest-end skip and its banner, a hub kept as itself in the
+                           #        save, GU's rocks out of the kill counts, Apex hunts on the base monster's page, a
+                           #        weapon's own sharpness per data file, each boss species loaded once (#127),
+                           #        Wystones refused while drowsy, one shot per Great Desert cannonball;
+                           # 6.1.0: 511 board rows, every ported quest appended (no GU DUMMY entry renamed),
                            #        guests and Apex intruders in shared packages' quests (alt_in), Purple
                            #        Gypceros' frenzy look, the test switch TEST_HP_PCT for GU monsters too, a
                            #        map's battle theme on a host stage with none (Tower Summit, module/bgm.c);

@@ -4,6 +4,32 @@ tools/release.py puts the section of the core version being packaged into the re
 groups, **New** (something added) and **Fixed** (what works now, not what was broken), one short plain line each,
 written for players; write the section before `release.py package`.
 
+## v6.2.0
+**New**
+- Key and urgent quests carry a badge on the village and hub boards, red until cleared.
+- L + R + + skips the wait after a quest, and a banner counts that wait down.
+- A character saved in Bherna's hub or the Hunter's Pub loads back in that hub.
+- "USJ: Tigrex 3D" on hub G★4, and MH4U's Star Knight set and sword, made from the rewards of the two USJ quests.
+- Every ported monster's roar shows GU's roar blur.
+
+**Fixed**
+- The fourth Shrouded Nerscylla comes in "Metroid: Looming Shadows".
+- Ported helms no longer hide the hunter's head, and show the right face and hair.
+- Broken rocks no longer count as hunts of ported monsters. Counts already in a save stay as they are.
+- Hunts of Apex monsters and G-rank Crimson Fatalis count on their base monster's page.
+- HD textures: no more see-through specks on monsters and armor.
+- Blade oils light the blade of ported Sword & Shields.
+- Gogmazios: the tar on his body flows and shines as in MH4U, and lies on the body.
+- Gogmazios: his wings no longer shine white, and his slam and the fallen Dragonator's effects end on time.
+- The Dragonship's cannons hurt Dah'ren Mohran.
+- Great Jaggi's head break shows a burst, not poison bubbles.
+- The missing attack effects of six ported monsters show, such as Gogmazios' charge at the mouth.
+- Monster shadows on the ported maps no longer turn the ground black.
+- The Battlequarters and the Great Desert have MH4U's fog, and Wolf's Maw's beam is violet there again.
+- Wystones can no longer be used while drowsy.
+- The result screen's + plays one sound, not all of them at once.
+- Harvest Tours: the second intruder still comes for a player who left and joined again.
+
 ## v6.1.0
 **New**
 - 138 more MH4U quests: caravan quests on the village boards, guild and event quests on the hub, from Low Rank to

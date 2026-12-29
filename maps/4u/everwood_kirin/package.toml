@@ -10,7 +10,9 @@ kind = "map"
 unlisted = true            # no card in the installer's map list: its monsters' cards name it
 title = "Everwood (Oroshi Kirin)"
 game = "4u"                # the game it is ported from: "4u" or "3u"
-version = "0.1.5"          # bump on every published change of the map's files
+version = "0.1.6"          # bump on every published change of the map's files
+                           # 0.1.6 (2026-12-30, 6.2.0): monster shadows no longer turn the ground black (mLightMapAtten
+                           # 0.7);
                            # 0.1.5 (2026-12-22, 6.1.0-pre.3): the stage palette holds 4U's soil colours (#103);
                            # 0.1.4 (2026-12-18, community report): gathering substitutes Heavenly Crystal ->
                            #        Novacrystal, Abrasive -> Earth Crystal, Quality Abrasive -> Quartz Ore

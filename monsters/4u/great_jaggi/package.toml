@@ -4,7 +4,9 @@ kind = "monster"
 title = "Great Jaggi"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Bird Wyvern"      # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
-version = "0.4.9"          # 0.4.9 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); his own
+version = "0.4.10"         # 0.4.10 (2026-12-30, 6.2.0): the head break shows GU's break effect, no poison bubbles;
+                           # blade oils light its Sword & Shield;
+                           # 0.4.9 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); his own
                            # dtbparts, the head breaks at 4U's count and gives King's Frill (#110); 4U's dust and
                            # debris colours (#103);
                            # 0.4.8 (2026-12-19, 6.1.0-pre.2): Steppe quests in High Rank, with High Rank rewards;

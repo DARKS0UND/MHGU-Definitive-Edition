@@ -6,7 +6,8 @@ kind = "monster"
 title = "Dalamadur"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Elder Dragon"     # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
-version = "1.0.13"      # bump on every published change of this package's files (data, assets or code); 1.0.13
+version = "1.0.14"      # bump on every published change of this package's files (data, assets or code); 1.0.14
+                        # (2026-12-30, 6.2.0): the roar shows GU's blur; blade oils light its Sword & Shield; 1.0.13
                         # (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); effect debris no
                         # longer white (#103); 1.0.12
                         # (2026-12-19, 6.1.0-pre.2): Chinese quest text with GU's own names; 1.0.11

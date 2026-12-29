@@ -4,7 +4,9 @@ kind = "monster"
 title = "Dah'ren Mohran"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Elder Dragon"     # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
-version = "0.2.24"      # bump on every published change of this monster's files (data, assets or code); 0.2.24
+version = "0.2.25"      # bump on every published change of this monster's files (data, assets or code); 0.2.25
+                        # (2026-12-30, 6.2.0): the roar shows GU's blur; blade oils light its Sword & Shield; helms with
+                        # the XFS of a GU helm of their shape; 0.2.24
                         # (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); effect debris no
                         # longer white (#103); 0.2.23
                         # (2026-12-18): 4U event quest 10350 (m60011), the 4U quest batch; 0.2.22

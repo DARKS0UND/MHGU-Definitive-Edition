@@ -5,7 +5,9 @@ title = "Monoblos"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Flying Wyvern"    # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 # 1.0.5 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "1.0.13"      # 1.0.13 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); armor keeps
+version = "1.0.14"      # 1.0.14 (2026-12-30, 6.2.0): the roar shows GU's blur; blade oils light its Sword & Shield;
+                        # helms with the XFS of a GU helm of their shape;
+                        # 1.0.13 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); armor keeps
                         # 4U's alpha test (#102); 4U's dust and debris colours (#103);
                         # 1.0.12 (2026-12-16, PR 89 Nachtrag 10, not played): his g0 s1 = his 4U one (it was GU's
                         # engine patrol alone): on the Dunes areas 1 2 3 4 10 his patrol, area 7 `41 00 14` ->

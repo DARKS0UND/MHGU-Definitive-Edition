@@ -7,7 +7,8 @@ title = "Apex"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 icon_4u = 122              # the installer's icon: 4U's red OUTBREAK icon of Apex quests (tools/ui_icons.py)
 # 0.0.4 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "0.0.16"         # bump on every published change of its files
+version = "0.0.17"         # bump on every published change of its files
+                           # 0.0.17 (2026-12-30, 6.2.0): Apex Tidal Najarala's roar air starts on GU's frame;
                            # 0.0.16 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);
                            # 0.0.15 (2026-12-22, 6.1.0-pre.3): 4U's dust and debris colours (#103);
                            # 0.0.14 (2026-12-16, PR 89 Nachtrag 10, not played): Apex Deviljho walks 4U's route 3
