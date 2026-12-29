@@ -249,11 +249,14 @@ static int at_fire_point(void *pl, float margin)
 
 /* 4U 0x6b56e4: the cart parked at S (idle after 44 / 50 / 51; S is reachable only once the doors have opened,
  * stage_cart.c) and not fired yet (4U: since the last re-arm; here once per quest). Not ported: its 0x6b9f84 /
- * 0x6c3a8c(mgr, 3, 3, 0) object test (+0xc79 / +0xc78 states, object not identified) and the quest-1002 rule. */
+ * 0x6c3a8c(mgr, 3, 3, 0) object test (+0xc79 / +0xc78 states, object not identified) and the quest-1002 rule.
+ * The gate's action too: a player who joins late (MHGU Recomp) was not there for the press, but is sent the gate's last
+ * action, and only a fire plays 53 / 54. */
 static int use_ok(void)
 {
     uint8_t *o = gate_kobj();
-    return !s_m.fired && o && !kobj_busy(o) && stage_cart_parked_at(STATION_S);
+    return !s_m.fired && o && o[KOBJ_ACT] != ACT_RAISE && o[KOBJ_ACT] != ACT_FIRE && !kobj_busy(o) &&
+           stage_cart_parked_at(STATION_S);
 }
 
 /* a static kind-11 record at the S fire point, on every machine (+0x58 = the area, as st006's records) */
