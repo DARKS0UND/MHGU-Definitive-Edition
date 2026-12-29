@@ -402,7 +402,7 @@ fn loaded(app: &mut App, ui: &AppWindow, l: Loaded) {
         }
     }
     if app.settings.check_updates || too_new(app) {
-        app.update = selfupdate::available(&app.installer_releases, mhgu_de_core::VERSION);
+        app.update = selfupdate::available(&app.installer_releases, mhgu_de_core::VERSION, app.settings.prereleases);
     }
     reread_places(app);
     refresh_all(app, ui);
@@ -2404,7 +2404,7 @@ fn main() {
         with(|app, ui| {
             app.settings.check_updates = !app.settings.check_updates;
             app.update = if app.settings.check_updates || too_new(app) {
-                selfupdate::available(&app.installer_releases, mhgu_de_core::VERSION)
+                selfupdate::available(&app.installer_releases, mhgu_de_core::VERSION, app.settings.prereleases)
             } else {
                 None
             };

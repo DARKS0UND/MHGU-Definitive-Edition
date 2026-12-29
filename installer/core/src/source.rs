@@ -156,11 +156,11 @@ pub fn installable(releases: &[Release]) -> impl Iterator<Item = &Release> {
 pub const INSTALLER_ASSET: &str = "MHGU-Definitive-Edition-Installer-";
 
 /// The installer's own releases, newest first: tag `v<version>` with an installer file (REPO's v1.x releases are the
-/// mod's, from before the split); its pre-releases are left out.
-pub fn installer_releases(all: &[Release]) -> Vec<Release> {
+/// mod's, from before the split); pre-releases only when asked.
+pub fn installer_releases(all: &[Release], prereleases: bool) -> Vec<Release> {
     let mut v: Vec<Release> = all
         .iter()
-        .filter(|r| r.tag.starts_with('v') && !r.draft && !r.prerelease && r.version().is_some())
+        .filter(|r| r.tag.starts_with('v') && !r.draft && (prereleases || !r.prerelease) && r.version().is_some())
         .filter(|r| r.assets.iter().any(|a| a.name.starts_with(INSTALLER_ASSET)))
         .cloned()
         .collect();
@@ -367,7 +367,8 @@ mod tests {
             rel("v2.0.0", false, &["MHGU-Definitive-Edition-Installer-2.0.0-x86_64.AppImage"]),
         ];
         let tags = |v: Vec<Release>| v.into_iter().map(|r| r.tag).collect::<Vec<_>>();
-        assert_eq!(tags(installer_releases(&repo)), ["v2.1.0", "v2.0.0"], "the mod's v1.x and pre-releases left out");
+        assert_eq!(tags(installer_releases(&repo, false)), ["v2.1.0", "v2.0.0"], "the mod's v1.x left out");
+        assert_eq!(tags(installer_releases(&repo, true)), ["v2.2.0-pre.1", "v2.1.0", "v2.0.0"]);
     }
 
     #[test]

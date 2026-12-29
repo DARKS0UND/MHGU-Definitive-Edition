@@ -1,5 +1,6 @@
 //! The installer's own update (the save editor's way, MHGU_Editor app/gui/src/update.rs): the newest installer release
-//! of the mod's repository (source.rs installer_releases; never the mod's) is compared with this version; when the
+//! of the mod's repository (source.rs installer_releases; never the mod's; a pre-release only with the setting "Offer
+//! pre-releases") is compared with this version; when the
 //! player asks, its AppImage or .exe is downloaded beside the running file, checked against the release's
 //! `SHA256SUMS-<version>` and swapped in, renamed to the new version when the old name held the old one. Windows
 //! cannot delete a running .exe: it is renamed aside and deleted at the next start (settings update_leftover).
@@ -38,9 +39,9 @@ impl Update {
 }
 
 /// The newest installer release when it is newer than `current`.
-pub fn available(all: &[Release], current: &str) -> Option<Update> {
+pub fn available(all: &[Release], current: &str, prereleases: bool) -> Option<Update> {
     let cur = Version::parse(current);
-    crate::source::installer_releases(all).into_iter().find_map(|r| {
+    crate::source::installer_releases(all, prereleases).into_iter().find_map(|r| {
         let v = r.version()?;
         let file = r.assets.iter().find(|a| a.name.starts_with(INSTALLER_ASSET) && a.name.ends_with(SUFFIX))?.clone();
         let sums = r.asset(&format!("SHA256SUMS-{v}"))?.clone();
@@ -167,9 +168,21 @@ mod tests {
             rel("v2.2.0", &[&f("2.2.0")]),
             rel("v2.1.0", &[&f("2.1.0"), "SHA256SUMS-2.1.0"]),
         ];
-        let u = available(&all, "2.0.0").unwrap();
+        let u = available(&all, "2.0.0", false).unwrap();
         assert_eq!(u.version.to_string(), "2.1.0", "2.2.0 has no checksums, the mod's v9 is not an installer");
-        assert!(available(&all, "2.1.0").is_none());
+        assert!(available(&all, "2.1.0", false).is_none());
+    }
+
+    #[test]
+    fn a_pre_release_is_offered_only_with_the_setting() {
+        let f = |v: &str| format!("MHGU-Definitive-Edition-Installer-{v}{SUFFIX}");
+        let pre = Release { prerelease: true, ..rel("v2.1.0-pre.2", &[&f("2.1.0-pre.2"), "SHA256SUMS-2.1.0-pre.2"]) };
+        let all = [pre, rel("v2.0.0", &[&f("2.0.0"), "SHA256SUMS-2.0.0"])];
+        for current in ["2.0.0", "2.1.0-pre.1"] {
+            assert_eq!(available(&all, current, true).unwrap().version.to_string(), "2.1.0-pre.2");
+            assert!(available(&all, current, false).is_none());
+        }
+        assert!(available(&all, "2.1.0", true).is_none(), "its release is newer");
     }
 
     #[test]
@@ -178,10 +191,10 @@ mod tests {
             .map(|s| format!("MHGU-Definitive-Edition-Installer-2.1.0{s}"));
         let mut all: Vec<&str> = names.iter().map(String::as_str).collect();
         all.push("SHA256SUMS-2.1.0");
-        let u = available(&[rel("v2.1.0", &all)], "2.0.0").unwrap();
+        let u = available(&[rel("v2.1.0", &all)], "2.0.0", false).unwrap();
         assert_eq!(u.file.name, format!("MHGU-Definitive-Edition-Installer-2.1.0{SUFFIX}"));
         let others: Vec<&str> = all.iter().copied().filter(|n| !n.ends_with(SUFFIX)).collect();
-        assert!(available(&[rel("v2.1.0", &others)], "2.0.0").is_none(), "never another platform's file");
+        assert!(available(&[rel("v2.1.0", &others)], "2.0.0", false).is_none(), "never another platform's file");
     }
 
     #[test]
@@ -222,7 +235,7 @@ mod tests {
         std::fs::write(d.join("rel/SHA256SUMS-9.9.9"), format!("{sum}  {name}\n")).unwrap();
         let mk = |n: &str, size: u64| Asset { name: n.into(), url: n.into(), size };
         let r = Release { assets: vec![mk(&name, 9), mk("SHA256SUMS-9.9.9", 100)], ..rel("v9.9.9", &[]) };
-        let u = available(&[r], crate::VERSION).unwrap();
+        let u = available(&[r], crate::VERSION, false).unwrap();
         let old = d.join(format!("MHGU-Definitive-Edition-Installer-{}{SUFFIX}", crate::VERSION));
         std::fs::write(&old, "old build").unwrap();
         let src = Source::Local(d.join("rel"));
