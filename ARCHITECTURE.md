@@ -42,6 +42,7 @@ allocations.toml      Single source of every game-wide ID a port takes (registry
                       save slots, name / icon / Hunter's Notes entries, quest IDs, appended table records).
                       IDs only ever grow (saves and quests keep them). Checked by tools/alloc.py,
                       emitted as module/out/alloc.h for the C side.
+IDs.md                Every ID the mod uses with its English name, written by tools/ids.py from the built packages.
 module/               Core C module (the shared engine of the port):
   main.c crt0.S link.ld   entry point, startup, link layout of subsdk1
   port.c port.h           monster registry: relocated GU registry tables, class registration
@@ -92,6 +93,7 @@ tools/                ~60 Python scripts (shared by every port):
   code mapping        apimap*.py apialign*.py slotmap.py dis4u.py disp4u.py a4u.py: match 4U functions and
                       vtable slots to GU's, resolve 4U action dispatchers
   ids / packing       alloc.py portdata.py paths.py (every input / output path, overridable by environment)
+                      ids.py (writes IDs.md)
   setup               setup.py (makes dump/ from your own dumps, step by step; its 3u_* steps only when the 3U ROM
                       or the Wii U update is there; moves an older dump/ into dump/4u/ once), doctor.py (checks the
                       machine, inputs and outputs), gu_stage_files.txt (the GU stage files setup.py copies),

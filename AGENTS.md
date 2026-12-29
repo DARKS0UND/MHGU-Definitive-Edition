@@ -11,7 +11,8 @@ Instructions for AI coding assistants working in this repo (Claude Code, Codex, 
 
 ## Hard rules
 - **Never commit, paste or print game data**: ROM / RomFS bytes, converted assets, `monsters/*/*/gen/`, 4U / GU text
-  tables, anything under `dump/`. Add files by explicit path; never `git add -A`, `git add .` or `git add -f`.
+  tables, anything under `dump/`. Add files by explicit path; never `git add -A`, `git add .` or `git add -f`. The one
+  exception: the English names in `IDs.md`, written only by `python3 tools/ids.py`.
 - **Never read, print or commit keys or credentials** (`prod.keys`, `title.keys`, anything in Ryujinx `system/`,
   `ryuroot/`, `*.env`).
 - **IDs in `allocations.toml` never move** once shipped; new IDs only grow. Run `python3 tools/alloc.py` after editing

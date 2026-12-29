@@ -271,12 +271,14 @@ The PR template has this list too:
 
 - **No game data in git.** That covers ROMs, RomFS files, converted assets (`monsters/*/*/romfs/`), generated tables
   (`monsters/*/*/gen/`) and anything else holding 4U / GU bytes or text. `.gitignore` covers the usual places. Add files
-  by explicit path, check `git status` before every commit, and never use `git add -f` on ignored paths.
+  by explicit path, check `git status` before every commit, and never use `git add -f` on ignored paths. The one
+  exception is `IDs.md`: the English names next to the mod's IDs, written by `python3 tools/ids.py`.
 - **No keys or secrets**, anywhere.
 - **IDs are claimed in `allocations.toml`.** Every game-wide ID a port takes (registry index, em number, file IDs, save
   slots, text / icon / Notes entries, quest IDs) lives there; `python3 tools/alloc.py` checks it. Starting a port?
   Open a **draft PR early** that only adds your `allocations.toml` entry, so two ports never take the same IDs. Once a
-  monster has shipped, its IDs never change, because saves and quests keep them.
+  monster has shipped, its IDs never change, because saves and quests keep them. `IDs.md` lists every ID with its name:
+  run `python3 tools/ids.py` once every package is built, and commit it with the change that added or renamed one.
 - **Faithful to its source game** (4U or 3U, `game` in its `package.toml`): a port is finished when its looks,
   arena, behaviour, music, SFX, quest ranks, drops and gathering match that game. Stand-ins are known deviations,
   listed as such.
