@@ -1104,6 +1104,12 @@ static uint8_t quest_state(uint32_t quest, uint16_t id, int slot)
     return 0;
 }
 
+int frenzy_quest_look(uint32_t quest, uint16_t id, int slot)
+{
+    uint8_t s = quest_state(quest, id, slot);
+    return !s || s == FRENZY_ARC_ONLY ? 0 : s >= 9 ? 2 : 1;
+}
+
 #define QUEST_SLOT  0x12d4u   /* 5 x 16 B: u32 spawn serial, u16 ID (header: boss slot) */
 #define REC_SERIAL  0x1b6     /* u16 spawn serial */
 static int boss_slot(void *self)

@@ -23,6 +23,7 @@ A release is one mod folder, `MHGU Definitive Edition/`, loaded by the emulator 
 | `exefs/subsdk1` | `module/` (C) + each monster's `module/` | Code injected into GU: hooks and the ported monster classes |
 | `exefs/<build id>.ips` | `module/build.py` | Patch to GU's `main` that branches into the hooks (trampolines) |
 | `romfs/nativeNX/mhgu_de/<name>.bin` | `monsters/<game>/<name>/gen/`, `shared/<game>/<name>/gen/` (`tools/portdata.py`) | Per-monster data file read by the code at run time (also a shared package that appends items: the frenzy package) |
+| `romfs/nativeNX/mhgu_de/quest_spawns.bin` | `tools/quest_spawns.py`, at every install and release | For other mods, never read by the mod: the monsters and maps of its quests (`COMPATIBILITY.md`, Quest data for other mods) |
 | `romfs/nativeNX/...` (arcs, textures, sounds) | `monsters/<game>/<name>/romfs/`, `maps/<game>/<map>/romfs/` | Converted 4U assets (layeredFS) |
 
 Release = `core-<v>.zip` (exefs + data files) + one optional zip per monster (its assets) + one per map (a ported
@@ -95,6 +96,8 @@ tools/                ~60 Python scripts (shared by every port):
   gulib/              GU readers vendored from MHGU_Editor: romfs (Ryujinx folder or image), arc, gmd, asm
                       (index of GU main's disassembly), vt, build_assets subset, monster-index.csv; tools put it
                       first on sys.path (paths.GU_PY), so its arc.py shadows tools/arc.py there
+  quest data          quest_spawns.py (the quests' real monsters and maps for other mods: asks the built module under
+                      unicorn, so it holds no rule and no list of its own)
   pipeline            release.py (build, check, package, publish), ryutest.sh (isolated Ryujinx test run;
                       maintainer's machine: Hyprland, fixed NSP path)
 monsters/<game>/<name>/  One port each, in the folder of the game it comes from (4u/: gogmazios, dalamadur...

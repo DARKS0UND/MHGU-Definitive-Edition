@@ -103,6 +103,44 @@ In practice:
   aimed at the Palico box, or at the box past piece 1999, at GU's addresses now hits other data. Cheats that patch
   GU's code elsewhere, and save editors, aren't affected.
 
+## Quest data for other mods
+
+The mod's quest files name GU monsters and maps as stand-ins, and the mod swaps in the real ones while the quest runs.
+To know what a quest really holds, read `nativeNX/mhgu_de/quest_spawns.bin`: every quest of the mod, with the swaps
+already done. Please don't read the mod's code or memory for this: anything in there can change with any release.
+
+The file is written anew for every release from the quests that ship in it, so there is nothing else to follow: a new,
+changed or removed quest is simply in the next file. Everything is little endian:
+
+- Header, 32 bytes: `char magic[4]` = `MH4P`, `u16` format, `u16 sections`, `char name[16]`, `u32` version, `u32` 0.
+- `sections` entries of `{char tag[4]; u32 offset; u32 size;}`, offsets from the start of the file.
+- `RELE`: the release as text, closed by a 0 byte (`6.1.0-pre.4`).
+- Every other section is a table: `u32 version, count, row_size`, then `count` rows of `row_size` bytes.
+
+| Tag | Row | One row per |
+|---|---|---|
+| `QUST` | `u32 quest; u8 stage, folder, chance, 0` | quest |
+| `SPWN` | `u32 quest; u16 monster, stand_in, drops; u8 slot, state, weight, 0, 0, 0` | large monster of a quest |
+| `DROP` | 5 x `{u8 chance, count; u16 item}` | list of extra rewards |
+
+- `stage`: the GU stage in the quest file. `folder`: the stage folder of the mod's map that loads instead
+  ([Stage folders](#stage-folders)), 0 = GU's own map.
+- `chance`: the chance (%) that the quest gets an intruder. `weight`: this intruder's share of it, over the sum of the
+  quest's weights; 0 = not an intruder, the monster always belongs to the quest.
+- `monster`: the ID that spawns. `stand_in`: the ID the quest file names in that boss slot (`slot`, 0 to 4), the same
+  one when nothing is swapped, 0 when the file leaves the slot empty and the mod fills it.
+- `state`: 0 = normal, 1 = frenzied, from the start or later in the hunt, 2 = Apex.
+- `drops`: 0 = none, else 1 + the `DROP` row the monster adds to its usual rewards (the frenzy crystals): one entry of
+  it is picked, `chance` in %, and entries with chance 0 are unused.
+
+To keep working with later releases:
+
+- Step through the rows by `row_size`: new fields only ever go at the end of a row.
+- Skip the tags you don't know, and look for sections by tag, not by place.
+- A table's `version` (1 today) only goes up if one of its fields changes meaning. If you don't know it, don't use the
+  table.
+- A quest that isn't in the file isn't the mod's.
+
 ## Saves
 
 Everything the mod adds to a character (items, gear, quests, Notes) is stored in its own file, `mhgu_de_<slot>.bin`,

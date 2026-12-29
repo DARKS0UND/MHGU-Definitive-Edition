@@ -37,7 +37,7 @@ extracts into the game's mod directory ('<mods>/contents/<title>/' for Ryujinx, 
 as one 'MHGU Definitive Edition' folder, the files of every package: core = exefs/{subsdk1, <build id>.ips} +
 romfs/nativeNX/mhgu_de/<every monster>.bin and <every shared package appending items>.bin (tools/alloc.py data_entries)
 + the icon atlases micon_sd/hd.tex and hudicon_sd/hd.tex + the sounds se4u.* (tools/se4u.py) + the title splash
-title.tex (tools/title.py) + LICENSE and CREDITS.md
+title.tex (tools/title.py) + quest_spawns.bin (tools/quest_spawns.py, for other mods) + LICENSE and CREDITS.md
 + mod.json at the folder's root (mod_json(): the dreamSort mod manager's manifest, also a release file); a
 monster = its romfs assets; a map = a map package's RomFS (maps/<game>/<map>: a ported arena); a shared package = its RomFS
 (shared/<game>/<name>, kind "utility"; shared/4u/frenzy = the frenzy arcs); a bundle (bundles/<name>) = no files. NOTES.md (the
@@ -58,7 +58,7 @@ import concurrent.futures, glob, hashlib, io, json, os, re, struct, subprocess, 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import alloc, paths, portdata, se4u, title, ui_icons
+import alloc, paths, portdata, quest_spawns, se4u, title, ui_icons
 
 ROOT = paths.ROOT
 TITLE_ID = '0100770008DD8000'
@@ -735,6 +735,9 @@ def package(out, pre, hd):
         rf = p['romfs']                     # None: a bundle, no files
         by[p['name']] = [(MOD_NAME + '/romfs/' + os.path.relpath(os.path.join(d, f), rf).replace(os.sep, '/'),
                           os.path.join(d, f)) for d, _, fs in (os.walk(rf) if rf else []) for f in fs]
+    romfs, spawns = MOD_NAME + '/romfs/', os.path.join(MODULE_OUT, 'quest_spawns.bin')
+    quest_spawns.write(spawns, {a[len(romfs):]: s for ms in by.values() for a, s in ms if a.startswith(romfs)}, rel)
+    by['core'].append((romfs + quest_spawns.FILE, spawns))
     files = {n: member_files(ms) for n, ms in by.items()}
     with concurrent.futures.ThreadPoolExecutor(1) as ex:   # the update zips while the all-in-one zip is written
         upd = ex.submit(write_updates, out, rel, [m for ms in by.values() for m in ms], files)

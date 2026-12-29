@@ -236,18 +236,23 @@ def pack(name):
     for x in missing[:10]: print('no translation (English shown):', x)
     if missing: print('%d strings without a translation (tools/translate.py check)' % len(missing))
     vs, v = version(name)
-    head = MAGIC + struct.pack('<HH16sII', FORMAT, len(secs), name.encode(), v, m.get('em_id', 0))
+    data = container(name, v, m.get('em_id', 0), secs)
+    out = os.path.join(paths.gen(name), name + '.bin')
+    open(out, 'wb').write(data)
+    print('wrote %s: version %s, %d sections (%s), %d bytes' % (out, vs, len(secs),
+                                                                ' '.join(t.decode() for t, _ in secs), len(data)))
+    return out
+
+
+def container(name, version, em_id, secs):
+    """a data file's bytes: header, directory, sections [(tag, bytes)]"""
+    head = MAGIC + struct.pack('<HH16sII', FORMAT, len(secs), name.encode(), version, em_id)
     off = len(head) + 12 * len(secs)
     dir_, body = b'', b''
     for tag, b in secs:
         dir_ += tag + struct.pack('<II', off + len(body), len(b))
         body += b
-    out = os.path.join(paths.gen(name), name + '.bin')
-    open(out, 'wb').write(head + dir_ + body)
-    print('wrote %s: version %s, %d sections (%s), %d bytes' % (out, vs, len(secs),
-                                                                ' '.join(t.decode() for t, _ in secs),
-                                                                len(head + dir_ + body)))
-    return out
+    return head + dir_ + body
 
 
 def with_zh(name, tag, b, missing):

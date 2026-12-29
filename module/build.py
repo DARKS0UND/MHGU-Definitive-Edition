@@ -1955,6 +1955,11 @@ def install():
                 owner[rel] = name
                 os.makedirs(os.path.join(dst, os.path.dirname(rel)), exist_ok=True)
                 shutil.copy(os.path.join(d, f), os.path.join(dst, rel))
+    import quest_spawns                      # the quests' monsters and maps for other mods, from the files just installed
+    with open(os.path.join(HERE, 'core.toml'), 'rb') as f: version = tomllib.load(f)['version']
+    quest_spawns.write(os.path.join(dst, quest_spawns.FILE), {
+        os.path.relpath(os.path.join(d, f), dst).replace(os.sep, '/'): os.path.join(d, f)
+        for d, _, fs in os.walk(dst) for f in fs}, version)
     print('installed into %s: data of %s, assets of %s' % (MOD_DIR, ', '.join(m['name'] for m in MONSTERS),
                                                            ', '.join(names) or 'none'))
     if os.path.isdir(LEGACY_DIR):

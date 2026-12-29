@@ -64,6 +64,10 @@ int frenzy_active(void *self);
  * never dereferenced) */
 int frenzy_rowed(void *self);
 
+/* what monster id in boss slot `slot` of the quest is there: 0 = normal, 1 = frenzied (at spawn or later), 2 = Apex. Not
+ * used in the game: tools/quest_spawns.py asks the built module, for other mods (issue #125) */
+int frenzy_quest_look(uint32_t quest, uint16_t id, int slot);
+
 /* a port class's own 4U frenzy writes (frenzy.c, PR 89 Nachtrag 4: Great Jaggi): pose byte W+0x790d, frenzy on (vt47),
  * 0x937664 + its MEF post, a start-family MEF post, the start sting 0x2fd110; no-ops for a monster without a state */
 void frenzy_class_pose(void *self, uint8_t pose);
