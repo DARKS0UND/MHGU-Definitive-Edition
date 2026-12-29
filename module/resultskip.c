@@ -1,5 +1,5 @@
-/* resultskip.c: + (pad 0x8) on a quest result page sends every reward to the Item Box, sells what does not fit and
- * runs the remaining result pages through at once, back to the hub.
+/* resultskip.c: + (pad 0x8) on a quest result page sends every reward to the Item Box, sells what does not fit,
+ * runs the remaining result pages through at once and saves, back to the hub.
  *
  * uUIResult (vtable 0x175332c, 19 slots) is the result screen; its update, slot 9 (0x384848), runs page +0x3c
  * (2..5 the reward lists, 6 the second list of items and equipment, 7..0x11 the other pages, 0x12 the last one,
@@ -9,7 +9,13 @@
  * and lets GU's own code run every page, after giving each list to the box through GU's own "send to box" calls.
  * Each page still shows for a frame and its fade (0x3f856c / 0x3f8534). The constructor 0x3839bc gets a copy of the
  * vtable at its vptr store 0x3839e4 (r0 = GU's vptr), as itembox.c's net manager: the update itself is not patched,
- * so MHGU Recomp keeps it compiled; only the constructor (once per quest) runs in its interpreter.
+ * so MHGU Recomp keeps it compiled; of the screen, only the constructor (once per quest) runs in its interpreter.
+ *
+ * The save: once the screen is done, the result scene (aResult, slot 8 0x6a2034) runs 0x6a2204 on its byte +6: 1 opens
+ * "Save?", 2 takes the answer (yes: 0x3df850 on the save scene, GU's save over the character's own slot, its +0x88 = 1,
+ * then 3), 3 runs it to its end (0x3e6434 until +0x68 = 0), 4 goes on to the hub. After a skip, 1 is answered yes
+ * without the dialog; GU's "saving" message and its error messages stay. 0x6a2204 is hooked (0x6a2270), so interpreted
+ * on MHGU Recomp: one short call a frame, only in that step.
  *
  * The hint: the bottom-right button bar is the UI manager's object 5, cUIOUnderKeyAssign (vptr 0x1777c60). Above its
  * ten regular hints it keeps up to four extra ones, +0x228 {buttonName glyph, label string} pairs (-1 = free), drawn
@@ -41,6 +47,10 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR };
 #define P6_COUNT      0x80
 #define PAGE_LAST     0x12
 
+#define SAVE_SCENE    0x188c76cu   /* the save scene's pointer (GOT 0x1838ec0) */
+#define SAVE_YES      0x88         /* its byte 0x6a2204 sets on a yes */
+#define SCENE_SAVE    6            /* aResult's byte: 0x6a2204's state */
+
 #define UI_MGR        0x1899458u   /* GOT 0x1838bd8 */
 #define KEY_BAR       5            /* its object 5 (0x65e958) */
 #define KEY_BAR_VT    0x1777c60u
@@ -54,6 +64,7 @@ typedef const uint8_t *(*item_record_t)(void *mgr, uint32_t id);   /* 0x194228 *
 typedef int (*box_room_t)(void *box, uint32_t id);                 /* 0x199390: 0 = no room for id */
 typedef uint32_t (*to_box_t)(void *ui, int16_t *entry);            /* 0x38a2dc: GU's "send to box", count left in */
 typedef uint32_t (*equip_add_t)(void *box, uint32_t a, void *gear); /* 0x143160: 0xffff = box full */
+typedef void (*save_start_t)(void *save);                          /* 0x3df850 */
 typedef void *(*ui_mgr_t)(void *mgr, uint32_t a);                  /* 0x55d2b4 */
 typedef void *(*ui_obj_t)(void *unit, uint32_t index);             /* 0x65cb3c */
 typedef void (*key_draw_t)(void *bar, uint32_t id, uint32_t flags, uint32_t force);   /* 0x6439ec */
@@ -68,6 +79,7 @@ static int s_vt_ok;
 static void *s_ui;                        /* the result screen being skipped, 0 = none */
 static uint32_t s_page;                   /* the last page whose list went to the box */
 static int s_p6;                          /* page 6: 0 list not received, 1 A given, 2 sent to the box */
+static int s_save;                        /* this quest's results were skipped: save without asking */
 
 /* the hint shown (on) or taken away; GU's own extra hints keep their slots */
 static void hint(int on)
@@ -141,7 +153,7 @@ static void result_update(void *p)
 
     /* sub-state 2: every page's input state, so no dialog or item grid is left open */
     if (s_ui != ui && (trig & BTN_PLUS) && page >= 2 && page < PAGE_LAST && sub == 2) {
-        s_ui = ui, s_page = 0, s_p6 = 0;
+        s_ui = ui, s_page = 0, s_p6 = 0, s_save = 1;
         logf("mhgu-de: result skip: + on page %u", page);
     }
     if (s_ui != ui) {
@@ -185,8 +197,22 @@ static void result_update(void *p)
 /* constructor's vptr store */
 int result_new_c(uint32_t *regs)
 {
+    s_save = 0;
     if (s_vt_ok && regs[R0] == MAIN(RESULT_VT)) regs[R0] = (uint32_t)(uintptr_t)&s_vt[2];
     return 0;
+}
+
+/* 0x6a2270 (r5 = the result scene): "Save?" about to open; 1 = answered yes (MID_EXIT, r4 = 0: not done yet) */
+int result_save_c(uint32_t *regs)
+{
+    if (!s_save) return 0;
+    s_save = 0;
+    uint8_t *save = *(uint8_t **)MAIN(SAVE_SCENE);
+    FN(save_start_t, 0x3df850)(save);
+    save[SAVE_YES] = 1;
+    ((uint8_t *)(uintptr_t)regs[R5])[SCENE_SAVE] = 3;
+    logf("mhgu-de: result skip: saving to slot %d", FIELD(int32_t, save, 0x40) + 1);
+    return 1;
 }
 
 /* module_init, before any result screen */

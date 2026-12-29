@@ -684,6 +684,7 @@ MID_EXIT = {
     'ot_icon_own': 0x63BAD8,     # the icon's epilogue: past GU's cross show / hide (wystone_ot.c)
     'quest_unlocked': 0x3B219C,  # ldrb r0, [sp, #7]: returns the result byte quest_unlocked_c wrote
     'stage_wholeicon': 0x61BE7C, # sub sp, r11, #16: 0x61bde8's epilogue, the point stage_wholeicon_c wrote returned
+    'result_save': 0x6A2358,     # mov r0, r4: 0x6a2204's epilogue, r4 = 0 (the step goes on next frame)
     'alchemy_skip': 0x6E1324,    # add r5, r5, #1: the loop's next entry (none left: r5 = the size - 1)
     'quest_award_dup': 0x3B9770, # no later twin: the entry counts (GU's walk skipped)
     'tex_bind': 0xA4FB34,        # pop {r4, pc}: the bind is skipped, the sprite keeps its texture
@@ -950,8 +951,9 @@ if 'GEAR_REFRESH_OFF' not in os.environ.get('GOG_DEFINES', '').split():
 if 'CHEST_BOARD_OFF' not in os.environ.get('GOG_DEFINES', '').split():
     HOOKS += [('chest_board_press', 0x28DC90),   # the village's interact dispatcher (entry, r0 = the player)
               ('chest_board_row', 0x73723C)]     # uUILobbyHud_vt9 after its prompt rows (r4 = the HUD)
-# + on a quest result page: every reward to the box, the rest sold, the result pages run through (resultskip.c)
-HOOKS += [('result_new', 0x3839E4)]   # uUIResult's constructor's vptr store: a vtable copy whose update skips
+# + on a quest result page: every reward to the box, the rest sold, the result pages run through, saved (resultskip.c)
+HOOKS += [('result_new', 0x3839E4),   # uUIResult's constructor's vptr store: a vtable copy whose update skips
+          ('result_save', 0x6A2270)]  # the result scene's save step before it opens "Save?": yes after a skip (MID_EXIT)
 # a Hunting Horn's melodies on the quest HUD (melody_hud.c)
 HOOKS += [('hud_new', 0x6656D4)]      # uUIHud's in-place constructor's vptr store: a vtable copy whose setup adds GU's list
 HOOKS += [('efx_soil', 0x321584)]     # the stage dust palette's getter 0x3214f0, once per posted effect (efx.c)
