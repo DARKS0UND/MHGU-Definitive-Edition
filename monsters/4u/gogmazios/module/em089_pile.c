@@ -20,7 +20,7 @@
  *  - hit: uShellEm089Pile (uShellEnemy class as em089_shell005.c) with HDS entry 25 / HTS group 15 (4U uShell022 kind
  *    10 record and volume, tools/build_em089_arc.py), armed with 4U's own (2, 8) = GU's player-shell side; spawned
  *    only on the pressing hunter's machine (4U: the shell belongs to that hunter).
- *  - effects / sounds: PEL 6200 + k (em089_024, element mask 1 << k), em089 request ids as in 4U.
+ *  - effects / sounds: PEL 6200 + k (em089_051, element mask 1 << k), em089 request ids as in 4U.
  * Deviations: kind-11 prompt and player motion (GU's Dragonator switch) instead of 4U's kind 36 / motion 0x20f; the
  * hit shell is owned by the monster (GU uShellEnemy), not by the hunter. */
 #include "game.h"
@@ -91,7 +91,6 @@ static struct {
     float ground;              /* last ground height found (pj_ground_y) */
     uint32_t rays;
     int32_t clock;             /* clock_dt of the spear */
-    struct { void *h; float left; } efx[6];   /* em089_024 posts stopped after a time (see pj_efx) */
     uint8_t *rec;              /* kind-11 record (4U kind 36, 0x926044) */
     float rec_pos[3], rec_r;
     void *shell;               /* our hit shell (4U uShell022 kind 10) */
@@ -191,7 +190,8 @@ void pj_se(int id, const float pos[3])
     if (s_pl.self) em089_snd_pos(s_pl.self, (uint32_t)id, pos, FIELD(uint8_t, s_pl.self, CUT_AREA));
 }
 
-/* PEL 6200 + k = em089_024 element mask 1 << k (tools/efl4u2gu.py extra_records). Root posts (masks 2 / 4) follow
+/* PEL 6200 + k = em089_051 element mask 1 << k (tools/efl4u2gu.py extra_records); all but the charge (mask 2, killed
+ * by the port at the explosion) end by themselves: finite repeats, element +0x4c. Root posts (masks 2 / 4) follow
  * the spear object (its attach model, vt slot 76); joint posts (masks 8 / 16, short bursts) are posted at the joint's
  * world position with the offset in the object frame (the joint frame is not exposed by GU's attach); world posts
  * (mask 1) take pos and the rotation in degrees. */
@@ -222,25 +222,7 @@ void *pj_efx(uint32_t mask, uint32_t flags, const float pos[3], const float rot_
     if (++s_pl.logs <= 60)
         logf("gogport: em089 pile: effect mask %u flags %x attach %d at %d %d %d -> %x", mask, flags, attach_joint,
              (int32_t)pos[0], (int32_t)pos[1], (int32_t)pos[2], (uint32_t)h);
-    /* In 4U these em089_024 elements end by themselves (the controller even waits for the explosion's end before
-     * the sink); converted, the landing dust and the explosion looped forever (test 2026-10-20 18:32: two permanent
-     * effects, no sink). Graceful stop after a time (G: 4U's own lengths not decoded): dust / collapse 90 frames,
-     * wobble flash 60, explosion 296 (the collapse length, after which 4U waits for it); the charge (mask 2) is
-     * killed by the port at the explosion. */
-    float life = mask == 1 ? 90.0f : mask == 4 ? 296.0f : mask == 8 ? 90.0f : mask == 16 ? 60.0f : 0.0f;
-    for (int i = 0; h && life > 0.0f && i < 6; i++)
-        if (!s_pl.efx[i].h) { s_pl.efx[i].h = h; s_pl.efx[i].left = life; break; }
     return h;
-}
-
-static void efx_timers(float dt)
-{
-    for (int i = 0; i < 6; i++) {
-        void *h = s_pl.efx[i].h;
-        if (!h || (s_pl.efx[i].left -= dt) > 0.0f) continue;
-        if (em089_efx_alive(h)) { em089_efx_stop(h); logf("gogport: em089 pile: effect %x stopped (timed)", (uint32_t)h); }
-        s_pl.efx[i].h = 0;
-    }
 }
 
 int pj_efx_alive(void *h) { return em089_efx_alive(h); }
@@ -521,7 +503,7 @@ static void cut_move(void *obj)
     uint8_t *rec = rec_of(s_pl.self);
     if (rec) pile_set_monster_yaw(&s_pl.p, (uint16_t)FIELD(uint32_t, rec, REC_YAW));   /* 4U reads it live */
     float dt = clock_dt(&s_pl.clock);
-    if (dt > 0.0f) { pile_frame(&s_pl.p, obj, dt); efx_timers(dt); }
+    if (dt > 0.0f) pile_frame(&s_pl.p, obj, dt);
     cut_matrices(obj);
     if (s_pl.rec && s_pl.p.rec_live)                          /* 4U c2e3d4: the record follows the spear */
         for (int i = 0; i < 3; i++) FIELD(float, s_pl.rec, 4 + 4 * i) = s_pl.rec_pos[i] = s_pl.p.rec_pos[i];
@@ -576,7 +558,6 @@ void em089_pile_sever(void *self)
     s_pl.ground = FIELD(float, rec, REC_GROUND_Y);         /* ground under the monster = 4U's landing target */
     s_pl.rays = 0;
     s_pl.clock = 0;
-    zero(s_pl.efx, sizeof s_pl.efx);
     pile_init_ex(&s_pl.p, j, &FIELD(float, rec, REC_POS_X), (uint16_t)FIELD(uint32_t, rec, REC_YAW), s);
     s_pl.p.model_flags = FIELD(uint32_t, obj, CUT_GROUPS);   /* the port edits bits 1..4 of the live word */
     float m[16];

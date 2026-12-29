@@ -77,7 +77,7 @@ extern float pj_ground_y(const float from[3], float max_drop, int *hit);  /* gro
                                                                              max_drop < 0 = unlimited, 4U passes -1.0 in the ray w) */
 extern void  pj_se(int id, const float pos[3]);                           /* em089 sound request id at a position */
 extern void *pj_efx(uint32_t mask, uint32_t flags, const float pos[3], const float rot_deg[3],
-                    int attach_joint, const float off[3]);                /* em089_024 element mask; see PILE_ATTACH_* */
+                    int attach_joint, const float off[3]);                /* em089_051 element mask; see PILE_ATTACH_* */
 extern int   pj_efx_alive(void *h);
 extern void  pj_efx_kill(void *h);
 extern void  pj_record_create(const float pos[3], float radius, float height); /* the kind-36 interaction record */

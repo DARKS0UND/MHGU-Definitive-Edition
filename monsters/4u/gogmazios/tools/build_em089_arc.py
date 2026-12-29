@@ -560,18 +560,20 @@ def main():
     if use_gog_efx:
         import efl4u2gu
         efx_log = []
-        # MEF 0 (em089_010 on the head, slot mode 1): 4U plays it through its event range and ends it there, one frame
-        # before MEF 1 follows (0x247: 40..241, then 242, of 925 frames)
+        # MEF slot mode 1: 4U ends the effect with its event range (DA.pel_slot_end). em089_024's emitters are endless
+        # (element +0x4c = 0, GU 0xa5abc4): with end mode 0 the arm slam + sweep (0x25d / 0x25e: frames 336..387 of
+        # 953) and the tail's replayed until the motion changed, up to 10 s (#6)
+        mef = efl4u2gu.mef_records(efl4u2gu.sources()[(efl4u2gu.MEF_PATH, efl4u2gu.T['MEF'])])
+        slot1 = {r['id'] for r in mef if r['slot'] == 1}
         pel = (efl4u2gu.PEL_U, efl4u2gu.T['PEL'])
-        efx_entries = [(p, t, DA.pel_slot_end(d, {0})[0] if (p, t) == pel else d)
+        efx_entries = [(p, t, DA.pel_slot_end(d, slot1)[0] if (p, t) == pel else d)
                        for p, t, d in efl4u2gu.entries(efx_log)]
         have = {(p, t) for p, t, _ in entries}
         assert not any((p, t) in have for p, t, _ in efx_entries), 'effect paths clash'
         entries += efx_entries
         notes.append('effects: %d entries (tools/efl4u2gu.py); %d log lines' % (len(efx_entries), len(efx_log)))
         # the 4U condition bits (MEF byte 0) that module/em089_efx.c s_b0 gives the core PSL gate (module/b0gate.c)
-        mef = efl4u2gu.sources()[(efl4u2gu.MEF_PATH, efl4u2gu.T['MEF'])]
-        b0 = {r['id']: r['b0'] for r in efl4u2gu.mef_records(mef)}
+        b0 = {r['id']: r['b0'] for r in mef}
         fx_c = open(os.path.join(MON, 'module', 'em089_efx.c'), encoding='utf-8').read()
         rows = re.findall(r'\{(\d+), (\d+)\}', re.search(r's_b0\[\] = \{(.*?)\};', fx_c, re.S).group(1))
         assert rows and all(b0.get(int(i)) == int(b) for i, b in rows), 'module/em089_efx.c s_b0 differs from his MEF'

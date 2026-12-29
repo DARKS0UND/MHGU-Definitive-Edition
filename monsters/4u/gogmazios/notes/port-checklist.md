@@ -125,7 +125,7 @@ ARC LOCK: free
 ### Falling Dragonator spear = a one-shot pile bunker
 - 4U (two traces; scratch spear/spec.md): part-1 sever -> cut object 1 (emd word 36 record: type 3, 160 fall
   frames, gravity -0.45, rest 20*scale, reward flag 8 = a no-op in 0x6a8920; only em089 uses type 3 in 4U) falls from
-  joint 200 to the ground under the monster, lands (SE 211, dust em089_024 mask 1), and one frame later em089's own
+  joint 200 to the ground under the monster, lands (SE 211, dust em089_051 mask 1), and one frame later em089's own
   0x926044 registers an interaction record of KIND 36 (radius 100*scale, height 300). A switch press there (player
   action 172 = switch action type 7) -> 0x6a1f18: stage +0xdd29 |= 2 (one shot) + uShell022 kind 10 owned by the
   hunter. The hidden m19 uStageGimmick type 2 sub 3 runs the timeline (85 f wait, 60 f spin-up SE 218, SE 219 + 8 f
@@ -138,8 +138,12 @@ ARC LOCK: free
   0, 200, 0) with reward flag 6 pre-set (no reward, as 4U), slot-10 takeover through a copied vtable (GU's port of the
   class has no em89 branches), kind-11 record routed by stage_cannon.c (works with or without the alias),
   uShellEm089Pile (HDS 25 / HTS 15 = 4U record + volume, armed with 4U's (2, 8) = GU's player side) on every machine for
-  every press (online: only the controller's copy deals damage, see Multiplayer 7), PEL 6200 + k (em089_024), em089 SE
+  every press (online: only the controller's copy deals damage, see Multiplayer 7), PEL 6200 + k (em089_051), em089 SE
   210-214 / 218 / 219.
+- Effect file: the controller's posts name {65, 24}, an index into the flat table 0xef895c, not a file number: 24 =
+  em089_051, 19 = em089_024. Until 2026-12-29 the port played em089_024 (the arm / tail slams' endless emitters),
+  stopped by guessed timers (#6). em089_051's bursts have finite repeats (element +0x4c); only the charge (mask 2) runs
+  on, and the controller kills it at the explosion (0x33bc98).
 - Pitfalls fixed: (1) GU's slot 10 ends by rebuilding the drawn matrices (0x94e224 world = slot 19, 0x94e250 joints =
   slot 20, slot 24); a replacement that skips them leaves the spear at its spawn matrix (flat, unscaled) with stale
   joint world positions (instant landing): now called after every port frame and at the sever. (2) pj_ground_y: lower
@@ -1302,9 +1306,11 @@ EFLs, 7430 GU PEL records, 5680 GU PSL motions.
   modes 3 / 4); world tail (efl4u2gu stage_records world, PEL_TAIL_WORLD = mode 3) and GU's point post 0x53b500 without
   a target (em089_efx.c post_full world, as Stygian's sz_efx_world); the trail moves with em089_efx_stage_efl_track +
   em089_efx_place (notes/stage.md "Demolisher").
-- Not done / deviations: EAN flag 0, effect material constants = GU template's, MEF b0 / slot mode / flag bits / repeat
-  interval not mapped (template). Remaining: moving uShell016 records carried the joint's roll (4U: yaw / pitch only)
-  before the world records.
+- Slot mode 1 (13 MEF ids) = GU end mode 1 since 2026-12-29 (#6): the effect ends with its event range, as in 4U
+  (monsters/4u/dalamadur/tools/build_dalamadur_arc.py pel_slot_end).
+- Not done / deviations: EAN flag 0, effect material constants = GU template's, MEF b0 / flag bits / repeat interval
+  not mapped (template). Remaining: moving uShell016 records carried the joint's roll (4U: yaw / pitch only) before the
+  world records.
 - Checks: `gogport: file 10720..10724`, `gogport: em089 efx post id ...` (non-zero handles for 3000/3001, 42xx.., 5701..,
   3100, 51xx), the blob trail following the blob and fading after impact, breath / beam effects at the mouth, the
   phase-2 aura after the 1/25 roar, the 7/105 breath effect staying at the spawn point.

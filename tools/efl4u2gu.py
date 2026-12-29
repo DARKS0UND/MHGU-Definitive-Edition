@@ -1077,10 +1077,10 @@ def extra_records():
     for sub, (fil, k, scl) in sorted({4: (14, 0, 1.0), 5: (14, 1, 1.3), 8: (14, 1, 1.0), 18: (14, 1, 1.0)}.items()):
         out.append(_rec(5100 + sub, fil, -1, k, scl=scl))
     # 6200 + k: the fallen Dragonator spear (4U cut object 1 + its controller 0xc2e96c, module/em089_pile.c): group 65
-    # file 24 = em089_024, element mask 1 << k (1 landing, 2 charge, 4 explosion, 8 collapse, 16 wobble peak), posted
-    # at world positions / on the spear object by the module
+    # index 24 of the flat table 0xef895c = em089_051 (index 19 is em089_024), element mask 1 << k (1 landing,
+    # 2 charge, 4 explosion, 8 collapse, 16 wobble peak), posted at world positions / on the spear object by the module
     for k in range(5):
-        out.append(_rec(6200 + k, 24, -1, k))
+        out.append(_rec(6200 + k, 51, -1, k))
     # 7000 / 7001: tar on a hunter (module/em089_tarhunter.c), 4U per-hunter status unit 0x3284ac state 3: 0xc08698
     # group 1 file 120 (flat table) = qe008_026 looping on the hunter, back to state 0: 0xc088d8 file 119 = qe008_025
     # once; posted on the hunter's own attach model (player vt+0x130) at joint 0 (GU web record 119's joint, 4U's not

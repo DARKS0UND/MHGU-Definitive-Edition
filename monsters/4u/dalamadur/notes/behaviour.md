@@ -226,8 +226,7 @@ uShell015. Shah fireballs: kind 88 (raging) -> burn sequence, 89 -> blast 161 on
   the death plays 0x329 (cat-11 table) and the dead body stops -> the beam ends on owner category 11 (deviation).
 - dala_psl.c (slot 75 = PSL post 0x70028) logs "psl post" (deaths, end-mode-1 posts) and "psl fx" (state / stop
   latches, end).
-- Gogmazios has the same latent issue (12 slot-mode-1 MEF ids with end mode 0; not changed, tools/efl4u2gu.py
-  proposal).
+- Gogmazios had the same issue (12 slot-mode-1 MEF ids with end mode 0): fixed 2026-12-29 (#6), the same way.
 
 ## Code-posted effects (dala_efx.c)
 Build: build_dalamadur_arc.py effects() adds the records, efl4u2gu.py pel_record takes per-record `follow` /
