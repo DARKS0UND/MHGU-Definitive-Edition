@@ -17,6 +17,7 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR };
 #define EN_VARIANT (EN_ID + 5)
 
 extern void *g_tz_ball_owner;      /* em067_01_shells.c */
+int dah_cannon_post(void *req) __attribute__((weak, visibility("hidden")));   /* em092_ship.c */
 
 int em067_01_post_c(uint32_t *regs)
 {
@@ -29,6 +30,7 @@ int em067_01_post_c(uint32_t *regs)
         }
         return 0;                                                         /* GU's own request runs */
     }
+    if (dah_cannon_post && dah_cannon_post((void *)regs[R1])) { regs[R0] = 0; return 1; }
     if (ret != TREMOR_2_7_RET) return 0;
     if (FIELD(uint16_t, (void *)regs[R4], EN_ID) != TIGERSTRIPE_ZAMTRIOS_EM_ID) return 0;
     static uint32_t s_n;

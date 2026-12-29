@@ -294,7 +294,8 @@ HOOKS = [
     ('em067_01_act', 0xF78F98),    # uEm067_00 slot 125 action dispatcher: Tigerstripe (variant 1) action / motion
                                    # log (monsters/4u/tigerstripe_zamtrios/module/em067_01_diag.c)
     ('em067_01_post', 0x48C4F0),   # shell request post: no 2/7 tremor for Tigerstripe, as 4U (em067_01_gaps.c);
-                                   # restores the variant byte at the three ball posts
+                                   # restores the variant byte at the three ball posts;
+                                   # one shot per cannonball on the Great Desert (em092_ship.c)
     ('em067_01_ball', 0xF72700),   # Tigerstripe's paralysis balls: GU's variant-0 post path (em067_01_shells.c)
     ('em067_01_ball43', 0xF735C0),
     ('em067_01_ball42', 0xF73870),

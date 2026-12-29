@@ -192,6 +192,19 @@ How it was found:
   action 0x2c461c hands 0x843 over itself (vt+0x360, C), so GU's ammo may be a carried pick-up: whether a gathered 2115
   satisfies 0x3000c8, and what GU's fire action does on m33 (shot, aim, sound), needs reading those two functions or
   a test. Found by: SIS dump of all GU stages for kind 4, the u32 table found by its pc-relative user, 0x843 compares.
+- **The deck cannons' damage** (issue #94, 2026-12-29; fired once in game in area 1: the log shows shots 1 / 2
+  dropped, not the damage; area 2 not played): a cannonball hit for 0. GU's fire action 0x2c461c posts uShellPlcom_011 mode 1; its power function 0x466c54 takes FUP int 1 (300) on stage 27, int 0 (150) on stage 25
+  and the hit record's own value on any other stage (C), and that record holds 0. This alias reports stage 26. 4U's
+  0xb5df7c posts uShell022 kind 3: power 170, type 2, 1 hit (record 0x102cac8, C). So:
+  - this map's own copy of the hit record holds 170 (build_great_desert.py cannon_power); GU's maps are untouched, and
+    GU's Artillery factors still apply to it (same function);
+  - GU posts three shots per cannonball, 4U one: shots 1 / 2 are dropped on this map (em092_ship.c dah_cannon_post).
+  - Kind 4 (power 1200) is the same action's shot in quest 100 only (0x6b3cb8, sQuest+0xad50), 4U's hidden prologue,
+    not ported. It is not the Dragonator: 0x6bc9dc passes 0, which is kind 0 on stage 6 (power 255, 4 hits, 8 apart).
+  - OPEN: the flight is GU's: start (0, 135, 235), speed 90, gravity -1.25, wait 20, against 4U's (0, 120, 280), 125,
+    -0.5, wait 10 (C).
+  - Battlequarters' floor cannons are another shell (uShellPlcom_009, no stage test); 4U's binding shot has power 1
+    there against GU's 0, and works through its hit reaction.
 
 ## Fortress gimmicks that GU still spawns on this alias (module work, BEFORE any test)
 GU's stage-gimmick spawner 0x50249c (stage 26 flags 0x3ec) runs for every alias of stage 26. Battlequarters' fixes

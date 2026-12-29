@@ -100,6 +100,7 @@ T_SBC, T_SIS, T_STQR, T_WMAP, T_REL = s4.T_SBC, s4.T_SIS, s4.T_STQR, s4.T_WMAP, 
 T_IPS, T_IPL, T_KOD, T_CAMX, T_PEL, T_PATROL = hm.T_IPS, hm.T_IPL, hm.T_KOD, hm.T_CAMX, hm.T_PEL, hm.T_PATROL
 T_SOUND = hm.T_SOUND
 T_FUP = s4.T_FUP
+T_HDS = 0x4eb68cee                                   # shell hit data
 MEM4U = hm.MEM4U
 KOD_4U = hm.KOD_4U
 # 4U m06 set schedulers per area (every -a0N of its area arc, C) -> GU slots -a00.. in this order
@@ -468,8 +469,22 @@ def dragonator_angles(d, area=1):
     return s4.fup_write(ints, py, vs), 'spear sub-type %d (pitch, yaw) -> %s deg (4U area %d rot)' % (area, py, area)
 
 
+CANNON_POWER_4U = 170                                # uShell022 kind 3 (0xb5df7c), hit record 0x102cac8, u16 +4
+
+
+def cannon_power(d):
+    """The deck cannons' shot (uShellPlcom_011 mode 1 = HDS record 1; issue #94). GU sets its power only on stages 25
+    and 27 (0x466c54: FUP ints 150 / 300) and keeps the record's 0 elsewhere, so on this alias of 26 it hit for 0."""
+    powers = [struct.unpack_from('<H', d, 0x14 + 56 * k)[0] for k in range(3)]
+    assert powers == [2500, 0, 250], 'pl_com_011 hit data: powers %s, not GU 1.4.0\'s 2500 / 0 / 250' % powers
+    d = bytearray(d)
+    struct.pack_into('<H', d, 0x14 + 56, CANNON_POWER_4U)
+    return bytes(d), 'deck cannon shot: power 0 -> %d (4U uShell022 kind 3)' % CANNON_POWER_4U
+
+
 GIMMICK_EDITS = {('shell\\st\\st003\\st003', T_FUP): dragonator_fup,
-                 ('shell\\st\\st003\\st003_sh001', T_FUP): dragonator_angles}
+                 ('shell\\st\\st003\\st003_sh001', T_FUP): dragonator_angles,
+                 ('shell\\pl\\pl_com_011\\pl_com_011', T_HDS): cannon_power}
 # The area-2 spear (2026-12-10): the module (monsters/4u/gogmazios/module/stage_gimmick.c stage_spear_kind) spawns it as
 # sub-type 2 on m33; its files here = sub-type 1's (GU's Fortress spear: effects, sounds, hits), sh002 with 4U's area-2
 # rot. GU's own sub-type-2 files of m26's map_com are replaced (only this alias loads this map_com).

@@ -691,3 +691,19 @@ void dah_label_tick(int desert)
         if (++s_lbl.logs <= 20) logf("dahport: integrity gauge label: QuestMsg %x back to GU's", (uint32_t)m);
     }
 }
+
+/* ---- one shot per cannonball (issue #94) ----
+ * GU's cannon action (0x2c461c, the Prowler's copy posts at 0x11ff528..0x11ff594) posts three uShellPlcom_011 (type 31,
+ * mode 1, +0x10 = shot 0 / 1 / 2, 20 units apart: 0x4668a8); 4U's (0xb5df7c) posts one uShell022 kind 3. On the Great
+ * Desert only shot 0 is left. The others are freed as 0x48c4f0 frees one it refuses (0x48c698: vtable slot 1). */
+#define SHELL_PL_COM_011 31u
+
+int dah_cannon_post(void *req)
+{
+    if (!req || FIELD(uint32_t, req, 4) != SHELL_PL_COM_011 || FIELD(uint32_t, req, 8) != 1 ||
+        FIELD(uint32_t, req, 0x10) == 0 || !dah_on_desert()) return 0;
+    static uint32_t s_n;
+    if (++s_n <= 10) logf("dahport: deck cannon: shot %u not posted (4U fires one)", FIELD(uint32_t, req, 0x10));
+    VCALL0(req, 1);
+    return 1;
+}

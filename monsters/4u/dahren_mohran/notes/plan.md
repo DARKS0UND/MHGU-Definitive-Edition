@@ -1411,7 +1411,8 @@ Original plan (2026-12-10, before the module work): every hook with its 4U and G
     word (OPEN 6).
 11. **Cannons / ballista / Dragonator hits.** Map side: SIS kinds 3 / 6 (ballista / cannon), Dragonator SIS 5 (4U
     0x6bc9dc sets +0xdd29 bit 0, reuse 600 s). The class takes their hits like Lao-Shan's (GU's siege damage path on
-    em012: reference); the Fortress gimmick filter for m33 (map plan) comes first.
+    em012: reference); the Fortress gimmick filter for m33 (map plan) comes first. Deck cannons: 4U's 170 and one
+    shot per cannonball since 2026-12-29 (issue #94, map plan "The deck cannons' damage").
 12. **Phase / area change.** 4U g0 s1 of em046_cmd is the fight's timeline (ops 5a / 5b label states, timers); areas 1
     and 2 of m06 (camp exit by phase: map plan 7). The class changes area as 4U's script says; GU's area change for a
     siege monster: Lao-Shan's as reference.
