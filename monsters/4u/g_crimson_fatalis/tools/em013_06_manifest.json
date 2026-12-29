@@ -460,6 +460,8 @@
   "effect area colour: 4U Ingle Isle m09a01 soil (63, 28, 16, 255)",
   "clods: PEL u list-2 ids [1, 2, 11, 101] on the copies ['em013_06_005', 'em013_06_009', 'em013_06_008']",
   "effects: PEL u = GU em013_01u (list 1: 14, list 2: 18) + em117_1 (7) + code records [4100, 4101, 4102, 4103, 4104] (list 2); 19 converted 4U files",
+  "  PSL bank 0 motion 5: GU roar air in slot 0, frames 65..137",
+  "  PSL bank 0 motion 5: GU dust [] out, em117_1 [] in",
   "  PSL bank 0 motion 6: GU dust [0, 1] out, em117_1 [(2002, 2), (2003, 3)] in",
   "  PSL bank 0 motion 7: GU dust [2, 3] out, em117_1 [(2000, 2), (2001, 3)] in",
   "  PSL bank 0 motion 8: GU dust [2, 3] out, em117_1 [(2000, 2), (2001, 3)] in",

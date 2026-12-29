@@ -165,7 +165,8 @@ docstring and asserts hold the rules; the facts:
   where the motion's 4U records on that foot are all MEF b0 3 (4U 0x89d600 never sets bit 3 for em 117; GU dust
   standing for 4U's ungated records 10..26, or with no 4U record, stays), (b) em117_1's stepfire 2000..2003 (b0 4 = the
   rising edge of their own slots for em 117, so no gate) and heatwave casts 2004..2006 (bank 2 motions 60..62) in at
-  4U's frames, 23 motions. Area colour: 4U Ingle Isle m09a01 soil.
+  4U's frames, 23 motions, (c) GU's roar air (PEL c 90, cm202_050) in the short roar 0x05, frames 65..137 = 4U's
+  rings: GU gives it to the long roar 0x10 only. Area colour: 4U Ingle Isle m09a01 soil.
 - em117_202: the PEL element mask selects EFL entries by their first block's word 0 (4U 0xafc574 = GU 0x9be8c4), not by
   the entry's low byte. em117_202: entries 0-1 = 2, entries 2-11 = 1, so 4101 (mask 1, the eruption start) carries the
   ef_em117 flames and the cm000_000 chunks, 4102 (mask 2, the scorch) two billboards: the selection is 4U's. 4U draws

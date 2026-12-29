@@ -338,6 +338,13 @@ CODE_FX = [
 CODE_4U = os.path.join(ROOT, 'dump/4u/exefs_v11/mem.bin')       # MH4U v1.1 code, flat from 0x100000
 
 
+# GU gives its roar air (PEL c 90, cm202_050 on the head) to the Fatalis' long roar, bank-0 motion 0x10, but not to the
+# short one, 0x05 (0xd81e70, which starts the roar at frame 64 by the same 0x7df94 call as 0x10's 0xd81fcc), where 4U
+# shows its roar rings on both (em077_0 records 18 / 19: 0x05 frames 65..137, 0x10 112..296): 0x05 takes GU's air on
+# 4U's frames
+ROAR_MOTION, ROAR_AIR, ROAR_4U = 0x05, 90, (18, 19)
+
+
 def psl_entry(out, i):
     """(frames, mask, ids, kinds, per-frame bits) of PSL entry i, or None"""
     o = struct.unpack_from('<I', out, 8 + 4 * i)[0]
@@ -377,6 +384,7 @@ def psl_own(gu, lmt4, lmt_gu, known, foot4, bank, log):
     for i, x in ev4.items():
         if x[2] and any(r in known for r in x[2]):
             touched.add(i)
+    if bank == 0: touched.add(ROAR_MOTION)
     for i in sorted(touched):
         assert i < n, ('motion past GU\'s PSL', bank, i)
         e = psl_entry(out, i)
@@ -403,6 +411,12 @@ def psl_own(gu, lmt4, lmt_gu, known, foot4, bank, log):
                 mask |= 1 << j; ids[j] = r; kinds[j] = KIND_PEL_U
                 per = [b | ((p >> k4 & 1) << j) for b, p in zip(per, per4)]
                 added.append((r, j))
+            if (bank, i) == (0, ROAR_MOTION):
+                on = [f for f, p in enumerate(per4) if any(p >> k & 1 for k, r in enumerate(remap) if r in ROAR_4U)]
+                j = min(j for j in range(32) if not mask >> j & 1)
+                mask |= 1 << j; ids[j] = ROAR_AIR; kinds[j] = KIND_PEL_C
+                per = [b | (int(on[0] <= f <= on[-1]) << j) for f, b in enumerate(per)]
+                log.append('PSL bank 0 motion %d: GU roar air in slot %d, frames %d..%d' % (i, j, on[0], on[-1]))
         psl_put(out, i, frames, mask, ids, kinds, per)
         log.append('PSL bank %d motion %d: GU dust %s out, em117_1 %s in' % (bank, i, dropped, added))
     return bytes(out)
@@ -423,6 +437,7 @@ def effects(S, gfile, code, notes):
     while i < len(body):
         L = body[i]
         rid, joint = struct.unpack_from('<Hh', body, i + 1 + L + 2 + 0x30)
+        assert rid != ROAR_AIR or body[i + 1:i + 1 + L] == b'effect\\cm\\cm202_050', 'GU PEL c 90 is not the roar air'
         if rid in DUST_IDS:
             dust[rid] = (joint, body[i + 1:i + 1 + L].decode())
         i += 1 + L + 2 + 160
