@@ -446,8 +446,10 @@ def motions_posting(arc4u):
         if th == T['LMT'] and mo:
             for ev in efl4u2gu.lmt_events(d):
                 if ev and ev[2]:
-                    for k, rid in enumerate(ev[2]):
-                        if rid: post[rid].add(int(mo.group(1)) << 8 | ev[0])
+                    fired = 0
+                    for on, _ in ev[3]: fired |= on
+                    for k, rid in enumerate(ev[2]):       # 0 = an unused slot, or MEF id 0 when the slot fires
+                        if rid or fired >> k & 1: post[rid].add(int(mo.group(1)) << 8 | ev[0])
     return post, b0
 
 

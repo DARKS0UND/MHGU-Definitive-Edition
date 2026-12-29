@@ -931,10 +931,13 @@ def build_psl(lmt, known_ids, log=None):
         i, frames, remap, evs = a
         mask = 0
         ids = [0] * 32
+        fired = 0
+        for b, _ in evs or (): fired |= b
         for k, r in enumerate(remap):
-            if r and r in known_ids:
+            if not r and not fired >> k & 1: continue    # unused slots hold 0 too, but MEF id 0 is an effect like the
+            if r in known_ids:                           # others (em024_0 / em046_0 / em101_0: the roar's qe013_003)
                 mask |= 1 << k; ids[k] = r
-            elif r and log is not None:
+            elif log is not None:
                 log.append('PSL anim %d slot %d: MEF id %d has no PEL record (not in the MEF)' % (i, k, r))
         if not mask or not evs:
             entries.append(None); continue

@@ -974,7 +974,7 @@ def effects(e, S, gu_pel_u, gu_pel_c, gu_psls, soil, notes):
     groups = {e.c['em']: e.c['efl']}
     groups.update({g: 'effect\\efl\\qe\\qe%03d\\qe%03d_%%03d' % (g, g) for g in (0, 3, 6, 8, 13)})
     # the 4U condition bits (MEF byte 0) that module/berserk_fx.c s_b0_em066_01 gives the core PSL gate (module/b0gate.c): each table row
-    # is a MEF record with that bit. The MEF's other b0 records (0, 517..519) are posted by none of its motions (tools/gate4u.py: the
+    # is a MEF record with that bit. The MEF's other b0 records (517..519) are posted by none of its motions (tools/gate4u.py: the
     # gate acts on PSL posts only)
     b0 = {r['id']: r['b0'] for r in efl4u2gu.mef_records(S[(e.c['mef'], efl4u2gu.T['MEF'])]) if r['b0']}
     src = open(os.path.join(MON, 'module', 'berserk_fx.c'), encoding='utf-8').read()

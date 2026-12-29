@@ -523,6 +523,9 @@ Stop it with `ryutest.sh stop` (matches the cmdline: the gui process's /proc exe
   (0x221) stood up. efl4u2gu effect_set mef_rotation applies the 4U rule (Stygian only so far). In the other ports
   the rule would change +0x38 of 4 to 21 records each (`tools/fxaudit.py --ports`, ROT: changed / checked; records
   with an axis mask, roars among them, are not judged).
+- **MEF id 0 is an effect.** An event slot that names no record holds 0 as well, so test the slot's event bits, not the
+  id (`build_psl`, `gate4u.py`): until 2026-12-29 eleven ports lost theirs (the opening burst of five roars,
+  Gogmazios' charge at the mouth in 12 motions).
 - **MEF byte 0 gates the post:** 4U posts a b0 != 0 record only while the action handler sets bit b0 of
   this+0xca8; GU keeps that as one number (EN_MOVECLASS, the same per handler) and never tests it for PSL posts. A port
   whose records carry b0 needs that test (Stygian: the uncharged tail swipe drew the charged bolts). The core gate

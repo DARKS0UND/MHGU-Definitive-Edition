@@ -59,11 +59,12 @@ static const struct ground k_ground_em069_01[] = {
 /* the Queen's 4U condition bits (MEF byte 0), for the core PSL gate (module/b0gate.c; C, tools/gate4u.py
  * desert_seltas_queen and the 4U code, 2026-11-19): motion 0x477 posts 27 / 28 (b0 10). 4U sets bit 10 only in 1/31
  * (0x78d368, em 95, from step 1; 0x477 is her motion there), not in 7/72 (0x794358: motion 0x465 then 0x477, bit 11
- * only) or 7/80 (0x794540: 0x477, no bit), where GU plays them too. GU runs these under 4U's numbers (notes/plan.md,
- * "Action closure"). Her other b0 records stay as GU plays them (bits set under conditions not resolved here, or
- * outside her actions). tools/build_seltas_arc.py asserts s_b0_em069_01 against her MEF. */
-static const struct b0rec s_b0_em069_01[] = { {27, 10}, {28, 10} };
-static const struct b0act s_mask_em069_01[] = { {1, 31, 10} };
+ * only) or 7/80 (0x794540: 0x477, no bit), where GU plays them too. Motion 0x52 posts 0 (b0 4): 0x78cbc8 sets bit 4
+ * for its kind 2 = 1/13 only, not for 6 / 7 = 1/45 / 1/46, the same motion. GU runs these under 4U's numbers
+ * (notes/plan.md, "Action closure"). Her other b0 records stay as GU plays them (bits set under conditions not
+ * resolved here, or outside her actions). tools/build_seltas_arc.py asserts s_b0_em069_01 against her MEF. */
+static const struct b0rec s_b0_em069_01[] = { {0, 4}, {27, 10}, {28, 10} };
+static const struct b0act s_mask_em069_01[] = { {1, 13, 4}, {1, 31, 10} };
 const struct b0port em069_01_b0port = {
     DESERT_SELTAS_QUEEN_EM_ID, "dsport", s_b0_em069_01, N_OF(s_b0_em069_01), s_mask_em069_01, N_OF(s_mask_em069_01), 0,
 };

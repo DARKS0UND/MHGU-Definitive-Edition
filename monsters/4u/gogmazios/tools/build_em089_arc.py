@@ -47,6 +47,8 @@ OUT_JSON = os.path.join(HERE, 'em089_manifest.json')
 FILES_TABLE = 0x1732A68          # registry index -> manifest (51 x s32 file IDs)
 FILEID_TABLE = 0x15A0CE0         # file ID -> (path hash, type hash), 8 B, entry = ID
 import alloc
+sys.path.insert(0, os.path.join(ROOT, 'monsters', '4u', 'dalamadur', 'tools'))
+import build_dalamadur_arc as DA                    # noqa: E402  (pel_slot_end)
 ALLOC = alloc.monster('gogmazios')
 FILE_ID_BASE, FILE_ID_LAST = ALLOC['file_ids']   # IDs served by the module (allocations.toml; the game's end at 0x106D0)
 DONOR, DONOR_INDEX = 'em024_00', ALLOC['donor_index']   # Kushala Daora: elder dragon, 49 bones, 4 motion lists
@@ -558,7 +560,11 @@ def main():
     if use_gog_efx:
         import efl4u2gu
         efx_log = []
-        efx_entries = efl4u2gu.entries(efx_log)
+        # MEF 0 (em089_010 on the head, slot mode 1): 4U plays it through its event range and ends it there, one frame
+        # before MEF 1 follows (0x247: 40..241, then 242, of 925 frames)
+        pel = (efl4u2gu.PEL_U, efl4u2gu.T['PEL'])
+        efx_entries = [(p, t, DA.pel_slot_end(d, {0})[0] if (p, t) == pel else d)
+                       for p, t, d in efl4u2gu.entries(efx_log)]
         have = {(p, t) for p, t, _ in entries}
         assert not any((p, t) in have for p, t, _ in efx_entries), 'effect paths clash'
         entries += efx_entries

@@ -58,7 +58,7 @@ static const struct ground k_ground_em066_01[] = {
  *    GU's count is 0x9d428(this, 0) (= 4U 0x94741c, module/berserk.c PART_COUNT). The other stores of bits 1 / 2 / 5 / 6 in uEm022
  *    (0x74cdc0, 0x74de20, 0x74ed8c, 0x7505xx, 0x750930: the "outside" stores gate4u names) test em 22 / 92 first (Zamtrios, Tigerstripe):
  *    never for it.
- *  - bit 6: record 1 (motion 0x20c). 0x74f1b0(this, r1, r2, r3) sets bit 6 for r3 = 1, else bit 5, from its first frame on; the
+ *  - bits 5 / 6: records 0 / 1 (motion 0x20c). 0x74f1b0(this, r1, r2, r3) sets bit 6 for r3 = 1, else bit 5, from its first frame on; the
  *    category-7 switch (0x756240, table 0x75626c = number - 6) calls it with r3 = 1 only for 7/56 (0x756754), with 0 for 7/33, 7/34, 7/54,
  *    7/55 (0x756640 / 0x756658 / 0x756724 / 0x75673c), the other actions of motion 0x20c. GU runs 7/56 under the same number (its switch
  *    0xf64608, table 0xf64634 relative, number - 6).
@@ -68,9 +68,9 @@ static const struct ground k_ground_em066_01[] = {
  *    ever written 0 (4U 0x74a2e4, its init; C 2026-12-07): rank alone decides, as here.
  * tools/build_berserk_arc.py asserts s_b0_em066_01 against its MEF. */
 static const struct b0rec s_b0_em066_01[] = {
-    {1, 6}, {7, 1}, {11, 1}, {20, 2}, {21, 2}, {35, 7}, {36, 7}, {40, 8}, {41, 8},
+    {0, 5}, {1, 6}, {7, 1}, {11, 1}, {20, 2}, {21, 2}, {35, 7}, {36, 7}, {40, 8}, {41, 8},
 };
-static const struct b0act s_mask_em066_01[] = { {7, 56, 6} };
+static const struct b0act s_mask_em066_01[] = { {7, 33, 5}, {7, 34, 5}, {7, 54, 5}, {7, 55, 5}, {7, 56, 6} };
 typedef uint32_t (*quest_rank_t)(void *mgr);
 #define questRank    FN(quest_rank_t, 0x3a8d68)     /* [4U 0x69ae70(*0xfbeffc)]: rank tier 1 / 3 / 5 (G) */
 #define QUEST_MGR    (*(void **)MAIN(0x188ad90))
