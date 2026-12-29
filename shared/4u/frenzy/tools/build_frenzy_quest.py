@@ -510,6 +510,7 @@ def build(G, H, exe, nando, gu_item, em_gu, out, k, spec_q, hp_table=None, spec=
         assert all(t in (1, 0x81, 0x101) for t, _, _ in objs) and len(objs) <= 2, (m4, objs)
         targets = [(2 if t == 0x81 else 1, tid_of(e), n) for t, e, n in objs]   # 0x101 slay: GU's hunt
         kind = 'capture' if objs[0][0] == 0x81 else 'hunt'
+        if kind == 'capture': qd[0x10] = 2                  # all 35 of GU's; a hunt's template says 0 ("Hunting")
     if targets is None:                                     # more than two targets: GU's hunt all (the template's)
         assert tpl['loc\\quest\\questData\\questData_%07d' % tpl_id][1][0x1F] == 3, (tpl_id, 'no hunt-all template')
         qd[0x1D] = 0

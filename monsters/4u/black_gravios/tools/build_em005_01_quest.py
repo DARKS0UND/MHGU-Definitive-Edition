@@ -305,6 +305,7 @@ def build(R, exe, gu_item, names, out, spec, hp_table=None):
         for i, (t, e, n) in enumerate(objs):
             target = EM_ID if e == EM_4U else PARTNER_GU[e]
             struct.pack_into('<BHH', qd, 0x1F + 5 * i, 2 if t == 0x81 else 1, target, n)
+        if objs[0][0] == 0x81: qd[0x10] = 2     # GU's capture quests (C: all 35); the template q10739 is a hunt-all (5)
     sub = spec.get('sub')
     if sub and sub[0] == 'break':          # GU code of the 4U part, on the 4U subquest's monster (real ID)
         assert sub4[0] == 0x204, (m4, 'the 4U subquest is not a wound / sever', sub4)
