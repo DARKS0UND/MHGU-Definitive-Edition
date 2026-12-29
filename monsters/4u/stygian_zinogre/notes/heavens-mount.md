@@ -136,7 +136,7 @@ game rule, 1 x 1 grid, first BVH kept, a guess).
   as well (the sun counted twice, too bright everywhere).
 - AmbientLight: GU's AmbientLight (mGroup 5, mMode 3, system DefaultCube_CM, no host-terrain data) is GU's ambient term
   and stays on (GU_ONLY_OFF); with it off, shadowed surfaces were pure black. mColor = 0.75 x the 4U base01 hemisphere
-  average (DefaultCube_CM SH DC 1.91 / 2.00 / 2.09; unscaled use a guess). AMBIENT_SCALE 0.75 stands in for 4U's
+  average (the terrain gets 0.282 x mColor, flat: 0xbd1e14). AMBIENT_SCALE 0.75 stands in for 4U's
   CameraLight (every 4U m05 area has a uCameraLight, mGroup 0xF001, 1.0, balance -0.8, which GU has no class for); a
   guess, calibrated on shadows that were too dark when facing away from the sun.
 - Vertex colour: 4U vertex RGB reaches 0 far more often than GU's (stage4u2gu VCOL_FLOOR comment: < 16 on 7.7 % of m05

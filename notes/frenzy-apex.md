@@ -643,6 +643,16 @@ created only by uEm028 (Gore, Shagaru, Chaotic Gore), and no 4U poster for a fre
   registers): k = 1 - |b| / 2, specular0 = specular1 = (1 - b) k / 2 x colour, diffuse = (1 + b) k / 2 x colour,
   ambient 0, so the camera light (b -0.8) = specular 0.54 / diffuse 0.06: a highlight from the viewer. 4U has no
   StableShadow. 4U's mDir points at the sun, as GU's (m19 MhFilter mSunPos (-24000, 24000, 25000) = base01's mDir).
+- 4U hunts do have a live shadow, but no stage filter names it: sStage makes a uUniformShadow in code (0x6c1eac, kept
+  at +0x74, set up by 0x6c18ac: group 0, a 256 or 512 map, the sun's direction) (C). A model receives it when unit +8
+  has bit 0x4 (0x1a48c0) and casts with bit 0x8 (0xb6ef1c); the stage is receive only (0x6c7f3c); every uModel starts at
+  0x827 (0x962150, receive on) and uEnemy only switches 0x8 by distance (0x912d80) (C). A light with ShadowGroup0 not 0
+  is shadowed (0x9575b4), the constructor's default is 1.0 (0x9578ec) and every base01 is 1.0 (C). So 4U's sun is
+  masked on monsters too, by their own shadow included (S: the materials' side is not read): EM01 keeps ShadowGroup0
+  1.0.
+- Ground under a monster on the ported maps (2026-12-29): far darker than on GU's own maps (Battlequarters 9 % of
+  the sunlit grass, measured), because 4U's ambient is dimmer than the hosts' and their mLightMapAtten 1.0 replaces
+  the whole baked light: stage4u2gu SHADOW_ATTEN 0.7, every area with STAGE_LIGHTS.
 - GU has no camera-light class (stage4u2gu STAGE_LIGHTS notes); for the terrain its fill went into AmbientLight (issue
   7).
 - GU lights: uInfiniteLight properties (0x9234c4 + uLight 0x9228b0): mGroup +0x34, mBalance +0x38, ShadowGroup0 +0x3c,

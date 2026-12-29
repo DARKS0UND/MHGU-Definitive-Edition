@@ -604,17 +604,23 @@ FILTER_MAP = [  # (GU object names, 4U object name, tracks)
 # 2026-10-29: the sun counted twice, so not done). FILTER_MAP's s2 -> s2 stands (off where 4U has none). 4U's ambient
 # comes from base01-HemiSphereLight. GU's stage shader takes its ambient from AmbientLight only: with that light off,
 # shadowed parts were pure black (S). AmbientLight mColor = AMBIENT_SCALE x the hemisphere average (Color +
-# RevColor) / 2. AmbientLight scales the system DefaultCube_CM SH, DC 1.91 / 2.00 / 2.09 (C, the coefficients in the
-# .tex header); that the shader uses the DC unscaled is G. AMBIENT_SCALE 0.75, not 0.5: every 4U m05 area also lights
+# RevColor) / 2. A model with no hemisphere light in its group, as the terrain, gets 0.282 x mColor, flat (C,
+# 0xbd0dac: the no-light branch at 0xbd1e14). AMBIENT_SCALE 0.75, not 0.5: every 4U m05 area also lights
 # the terrain with a CameraLight (class uCameraLight, mGroup 0xF001, colour 1.0, balance -0.8: C), and GU has no such
 # class (C, DTI table), so its fill goes into the ambient (G). With 0.5, shadows went black whenever the camera faced
 # away from 4U's sun (MhFilter haze 16 % instead of 50 %, uMhFilter 0x697478: Front / Back by camera vs mSunPos
 # heading, C; issue 7 test 2026-10-29).
+# A live shadow blends the terrain's baked light towards that ambient by AmbientLight mLightMapAtten (C, the stage
+# pixel shader). GU's hosts pair 1.0 (also the constructor's default, 0x923cc0) with a far brighter ambient; with 4U's,
+# a monster's shadow kept 6..9 % of the light (Battlequarters: 9 % measured on a screenshot) where GU's own areas keep
+# 28..44 % (quartiles of 182, floor light 0.8). SHADOW_ATTEN 0.7, the value of 49 of those areas, gives 34..37 %; a
+# higher ambient instead would draw shadows lighter than a dark floor (issue 95).
 # Fog: 4U ColorFog type 1 has no curve (linear, S); GU's carries mCurve, 8 x knots then 8 y knots, and the host's is an
 # ease-out (y 0.38 at x 0.18: C) that put far more cyan on the middle distance than 4U. Type-1 areas get y = x;
 # 4U type 2 (exponential, mExponentDensity) keeps the host curve unless port_filter gets fog_type.
 STAGE_LIGHTS = False
 AMBIENT_SCALE = 0.75
+SHADOW_ATTEN = 0.7
 
 
 def stage_lights(g, go, u, uo, done):
@@ -628,6 +634,14 @@ def stage_lights(g, go, u, uo, done):
         sdl.set_values(g, t, [tuple(AMBIENT_SCALE * (a + b) / 2 for a, b in zip(x[:3], y[:3])) for x, y in zip(cv, rv)],
                        times=c['times'])
         done.append('AmbientLight.mColor <- %.2f x base01 hemi average' % AMBIENT_SCALE)
+        t = go['AmbientLight'][1].get('mLightMapAtten')
+        if t is None:                                         # same property type as mBalance (0xc)
+            src = [tr['mBalance'] for i, n, c, tr in sdl.objects(g) if 'mBalance' in tr][0]
+            obj = [i for i, n, c, tr in sdl.objects(g) if n == 'AmbientLight'][0]
+            t = sdl.insert_track(g, obj, dict(src, name='mLightMapAtten',
+                                              name_off=sdl.add_string(g, b'mLightMapAtten\0')))
+        sdl.set_values(g, t, [SHADOW_ATTEN] * len(t['times']))
+        done.append('AmbientLight.mLightMapAtten = %.2f' % SHADOW_ATTEN)
     if 'ColorFog' in go and 'ColorFog' in uo and 'mCurve' in go['ColorFog'][1] and \
             set(sdl.values(u, uo['ColorFog'][1]['mDistanceType'])) == {1}:
         t = go['ColorFog'][1]['mCurve']
