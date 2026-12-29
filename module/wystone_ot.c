@@ -9,7 +9,8 @@
  *  - the state bits 0x12188dc(pl, id) (8 = not now, 4 = gauge too low): ours 8 until the stone is ready.
  *  - the use: the classifier vt+0x5f0 = 0x1218204(pl, u16 *kind, u16 *action, u16 *flags, _, id, _) maps the id to an
  *    action and stores it with vt+0x308 (pl+0x3334), which GU's action message carries to the other machines
- *    (netPlActionVariable, written there to +0x2520 and vt+0x308, S). Ours take the Furlask's action.
+ *    (netPlActionVariable, written there to +0x2520 and vt+0x308, S). Ours take the Furlask's action, when the
+ *    Prowler's state lets an item be used (wystone_allowed: not while drowsy).
  *  - the Furlask's action (kind 4, action 0x23 then 0x25 from frame 80: 0x1205e40 on every machine, S for the
  *    remote's 0x25) plays motion 0xae; its payment, Camouflage clear and heal timer are its own id's case only
  *    (0x120630c, the local copy's), so ours keep the motion alone. At 0x1206380 (frame 80, in the air, both machines)
@@ -140,7 +141,7 @@ int ot_classify_c(uint32_t *regs)
 {
     void *pl = (void *)regs[R0];
     uint32_t id = regs[8 + 1] & 0xff;
-    int t = ot_type(id), ok = t && wystone_state(t) == 0;
+    int t = ot_type(id), ok = t && wystone_state(t) == 0 && wystone_allowed(pl, t);
     if (!t) return 0;
     *(uint16_t *)regs[R1] = ok ? KIND_FURLASK : 0xff;
     *(uint16_t *)regs[R2] = ok ? ACT_FURLASK : 0xff;

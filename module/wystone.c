@@ -29,8 +29,9 @@
  *    (0x287fec, 0x2eb424), asks vt+0x5b8 = 0x2f80f8(pl, u16 *kind, u16 *action, flags, _, item, ..) (items 56 / 252 /
  *    362: kind 1, action 90 = the Whetstone, gunners only with skill 89), gates the use by the hunter's state like a
  *    Whetstone, writes player+0x2520 = the item and starts action 90 (0x2ab670, with GU's network action message,
- *    S). wyb_classify (0x2f80f8's entry): a stone -> kind 1 / action 90 while its slot is ready, else 255 (GU's
- *    "cannot use"); the pouch count, vt+0x5bc and the skill-89 test are skipped (every weapon class uses stones).
+ *    S). wyb_classify (0x2f80f8's entry): a stone -> kind 1 / action 90 while its slot is ready and the hunter's state
+ *    lets an item be used (wystone_allowed), else 255 (GU's "cannot use"); the pouch count and the skill-89 test are
+ *    skipped (every weapon class uses stones).
  *  - in the Whetstone action 0x2d6634 (common action 90; 4U 0xb580dc, W), when player+0x2520 is a stone (on every
  *    machine: GU's action message carries +0x2520, nFestaNetwork::netPlActionVariableProcedure 0x2092a8, S):
  *    - wystone_whet_jump 0x2d6700 (step 1's head): -> 0x2d674c, the frame-96 -> 238 jump GU takes with Speed
@@ -186,6 +187,8 @@ typedef void (*hp_add_t)(void *pl, int32_t n, int32_t mode);
 #define hpAdd          FN(hp_add_t, 0x2a451c)   /* vt+0x4f0: + n health up to max, local hunter only (C) */
 typedef int (*hp_hurt_t)(void *pl, int32_t n);
 #define hpHurt         FN(hp_hurt_t, 0x2f4930)  /* poison's tick: - health, carts at 0 (C) */
+typedef int (*item_allowed_t)(void *pl, uint32_t item, void **target);
+#define itemAllowed    FN(item_allowed_t, 0x2f9238)   /* vt+0x5bc: 1 = the player's state lets the item be used (C) */
 #define KIND_NO_BRACE 29        /* 4U 0xbe9480: this attack kind skips the multiplier */
 #define FORCE_RATE 1.2f         /* 4U s25 / s27 (0xbea590) */
 #define ELEMENT_RATE 1.2f       /* 4U 0xbeb1f8 */
@@ -531,6 +534,16 @@ void wystone_hit_other(void)
     s_status.monster = s_hit.monster = 0;
 }
 
+/* 1 = the player's state lets a stone be used, by GU's own item test: it refuses all but the Energy Drink (30) while
+ * drowsy (actions 64/27 and 64/28; the stone's action ended them, and the sleep with them), all but the Cleanser (25)
+ * in the statuses 0x2a98ac tests, all but the Dung Bomb (78) in action kind 128 (pinned, S). A stone's ID has no case
+ * of its own there, so past those tests it is allowed (0x2faaec), where the Whetstone's (56) would refuse gunners. The
+ * Prowler's vt+0x5bc (0x1217278) ends in the same function (C) */
+int wystone_allowed(void *pl, int t)
+{
+    return itemAllowed(pl, (uint32_t)wystone_item(t), 0);
+}
+
 /* 0x2f80f8 (pl, u16 *kind, u16 *action, flags; stack: _, item, ..) at its entry: a stone of the local hunter's
  * slots -> the Whetstone's action while that slot is ready, else nothing to use (header) */
 int wyb_classify_c(uint32_t *regs)
@@ -540,7 +553,7 @@ int wyb_classify_c(uint32_t *regs)
     if (!t) return 0;
     if ((void *)regs[R0] == local_hunter() && local() && (h = get(local_hunter())) != 0)
         for (int k = 0; k < 2; k++)
-            if (h->type[k] == t) ok = h->st[k] == READY;
+            if (h->type[k] == t) ok = h->st[k] == READY && wystone_allowed(h->pl, t);
     *(uint16_t *)regs[R1] = ok ? KIND_COMMON : KIND_NONE;
     *(uint16_t *)regs[R2] = ok ? ACT_WHETSTONE : KIND_NONE;
     regs[R0] = (uint32_t)ok;

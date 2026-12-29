@@ -434,8 +434,11 @@ weakening, recharge cuts by hits while the monster is knocked out of Apex (modul
   the input windows 0x2eb1f8..) -> 0x2ea230 `+0x2520 = the item`, +0x2500 |= 16 -> 0x2ea654 vt+0x2f8 = 0x2ab670(pl,
   kind, action, flags) (the real action start, with GU's network action message: 0x283090 inside it, inferred).
   0x2f80f8 refuses an item before its switch when 0x28813c(pl, item) (the pouch count) < 1 or vt+0x5bc refuses it,
-  and returns `*kind != 255`. The handler's return value is unused (0x29be2c). The radial / shortcut menu lists items
-  by their ID (configured sets), not the selection: no stone there (inferred).
+  and returns `*kind != 255`. vt+0x5bc = 0x2f9238(pl, item, target**) is the state test (C, run under unicorn): only
+  item 30 (Energy Drink) while drowsy (actions 64/27 and 64/28, started by the sleep ailment in 0x2f38f8, then 64/29 =
+  asleep), only 25 (Cleanser) in the 0x2a98ac statuses, only 78 (Dung Bomb) in action kind 128; an ID without a case of
+  its own is allowed past them (0x2faaec). The handler's return value is unused (0x29be2c). The radial / shortcut menu
+  lists items by their ID (configured sets), not the selection: no stone there (inferred).
 - The Whetstone action 0x2d6634 (4U 0xb580dc) = common action 90 (the player action switch 0x2cbfcc on player+0x250a,
   its case 0x2cce08): motion 0x1487, its own frame-96 -> 238 jump (Speed Sharpening), the item use at frame 260
   (vt+0x360 with the item at player+0x2520, unless 0x3a5ed0(mgr, 5, 1)), sharpness / Protective Polish there too
@@ -464,11 +467,12 @@ weakening, recharge cuts by hits while the monster is knocked out of Apex (modul
   stones at GU's wrap point (after 31, before 0), which put them right after the fixed items, at the start of what the
   player scrolls through.
 - Use: the stone is an item of its own (3071..3078); the classifier hook wyb_classify (0x2f80f8's entry, runs only
-  when an item is used) answers kind 1 / action 90 while its slot is ready, else GU's "cannot use" path, and skips the
-  pouch-count, vt+0x5bc and skill-89 tests. GU's handler gates the use like a Whetstone's, writes player+0x2520 = the
-  stone and starts action 90 with its own network message (+0x2520 travels with it: netPlActionVariableProcedure
-  0x2092a8, inferred). Hooks 0x2d6700 (jump), 0x2d67a8 (activate, no item use), 0x2d68cc (no frame-274 sound) test
-  "+0x2520 is a stone".
+  when an item is used) answers kind 1 / action 90 while its slot is ready and 0x2f9238 allows the stone's ID
+  (wystone_allowed), else GU's "cannot use" path, and skips the pouch-count and skill-89 tests. Pitfall: without the
+  0x2f9238 test a stone could be used while drowsy, and its action ended the drowsiness. GU's handler gates the use
+  like a Whetstone's, writes player+0x2520 = the stone and starts action 90 with its own network message (+0x2520
+  travels with it: netPlActionVariableProcedure 0x2092a8, inferred). Hooks 0x2d6700 (jump), 0x2d67a8 (activate, no
+  item use), 0x2d68cc (no frame-274 sound) test "+0x2520 is a stone".
 - Damage: damage taken 0x178b00 (4U 0xbe8dfc): wystone_brace at 0x1793f8 (both kind paths meet; r4 kind, r9 hunter,
   sp+0x44 the attacker, inferred). Damage dealt: the hunter handlers 0x176ad0 (melee) / 0x173a24 (shots): attack
   record r6 (+56 the motion value, +0x3a the kind, +0x40 the status bits, the hunter +0xc / +0x70), monster r9; raw =
@@ -655,7 +659,8 @@ marked):
 - Use: request 242 of the generic handler 0x2e9d54 -> 0x2eb7e0 -> classifier vt+0x5f0 = 0x1218204(pl, kind*, action*,
   flags*, _, id): GU's tail stores the id with vt+0x308 (u16 pl+0x3334) and sets pl+0x3330 bit 0, which makes the
   action message carry it (vt+0x700 0x11e1894 -> 0x1ffe7c; the receiver 0x2092a8 writes +0x2520 and vt+0x308).
-  ot_classify: ours -> the Furlask's (4, 0x23) while ready.
+  ot_classify: ours -> the Furlask's (4, 0x23) while ready and wystone_allowed (the Prowler's vt+0x5bc 0x1217278 ends
+  in 0x2f9238 too; GU's own move test 0x12188dc has no drowsy case).
 - The Furlask's action 0x1205e40 (kind 4 -> vt+0x33c 0x1202a18; 0x23 = half 0, 0x25 = half 1 from frame 80, started
   locally at 0x1205fcc, S for the remote's): motion 0xae, the air until the ground and frame >= 100, motion 0x8f to
   land. Payment 0x1218ca8, Camouflage clear and the heal timer f32 pl+0x336c (0x11e3b5c -> 0x29ec84: regen 1200 to
