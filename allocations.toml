@@ -2814,6 +2814,21 @@ quests = [350, 524, 741, 944, 10239, 10339, 10689, 10684, 10563, 11136, 11282, 2
 append_after = "great_jaggi"            # after the last monster entry: no earlier quest's list index moves
 
 [[shared]]
+name = "star_knight"                    # the quests package's second entry (data file star_knight.bin, from
+package = "quests"                      # shared/4u/quests/tools/gear_star_knight.py): 4U's Star Knight set and sword (issue
+                                        # #126) and the passes and tickets of the two USJ quests 11163 / 11164. MHXX's
+                                        # Star Knight set (GU's own records, shared/mhxx/events) is another one, at rarity 6
+append_after = "great_jaggi"            # after the last monster entry: no shipped ID moves
+items = [3224, 3227]                    # Immenseness Ticket, Immenseness Ticket S, Wonderful Pass, Special Pass
+
+[shared.append]
+items = 4
+armor_series = 2                        # armorSeriesData after great_jaggi's
+armor_create = 1
+armor_process = 5
+weapons = {w01 = 1}
+
+[[shared]]
 name = "events"                         # shared/mhxx/events: MHXX's event quests and gear cut from GU (issue #99). Every ID is
                                         # GU's own (records, recipes, quest list entries): the data file only brings the
                                         # quests' slots (module/events.c) and the text GU left as DUMMY (module/gear.c TXTD)

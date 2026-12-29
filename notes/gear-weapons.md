@@ -270,10 +270,10 @@ KIRX (not tested in game): exact 4U rows past the full table.
   requires its GU row to equal it up to that end and keeps that row (Silent Eye, 4U 38 = GU 38: 4U's bar for it stops at 400 even
   with Handicraft, so every bar 4U shows is GU's already); any other such entry stops the build.
 - Core: module/gear.c gear_kire_slash_c on 0xf4724 (module/build.py HOOKS). A record answers its entry's mSlash[colour] when its vptr
-  is one of the 11 classes, weapon ID +8, level +9 and mKireType +0xa equal the entry's, and the monster's LevelData block of that
+  is one of the 11 classes, weapon ID +8, level +9 and mKireType +0xa equal the entry's, and the data file's LevelData block of that
   class was appended by the latest load of the table (gear_tables_loaded -> kirx_level_loaded; a refused block clears it), so another
   mod's weapon of that ID keeps GU's row. Everything else runs GU's code. A KIRX whose rows do not end at 450 or fall is not read.
-- Logs: `gear table\weaponNNLevelData: <monster>: own 4U sharpness rows (KIRX): n` at the load, `gear <monster> wNN weapon ID LvL: own
+- Logs: `gear table\weaponNNLevelData: <data file>: own 4U sharpness rows (KIRX): n` at the load, `gear <data file> wNN weapon ID LvL: own
   sharpness ... (KIRX), not GU row R` at each entry's first answer.
 - Users: Tidal Najarala 7 weapons (her 4 appended rows stay), Shrouded Nerscylla 14. The earlier ports have no kire_near and no KIRX:
   their sections are byte for byte the same. Tested under unicorn with the real sections (harness not in the repo): every

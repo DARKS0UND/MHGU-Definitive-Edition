@@ -55,6 +55,11 @@ package). Generated 2026-12-18 from the 4U quest files and GU's boards; numbers 
   m10725 m60123 m62104 m10508 m10518 m10523 m10524 m10531 m10702 m10703 m10507 m10605 m10701 m60201 m60227 m60229
   m11008 m11015 m11026 m11033 m11034 m60212 m60214. Repeats (the one kept): m00303 (m00612) m00509 (m00624) m10411
   (m60120) m60128 (m10711) m60129 (m10710) m10705 (m10716) m62205 (m10834) m11003 (m62211) m11029 (m11001).
+- Back after 6.1.0 (issue #126, the maintainer, 2026-12-29): m60229 (11163, "USJ: Tigrex 3D"), same ID, star and
+  stats. It is a plain hunt, but the only source of 4U's Wonderful Pass, which the Star Knight Sword is made of
+  (tools/gear_star_knight.py). With the four USJ items in GU, the reward rows that name them come back too: the
+  Immenseness Tickets in 11157 11160 11163 11165 11166 11169 11290 11291 11292 11293, the Special Pass and Ticket S in
+  11164.
 - Moved by v2 (same IDs): village ★7 -> ★9 m00819; ★10 -> ★9 m00903; ★6 -> ★10 m01006 m01007 m01016 (rank class 5,
   next to GU's own ★10 solos q1012 / q1013 / q1045, whose rows they take: GU has no village class-3 record of these
   three); hub ★6 -> ★5 m60102 m60134 m10510, ★7 -> ★5 m10509; G1 -> G2 m10826 m60226 m60251 (GU's G-rank Frozen Seaway
@@ -268,7 +273,7 @@ package). Generated 2026-12-18 from the 4U quest files and GU's boards; numbers 
 | m60217 | event | 10 | Hub G3 | 11297 (moved) | alias tower_summit | Oroshi Kirin | Oroshi Kirin: [10] -> GU [13] | self |
 | m60218 | event | 9 | Hub G3 | 11298 (moved) | GU 9 Arena | Desert Seltas, Desert Seltas Queen, Tidal Najarala | Tidal Najarala: [8, 9, 10] -> GU [13, 14]; Lagombi: [8, 9] -> GU [11, 12, 13]; Desert Seltas Queen: [8, 9] -> GU [13]; Desert Seltas: [8, 9] -> GU [11] | m10822, m10826, -, m10805 |
 | m60220 | event | 8 | Hub G3 | 11156 (moved) | GU 9 Arena | Tigerstripe Zamtrios | Zamtrios: [8] -> GU [12, 13, 14]; Tigerstripe Zamtrios: [8] -> GU [13] | m10827, m10821 |
-| m60229 | event | 9 | Hub G4 (dropped) | 11163 (moved) | GU 9 Arena | quests | Tigrex: [9, 10] -> GU [13, 14] | m10918 |
+| m60229 | event | 9 | Hub G4 | 11163 (moved) | GU 9 Arena | quests | Tigrex: [9, 10] -> GU [13, 14] | m10918 |
 | m60235 | event | 9 | Hub G3 | 11165 (moved) | GU 16 Sanctuary | quests | Gore Magala: [9, 10] -> GU [13, 14] | self |
 | m60243 | event | 9 | Hub G3 | 11170 (moved) | GU 9 Arena | Shrouded Nerscylla | Shrouded Nerscylla: [9] -> GU [13] | m10902 |
 | m60245 | event | 8 | Hub G3 | 11171 (moved) | GU 9 Arena | Tigerstripe Zamtrios | Tigerstripe Zamtrios: [8] -> GU [13]; Congalala: [8] -> GU [12, 13, 14] | m10821, m10819 |

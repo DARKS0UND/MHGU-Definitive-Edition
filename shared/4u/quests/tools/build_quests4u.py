@@ -11,7 +11,7 @@ batch's quests with a ported boss instead (quests.toml `owner`: the allocations.
 entry that holds the quest, an entry of monster package PKG; default DIR = that package's romfs, its build.py step
 `batch`): the owner's boss is named by its stand-in (its standin_alt in a quest with a real one), another port's
 boss by its guest_in row, as the guests and Apex intruders of the package's own quests (PORTED, ported()); each
-port's materials map onto their appended items (materials()). Placement and stat references: quests.toml (the maintainer's approved table, notes/placement.md).
+port's materials map onto their appended items (materials()), 4U's USJ passes and tickets onto gear_star_knight.py's. Placement and stat references: quests.toml (the maintainer's approved table, notes/placement.md).
 Every quest is built by the frenzy package's quest builder (shared/4u/frenzy/tools/build_frenzy_quest.py build(): its
 docstring has the rules for the template, objectives, subquest, rewards, supply box, intruders, small monsters and
 texts) with this spec:
@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, os.path.join(ROOT, 'shared', '4u', 'frenzy', 'tools'))
 import paths                        # noqa: E402
 import build_frenzy_quest as bf     # noqa: E402
-import alloc, gear4u, quest4u, tour4u   # noqa: E402
+import alloc, gear4u, gear_star_knight, quest4u, tour4u   # noqa: E402
 from items4u import text_4u         # noqa: E402
 from romfs import RomFS             # noqa: E402 (bf puts paths.GU_PY on the path)
 
@@ -102,7 +102,7 @@ def materials(entry):
 
 def context():
     R = RomFS(paths.GU_ROMFS)
-    mats = [m for m in map(materials, sorted(set(PORTED.values()))) if m]
+    mats = [m for m in map(materials, sorted(set(PORTED.values()))) if m] + [gear_star_knight.MATERIALS]
     items_gu, items4u_eng = gear4u.gu_item_names(R, mats), text_4u('eng')[0]
     return dict(H=bf.GU(R), V=bf.GU(R, village=True), exe=open(bf.EXE, 'rb').read(), nando=bf.nando_gu(R),
                 gu_item=lambda k: items_gu.get(items4u_eng[k]), em_gu=tour4u.gu_ems(R))

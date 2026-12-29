@@ -342,16 +342,16 @@ int gear_listed_get_c(uint32_t *regs)
 #define TBL_NEEDS_RAPIDSHOT 8u  /* LBG LevelData rows naming them: skipped unless they are in. GU's row getter 0x13f298
                                    answers 0 past the count and cWeapon06LevelData vt34..37 read +4 of it (C); the
                                    table loads before weapon06LevelData (resident.arc order, as kireajiData) */
-static int s_kire[PORT_N];      /* 0 not loaded, 1 appended, -1 refused */
-static int s_rapid[PORT_N];     /* the same for the rapidshotData rows */
+static int s_kire[PORT_DATA_N]; /* per data file: 0 not loaded, 1 appended, -1 refused */
+static int s_rapid[PORT_N];     /* the same for the rapidshotData rows (monsters' data files only) */
 
 /* A weapon's own sharpness past the full table (KIRX, tools/weapons4u.py exact; gear_kire_slash_c below). KIRX entry
  * (20 B): u8 class NN, u8 weapon ID (mNo), u8 mLevel, u8 mKireType (the GU row its record holds), u16 mSlash[7], u16 0.
- * An entry counts while its class's LevelData block of this monster is in GU's table (the latest load of it). */
+ * An entry counts while its class's LevelData block of this data file is in GU's table (the latest load of it). */
 #define KIRX_SIZE 20u
-static const uint8_t *s_kirx[PORT_N];     /* the monster's KIRX section, 0 = none or refused */
-static uint8_t s_kirx_read[PORT_N];       /* 1 = s_kirx looked up */
-static uint16_t s_kirx_ok[PORT_N];        /* bit NN: its weapon NN levels were appended by the latest load */
+static const uint8_t *s_kirx[PORT_DATA_N];    /* the data file's KIRX section, 0 = none or refused */
+static uint8_t s_kirx_read[PORT_DATA_N];      /* 1 = s_kirx looked up */
+static uint16_t s_kirx_ok[PORT_DATA_N];       /* bit NN: its weapon NN levels were appended by the latest load */
 
 static int kirx_valid(const uint8_t *s, uint32_t size)
 {
@@ -384,7 +384,7 @@ static void kirx_level_loaded(int m, const char *path, int ok)
     if (!s_kirx_read[m]) {
         const uint8_t *s = port_section(m, "KIRX", 0, &size);
         if (s && !kirx_valid(s, size)) {
-            logf("mhgu-de: gear %s: KIRX of %u bytes malformed, GU's rows stay", port_monsters[m].name, size);
+            logf("mhgu-de: gear %s: KIRX of %u bytes malformed, GU's rows stay", port_data_names[m], size);
             s = 0;
         }
         s_kirx[m] = s;
@@ -397,14 +397,14 @@ static void kirx_level_loaded(int m, const char *path, int ok)
     s_kirx_ok[m] |= (uint16_t)(1u << nn);
     for (uint32_t i = 0, cnt = s_kirx[m] ? PORT_U32(s_kirx[m], 0) : 0; i < cnt; i++)
         n += s_kirx[m][4 + KIRX_SIZE * i] == (uint32_t)nn;
-    if (n) logf("mhgu-de: gear %s: %s: own 4U sharpness rows (KIRX): %u", path, port_monsters[m].name, n);
+    if (n) logf("mhgu-de: gear %s: %s: own 4U sharpness rows (KIRX): %u", path, port_data_names[m], n);
 }
 
 void gear_tables_loaded(void *res)        /* also items.c: the item table's TBLA blocks (appended items) */
 {
     s_appended_cur = -1;
     for (int j = 0; j < PORT_DATA_N; j++) {  /* append order: a shared package's items after its append_after's */
-        int m = port_data_order[j];          /* (its blocks carry no sharpness / rapid-fire flags: m < PORT_N there) */
+        int m = port_data_order[j];          /* (its blocks carry no rapid-fire flags: m < PORT_N there) */
         const uint8_t *s;
         for (int k = 0; (s = port_section(m, "TBLA", k, 0)) != 0; k++) {
             for (uint32_t i = 0, n = PORT_U32(s, 0); i < n; i++) {
@@ -413,7 +413,7 @@ void gear_tables_loaded(void *res)        /* also items.c: the item table's TBLA
                 if (!path_ends(res, path)) continue;
                 uint32_t flags = PORT_U32(t, 4);
                 if ((flags & TBL_NEEDS_KIREAJI) && s_kire[m] < 0) {
-                    logf("mhgu-de: gear %s: %s sharpness refused, its levels not appended", path, port_monsters[m].name);
+                    logf("mhgu-de: gear %s: %s sharpness refused, its levels not appended", path, port_data_names[m]);
                     continue;
                 }
                 if ((flags & TBL_NEEDS_RAPIDSHOT) && s_rapid[m] <= 0) {
@@ -436,14 +436,14 @@ void gear_tables_loaded(void *res)        /* also items.c: the item table's TBLA
 /* GU 0xf4724, the slash getter: vt+0x80 of every melee cWeaponNNLevelData (r0 = the record, r1 = colour 0..6 -> the
  * cumulative mSlash of kireajiData row mKireType). It is the table's only reader: the colour at a sharpness 0xf4794
  * (vt+0x84) asks it, the bar length 0xf4760 (vt+0x7c) reads no row (C, notes/gear-weapons.md). A record of a ported
- * weapon listed in its monster's KIRX answers that entry's 4U row: the record's class (its vtable: the element ctors the
+ * weapon listed in its file's KIRX answers that entry's 4U row: the record's class (its vtable: the element ctors the
  * class loaders call, C), weapon ID +8, level +9 and mKireType +0xa (the GU row the tool gave it, the fallback) must
  * match, and its class's block must be in the table, so another mod's weapon of that ID keeps GU's row. Anything else
  * runs GU's code. */
 static const uint32_t k_level_vt[] = {0x1737c24, 0x17381ac, 0x1738734, 0x1738cbc, 0x1739d54, 0x173a2dc, 0x173a864,
                                       0x173b374, 0x173b8fc, 0x173be84, 0x173c40c};
 static const uint8_t k_level_nn[] = {0, 1, 2, 3, 7, 8, 9, 11, 12, 13, 14};
-static uint64_t s_kirx_logged[PORT_N];
+static uint64_t s_kirx_logged[PORT_DATA_N];
 
 int gear_kire_slash_c(uint32_t *regs)
 {
@@ -457,7 +457,7 @@ int gear_kire_slash_c(uint32_t *regs)
             break;
         }
     if (nn == 16) return 0;
-    for (int m = 0; m < PORT_N; m++) {
+    for (int m = 0; m < PORT_DATA_N; m++) {
         const uint8_t *s = s_kirx[m];
         if (!s || !(s_kirx_ok[m] & (1u << nn))) continue;
         for (uint32_t i = 0, n = PORT_U32(s, 0); i < n; i++) {
@@ -467,7 +467,7 @@ int gear_kire_slash_c(uint32_t *regs)
             if (i < 64 && !(s_kirx_logged[m] & (1ull << i))) {
                 s_kirx_logged[m] |= 1ull << i;
                 logf("mhgu-de: gear %s w%u weapon %u Lv%u: own sharpness %u %u %u %u %u %u %u (KIRX), not GU row %u",
-                     port_monsters[m].name, nn, e[1], e[2], FIELD(uint16_t, e, 4), FIELD(uint16_t, e, 6),
+                     port_data_names[m], nn, e[1], e[2], FIELD(uint16_t, e, 4), FIELD(uint16_t, e, 6),
                      FIELD(uint16_t, e, 8), FIELD(uint16_t, e, 10), FIELD(uint16_t, e, 12), FIELD(uint16_t, e, 14),
                      FIELD(uint16_t, e, 16), e[3]);
             }

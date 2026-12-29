@@ -119,7 +119,7 @@ def armors(name, materials, specs, R=None, exe=None):
     first + 2 x pairs + j); armor_series = 2 x pairs + singles, armor_create = pairs, armor_create_head = singles (its
     rows go to A00 only; A00's base also counts the earlier entries' armor_create_head). Without a single spec every
     byte is as before."""
-    a = alloc.monster(name)['append']
+    a = alloc.data_entry(name)['append']
     R = R or RomFS(GU_ROMFS)
     exe = exe or open(EXE, 'rb').read()
     res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))

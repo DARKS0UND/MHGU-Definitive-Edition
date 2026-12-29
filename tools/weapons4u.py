@@ -260,11 +260,15 @@ SCRAP_FAMILY = {'dalamadur': {'+': 'Dalamadur Scrap+'},            # 4U's, the D
                 # 4U's two (949 / 1711), the Dah'ren Mohran package appends them; its Heavy one is the palico's
                 'dahren_mohran': {'-': "Dah'ren Mohran Scrap", '+': "Dah'renMohran Scrap+"},
                 # GU's own Great Jaggi family (2180..2182): 4U's Great Jaggi is GU's species
-                'great_jaggi': {'-': 'Great Jaggi Scrap', '+': 'Great Jaggi Scrap+', 'H': 'Hvy Great Jaggi Scrap'}}
+                'great_jaggi': {'-': 'Great Jaggi Scrap', '+': 'Great Jaggi Scrap+', 'H': 'Hvy Great Jaggi Scrap'},
+                # the Star Knight gear (shared/4u/quests) is made of three GU monsters' materials: GU's families
+                'star_knight': {'H': 'Heavy Seregios Scrap'}, 'zinogre': {'H': 'Heavy Zinogre Scrap'},
+                'tigrex': {'H': 'Heavy Tigrex Scrap'}}
 SCRAP_NUM = 2                                    # GU: 2 of one scrap (4401 records; 1 + 1 of two: 116)
 # A variant within an entry's lines: a recipe holding its material (English name prefix) gives its family, as GU gives
 # a variant its own (Dreadking apart from Rathalos; the maintainer's decision, 2026-12-14)
-SCRAP_VARIANT = {'dalamadur': ('S.Dalamadur', 'shah_dalamadur')}  # the 4U Shah materials 1377..1381
+SCRAP_VARIANT = {'dalamadur': (('S.Dalamadur', 'shah_dalamadur'),),  # the 4U Shah materials 1377..1381
+                 'star_knight': (('Zinogre', 'zinogre'), ('Tigrex', 'tigrex'))}
 
 
 def scrap_family(name):
@@ -286,9 +290,8 @@ def gear_scrap(name, rare, recipe, item):
     """GU item ID of the scrap a ported piece of entry `name` gives (scrap_id): the entry's family, or its variant's
     (SCRAP_VARIANT) where the piece's recipe [(item name, count)] holds the variant's material; tools/gear4u.py's
     armor too"""
-    var = SCRAP_VARIANT.get(name)
-    v = var and any(nm.startswith(var[0]) for nm, _ in recipe)
-    return scrap_id(scrap_family(var[1] if v else name), rare, item)
+    var = [fam for word, fam in SCRAP_VARIANT.get(name, ()) if any(nm.startswith(word) for nm, _ in recipe)]
+    return scrap_id(scrap_family(var[0] if var else name), rare, item)
 
 
 def create_record(no, recipe, item, scrap):
@@ -582,7 +585,7 @@ def build(spec, exact=None):
     the 4U entry's 7 mSlash) appended, its own sharpness for sections(..., exact)"""
     name, classes, status = spec['name'], spec['classes'], spec['status']
     kire_4u, subst = list(spec['kire_4u']), spec.get('substitutes', {})
-    m_alloc = alloc.monster(name)
+    m_alloc = alloc.data_entry(name)
     prior = alloc.data_entries()[:[m['name'] for m in alloc.data_entries()].index(name)]   # shared ones too
     R = RomFS(GU_ROMFS)
     exe = open(EXE, 'rb').read()

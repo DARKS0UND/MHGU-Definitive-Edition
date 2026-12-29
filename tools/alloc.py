@@ -94,7 +94,7 @@ ICON_PAGE2 = 196            # UI index of our atlas' cell 0 = 4U's '?' (tools/ui
 ICON_OUTBREAK = ICON_PAGE2 + 48
 ICON_OUTBREAK_APEX = ICON_PAGE2 + 47
 BOARD_FIRST = 200           # quest board icon byte of that cell (module/icons.c BOARD_FIRST)
-DATA_POOL = 1536 * 1024     # the module's memory for every monster's data file (module/port.c POOL_SIZE; checked by
+DATA_POOL = 1568 * 1024     # the module's memory for every monster's data file (module/port.c POOL_SIZE; checked by
                             # module/build.py). 256 KB until Monoblos, which left 864 bytes of it free; 512 KB until core
                             # 3.2.0 (98 % used with the frenzy and Apex packages); 1 MB until Dah'ren Mohran and the
                             # three subspecies with it (850,720 B used before them, 2026-12-09; they need ~200-280 KB)
@@ -261,6 +261,7 @@ def offset(name, table, sub=None, reg=None):
 
 
 GU_ITEMS = 2991                          # GU's item records (IDs 0..2990), notes/items-append.md
+ARMOR_TABLES = ('armor_series', 'armor_create', 'armor_process')     # tools/gear4u.py
 OT_TABLES = ('ot_armor', 'ot_weapon', 'ot_armor_create', 'ot_weapon_create')   # Palico gear (notes/palico-gear.md)
 NAME_DUMMY = ((105, 111), (221, 227))    # monsterName's entries 'dummy1'..'dummy7': first list, second list
 # Entries GU leaves empty in all five languages (C, 2026-11-28): 249, the second list's twin of the nameless registry
@@ -636,8 +637,9 @@ def check_shared(reg, seen):
             if ('bgm_ids', v) in seen: errs.append('shared %s: bgm_id %#x already taken by %s' % (name, v, seen['bgm_ids', v]))
             seen['bgm_ids', v] = name
         # the core appends any TBLA; the tools these only
-        if set(e.get('append', {})) - {'items', 'weapon_create'} - set(OT_TABLES):
-            errs.append('shared %s: [shared.append] takes items, weapon_create and %s only' % (name, ', '.join(OT_TABLES)))
+        if set(e.get('append', {})) - {'items', 'weapon_create', 'weapons', *ARMOR_TABLES} - set(OT_TABLES):
+            errs.append('shared %s: [shared.append] takes items, weapon_create, weapons, %s only' % (
+                name, ', '.join(ARMOR_TABLES + OT_TABLES)))
         for c, v in e.get('append', {}).get('weapon_create', {}).items():   # create rows of weapons ported elsewhere
             if c not in ['w%02d' % k for k in range(15) if k != 5] or not (isinstance(v, int) and v >= 1):
                 errs.append('shared %s: weapon_create.%s %r: a GU class w00..w14 (no w05) and a row count' % (name, c, v))
