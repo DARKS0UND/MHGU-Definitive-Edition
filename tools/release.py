@@ -67,7 +67,10 @@ MANIFEST_SCHEMA = 4        # bump on a change an older installer would misread (
                            # 2: save_format, the mod's own save files (core 3.0.0); 3: the release's one zip (4.0.0);
                            # 4: the core's mod.json, outside exefs/ and romfs/ (older installers refuse that path)
 MOD_JSON = 'mod.json'      # the dreamSort manifest (mod_json()), installer/core/src/manifest.rs MOD_JSON
-INSTALLER_MIN = '6.0.0'    # oldest installer that installs this release (it asks for its own update otherwise);
+INSTALLER_MIN = '6.1.0-pre.4'   # oldest installer that installs this release (it asks for its own update otherwise),
+                           # a pre-release here so that the next ones' installers pass;
+                           # 6.1.0-pre.4: the save split names MHXX's cut gear (CUT_*); older ones than pre.2 refuse the
+                           # pair files' version 2 (My Sets 40..199) as damaged;
                            # 6.0.0: the mod file's Palico record (kind 9: older installers' save split leaves
                            # ported Palico gear in GU's slot) and manifest schema 4 (mod.json);
                            # 4.0.1: the mod file's box record (format version 2, older installers refuse the file);
