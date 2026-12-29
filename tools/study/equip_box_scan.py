@@ -7,7 +7,9 @@
   python3 tools/study/equip_box_scan.py lr         the same as the return-address table a hook at 0x525878 would use
   python3 tools/study/equip_box_scan.py offsets    offsets into the object past the hunter box (>= 0x157dc), built by
                                                    movw / movt, add + add or add + load / store, by region and function,
-                                                   in sEquipBox's methods and in every function that loads its global
+                                                   in sEquipBox's methods and in every function that loads its global:
+                                                   under any condition, at any distance, through a `b` (#122). Lists
+                                                   loop steps on a finished offset too: explain a hit, don't drop it
   python3 tools/study/equip_box_scan.py bounds     #2000 / #16000 / #44000 in sEquipBox, its global's loaders and the
                                                    save-area functions (0x3e0000..0x3ea000)
   python3 tools/study/equip_box_scan.py kinds      the box-kind argument (r1) at every call of the kind methods
@@ -229,35 +231,42 @@ def region(v):
     return REGIONS[i][1] if i >= 0 else 'hunter box'
 
 
-def big_offsets(lo, hi, keep):
-    """(site, value, shape) of constants in [0x157dc, OBJ_END] built in functions keep() accepts"""
-    out = []
-    for a in range(lo, hi, 4):
-        m, o = asm.INS.get(a, ('', ''))
-        ops = ops_of(o)
-        v = shape = None
-        if m == 'movw' and len(ops) == 2:
-            for b in range(a + 4, a + 40, 4):
-                m2, o2 = asm.INS.get(b, ('', ''))
-                if m2 == 'movt' and o2.startswith(ops[0] + ','):
-                    v, shape = imm_of(o2) << 16 | imm_of(o), 'movw/movt'
-                    break
-                if o2.startswith(ops[0] + ','): break
-        elif m in ('add', 'sub') and len(ops) == 3 and ops[2].startswith('#'):
-            i1 = imm_of(o) * (1 if m == 'add' else -1)
-            for b in range(a + 4, a + 24, 4):
-                m2, o2 = asm.INS.get(b, ('', ''))
-                ops2 = ops_of(o2)
-                if m2 in ('add', 'sub') and len(ops2) == 3 and ops2[1] == ops[0] and ops2[2].startswith('#'):
-                    v, shape = i1 + imm_of(o2) * (1 if m2 == 'add' else -1), 'add+add'
-                    break
-                mm = re.search(r'\[%s, #(-?0x[0-9a-f]+|-?\d+)\]' % ops[0], o2)
-                if m2[:3] in ('ldr', 'str') and mm and abs(i1) >= 0x10000:
-                    v, shape = i1 + int(mm.group(1), 0), 'add+mem'
-                    break
-                if ops2 and ops2[0] == ops[0]: break
-        if v is not None and 0x157dc <= v <= OBJ_END and keep(func(a)): out.append((a, v, shape))
-    return out
+def uses(a, reg, f0, f1):
+    """(address, mnemonic without its condition, operands) of the code after a that may read reg: straight on and
+    through `b`, up to reg's next certain write (included), a call that drops it or the function's end"""
+    b, seen = a + 4, set()
+    while f0 <= b < f1 and b not in seen:
+        seen.add(b)
+        m, o = asm.INS.get(b, ('', ''))
+        base, c = split_cond(m)
+        yield b, base, ops_of(o)
+        if c is None and (reg in written(m, o) or base == 'bx' or base == 'pop' and 'pc' in o or
+                          base in ('bl', 'blx') and reg in ('r0', 'r1', 'r2', 'r3', 'r12', 'r14')): return
+        b = asm.target(b) if base == 'b' and c is None else b + 4
+
+
+def big_offsets(fns):
+    """(site, value, shape) of constants in [0x157dc, OBJ_END] built in the functions fns, any condition and distance"""
+    out = set()
+    for f in fns:
+        f0, f1 = fbounds(f)
+        for a in range(f0, f1, 4):
+            m, o = asm.INS.get(a, ('', ''))
+            base, ops = split_cond(m)[0], ops_of(o)
+            if base == 'movw' and len(ops) == 2:
+                for b, base2, ops2 in uses(a, rn(ops[0]), f0, f1):
+                    if base2 == 'movt' and ops2[0] == ops[0]:
+                        out.add((a, imm_of(ops2[1]) << 16 | imm_of(o), 'movw/movt'))
+            elif base in ('add', 'sub') and len(ops) == 3 and ops[2].startswith('#'):
+                i1, mem = imm_of(o) * (1 if base == 'add' else -1), False
+                for b, base2, ops2 in uses(a, rn(ops[0]), f0, f1):
+                    if base2 in ('add', 'sub') and len(ops2) == 3 and ops2[1] == ops[0] and ops2[2].startswith('#'):
+                        out.add((a, i1 + imm_of(ops2[2]) * (1 if base2 == 'add' else -1), 'add+add'))
+                    mm = re.search(r'\[%s, #(-?0x[0-9a-f]+|-?\d+)\]' % ops[0], ', '.join(ops2))
+                    if base2[:3] in ('ldr', 'str') and mm and abs(i1) >= 0x10000 and not mem:
+                        mem = True                   # the first one: they all move with the add
+                        out.add((a, i1 + int(mm.group(1), 0), 'add+mem'))
+    return sorted(h for h in out if 0x157dc <= h[1] <= OBJ_END)
 
 
 def main(what):
@@ -280,7 +289,7 @@ def main(what):
         print('calls outside sEquipBox: %d (%s)' % (len(other), ' '.join(sorted({'%x' % func(a) for a in other}))))
     elif what == 'offsets':
         ld = got_loaders()
-        hits = big_offsets(0, max(asm.INS) + 4, lambda f: f in ld or EQUIPBOX[0] <= f < EQUIPBOX[1])
+        hits = big_offsets(ld | {f for f in asm.starts() if EQUIPBOX[0] <= f < EQUIPBOX[1]})
         by = collections.defaultdict(lambda: collections.defaultdict(list))
         for a, v, shape in hits: by[region(v)][func(a)].append('%x=%x' % (a, v))
         for name, _ in [(n, 0) for _, n in REGIONS]:

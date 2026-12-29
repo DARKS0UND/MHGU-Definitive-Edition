@@ -582,13 +582,15 @@ C unless marked.
   not encode and each loop adds before it compares) and the ctor's clear of the sets (0x141438, 0x1ba0 -> 0x71f4).
   Kept: GU's loader / saver (5440 B: sets 0..39, GU's file), the MHX import (0x14b46c: 40 MHX sets), every Palico
   bound. "No set" is 0xff (0x148340, 0x1436c0): all 11 UI callers test `cmp #255`, 199 is below.
-- **Missed sites (#122, fixed after 6.1.0-pre.4).** `offsets` sees no conditional add, no two adds more than 5 words
+- **Missed sites (#122, fixed after 6.1.0-pre.4).** `offsets` saw no conditional add, no two adds more than 5 words
   apart and no movw / movt more than 9 apart, so three sites kept GU's offsets (C, unicorn). The Palico set getter
   0x147c68 (`addlo` at 0x147c7c, 25 UI callers) gave My Sets 40..51 for the Palico sets, two rows a set: the list
   showed "---" and blank names in turn, while the loader, the saver and the register / rename methods used the right
   place. The rename 0x148044 shares one `movt #3` (0x1480a4) between both kinds: its closing 0 went to My Sets 40..51
-  (`PALICO_RENAME`). The MHX import 0x14b340 / 0x14b358, since the 4000-entry box: above. A dataflow pass over
-  sEquipBox's methods and its global's loaders finds no other (S).
+  (`PALICO_RENAME`). The MHX import 0x14b340 / 0x14b358, since the 4000-entry box: above. `offsets` now sees those
+  shapes and shows no other site to move: its hits outside the tables are loop steps and partial sums (0x33ffc,
+  0x34008, 0x35810), the MHX import's source (0x14b3cc / 0x14b530) and other code's constants (0x18308 in 0x6ff02c,
+  0x18288 in 0x72ab38: a call's r3, S; the four of "Shapes" above).
 - **Nothing outside sEquipBox builds a set offset** (scan of the whole binary for 0x3c000..0x40000 immediates and
   literal pools); the rest of the game reaches sets through its methods: the save-area strip 0x3e8254 -> 0x143390 ->
   0x1436c0, the Melding Pot 0x6ddf38 -> 0x1436c0, sell / delete 0x70301c -> 0x147b80. Multiplayer, the Guild Card and
