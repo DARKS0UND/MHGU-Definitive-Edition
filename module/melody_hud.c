@@ -124,13 +124,7 @@ static const float STRIP_RECT[4] = { 224.0f, 49.0f, 432.0f, 72.0f };
 static const float STRIP_SIZE[4] = { 352.0f, 30.0f, 0.0f, 0.0f };
 static const float STRIP_COLOR[4] = { 255.0f, 255.0f, 255.0f, 200.0f };
 static const float STRIP_POS[2] = { -6.0f, -3.0f };
-#define STRIP_PRIO   4
-/* the copied note's params the strip changes: name, type */
-enum { P_RECT, P_SIZE, P_COLOR, P_X, P_Y, P_PRIO, P_TEX, P_VISIBLE, P_N };
-static const struct { char name[16]; uint8_t type; } s_param[P_N] = {
-    { "mTextureRect", 4 }, { "Size", 4 }, { "VertexColor", 4 }, { "PosX", 2 }, { "PosY", 2 }, { "Priority", 1 },
-    { "Texture", 7 }, { "Visible", 3 },
-};
+static const uint32_t STRIP_PRIO = 4;
 
 static int s_gui_ok;                 /* custom_panel.gui got the strips */
 static uint32_t s_others[32];        /* Nul_custom's children but the panel's root: the HUD's other parts */
@@ -160,25 +154,85 @@ static uint32_t gui_param(uint8_t *f, const uint8_t *o, const char *name, uint8_
     return NONE;
 }
 
-/* the value v (len bytes) at the file's end, param q's offset into pool */
-static void gui_pool(uint8_t *out, uint32_t *size, uint8_t *q, uint32_t pool, const void *v, uint32_t len)
+int gui_elem_is(uint8_t *f, uint32_t anim, uint32_t elem, const char *name)
 {
-    for (uint32_t i = 0; i < len; i++) out[*size + i] = ((const uint8_t *)v)[i];
-    G32(q, 16) = *size - G32(out, pool);
-    *size += len;
+    if (!f || G32(f, 0) != GUI_MAGIC || G32(f, G_N_ANIM) <= anim) return 0;
+    const uint8_t *a = f + G32(f, G_ANIMS) + G_ANIM_SIZE * anim;
+    return elem < (G32(a, 4) & 0xffff) && str_eq(gui_name(f, G32(gui_obj(f, G32(a, 12) + elem), 16)), name);
+}
+
+uint32_t gui_add_object(uint8_t *res, uint32_t anim, uint32_t src, uint32_t link, const struct gui_val *v, uint32_t n)
+{
+    uint8_t *f = FIELD(uint8_t *, res, 0x64), *a = f + G32(f, G_ANIMS) + G_ANIM_SIZE * anim, *out, *q;
+    uint32_t first = G32(a, 12), elem = G32(a, 4) & 0xffff, ns = G32(a, 4) >> 16, ins = first + elem;
+    const uint8_t *so = gui_obj(f, first + src);
+    uint32_t np = so[4], osi, P, size, i, id = 0;
+    if (G32(gui_obj(f, first + link), 8) != NONE) return 0;
+    for (uint32_t k = 0; k < n; k++)
+        if (gui_param(f, so, v[k].name, v[k].type) == NONE) return 0;
+    size = G32(f, 8);
+    out = ((void *(*)(void *, uint32_t))(*(uint32_t **)res)[RES_ALLOC / 4])(res, size + pad16(G_PARAM_SIZE * np) +
+          G_OSEQ_SIZE * ns + pad16(G_OBJ_SIZE) + 16 * n + 32);
+    if (!out) return 0;
+    for (i = 0; i < size; i++) out[i] = f[i];
+    P = G32(out, G_N_PARAM);
+    /* the params after the file's last (no index moves) */
+    gui_insert(out, &size, G32(out, G_PARAMS) + G_PARAM_SIZE * P, 0, pad16(G_PARAM_SIZE * np));
+    for (i = 0; i < G_PARAM_SIZE * np; i++) gui_par(out, P)[i] = gui_par(f, G32(so, 0x18))[i];
+    /* the object-sequences after the last object's, without the source's overrides and tracks, then the object */
+    osi = G32(gui_obj(f, ins - 1), 0x1c) + ns;
+    gui_insert(out, &size, G32(out, G_OSEQS) + G_OSEQ_SIZE * osi,
+               f + G32(f, G_OSEQS) + G_OSEQ_SIZE * G32(so, 0x1c), G_OSEQ_SIZE * ns);
+    for (i = 0; i < ns; i++) G32(out + G32(out, G_OSEQS) + G_OSEQ_SIZE * (osi + i), 0) &= 0xffff;
+    gui_insert(out, &size, G32(out, G_OBJS) + G_OBJ_SIZE * ins, so, G_OBJ_SIZE);
+    gui_insert(out, &size, G32(out, G_OBJS) + G_OBJ_SIZE * (G32(f, G_N_OBJ) + 1), 0, pad16(G_OBJ_SIZE) - G_OBJ_SIZE);
+    /* the links and first indexes past the insertions, the object's own (an ID no other has), the counts */
+    for (i = 0; i <= G32(f, G_N_OBJ); i++) {
+        uint8_t *o = gui_obj(out, i);
+        if (i == ins) continue;
+        if (G32(o, 8) != NONE && G32(o, 8) >= ins) G32(o, 8)++;
+        if (G32(o, 12) != NONE && G32(o, 12) >= ins) G32(o, 12)++;
+        if (G32(o, 0x1c) >= osi) G32(o, 0x1c) += ns;
+        if (G32(o, 0) >= id) id = G32(o, 0) + 1;
+    }
+    q = gui_obj(out, ins);
+    G32(q, 0) = id, G32(q, 8) = NONE, G32(q, 12) = NONE, G32(q, 0x18) = P, G32(q, 0x1c) = osi;
+    G32(gui_obj(out, first + link), 8) = ins;
+    for (uint32_t k = 0; k < G32(out, G_N_ANIM); k++) {
+        uint8_t *b = out + G32(out, G_ANIMS) + G_ANIM_SIZE * k;
+        if (G32(b, 12) >= ins) G32(b, 12)++;
+    }
+    a = out + G32(out, G_ANIMS) + G_ANIM_SIZE * anim;
+    G32(a, 4)++, G32(a, 8)++;       /* their low halves: the objects, the objects but the root and nulls */
+    G32(out, G_N_OBJ) += 1, G32(out, G_N_OSEQ) += ns, G32(out, G_N_PARAM) += np;
+    size = pad16(size);
+    for (uint32_t k = 0; k < n; k++) {
+        uint8_t *p = gui_par(out, gui_param(out, q, v[k].name, v[k].type));
+        uint32_t t = v[k].type, len = t == 4 ? 16 : t == 3 ? 1 : 4;
+        if (t == 1) {
+            G32(p, 16) = *(const uint32_t *)v[k].v;
+            continue;
+        }
+        for (i = 0; i < len; i++) out[size + i] = ((const uint8_t *)v[k].v)[i];
+        G32(p, 16) = size - G32(out, t == 4 ? G_VECS : t == 3 ? G_BYTES : G_WORDS);
+        size += len;
+    }
+    size = pad16(size);
+    G32(out, 8) = size;
+    logf("mhgu-de: .gui animation %u: object %u added (ID %u), %u -> %u bytes", anim, ins, id, G32(f, 8), size);
+    ((void (*)(void *, void *))(*(uint32_t **)res)[RES_FREE / 4])(res, f);
+    FIELD(uint8_t *, res, 0x64) = out;
+    return elem;
 }
 
 /* rGUI_vt16 (wystone_ui.c gui_fixup), before GU's fixup: custom_panel.gui's row animation gets a seventh object, a
- * copy of Txt_note11 (a texture) with the strip's params, after the row's last object (the next animations'
- * objects move up one) and its object-sequences after that one's, in a larger copy of the file from the resource's
- * own allocator, as wystone_ui.c's gui_patch; its params after the file's last, its values at the file's end. Each
- * insertion is a multiple of 16 bytes (the objects' array zero padded at its end). Same layout in GU's five
+ * copy of Txt_note11 (a texture) with the strip's params, after the row's last object. Same layout in GU's five
  * languages and HD UI 2.4.5 (its quest_eng.arc copy is GU's byte for byte); any other is left alone, and the HUD
  * gets no list. */
 void melody_gui(uint8_t *res)
 {
-    uint8_t *f = FIELD(uint8_t *, res, 0x64), *out, *a, *src, *last, *q;
-    uint32_t first, ns, ins, osi, np, P, size, i, id = 0, prm[P_N], n = 0, root = 0;
+    uint8_t *f = FIELD(uint8_t *, res, 0x64), *a, *src, *last;
+    uint32_t first, ns, ins, i, tex, n = 0, root = 0;
     int ok;
     if (!f || G32(f, 0) != GUI_MAGIC || G32(f, G_N_ANIM) <= A_ROW) return;
     a = f + G32(f, G_ANIMS) + G_ANIM_SIZE * A_ROW;
@@ -193,7 +247,6 @@ void melody_gui(uint8_t *res)
          str_eq(gui_name(f, G32(gui_inst(f, I_FILE_ROOT), 20)), "Nul_custom");
     for (uint32_t k = 0; ok && k < ns; k++)     /* the note's object-sequences: no overrides, no tracks */
         ok = (G32(f + G32(f, G_OSEQS) + G_OSEQ_SIZE * (G32(src, 0x1c) + k), 0) & 0xffff0000u) == 0;
-    for (int k = 0; ok && k < P_N; k++) ok = (prm[k] = gui_param(f, src, s_param[k].name, s_param[k].type)) != NONE;
     i = ok ? G32(gui_inst(f, I_FILE_ROOT), 12) : NONE;
     for (uint32_t k = 0; i != NONE; k++) {
         if (k == sizeof s_others / sizeof *s_others || i >= G32(f, G_N_INST)) {
@@ -204,65 +257,18 @@ void melody_gui(uint8_t *res)
         else s_others[n++] = i;
         i = G32(gui_inst(f, i), 8);
     }
-    if (!ok || !root) {
-        logf("mhgu-de: melody HUD: custom_panel.gui has another layout: no melody list");
-        return;
+    s_gui_ok = 0;
+    if (ok && root) {
+        tex = G32(f + G32(f, G_WORDS), G32(gui_par(f, gui_param(f, gui_obj(f, O_BAR), "Texture", 7)), 16));
+        const struct gui_val v[] = {
+            { "mTextureRect", 4, STRIP_RECT }, { "Size", 4, STRIP_SIZE }, { "VertexColor", 4, STRIP_COLOR },
+            { "PosX", 2, &STRIP_POS[0] }, { "PosY", 2, &STRIP_POS[1] }, { "Priority", 1, &STRIP_PRIO },
+            { "Texture", 7, &tex }, { "Visible", 3, "" },          /* hidden: the Start menu's rows */
+        };
+        s_gui_ok = gui_add_object(res, A_ROW, 1, ROW_OBJS - 1, v, sizeof v / sizeof *v) == STRIP_ELEM;
     }
-    np = src[4];
-    size = G32(f, 8);
-    out = ((void *(*)(void *, uint32_t))(*(uint32_t **)res)[RES_ALLOC / 4])(res, size + pad16(G_PARAM_SIZE * np) +
-          G_OSEQ_SIZE * ns + pad16(G_OBJ_SIZE) + 64 + 16);
-    if (!out) return;
-    for (i = 0; i < size; i++) out[i] = f[i];
-    P = G32(out, G_N_PARAM);
-    /* the params after the file's last (no index moves) */
-    gui_insert(out, &size, G32(out, G_PARAMS) + G_PARAM_SIZE * P, 0, pad16(G_PARAM_SIZE * np));
-    for (i = 0; i < G_PARAM_SIZE * np; i++) gui_par(out, P)[i] = gui_par(f, G32(src, 0x18))[i];
-    /* the object-sequences after the row's last object's, then the object */
-    osi = G32(last, 0x1c) + ns;
-    gui_insert(out, &size, G32(out, G_OSEQS) + G_OSEQ_SIZE * osi,
-               f + G32(f, G_OSEQS) + G_OSEQ_SIZE * G32(src, 0x1c), G_OSEQ_SIZE * ns);
-    gui_insert(out, &size, G32(out, G_OBJS) + G_OBJ_SIZE * ins, src, G_OBJ_SIZE);
-    gui_insert(out, &size, G32(out, G_OBJS) + G_OBJ_SIZE * (G32(f, G_N_OBJ) + 1), 0, pad16(G_OBJ_SIZE) - G_OBJ_SIZE);
-    /* the links and first indexes past the insertions, the object's own (an ID no other has), the counts */
-    for (i = 0; i <= G32(f, G_N_OBJ); i++) {
-        uint8_t *o = gui_obj(out, i);
-        if (i == ins) continue;
-        if (G32(o, 8) != NONE && G32(o, 8) >= ins) G32(o, 8)++;
-        if (G32(o, 12) != NONE && G32(o, 12) >= ins) G32(o, 12)++;
-        if (G32(o, 0x1c) >= osi) G32(o, 0x1c) += ns;
-        if (G32(o, 0) >= id) id = G32(o, 0) + 1;
-    }
-    q = gui_obj(out, ins);
-    G32(q, 0) = id, G32(q, 8) = NONE, G32(q, 12) = NONE, G32(q, 0x18) = P, G32(q, 0x1c) = osi;
-    G32(gui_obj(out, ins - 1), 8) = ins;
-    for (uint32_t k = 0; k < G32(out, G_N_ANIM); k++) {
-        uint8_t *b = out + G32(out, G_ANIMS) + G_ANIM_SIZE * k;
-        if (G32(b, 12) >= ins) G32(b, 12)++;
-    }
-    a = out + G32(out, G_ANIMS) + G_ANIM_SIZE * A_ROW;
-    G32(a, 4)++, G32(a, 8)++;       /* their low halves: 7 objects, 6 but the root */
-    G32(out, G_N_OBJ) += 1, G32(out, G_N_OSEQ) += ns, G32(out, G_N_PARAM) += np;
-    /* the strip's values: the vectors first (16-aligned), the floats, the Visible byte; P - first: the note's
-     * param indexes to the copy's */
-    size = pad16(size);
-    P -= G32(src, 0x18);
-    gui_pool(out, &size, gui_par(out, P + prm[P_RECT]), G_VECS, STRIP_RECT, 16);
-    gui_pool(out, &size, gui_par(out, P + prm[P_SIZE]), G_VECS, STRIP_SIZE, 16);
-    gui_pool(out, &size, gui_par(out, P + prm[P_COLOR]), G_VECS, STRIP_COLOR, 16);
-    gui_pool(out, &size, gui_par(out, P + prm[P_X]), G_WORDS, &STRIP_POS[0], 4);
-    gui_pool(out, &size, gui_par(out, P + prm[P_Y]), G_WORDS, &STRIP_POS[1], 4);
-    gui_pool(out, &size, gui_par(out, P + prm[P_VISIBLE]), G_BYTES, "", 1);     /* hidden: the Start menu's rows */
-    G32(gui_par(out, P + prm[P_PRIO]), 16) = STRIP_PRIO;
-    G32(gui_par(out, P + prm[P_TEX]), 16) = G32(gui_par(f, gui_param(f, gui_obj(f, O_BAR), "Texture", 7)), 16);
-    size = pad16(size);
-    G32(out, 8) = size;
-    ((void (*)(void *, void *))(*(uint32_t **)res)[RES_FREE / 4])(res, f);
-    FIELD(uint8_t *, res, 0x64) = out;
+    if (!s_gui_ok) logf("mhgu-de: melody HUD: custom_panel.gui has another layout: no melody list");
     s_n_others = n;
-    s_gui_ok = 1;
-    logf("mhgu-de: melody HUD: custom_panel.gui patched: row strip object %u (ID %u), %u -> %u bytes", ins, id,
-         G32(f, 8), size);
 }
 
 /* ---- the HUD's panel ---- */

@@ -21,7 +21,8 @@ folder) and the list of mods you run.
 Known to work: HD Textures v4, HD UI v4, Key Quest Markers, Damage Numbers, FFXIVGenU, WishFinder r162 or later (it
 follows the mod's larger Item Box since r160, its larger Equipment Box and the Apex Deviant quests on the board since
 r162). With Forge plugins, use MHGU PC Recomp 0.21.4 or later (0.21.3 could crash at start when a plugin hooks a
-function our patch changes).
+function our patch changes). With Key Quest Markers on, the quest boards show its badges and the mod's own key quest
+badges stay off.
 
 ## Files (romfs)
 

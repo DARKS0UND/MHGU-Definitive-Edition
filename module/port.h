@@ -201,6 +201,8 @@ uint32_t port_quest_id(void);
  * same quest ID played again included (per-quest log caps and states reset on it) */
 uint32_t port_quest_run(void);
 int port_quest_owner(uint32_t quest_id, int *which);
+/* a quest's group in GU's quest list (quest.c, key_badge.c), 0 = none or not listed */
+uint32_t quest_group_of(uint32_t id);
 int port_running_quest(int *which);       /* owner of the current quest if installed, else -1 */
 /* tours and shared packages' quests: the port_tours index of a quest (-1 = none); 1 = its questData file and its map's
  * stage arc (when it has one) are present */

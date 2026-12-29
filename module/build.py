@@ -956,6 +956,7 @@ HOOKS += [('result_new', 0x3839E4),   # uUIResult's constructor's vptr store: a 
           ('result_save', 0x6A2270)]  # the result scene's save step before it opens "Save?": yes after a skip (MID_EXIT)
 # a Hunting Horn's melodies on the quest HUD (melody_hud.c)
 HOOKS += [('hud_new', 0x6656D4)]      # uUIHud's in-place constructor's vptr store: a vtable copy whose setup adds GU's list
+HOOKS += [('board_keys', 0x616C00)]    # the star boards' draw 0x616ba0 after its rows: the key quest badges (key_badge.c)
 HOOKS += [('efx_soil', 0x321584)]     # the stage dust palette's getter 0x3214f0, once per posted effect (efx.c)
 HOOKS += [('hud_hide', 0x6667DC)]     # uUIHud's hide of its slots one by one (quest end): the list's slot too
 if 'NET_GEAR_LOG' in os.environ.get('GOG_DEFINES', '').split():   # diagnostic: gear packets in a lobby (itembox.c)
@@ -1830,7 +1831,7 @@ def main():
                                             'wystone_ui.c', 'wystone_ot.c', 'se4u.c', 'itembox.c', 'equipbox.c',
                                             'apex_tab.c', 'title.c', 'area4u.c', 'area_kinds.c', 'flyin4u.c',
                                             'spots4u.c', 'small_port.c', 'emc4u.c', 'patrol4u.c', 'route4u.c',
-                                            'resultskip.c', 'melody_hud.c', 'events.c')]
+                                            'resultskip.c', 'melody_hud.c', 'key_badge.c', 'events.c')]
     for d in mods:                                     # every registered monster's code, registry order
         srcs += sorted(glob.glob(os.path.join(d, '*.c')))
     srcs += [os.path.join(OUT, 'port_monsters.c'), os.path.join(OUT, 'tables.S')]

@@ -306,6 +306,13 @@ static uint32_t qg_list(uint32_t *e)
 }
 #define QG_ID(e, k) (*(volatile uint32_t *)(uintptr_t)((e) + 12 * (k) + 4))
 
+uint32_t quest_group_of(uint32_t id)
+{
+    uint32_t e, n = qg_list(&e), k = 0;
+    while (k < n && QG_ID(e, k) != id) k++;
+    return k < n ? FIELD(uint8_t, e, 12 * k + 8) : 0;
+}
+
 /* the ported quest b's board record in this pass (looked up once per pass: 0 = not on any board here, i.e. not
  * installed, not present or not loaded) */
 static uint8_t *s_brec[BOARD_MAX];
