@@ -20,7 +20,8 @@ Main sources:
 ### Implementation: the unused slot 105
 - Unused slots: registry indices 105..111, ids 0x1064..0x106a, the game's dummy1..dummy7 ("106-112 unused" in the
   editor's numbering). The editor also lists save index 134 as empty, but registry 133 holds id 0x57 (em 87), so it
-  is not usable. Gogmazios takes registry 105 (id 0x1064, dummy1). A vanilla game never shows or writes it.
+  is not usable. Gogmazios takes registry 105 (id 0x1064, dummy1). A vanilla game never shows it, but does write it:
+  these IDs are GU's breakable rocks (2026-12-29, notes/save-store.md).
 - The save is written from the quest's own 137-entry tally (0x3a75c8, hooked stats_add), so remapping 0x59 -> 0x1064
   there is enough. The quest-end writer 0x38da40 walks all 137 indexes, turns index 105 back into 0x1064 (0x50bdc)
   and calls the save accessors; no accessor hook. stats_hunted (0x3a3930) gets the same remap. Size path: 0x55ff98

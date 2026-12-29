@@ -17,7 +17,8 @@ from unicorn import Uc, UcError, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_INTR  # noqa:
 from unicorn import arm_const as A  # noqa: E402
 
 TESTS = ('test_fixed', 'test_lessee', 'test_takeback', 'test_conflict', 'test_two', 'test_guest', 'test_foreign',
-         'test_damaged', 'test_full', 'test_cap', 'test_nochar', 'test_loaded', 'test_size', 'test_bits')
+         'test_damaged', 'test_full', 'test_cap', 'test_rocks', 'test_page', 'test_nochar',
+         'test_loaded', 'test_size', 'test_bits')
 STACK, RET = 0x7F000000, 0x7FFF0000
 STORE_OFF = 0x3900
 
@@ -31,7 +32,7 @@ def run(*a):
 
 def build_elf(out):
     with open(os.path.join(out, 'alloc.h'), 'w', encoding='utf-8') as f:
-        f.write('#pragma once\n#define PORT_MONSTER_COUNT 10u\n#define PORT_TOUR_COUNT 0u\n'
+        f.write('#pragma once\n#define PORT_MONSTER_COUNT 12u\n#define PORT_TOUR_COUNT 0u\n'
                 '#define PORT_STAGE_COUNT 0u\n')     # test_save.c port_monsters[]
     objs = []
     for src in (os.path.join(ROOT, 'module', 'save.c'), os.path.join(ROOT, 'module', 'util.c'),
@@ -51,7 +52,7 @@ def build_elf(out):
     return open(elf, 'rb').read(), syms
 
 
-def emulator(img):
+def emulator(img, syms):
     uc = Uc(UC_ARCH_ARM, UC_MODE_ARM)
     uc.ctl_set_cpu_model(A.UC_CPU_ARM_MAX)
     phoff, phentsize, phnum = struct.unpack_from('<I', img, 0x1C)[0], *struct.unpack_from('<HH', img, 0x2A)
@@ -68,6 +69,9 @@ def emulator(img):
         uc.mem_write(vaddr, img[off:off + filesz])
     uc.mem_map(STACK - 0x100000, 0x100000)
     uc.mem_map(RET, 0x1000)
+    gu_index = (syms['s_userinfo'] - 0x1897F78 + 0x50B64) & 0xFFFFFFFF     # GU's ID -> registry index in the fake main
+    uc.mem_map(gu_index & ~0xFFF, 0x2000)
+    uc.mem_write(gu_index, struct.pack('<2I', 0xE3A00015, 0xE12FFF1E))     # mov r0, #21 (Rajang); bx lr
     uc.reg_write(A.UC_ARM_REG_C1_C0_2, uc.reg_read(A.UC_ARM_REG_C1_C0_2) | (0xF << 20))   # CPACR: VFP / NEON
     uc.reg_write(A.UC_ARM_REG_FPEXC, 0x40000000)
     log = []
@@ -114,7 +118,7 @@ def main():
         img, syms = build_elf(out)
     fails = 0
     for t in TESTS:
-        uc, log = emulator(img)
+        uc, log = emulator(img, syms)
         n = call(uc, syms[t])
         extra = check_store(bytes(uc.mem_read(syms['g_user'] + STORE_OFF, 0x43F8 - STORE_OFF))) \
             if t == 'test_lessee' else []

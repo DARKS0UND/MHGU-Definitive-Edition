@@ -167,6 +167,8 @@ struct port_monster {
                                              its Notes entry opens there only once it spawned (module/notes.c) */
     uint16_t guest_no_standin;            /* allocations.toml guest_no_standin: bit k = without its package,
                                              guest_in[k]'s intruder roll leaves its slot out (module/quest.c) */
+    uint16_t page_id;                     /* an entry without a Notes page (allocations.toml notes = false): the ID whose
+                                             page counts its hunts and captures too (module/save.c); 0 = its own page */
 };
 #define PORT_OWNER(m) (port_monsters[m].owner >= 0 ? port_monsters[m].owner : (m))
 extern const struct port_monster port_monsters[];   /* out/port_monsters.c */
@@ -253,6 +255,7 @@ void notes_quest_list(uint32_t grp);      /* notes.c: quest list grp parsed (its
 /* save.c: the mod's save store and per-quest leases of the save slots 105..111 (notes/save-store.md) */
 int port_lease(int m);                    /* 1 = no fixed save slot (save = "lease", or the TEST_LEASE build's) */
 uint32_t save_slot_tally(int m, uint8_t *quest);   /* the slot index monster m's quest tally counts in */
+int save_rock_tally(uint32_t idx, uint8_t *quest, uint32_t kind);   /* 1 = a GU rock: not counted */
 void port_intruder_strip(uint8_t *quest);          /* main.c: upgrade_only / guest_no_standin slots out while not
                                                       * installed */
 void port_guest_add(uint8_t *quest);               /* quest.c: a guest's intruder slot added while installed */

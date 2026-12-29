@@ -59,6 +59,9 @@ enum { F_HUNTS, F_CAPTURES, F_BOTH, F_MIN, F_MAX };
 #define SLOT_FIRST 105u                     /* GU's unused registry indexes 105..111 ('dummy1'..'dummy7') */
 #define SLOTS 7
 #define SLOT_ID(k) (0x1064u + (uint32_t)(k))
+#define GU_INDEX 0x50b64u                   /* ID -> registry index */
+#define PAGE_COUNTS 0x560058u               /* 0x560058, 0x560238, 0x560418: a Notes page's counts (read_by_id) */
+#define PAGE_COUNTS_END 0x5605f8u
 #define CAP 9999u                           /* GU's cap of a hunt / capture count (0x526d94, 0x523104) */
 #define QUEST_ENTRY(o, idx) ((uint8_t *)(o) + 0x110u + 8u * (idx))   /* a quest's tally of one index (0x3a75c8) */
 
@@ -343,6 +346,18 @@ uint32_t save_slot_tally(int m, uint8_t *o)
     return SLOT_FIRST + (uint32_t)k;
 }
 
+/* main.c stats_add, a GU enemy: 1 = idx is one of the slots, so it is a breakable rock and not counted. GU's IDs
+ * 0x1064..0x106a are its rocks (ems100..ems106, class uEms100_00; small-monster lists of 113 GU quests, 89 of them with
+ * 0x1065), and the tally 0x3a75c8 counts any enemy: each rock broken was a kill of the slot's monster (Tigerstripe
+ * Zamtrios at 16 hunts after one). No GU screen shows these seven counts (the milestones 0x38dcdc skip them), so the
+ * count is taken 1 back before GU adds 1, as for a companion. */
+int save_rock_tally(uint32_t idx, uint8_t *o, uint32_t kind)
+{
+    if (idx < SLOT_FIRST || idx >= SLOT_FIRST + SLOTS) return 0;
+    FIELD(uint16_t, QUEST_ENTRY(o, idx), kind == 1 ? 6 : 4)--;
+    return 1;
+}
+
 /* the monster a dummy ID stands for: its lessee, else its fixed owner (companions included); -1 = not a dummy ID or
  * nobody's (items.c bui_record_c) */
 int save_slot_user(uint32_t id)
@@ -388,16 +403,26 @@ int stats_hunted_c(uint32_t *regs)
 
 /* GU readers of the save by monster ID (index from 0x50b64; > 136 answers 0): a fixed slot's monster reads its slot,
  * a lessee is answered from the store. 0x523104 hunts + captures (the Hunter's Notes page 0x560058), 0x526dd4 hunts
- * (0x560418, 5 more callers), 0x526e44 captures (0x560238: the Notes page's "captured"). */
+ * (0x560418, 5 more callers), 0x526e44 captures (0x560238: the Notes page's "captured").
+ * The three page counters sum a monster and its variants on one page (0x17 + 0x517 Rajang, 0xd + 0x10d + 0x20d Fatalis
+ * ..), reading each ID once: a port without a page (page_id: the Apex monsters, G-rank Crimson Fatalis) is added to the
+ * ID it belongs to there, and only there (0x3f0808 asks whether a Deviljho itself was hunted). */
 static int read_by_id(uint32_t *regs, int field)
 {
-    int m = port_by_em(regs[R1] & 0xffff);
-    if (m < 0) return 0;
-    if (!port_lease(m)) {
-        regs[R1] = (regs[R1] & ~0xffffu) | port_monsters[m].save_id;
-        return 0;
+    uint32_t id = regs[R1] & 0xffff, more = 0, v;
+    int m = port_by_em(id);
+    if (regs[LR] - (g_main_base + PAGE_COUNTS) < PAGE_COUNTS_END - PAGE_COUNTS)
+        for (int n = 0; n < PORT_N; n++)
+            if (port_monsters[n].page_id == id) more += store_read(port_monsters[n].em_id, field);
+    if (m >= 0 && port_lease(m)) {
+        v = store_read(id, field);
+    } else {
+        if (m >= 0) regs[R1] = (regs[R1] & ~0xffffu) | port_monsters[m].save_id;
+        if (!more) return 0;
+        const uint8_t *t = (const uint8_t *)regs[R0] + 2 * ((uint32_t (*)(uint32_t))MAIN(GU_INDEX))(regs[R1] & 0xffff);
+        v = (field != F_CAPTURES ? FIELD(uint16_t, t, 0) : 0u) + (field != F_HUNTS ? FIELD(uint16_t, t, 0x112) : 0u);
     }
-    regs[R0] = store_read(port_monsters[m].em_id, field);
+    regs[R0] = v + more > CAP ? CAP : v + more;
     return 1;
 }
 int save_hunts_c(uint32_t *regs) { return read_by_id(regs, F_BOTH); }

@@ -289,10 +289,14 @@ int em_record_c(uint32_t *regs)
 int stats_add_c(uint32_t *regs)
 {
     int m = port_by_index(regs[R0]);
-    if (m < 0) return 0;
-    regs[R0] = save_slot_tally(m, (uint8_t *)regs[R5]);
     /* kind = r2 at the entry, spilled to [sp+0x3c]; the caller's sp is just above the 8 saved registers */
     uint32_t kind = FIELD(uint32_t, regs, 32 + 0x3c);
+    if (m < 0) {
+        if (save_rock_tally(regs[R0], (uint8_t *)regs[R5], kind))
+            logf("mhgu-de: rock %x broken: not counted in save slot %u", regs[R4] & 0xffff, regs[R0]);
+        return 0;
+    }
+    regs[R0] = save_slot_tally(m, (uint8_t *)regs[R5]);
     /* A companion (a Dalamadur tail half) is part of its owner's kill, not a hunt of its own: counted, its slot showed
      * in the quest result as "dummy5" with a 0.00 cm record. GU adds 1 to the entry's count right after this hook
      * (0x3a7618..0x3a7638, u16, capped at 9999), so the count is taken 1 back first and ends where it was (0 -> 0xffff

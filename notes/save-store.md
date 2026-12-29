@@ -32,6 +32,14 @@ GU = MHGU 1.4 main offsets. Facts are read in code or data unless marked otherwi
 | 0x526eb0(T, size id, size) | 1 = new largest (stored < size) |
 | 0x526ef8(T, size id, size) | 1 = new smallest ((u16)(stored - 1) >= size; 0 = none yet) |
 
+**The seven slots are GU's rocks**: IDs 0x1064..0x106a are breakable rocks (ems100_00..ems106_00, class uEms100_00, textures
+`ems100_rock00`), enemies like any other. The small-monster lists of 113 GU quests place them: 0x1064 in 18 quests, 0x1065
+in 89 (maps 8 and 12, up to 4 rocks), 0x1066 in 2, 0x1067 in 1, 0x1069 in 2, 0x106a in 1, 0x1068 in none. The tally
+0x3a75c8 has no test for them (its caller 0x3a6108 only leaves ID 0x57 out), so a broken rock counts in its index; no GU screen
+shows it and the milestones skip it. Up to 6.1.0 those counts went to the slots' monsters (Tigerstripe Zamtrios at 16 hunts
+after one). Since then main.c stats_add leaves rocks out (save.c save_rock_tally). A save's older counts stay: rocks and
+kills in them cannot be told apart.
+
 New records go to a list of the result object (+0x190, 10-byte entries {size ID, old largest, size, old smallest, 0})
 and to 0x1636a8 (the result's top-3 highlights): both transient (strong inference).
 
@@ -85,6 +93,12 @@ function: **the owner's GU record of a leased slot is never written**. Any other
 answered from the store; a fixed-slot monster's em ID reads its slot. The last part also changes two things for the
 monsters up to v1.8.0: the Notes page's "captured" (0x526e44 answered 0 for an index past 136) and its size records
 (0x526f48 read past the vector) now show the slot's numbers. Not yet checked in game.
+
+**Entries without a page** (`notes = false`: the Apex monsters, G-rank Crimson Fatalis) are counted on their parent's
+page. GU's three page counters 0x560058 (both), 0x560238 (captures) and 0x560418 (hunts) already sum a monster and its
+variants (0x17 + 0x517, 0x2b + 0x52b, 0x3f + 0x53f, 0x47 + 0x547, 0xd + 0x10d + 0x20d), reading each ID once; for a read from inside
+them the hooks add the store's numbers of the entries whose `page_id` (port.h: variant_alias, else standin_id) is that ID.
+GU's other readers (0x3f0808: was a Deviljho hunted) get the monster's own number. How 4U counts an Apex was not traced.
 
 **A record's crown and cm**: 0x67310(mgr, id, size, out {u8 crown, f32 cm at +4}), 10 callers (the Notes page, among others),
 searches em_size_scale_data for the ID's registry index. A ported index has no element, so without the hook nothing is written

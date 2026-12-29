@@ -51,6 +51,9 @@ const struct port_monster port_monsters[] = {
       .lease = 1, .size = { 2163.6f, 0.9f, 1.15f, 1.23f } },
     { .name = "test_lessee2", .em_id = 0x66, .index = 146, .name_entry = 109, .quests = { 99002 }, .owner = -1,
       .lease = 1 },
+    { .name = "apex_rajang", .em_id = 0x317, .index = 147, .name_entry = 21, .owner = -1, .lease = 1, .page_id = 0x17 },
+    { .name = "apex_lessee", .em_id = 0x365, .index = 148, .name_entry = 109, .owner = -1, .lease = 1,
+      .page_id = 0x65 },
 };
 
 int port_by_em(uint32_t em_id)
@@ -403,6 +406,59 @@ int test_cap(void)
     gu_writer(109);
     hook(save_hunts_id_c, 0, 0x65, 0, &r);
     CHECK(r && R[R0] == 9999, "hunts capped at 9999");
+    return g_fails;
+}
+
+/* GU's breakable rocks (IDs 0x1064..0x106a) share the slots' indexes: broken, they are no kill of the slot's monster */
+int test_rocks(void)
+{
+    fresh();
+    quest(11493);
+    for (uint32_t idx = 105; idx <= 111; idx++)
+        for (uint32_t kind = 0; kind < 2; kind++) {
+            uint8_t *e = g_quest + 0x110 + 8 * idx;
+            CHECK(save_rock_tally(idx, g_quest, kind) == 1, "a rock's index");
+            gu_tally(idx, kind == 0, kind == 1, 0);
+            CHECK(FIELD(uint32_t, e, 4) == 0, "a rock leaves the slot's quest entry at 0");
+        }
+    CHECK(save_rock_tally(104, g_quest, 0) == 0 && save_rock_tally(112, g_quest, 0) == 0 &&
+          save_rock_tally(~0u, g_quest, 0) == 0, "every other GU enemy is counted");
+    gu_tally(save_slot_tally(1, g_quest), 1, 0, 1000);
+    save_rock_tally(106, g_quest, 0);
+    gu_tally(106, 1, 0, 0);
+    CHECK(FIELD(uint16_t, g_quest, 0x110 + 8 * 106 + 4) == 1, "one Tigerstripe and one rock: one hunt");
+    return g_fails;
+}
+
+static uint32_t page(int (*f)(uint32_t *), uint32_t id, uint32_t lr, int *ret)
+{
+    for (int i = 0; i < 8; i++) R[i] = 0;
+    R[R0] = (uint32_t)g_user + TALLIES, R[R1] = id, R[LR] = g_main_base + lr;
+    *ret = f(R);
+    return R[R0];
+}
+
+/* a port without a Notes page counts on its parent's: GU's (index 21, test_save.py's stub of 0x50b64) or a port's */
+int test_page(void)
+{
+    int r;
+    fresh();
+    store_build(1, 0x317, 2);               /* 1 hunt */
+    FIELD(uint16_t, g_user, TALLIES + 2 * 21) = 40;
+    FIELD(uint16_t, g_user, TALLIES + 0x112 + 2 * 21) = 7;
+    CHECK(page(save_hunts_c, 0x17, 0x5600f8, &r) == 48 && r, "page total: Rajang 40 + 7, Apex 1");
+    page(save_captures_id_c, 0x17, 0x5602d8, &r);
+    CHECK(!r, "captures: the Apex has none, GU's own read");
+    CHECK(page(save_hunts_id_c, 0x17, 0x5604b8, &r) == 41 && r, "Guild Card hunts: 40 + 1");
+    page(save_hunts_id_c, 0x17, 0x3f080c, &r);
+    CHECK(!r && R[R1] == 0x17, "outside the page counters: Rajang alone, GU's own read");
+    page(save_hunts_c, 0x517, 0x5600f8, &r);
+    CHECK(!r, "Furious Rajang: GU's own read, the Apex is not added twice");
+    FIELD(uint16_t, g_user, TALLIES + 2 * 21) = 9999;
+    CHECK(page(save_hunts_id_c, 0x17, 0x5604b8, &r) == 9999 && r, "capped at 9999");
+    fresh();
+    store_build(1, 0x365, 2);
+    CHECK(page(save_hunts_c, 0x65, 0x56021c, &r) == 1 && r, "a lessee's page counts its Apex");
     return g_fails;
 }
 

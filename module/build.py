@@ -1500,15 +1500,17 @@ def monsters_c(stub=False):
         guest_no_standin = sum(1 << k for k, qid in enumerate(m.get('guest_in', [])) if qid in ns)
         assert len(ns) == bin(guest_no_standin).count('1') and not guest_no_standin & ~guest_other, (m['name'], ns)
         assert not guest_other or m['em_id'] < 0x1000, (m['name'], 'notes.c GUEST_KEY: 0xe000 | em ID')
+        page = m.get('variant_alias', m.get('standin_id', 0)) if m.get('notes') is False else 0   # port.h page_id
+        assert page or m.get('notes') is not False, (m['name'], 'notes = false needs variant_alias or standin_id')
         out.append('    {"%s", 0x%x, %d, %d, 0x%x, %d, 0x%x, %d, %d, {%s}, %s, %d, '
-                   '%d, {%s}, %d, 0x%x, 0x%x, %d, {%s}, 0x%x, 0x%x, 0x%x},' % (
+                   '%d, {%s}, %d, 0x%x, 0x%x, %d, {%s}, 0x%x, 0x%x, 0x%x, 0x%x},' % (
             m['name'], m['em_id'], m['registry_index'], m['donor_index'], m.get('standin_id', 0), si,
             0x1064 + si - 105 if si else 0, m['name_entry'], m.get('notes_entry', 0),
             ', '.join('%d' % v for v in q),
             '%s_register_class' % package(m)['code'] if m in own else '0', port.get(m.get('companion_of'), -1),
             stage, ', '.join('%rf' % float(v) for v in sz), int(m.get('quest_append', False)), alt[0], alt_mask,
             int(m.get('save') == 'lease'), ', '.join('%d' % v for v in gq), stage_mask, guest_other,
-            guest_no_standin))
+            guest_no_standin, page))
     return '\n'.join(out + ['};']) + '\n'
 
 
