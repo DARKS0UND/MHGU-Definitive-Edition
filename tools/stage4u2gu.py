@@ -703,7 +703,8 @@ def camera_light(g, go, u, uo, done):
 def port_filter(gu, u4d, new=False, fog_type=False):
     """fog_type: also copy ColorFog's distance curve. Same types and formulas in both games (C: 4U 0xc29308, GU 0x8ee098):
     2 = density x (1 - exp(-z / mExponentDensity^4)), 5 = density x exp(-mExponentDensity^4 / z). The Fortress host's 5
-    is a curve 4U's Battlequarters never uses, and GU has no compiled shader for Gogmazios' tar under it (issue 5)."""
+    is a curve 4U's Battlequarters never uses, and GU has no compiled shader for Gogmazios' tar under it (issue 5).
+    3 (FDistanceFogExp2) also reads mExponentDensity^4, 4 (FDistanceFogTable) mCurve over mStart..mEnd (C: 0x8ee07c)."""
     import sdl
     g = sdl.parse(gu); u = sdl.parse(u4d)
     go = {n: (c, tr) for i, n, c, tr in sdl.objects(g)}
@@ -714,7 +715,15 @@ def port_filter(gu, u4d, new=False, fog_type=False):
         if not gn or un not in uo: continue
         gc, gt = go[gn[0]]; uc, ut = uo[un]
         assert gc == uc, (gn, un, hex(gc), hex(uc))
-        for k in tracks + (('mDistanceType', 'mExponentDensity') if fog_type and un == 'ColorFog' else ()):
+        extra = ()
+        if fog_type and un == 'ColorFog':
+            types = set(sdl.values(u, ut['mDistanceType']))
+            extra = ('mDistanceType', 'mExponentDensity') + (('mCurve',) if 4 in types else ())
+        if extra and types & {2, 3, 5, 6} and 'mExponentDensity' not in gt:     # a type-1 host has no such track
+            obj = [i for i, n, c, tr in sdl.objects(g) if n == gn[0]][0]
+            gt['mExponentDensity'] = sdl.insert_track(g, obj, dict(gt['mDensity'], name='mExponentDensity',
+                                                                   name_off=sdl.add_string(g, b'mExponentDensity\0')))
+        for k in tracks + extra:
             if k in gt and k in ut and gt[k]['kind'] == sdl.KIND_4U_TO_GU[ut[k]['kind']]:
                 sdl.set_values(g, gt[k], sdl.values(u, ut[k]), times=ut[k]['times'])
                 done.append('%s.%s' % (gn[0], k))

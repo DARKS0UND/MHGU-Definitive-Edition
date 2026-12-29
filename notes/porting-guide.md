@@ -784,6 +784,10 @@ Notes: monsters/4u/tigerstripe_zamtrios/notes/ (plan, phase1-variant-map, missin
   shader: GU picks one by functions x textures x vertex format x lights x fog type and silently falls back to
   TMaterialDummy. Compare the map's ColorFog mDistanceType with 4U's and the mesh's vertex format with GU's own meshes
   of that material before touching the material.
+- (Found on the Great Desert.) A tall effect that turns a flat wrong colour on one map only: look at that map's
+  ColorFog. The Fortress' type 5 (areas 1 and 2 of GU's stage 26) has no bound behind the camera, so an effect that
+  reaches there gets a huge fog amount: Wolf's Maw's violet beam came out green. A map built on that host takes 4U's
+  own type (`port_filter(..., fog_type=True)`).
 - GU's shell hit entry +0x14 is a second status bitfield (0x02 Seregios, 0x04 Malfestio, 0x10 Nakarkos, 0x20..0x80
   Mizutsune), not a value: a 4U byte there gives a new GU status (Desert Seltas' shots confused the hunter as
   Malfestio). Survey every GU entry before trusting an offset's meaning from one monster.

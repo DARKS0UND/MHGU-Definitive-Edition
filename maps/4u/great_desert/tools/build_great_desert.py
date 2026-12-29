@@ -261,7 +261,9 @@ def build_area(k, rep):
         ['system\\texture\\DefaultCube_CM'], 'GU m26 filter with props'
     f4 = u4('stage\\%sd\\%s\\sdl\\%s-f' % (S4, a4, a4), T_SDL)
     assert not [n for i, n, c, tr in sdl.objects(sdl.parse(f4)) if c == hm.UBASEMODEL], '4U filter with a sky model'
-    fd, done = s4.port_filter(gu_f, f4)
+    # 4U's fog types (3, 3, 4), not the Fortress host's 5: density x exp(-k / z) has no bound behind the camera (z < 0),
+    # and Wolf's Maw's tall violet beam came out green on the deck (2026-12-29)
+    fd, done = s4.port_filter(gu_f, f4, fog_type=True)
     fd, own = hm.filter_4u_only(fd, f4)
     fd, cc = sh.gu_corrector(fd, gu_f, f4)
     fd, mhf = sh.mhfilter_gradient(fd, f4)
