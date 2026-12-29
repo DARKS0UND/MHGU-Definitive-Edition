@@ -672,7 +672,7 @@
   "243": 72
  },
  "notes": [
-  "em089_00: 15 materials -> templates ['solid', 'unlit', 'solid_at', 'tar', 'tar', 'tar', 'tar', 'tar', 'tar', 'tar', 'tar', 'tar', 'tar', 'solid', 'add']",
+  "em089_00: 15 materials -> templates ['solid', 'unlit', 'solid_at_e1', 'tar', 'tar', 'tar', 'tar', 'tar', 'tar', 'tar', 'tar', 'tar', 'tar', 'solid', 'add']",
   "em089_00_tail: 1 materials -> templates ['solid']",
   "em089_00_gekiryusou: 1 materials -> templates ['solid']",
   "field 3: CONVERTED parts visibility: 4U rows in the donor's 12-state layout, eyelid group 12 in states 1 / 6",

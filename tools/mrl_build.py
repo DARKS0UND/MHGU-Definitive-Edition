@@ -62,10 +62,15 @@ TEMPLATES = {
     # shininess 5; mat 2 'XfBAN__E0__m00_Alpha': the same, alpha-tested (w7 0x8d918000, RSMeshCN). No animation block.
     'teo_body':  ('/nativeNX/arc/enemy/em027_00.arc', 'enemy\\em027\\em027_00\\mod\\em027_00', 1),  # tNormal, tAlbedo, tSpecular
     'teo_alpha': ('/nativeNX/arc/enemy/em027_00.arc', 'enemy\\em027\\em027_00\\mod\\em027_00', 2),  # tNormal, tAlbedo, tSpecular
-    # alpha-tested lit material without normal map (em089's wing: 4U w7 alpha test ref 40, Small / Large w anims).
+    # alpha-tested lit material without normal map.
     # GU em058_00 mat 5 'XfBAN__E0__m52_face_d': BSSolid, FTransparencyAlpha, FAlbedoMap, IASkinTB2wt, no 5th
     # state; features and descriptors otherwise identical to 'solid' (em030 mat 0). w7 0x8d900000.
     'solid_at': ('/nativeNX/arc/enemy/em058_00.arc', 'enemy\\em058\\em058_00\\mod\\em058_00', 5),  # tAlbedo, tSpecular
+    # alpha-tested lit material with a sphere map (em089's wing; slots tAlbedo, tSpecular, tSphere). GU em071_00 mat 3
+    # 'XfBAN__E0__m52_wing_l' (Gore Magala) is Capcom's conversion of 4U em028's, whose CBMaterialStd equals the wing's
+    # value for value (C): the albedo itself as tSpecularMap (4U specular colour type 1), 4U's extend map as tSphereMap,
+    # specular 0.4, shininess 16, reflection 0.7. Its animation block is Gore's: dropped (ANIM_REPLACED).
+    'solid_at_e1': ('/nativeNX/arc/enemy/em071_00.arc', 'enemy\\em071\\em071_00\\mod\\em071_00', 3),
     # GU Tigrex's rage veins (2026-12-14, Molten Tigrex's glow): em032_00 mat 1 'XfBA_A0__m01_angry' (BSAddAlpha,
     # DSZTestWrite, RSMeshBias10, FAlbedoTypeExtendModulate: tAlbedoMap on FUVPrimary (scrolled by fUVTransform) x
     # tAlbedoBlendMap on FUVExtend (static mask), meshes in GU's 2-UV format 0x64593025; C, tools/mod4u2gu.py UV2_GU).
@@ -73,7 +78,8 @@ TEMPLATES = {
     # here (ANIM_REPLACED), the caller adds its own (build_em032_02_arc.py glow_model).
     'vein':     ('/nativeNX/arc/enemy/em032_00.arc', 'enemy\\em032\\em032_00\\mod\\em032_00', 1),  # tAlbedo, tAlbedoBlend
 }
-ANIM_REPLACED = {'vein'}     # templates whose own animation block is dropped (the caller gives the material its own)
+# templates whose own animation block is dropped (the caller gives the material its own)
+ANIM_REPLACED = {'vein', 'solid_at_e1'}
 
 # MRL entry w7 (same layout in 4U and GU, checked on every GU enemy MRL): bits 8-15 = alpha-test reference (0..255),
 # bits 16-19 = depth bias N of the RSMeshBiasN state (GU: B12 -> 12 on 72/72, B10 29/29, ...), bit 24 = alpha

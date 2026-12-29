@@ -13,8 +13,8 @@ What changes:
     snorm8 T[4], u8 b[4] (global bone indices), f16 uv[2] (v flipped: 1 - v), f16 w1,w2 (w3 = 1 - sum)
   - 4U skin palettes dropped; GU envelopes generated (one per bone a mesh uses: sphere, AABB, axis-aligned OBB)
   - header 0x84 B: XDx32 layout + metadata envelope count; lightGroup bit 31 set as in GU files
-  - optional (convert push= / valpha=): tar meshes lifted along their normals; per-vertex alpha (4U N.w, no GU
-    equivalent) turned into one mesh + material per alpha class (VALPHA_CLASSES, split_names)
+  - optional (convert valpha=): per-vertex alpha (4U N.w, no GU equivalent) turned into one mesh + material per
+    alpha class (VALPHA_CLASSES, split_names)
   - optional (convert edges=True, used for armor and weapons): GU edge meshes (drawMode 0x20 / 0, format
     0x0CB68015) = degenerate quads along hard (normal-split) edges + corner fills, built as Capcom did (see
     EDGE_FMT notes). Off by default: the monster ships without them.
@@ -246,13 +246,6 @@ def envelopes_for(pos_model, gb, w):
     return out
 
 
-def push_out(pos, nrm, dist):
-    """move vertices `dist` (in normalised position units) along their normals."""
-    n = nrm[:, :3].astype(np.float64)
-    ln = np.linalg.norm(n, axis=1, keepdims=True); ln[ln == 0] = 1
-    return pos + n / ln * dist
-
-
 # ---- per-vertex alpha (tar-look agent, 2026-10-18)
 # 4U em089's tar materials have CBMaterialStd bMaterialStdVertexAlpha = 1 and their vertices carry an alpha in the
 # normal's 4th byte (0 / 63 / 95 / 127 -> /127; every other em089 mesh has 127). 4U draws a tar texel iff
@@ -444,7 +437,7 @@ def fade_stripes(tris, alpha):
     return out
 
 
-def convert(d, push=None, valpha=(), edges=False, vcolour=False, rebind=None, vfade=(), uv2=(), drawmode_4u=False):
+def convert(d, valpha=(), edges=False, vcolour=False, rebind=None, vfade=(), uv2=(), drawmode_4u=False):
     """drawmode_4u: every mesh's drawMode from gu_drawmode_4u (4U's word, GU's shadow-caster bits) instead of
     gu_drawmode (GU's fixed 0xEFFF / 0xE4C0). Default False: output byte-identical to before (2026-12-14, Dah'ren).
     uv2: 4U material names whose UV2_4U meshes keep their second UV set: written as GU UV2_GU (40 B, encode_gu_uv2)
@@ -463,10 +456,6 @@ def convert(d, push=None, valpha=(), edges=False, vcolour=False, rebind=None, vf
     above): one per mesh with a hard edge, each in its own vertex stream after the normal vertices and its index
     run after the normal runs; mesh numbers and table order then follow Capcom's; header vertices / edges (=
     triangle count) include them. Off by default (monster: unchanged output).
-    push: {material name: model units} moves those materials' vertices outward along their normals. em089's
-    tar meshes are coplanar copies of body triangles (60-97 %) that 4U lifts only with a raster depth bias
-    (RSMeshBias5..12); GU's own overlay meshes are offset in the geometry instead, so the converter can bake a
-    small lift that does not depend on the depth bias.
     valpha: material names split by per-vertex alpha (see VALPHA_CLASSES); the GU material list is then
     split_names(material names, valpha), and each split mesh becomes one mesh per non-empty class (new index lists
     as one strip per triangle). Its classes share one UV2_GU vertex stream after the normal vertices; the source rows
@@ -480,7 +469,6 @@ def convert(d, push=None, valpha=(), edges=False, vcolour=False, rebind=None, vf
     L = m['invbind'][0][0] if not rigid else 1.0     # cube side (same on every bone)
     mn = np.array(m['aabb'][:3]) if not rigid else np.zeros(3)
     stride = RIGID_STRIDE if rigid else GU_STRIDE
-    push = {m['material_names'].index(k): v for k, v in (push or {}).items() if k in m['material_names']}
     gnames = split_names(m['material_names'], set(valpha), set(vfade))
     gindex = {}                                      # 4U material index -> [GU material index per class]
     for gi, (gn, src, a) in enumerate(gnames):
@@ -528,8 +516,6 @@ def convert(d, push=None, valpha=(), edges=False, vcolour=False, rebind=None, vf
         if rebind is not None and gb is not None:
             gb = np.full_like(gb, rebind)
             w = np.zeros_like(w); w[:, 0] = 1
-        if x['material'] in push:
-            pos = push_out(pos, nrm, push[x['material']] / L)
         # 4U keeps a mesh of another vertex stride in a stream of its own (streamOff; its vertexStart counts from 0
         # there, C: Khezu Z f_body419's 44-byte mesh, then a third stream); GU's record has the same field, so each 4U
         # stream gets a GU stream base (the first one 0: every model converted before has one stream, unchanged)
@@ -588,10 +574,8 @@ def convert(d, push=None, valpha=(), edges=False, vcolour=False, rebind=None, vf
                               [t for t in tris if all(0 <= i < len(q) for i in t)])
             if g: pend.append((len(recs), g, enc, nrm, mn + pos * L, gb, w))
         # data1 alpha byte (RevilLib 'AlphaType'): 4U's tar meshes use 1 (2 for the head pieces g15 / g34), the body
-        # 0 / 2. 2026-10-17 the tar meshes were set to 0 together with the depth lift and the template change (tar
-        # became visible; the lift was the cause: arms appeared at TAR_LIFT 20). GU reads the byte only into the
-        # draw-list SORT KEY (C, 0x893978..0x893a94: key = pass | (byte [| depth << 12]) << 5, mesh+8 = data1), so
-        # it orders draws and changes no shading: the 4U value is kept for every mesh again (2026-10-18).
+        # 0 / 2. GU reads the byte only into the draw-list SORT KEY (C, 0x893978..0x893a94: key = pass | (byte
+        # [| depth << 12]) << 5, mesh+8 = data1), so it orders draws and changes no shading: the 4U value is kept.
         alpha = x['alpha']
         vstart = x['vertexStart']
         gis = gindex[x['material']]

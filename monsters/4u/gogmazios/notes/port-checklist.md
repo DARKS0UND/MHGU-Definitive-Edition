@@ -768,17 +768,25 @@ jump table 0x837ac, evaluator 0x8e144; 4U interpreter 0x94f488, evaluator 0x92b5
   0.75, below dropped = never drawn by 4U in Liquid) into '<name>_va50' / '_va75' meshes + materials (same type mNN, w
   scaled by the class) -> em089_00 has 15 materials (GU material array is allocated per model, 0x88eff8: count * 4, no
   fixed cap; largest GU monster model has 10, cm100_000 16, stages 96).
-- Tar lift: tar vertices lifted along their normals (mod4u2gu.convert push=, build TAR_LIFT 8.0 kept; the arms
-  appeared at TAR_LIFT 20); Solid frame 0 albedo tint baked into $Globals.fAlbedoColor (head 0.5, chest 0.7, arms 0.8,
-  tail 1.0) and specular rgb*gloss into fSpecularColor; 4U RS bias states kept.
+- Tar depth (2026-12-29): the tar lies on the body as in 4U (C: median distance 0 on the arms, tail and most of the
+  head), drawn over it by RSMeshBias5/10/12 + the w7 bias nibble alone (C: same units in both games' shader packages,
+  -160 / -384 / -512; 53 GU overlay materials are > 80 % coplanar with a lower-bias mesh and use the same states).
+  Until then it was lifted 8 units along its normals and visibly floated; that lift dated from before the w7 nibble was
+  set.
+- Tar shine mask (2026-12-29): 04_BM+A = the alpha of 04_NM (4U specular mask type 2, C), not of 04_BM (the drip shape).
+- Solid frame 0 albedo tint baked into $Globals.fAlbedoColor (head 0.5, chest 0.7, arms 0.8, tail 1.0) and
+  specular rgb*gloss into fSpecularColor; 4U RS bias states kept.
 - Body template: 'solid' = em030_00 mat 0 (lit, no normal map, emission 0, diffuse 0.9, spec 0.5,
   FAlbedoMapColorOnly); 'unlit' = em004 mat 0 for 4U-emissive materials (eye: 4U emission 1, diffuse 0; chosen from the
   4U CBMaterialStd). Ruled out: em004_00 mat 0 for everything (an UNLIT GU material: body, wing, tail and spear
   rendered flat and fog greyed them out). tSpecularMap = generated '<BM>+A' textures (BM alpha in RGB, alpha 255, as
   GU's em001_00_BM+A), not the BM itself (which made specular follow the albedo colour). Ruled out as the old
   solid_nm template: Rathian WING (FTransparencyAlpha).
-- Wing (4U 'XfBA_E1__m50_wing', type 50): 4U w7 0x859c2800 = alpha test ref 40. Template 'solid_at' = GU em058_00 mat 5
-  'XfBAN__E0__m52_face_d' (BSSolid + FTransparencyAlpha + FAlbedoMap, IASkinTB2wt; else = 'solid'). Small /
+- Wing (4U 'XfBA_E1__m50_wing', type 50): 4U w7 0x859c2800 = alpha test ref 40. Template 'solid_at_e1' (2026-12-29) = GU
+  em071_00 mat 3 'XfBAN__E0__m52_wing_l', Capcom's conversion of 4U Gore Magala's wing, whose CBMaterialStd equals this
+  one's value for value (C): tSpecularMap = the albedo 02_BM itself, tSphereMap = the extend map 05_BM. Before,
+  'solid_at' with 02_BM's alpha as the mask: that alpha is the membrane's cut-out (255 on 60 % of the texels), so the
+  membranes shone white at full strength with the camera (EM02-InfiniteLight is in camera space). Small /
   SmalltoLarge / LargetoSmall / Large converted (fDiffuseColor + fTransparency: 0.165 <-> 1.0 in 30 f), 'Small'
   autoplays = 4U spawn (slot 39 [0x8ba04c] plays T+0x90 = Small; name table 0xff6fa4). 02_BM alpha: 10486 texels 0,
   39534 = 255: Small shows only the opaque membrane core, Large the whole torn membrane; the alpha-0 holes are cut in
@@ -806,7 +814,7 @@ jump table 0x837ac, evaluator 0x8e144; 4U interpreter 0x94f488, evaluator 0x92b5
 - Deviations: (1) per-vertex alpha quantised per triangle (2 classes; 4U interpolates per pixel), edge triangles (mean
   vtx.a < 0.375) dropped; (2) GU lighting (shininess / fresnel / env of the templates) instead of 4U's LUTs; specular
   colour = 4U rgb * w; (3) 4U diffuse rgb 0.8 drives GU fDiffuseColor on tar / wing (template 1.0 / 0.9); (4) the
-  wing's 4U extend map (05_BM, sphere / UV-extend reflection) unused.
+  body's 4U extend map (05_BM, sphere / UV-extend reflection) unused.
 - Expected look: head / chest tar = black glossy drip streaks crawling DOWN (head 1 tile per 10 s), denser rims; arms
   nearly solid black, matte in Solid; head tar gone in Solid (4U); transitions = drips growing / receding over 200 f;
   Gas = denser streaks with cyan highlights; log "em089 tar spawn: 15 materials, 10 tar". If no tar shows: try

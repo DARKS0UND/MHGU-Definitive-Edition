@@ -57,13 +57,6 @@ T = dict(MOD=0x58A15856, MRL=0x2749C8A8, TEX=0x241F5DEB, LMT=0x76820D81, XFS=0x7
          BDD=0x1AC7B52D, DTB=0x59D9C3DA, EMD=0x0A0E48D4)
 EM_DATA_4U = os.path.join(ROOT, 'dump/4u/romfs/data/em_data.arc')
 DTB_SCALE, EMD_SCALE = 0x15, 0x0C      # model scale: GU dtbase f32 offset, 4U emd f32 offset
-# tar meshes (4U materials *_liquid_*) are pushed this far (model units, cube side 2087 = 32767 position steps,
-# so 2.0 = 31 steps) along their normals: they are coplanar copies of body triangles that 4U separates only with
-# RSMeshBias5..12; with exactly equal depths GU draws whichever comes first if the bias is not honoured.
-# 2.0: in game only the head tar and the tail tip showed (groups 6/9/11/14/22 visible per the spawn log), so
-# 20.0 made the arm tar appear (depth confirmed; head/arms/tail-tip match the 4U spawn state per the tar state
-# machine); 8.0 = a smaller lift that should still clear the body (2.0 did not on the arms).
-TAR_LIFT = 8.0
 P = 'enemy\\em089\\em089_00\\'
 FIELD_KIND = {0: 'model', 1: 'model (tail)', 2: 'model (alt)', 3: 'model data (XFS)', 4: 'motion 0', 5: 'motion 1',
               6: 'motion 2', 7: 'motion 3', 8: 'motion 4', 11: 'camera', 12: 'sound call', 13: 'sound bank',
@@ -347,11 +340,16 @@ def main():
         path = P + 'mod\\em089_00_' + suffix
         entries.append((path, T['TEX'], tex.encode_gu(t, fmt)))
         gu_tex[name] = path
-        if name.endswith('_BM'):
+        if name in ('em089_01_BM', 'em089_03_BM', 'em089_04_BM'):
             # GU specular map '<BM>+A' = the BM alpha (4U specular mask) in R, G, B, alpha 255 (GU em001_00_BM+A
             # mean 50 = em001_00_BM alpha mean; em004 NM_MIRROR+A the same layout). Using the BM itself as
             # tSpecularMap made the specular/env reflection follow the albedo colour: grey, washed-out body.
-            s = np.empty_like(t); s[..., 0] = s[..., 1] = s[..., 2] = t[..., 3]; s[..., 3] = 255
+            # The tar (04) has its mask in the normal map's alpha (4U iMaterialStdSpecularMaskType 2): its BM alpha
+            # is the drip shape, mean 159 against the mask's 46.
+            m = t[..., 3]
+            if name == 'em089_04_BM':
+                m = hdtex.mask(tex.decode(S[('enemy\\em089\\mod\\em089_04_NM', T['TEX'])])[..., 3], t)
+            s = np.empty_like(t); s[..., 0] = s[..., 1] = s[..., 2] = m; s[..., 3] = 255
             entries.append((path + '+A', T['TEX'], tex.encode_gu(s, fmt)))
             gu_tex[name + '+A'] = path + '+A'
 
@@ -373,13 +371,18 @@ def main():
             assert mm, (src_name, mname)
             mm = mm[0]
             states = [s for s in mm['states'] if s]
-            slots = {n: v for n, _, v in mm['params'] if n in ('tAlbedoMap', 'tNormalMap')}
+            # the wing's shine is tinted by its near-black albedo, as Capcom converts this preset (mrl_build
+            # 'solid_at_e1'): its BM alpha is the membrane's cut-out, which as a mask made it shine white all over
+            wing = mname == 'XfBA_E1__m50_wing'
+            slots = {n: v for n, _, v in mm['params']
+                     if n in ('tAlbedoMap', 'tNormalMap') or wing and n == 'tExtendMap'}
             gslots = {}
             for slot, v in slots.items():
                 if v == 0: continue
                 src_tex = r4['textures'][v - 1][1].split('\\')[-1]
-                for sl, gp in ((slot, gu_tex[src_tex]),) + \
-                        ((('tSpecularMap', gu_tex[src_tex + '+A']),) if slot == 'tAlbedoMap' else ()):
+                spec = gu_tex[src_tex if wing else src_tex + '+A'] if slot == 'tAlbedoMap' else None
+                for sl, gp in (('tSphereMap' if slot == 'tExtendMap' else slot, gu_tex[src_tex]),) + \
+                        ((('tSpecularMap', spec),) if spec else ()):
                     if gp not in tex_index:
                         tex_paths.append(gp); tex_index[gp] = len(tex_paths)
                     gslots[sl] = tex_index[gp]
@@ -393,7 +396,7 @@ def main():
             if valpha is not None:
                 key = 'tar'
             elif alpha_test:
-                key = 'solid_at' if 'tNormalMap' not in gslots else 'tar'
+                key = 'solid_at_e1' if wing else 'tar'
             # 4U raster states (tar: RSMeshBias5/10/12, body RSMeshBias2) -> mrl_build.state_word (D's request)
             # Tar agent: (1) the 4U 'Solid' animation's first frame baked into the GU constants (mapping
             # mrl_anim.TRACK_MAP: albedo tint -> fAlbedoColor, specular rgb * gloss -> fSpecularColor); (2) the
@@ -429,9 +432,9 @@ def main():
                 extra['anim'] = mrl_anim.build(mrl_anim.gu_entries(ents4, mrl_build.cb_words(rom, key),
                                                                    autoplay=('Solid', 'Small'), alpha=alpha))
             mats.append((gname, key, gslots, [s for s in states if s.startswith('RS')], consts, extra))
-        # tar meshes lifted along their normals (mod4u2gu.convert push): 4U relies on the depth bias alone
-        push = {n: TAR_LIFT for n in tar_names}
-        mod_bytes = mod4u2gu.convert(d4, push, valpha=tar_names)
+        # the tar meshes stay coplanar with the body, drawn over it by the materials' depth bias alone, as in 4U (GU
+        # ships overlays the same way: Brachydios' slime em049_00 'XfB_0__m0N_lavNN', RSMeshBias12)
+        mod_bytes = mod4u2gu.convert(d4, valpha=tar_names)
         mrl_bytes = mrl_build.build(rom, mats, tex_paths)
         assert [m[0] for m in mats] == modlib.parse(mod_bytes)['material_names'], 'MOD / MRL material lists differ'
         if kushala_model and dst_name in ('em089_00', 'em089_00_tail'):
