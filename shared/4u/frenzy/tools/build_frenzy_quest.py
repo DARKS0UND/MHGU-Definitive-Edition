@@ -17,7 +17,7 @@ only, G stays G. 4U's caravan quests (numbers below 10000) go to GU's village as
 allocations.toml pools.quests; the maintainer, 2026-11-29), placed among GU's VILLAGE quests of the species; its guild
 quests to the hub. GU's loader filter 0x3b8090 passes loose village questData at ★1..10 (C, notes/porting-guide.md).
 Village ★6 holds rank classes 0 (Low, 601..621) and 3 (High, 622..641), ★10 classes 3 and 5: a village quest names its
-class (QUESTS rank), and every search on the village (template, base, intruder rows, supply box, sub money) keeps to it
+class (QUESTS rank), and every search on the village (template, base, intruder rows, sub money) keeps to it
 (GU.rank).
   star      the GU board (questData +0x12, from the template): placement v2 (above); the CSV's before 2026-12-18.
   tpl       GU template: its stars, rank class, money, flags, start area, questPlus and board (an explicit one, or
@@ -73,9 +73,8 @@ Rewards: 4U's rows A / B (and the subquest row when it differs from A) through q
   row per species), as GU's two-boss quests (10704: A the first boss's, B the second's), and a one-boss quest that
   GU quest's rows A and B, as GU's own (914); slots 3 / 4 none, as GU's quests of those rows (710 / 804); rem_sub (GU
   quest): its subquest row (the maintainer, 2026-12-04).
-Supply box: the template's when it is on the quest's stage, else a GU quest's of that board, star (village: rank class)
-  and stage (+0x58 delivery groups with it), else the template's (logged). Village boxes come from village quests: 0
-  (Sanctuary) or 1 Map at the start, the hub's 4 (asserted; porting guide).
+Supply box: 4U's own, with its deliveries (quest4u.box_4u), as every port's quests (issue #119: until 2026-12-29 a GU
+  quest's of that star, which gave Cool Drinks on the night Dunes and High Rank drinks only with the first delivery).
 Small monsters: 4U's first set by species name (tour4u's rule), the ones GU lacks left out (logged).
 Texts: 4U's 5 languages (quest4u.quest_gmds; Chinese from lang/zh_*.toml [quests], else English).
 Names: setEmMain b_m<stage>em<GU em>_<slot><kk> (kk = the quest's index in the package; 3 digits, which no GU file and
@@ -346,6 +345,7 @@ class GU:
                 k = 'loc\\quest\\questData\\questData_%07d' % qid
                 if k in f: self.qd[qid] = f[k][1]
         self.files = set(R.files)
+        self.item_ids = tour4u.gu_item_ids(R)
 
     def arc(self, qid):
         return arc_files(self.R.read('/nativeNX/loc/arc/quest/q%07d.arc' % qid))
@@ -439,7 +439,7 @@ def pick(nando, col, target, floor):
     return min((abs(nando[k][col] - target), k) for k in range(len(nando)) if nando[k][col] >= floor - 1e-3)[1]
 
 
-def build(G, H, exe, nando, gu_item, map_id, em_gu, out, k, spec_q, hp_table=None, spec=None):
+def build(G, H, exe, nando, gu_item, em_gu, out, k, spec_q, hp_table=None, spec=None):
     """G: GU's quests of the quest's board (village below 10000, with the spec's rank class), H: the hub's (icons);
     spec: QUESTS' entry of the quest, or another package's (shared/4u/quests/tools/build_quests4u.py)"""
     qid, num = spec_q['quest'], spec_q['from_4u']
@@ -551,17 +551,10 @@ def build(G, H, exe, nando, gu_item, map_id, em_gu, out, k, spec_q, hp_table=Non
         src = G.qd[mq[0]] if mq else bytes(0x60)
         for o in (0x3D, 0x49, 0x51): qd[o:o + 4] = src[o:o + 4]
 
-    # --- supply box: the template's on its stage, else a GU quest's of that board, star (and rank class) and stage
-    st_id = tpl_id if not restaged else next((q for q, d in sorted(G.qd.items()) if d[0x12] == star and
-                                               d[0x14] == stage and G.regular(q)), tpl_id)
-    st = G.arc(st_id) if st_id != tpl_id else tpl
-    supp = st['quest\\supp\\' + link_names(st, st_id)[1][13]][1]
-    qd[0x58:0x60] = G.qd.get(st_id, qd)[0x58:0x60] if st_id != tpl_id else qd[0x58:0x60]
-    supp = quest4u.night_drinks(G.R, qid, supp)   # a quest on the night Dunes (Apex Diablos' 11393): Hot Drinks
-    if village:                     # GU's village boxes: 0 (Sanctuary) or 1 Map at the start, the hub's 4 (porting guide)
-        slots = [struct.unpack_from('<HBB', supp, 8 + 4 * s) for s in range(40)]
-        start = slots[:next((s for s in range(40) if slots[s][2]), 40)]
-        assert sum(n for it, n, g in start if it == map_id) <= 1, (st_id, 'village box with more than one Map')
+    # --- supply box: 4U's own (a delivery on a kill, the hunt-a-thons', counts the boss by its ID at spawn)
+    supp = quest4u.box_4u(qd, q4, text_4u('eng')[0], G.item_ids, log=lambda s: print('quest %d: %s' % (qid, s)),
+                          em_ids={b['em']: tid_of(b['em']) for b in bosses})
+    print('quest %d: supply box %s; +0x58 %s' % (qid, tour4u.box_text(supp, G.item_ids), qd[0x58:0x64].hex(' ')))
 
     # --- boss records
     recs, info, frenzy = [bytes(13)] * 5, [], []
@@ -733,10 +726,10 @@ def build(G, H, exe, nando, gu_item, map_id, em_gu, out, k, spec_q, hp_table=Non
     qd = bytes(qd)
     quest4u.write(out, quest4u.assemble(res, link, gmds, qd, sid))
     print('quest %d = 4U %s (tpl q%d%s): star %d class %d stage %d, %d min, %s %s rule %d, sub %s; bosses %s; '
-          'intruders %s; icons %s; box q%d; small monsters %d%s; "%s"' % (
+          'intruders %s; icons %s; small monsters %d%s; "%s"' % (
               qid, m4, tpl_id, ', re-staged' if restaged else '', qd[0x12], qd[0x13], stage, qd[0x16], kind,
               qd[0x1F:0x29].hex(' '), qd[0x1D], qd[0x29:0x2E].hex(' '), info, intr_info or 'none',
-              list(qd[0xD6:0xDB]), st_id, len(zak), ' (4U species GU lacks, left out: %s)' % sorted(gone) if gone else '',
+              list(qd[0xD6:0xDB]), len(zak), ' (4U species GU lacks, left out: %s)' % sorted(gone) if gone else '',
               t4['eng'][0]))
     ids = [b['gid'] for b in bosses]
     assert not any(ids.count(guests[e][0]) > sum(b['em'] == e for b in bosses) for e in guests), (
@@ -764,7 +757,7 @@ def main():
     assert [q['quest'] for q in qs] == next(e['quests'] for e in alloc.shared() if e['name'] == NAME)
     for k, q in enumerate(qs):
         if a.only in (None, q['quest']):
-            build(V if q['quest'] < 10000 else H, H, exe, nando, gu_item, items_gu['Map'], em_gu, a.out, k, q, a.hp_table)
+            build(V if q['quest'] < 10000 else H, H, exe, nando, gu_item, em_gu, a.out, k, q, a.hp_table)
 
 
 if __name__ == '__main__':

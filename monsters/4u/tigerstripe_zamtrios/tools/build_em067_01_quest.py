@@ -15,13 +15,13 @@ Writes (default DIR = monsters/4u/tigerstripe_zamtrios/romfs): the quest arc, lo
 
 Sources:
   GU template  q0011327 (G3 Hub Dunes, stage 5, one hunt): questData fields (stars 13), money (fee 1400z, reward
-               13500z, sub 4200z, academy / HRP), supply box, questPlus, slot 2 / 3 rewards (GU's G3 Hub coin
+               13500z, sub 4200z, academy / HRP), questPlus, slot 2 / 3 rewards (GU's G3 Hub coin
                tables), GMD unk word. Its monster and small monsters are dropped.
   GU rows      q0011330 (G3 Hub, Hyper Zamtrios alone, GU's only G3 Zamtrios hunt): stat rows 102 / 108 / 96 (HP x3.6,
                attack x7.9, defense x0.75), without the Hyper aura. 4U's were 60 / 100 / 82 (HP x1.9, G1).
-  4U quest     m10821 (loc/data/quest01.arc, v005): 5-language text, 50 min, subquest "Wound T.Zamtrios's dorsal
-               fin", spawn (area 4, (-996, 57, 2142)), reward rows A / B (row A = the subquest's). Not used: its G1
-               money (fee 1100z, reward 11100z) and stat rows.
+  4U quest     m10821 (loc/data/quest01.arc, v005): 5-language text, supply box (quest4u.box_4u), 50 min,
+               subquest "Wound T.Zamtrios's dorsal fin", spawn (area 4, (-996, 57, 2142)), reward rows A / B (row A =
+               the subquest's). Not used: its G1 money (fee 1100z, reward 11100z) and stat rows.
 Spawn: GU's Dunes area 4 (m05a04d) is 4U's geometry: its floor under (-996, 2142) is at y 57.2 (4U y 57).
 Shrouded Nerscylla's 11370 (4U m10902): its intruder entry there is added by the core (GUEST_ADD, checked only).
 """
@@ -34,10 +34,11 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))     # core converters + paths.py
 sys.path.insert(0, HERE)
 import paths                        # noqa: E402
 sys.path.insert(0, paths.GU_PY)
-import alloc, items_em067_01, quest4u   # noqa: E402
+import alloc, items_em067_01, quest4u, tour4u   # noqa: E402
 from quest4u import (arc_files, text4u, ref, LANGS, T_SET, T_ESL, T_REM, T_SUPP, T_PLUS,  # noqa: E402
                      REWARD_ROWS_4U, SUB_ROW_4U)
 from romfs import RomFS             # noqa: E402
+from items4u import text_4u         # noqa: E402
 
 # the entry without the 4U quest batch's quests (shared/4u/quests: this package's step batch builds them)
 ALLOC = alloc.own(alloc.monster('tigerstripe_zamtrios'))
@@ -144,6 +145,7 @@ def build(R, a, q4s, QID, SRC_4U):
             R, qd, q4, INTRUDERS[SRC_4U], tpl['quest\\boss\\setEmMain\\b_m%02dem044_00' % STAGE][1],
             lambda gid, slot: 'b_m%02dem%03d_%02d' % (STAGE, gid & 0xff, 80 + slot))   # _8x: no GU / package name
     quest4u.board_icons(qd, [ICON], q4)
+    supp = quest4u.box_4u(qd, q4, text_4u('eng')[0], tour4u.gu_item_ids(R))
     for i, lang in enumerate(quest4u.QLANGS):
         qd[0xDF + 20 * i:0xDF + 20 * (i + 1)] = ref(quest4u.T_GMD, '%s_%s' % (sid, lang))
     qd = bytes(qd)
@@ -166,7 +168,7 @@ def build(R, a, q4s, QID, SRC_4U):
     REM = [rem_names[0], rem_names[1], tnames[10], tnames[11], rem_names[0]]
     for r in sorted(set(REM)):
         res.append(('quest\\rem\\' + r, T_REM, rems[r] if r in rems else tpl['quest\\rem\\' + r][1]))
-    res.append(('quest\\supp\\supp_' + sid, T_SUPP, tpl['quest\\supp\\supp_%07d' % TPL][1]))
+    res.append(('quest\\supp\\supp_' + sid, T_SUPP, supp))
     plus = tnames[14]
     res.append(('quest\\plus\\questPlus_' + plus, T_PLUS, tpl['quest\\plus\\questPlus_' + plus][1]))
     set_refs = [SETNAME] + ['b_m00em000_00'] * 4

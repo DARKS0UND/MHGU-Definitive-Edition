@@ -174,7 +174,7 @@ notes/mod-save-format.md), so no saved bit moves to another quest.
 Built (C from the build log unless marked): template GU q1044 (village ★10 G), stage 24 = the Everwood alias, 50
 minutes (4U), hunt one Apex Seregios (objective names 0x34d), no subquest (4U has none), boss in area 2 at 4U's spot,
 rewards from 4U m01001's rows (quest4u.rem_4u, GU items), money / fee from the template (the Apex builder's rule, not
-4U's fee), supply box q1044's; rows 37 / 66 / 19 = the base q1001's (4U's m01001 rows are 0.54 / 0.52 of the plain
+4U's fee), supply box 4U's own, empty (2026-12-29, q1044's before); rows 37 / 66 / 19 = the base q1001's (4U's m01001 rows are 0.54 / 0.52 of the plain
 caravan 10★ m01011, floored at GU's own record: the frenzy builder's rule), small monsters 11 (4U: Kelbi, Jaggi).
 Start: the camp (start byte 0, build_apex_quest.py apex_targets). GU's High / G quests use byte 1 (random start, S:
 every GU Low Rank quest has 0, most High / G 1); a random start could pick one of the host's own areas 5..9, which no

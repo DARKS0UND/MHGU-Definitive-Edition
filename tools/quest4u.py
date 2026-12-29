@@ -195,11 +195,13 @@ SUPP_GU_NAME = {'Power Coating': 'Power Coating Lv1',      # GU splits coatings 
                 'Freeze S': 'Freeze S Lv1',                # 4U's one level of the element shots: GU names them Lv1
                 'Thunder S': 'Thunder S Lv1',              # (audit-supply-boxes 2026-12-14: they were left out as
                 'Flaming S': 'Flaming S Lv1',              # "no GU item" only because of the name)
-                'Dragon S': 'Dragon S Lv1'}
+                'Dragon S': 'Dragon S Lv1',
+                'Antidote Horn': 'Antidote Flute'}         # GU's name for it, the same item text (4U m11013)
 # 4U items GU lacks, given as the GU item that does the same job (logged as a substitute; the package notes say so):
 # the Ballista Binder (4U fortress boxes, Dah'ren Mohran) -> GU's One-shot Binder, which GU itself puts in its
-# fortress / tower boxes (S). Not here, left out with a log line: the Torch (GU has no torch and no dark areas).
-SUPP_GU_SUB = {'Ballista Binder': 'One-shot Binder'}
+# fortress / tower boxes (S); the EZ Marcoal (4U m62211) -> Dense Marcoal, GU's supply item for the Demolisher too.
+# Not here, left out with a log line: the Torch (GU has no torch and no dark areas).
+SUPP_GU_SUB = {'Ballista Binder': 'One-shot Binder', 'EZ Marcoal': 'Dense Marcoal'}
 # 4U trigger records (C, audit-supply-boxes.md 1: box setup 0x6ab2f8, fill 0x6a1f7c): two 8-byte records at quest
 # header +0x0C / +0x14, {u8 kind, s8 type, u16 em, u16 count, u16 0}; type 0 = none. 4U type -> GU (label, type):
 # 1 time with a roll -> (1, 1); 2 N kills of em -> (2, 2) with GU's em id and the count; 3 subquest cleared -> (4, 4)
@@ -266,6 +268,11 @@ def supp_4u(q, names4u, gu_ids, log=print, em_ids=None, full=False):
     early, later, entries = [], [], []
     for kind, typ, em, n in recs:
         assert (typ in SUPP_GU_OF or typ == SUPP_TYPE_TOUR) and kind in ents, ('4U trigger record', kind, typ, ents)
+        # m60121 has a type-3 record but no subquest (+0xDC type 0): 4U delivers it only from its two subquest-cleared
+        # paths (0x6b5604, called at 0x6b5d64 / 0x6b60c8), so never
+        if typ == 3 and not struct.unpack_from('<I', q, 0xDC)[0]:
+            log('supply: 4U kind %d waits for a subquest the quest does not have, left out' % kind)
+            continue
         items = table(ents[kind][1], ents[kind][0])
         if typ == SUPP_TYPE_TOUR:
             box += items
@@ -289,9 +296,12 @@ def supp_4u(q, names4u, gu_ids, log=print, em_ids=None, full=False):
     slots = [(i, n, 0) for i, n in box]
     for label, items in early:
         slots += [(i, n, label if k == 0 else 0) for k, (i, n) in enumerate(items)]
-    assert len(slots) <= 32 and all(n < 256 for i, n, _ in slots + [(i, n, 0) for i, n in later]), len(slots)
-    slots += [(0, 0, 0)] * (32 - len(slots))
-    slots += [(i, n, 4 if k == 0 else 0) for k, (i, n) in enumerate(later)] + [(0, 0, 0)] * (8 - len(later))
+    # without a subquest delivery the first items may fill all 40 slots, as in 11 GU quests (e.g. q11432, C)
+    assert len(slots) <= (32 if later else 40) and all(
+        n < 256 for i, n, _ in slots + [(i, n, 0) for i, n in later]), len(slots)
+    if later:
+        slots += [(0, 0, 0)] * (32 - len(slots)) + [(i, n, 4 if k == 0 else 0) for k, (i, n) in enumerate(later)]
+    slots += [(0, 0, 0)] * (40 - len(slots))
     supp = struct.pack('<fI', 1.0, 1) + b''.join(struct.pack('<HBB', *s) for s in slots)
     if not entries:
         return supp, None

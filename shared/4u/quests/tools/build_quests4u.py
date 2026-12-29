@@ -105,7 +105,7 @@ def context():
     mats = [m for m in map(materials, sorted(set(PORTED.values()))) if m]
     items_gu, items4u_eng = gear4u.gu_item_names(R, mats), text_4u('eng')[0]
     return dict(H=bf.GU(R), V=bf.GU(R, village=True), exe=open(bf.EXE, 'rb').read(), nando=bf.nando_gu(R),
-                gu_item=lambda k: items_gu.get(items4u_eng[k]), map_id=items_gu['Map'], em_gu=tour4u.gu_ems(R))
+                gu_item=lambda k: items_gu.get(items4u_eng[k]), em_gu=tour4u.gu_ems(R))
 
 
 def ported(em, qid):
@@ -158,7 +158,7 @@ def spec_of(G, e, em_gu, qid):
 
 def build_one(ctx, e, spec_q, k, out, hp_table=None):
     G = ctx['V'] if spec_q['quest'] < 10000 else ctx['H']
-    bf.build(G, ctx['H'], ctx['exe'], ctx['nando'], ctx['gu_item'], ctx['map_id'], ctx['em_gu'], out, k, spec_q,
+    bf.build(G, ctx['H'], ctx['exe'], ctx['nando'], ctx['gu_item'], ctx['em_gu'], out, k, spec_q,
              hp_table, spec=spec_of(G, e, ctx['em_gu'], spec_q['quest']))
 
 

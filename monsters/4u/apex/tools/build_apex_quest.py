@@ -223,7 +223,7 @@ def main():
         assert all(alloc.monster(e)['standin_id'] == p for p, i in _CUR.items() for e in entries
                    if alloc.monster(e)['em_id'] == i), (num, 'standin_id = the parent')
         # setEmMain names: 50 + k keeps them apart from the frenzy package's (its k = 0..26)
-        F.build(V if qid < 10000 else H, H, exe, nando, gu_item, items_gu['Map'], em_gu, a.out, 50 + k,
+        F.build(V if qid < 10000 else H, H, exe, nando, gu_item, em_gu, a.out, 50 + k,
                 dict(quest=qid, from_4u=num, map=spec.get('map')), a.hp_table)
         for r in rows_c(qid, num, em_gu, names4):
             print('quest %d: apex row %s,   /* 4U m%05d */' % (qid, r, num))
