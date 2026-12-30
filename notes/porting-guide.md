@@ -363,10 +363,16 @@ testable alone (a smithy check or one quest).
   and should start in the first frame of its resting animation, or it shows all the time. Look at the texture and the
   animation list of every BA material. Among the earlier ports only Stygian's 'XfBAN__IW_0__m00_effect_' is one (shipped
   additive through 'add' until issue #8, 2026-11-19: now 'blend' with its 4U constants, its 4U DSZTest and its autoplay
-  UV scroll). A 4U per-vertex alpha (N.w) on such a mesh: GU's vertex-colour format
-  0xCBF6C01A does not fade it (seen in game 2026-12-20: Stygian's hull stayed hard panes, a red comb). mod4u2gu.convert(
-  vfade=(material names,)) cuts the mesh into stripes of constant alpha, each with its own copy of the material
-  (split_names; fTransparency = the stripe's alpha), as valpha does per triangle for Gogmazios' tar.
+  UV scroll). A 4U per-vertex alpha (N.w) on such a mesh: mod4u2gu.convert(vfade=(material names,)) cuts the mesh into
+  31 stripes of constant alpha, each with its own copy of the material (split_names; fTransparency = the stripe's
+  alpha), as valpha does per triangle for Gogmazios' tar. Seven stripes were too few: their steps drew hard outlines that
+  stood still and hid the scrolling texture (#86, "the smoke does not move").
+- **Vertex formats need a shader.** GU ships compiled shaders only, one per set of vertex format, material functions, bound
+  textures, lights and fog. A set it does not hold draws with its stand-in TMaterialDummy, without a word: no fade, no
+  scroll. The 'blend' template on the vertex-colour format 0xCBF6C01A is such a set (Stygian's hull as a hard red comb,
+  1.0.16 to 1.0.21), so give a mesh a format only with a material GU itself uses on that format.
+  The draw word picks the shader too: 0xECF3 (Capcom's weapon glow) takes a mesh out of the light mask pass, and GU then
+  looks for the program without the mask. For a see-through mesh that only must not cast a shadow, clear GU_SHADOW_BITS.
 - **Constant-colour multipliers.** A 4U material's static CBMaterialConstant fMaterialConstantBase (Stygian's lights:
   1.2) goes to $Globals.fConstantColor (Capcom's mapping, mrl_anim.CONSTANT_MAP), not only its animated tracks: the
   template's 1.0 drew Stygian's body marks a sixth dimmer (issue #8).

@@ -260,10 +260,11 @@ VALPHA_CLASSES = ((0.375, 0.625, 0.5, '_va50'), (0.625, 9.0, 0.75, '_va75'))
 
 # fine vertex-alpha split (convert vfade=, Stygian Zinogre's charge hull: N.w 0 at the tips, 127 at the root, 4U blends
 # the interpolated value): the triangles are cut along the alpha levels into FADE_BANDS - 1 stripes, one material each with
-# the stripe's alpha i / (FADE_BANDS - 1); the outermost band (alpha 0) is dropped. The vertex colour of 0xCBF6C01A meshes
-# did not fade it (user's in-game screenshot of 1.0.21, 2026-12-20: hard panes). 8 bands: 13 materials on em057_01, under
-# Gogmazios' 15, and a step of 1/7 of the hull's dark red.
-FADE_BANDS = 8
+# the stripe's alpha i / (FADE_BANDS - 1); the outermost band (alpha 0) is dropped. 32 bands: with 8 the steps drew hard
+# still outlines that hid the scrolling smoke (in game 2026-12-30, #86); 32 render like 4U's fade (software render, mean
+# difference 0.8 of 255). Not the vertex colour of 0xCBF6C01A meshes: GU's shader package has no program for this
+# material's functions in that format (C), so 1.0.16 to 1.0.21 drew hard panes with GU's stand-in TMaterialDummy.
+FADE_BANDS = 32
 
 
 def split_names(names, valpha, vfade=()):
@@ -558,7 +559,11 @@ def convert(d, valpha=(), edges=False, vcolour=False, rebind=None, vfade=(), uv2
                 e = envelopes_for(mn + sp * L, sb, sw)
                 istart = len(ib_out) // 2
                 ib_out += struct.pack('<%dH' % len(idx), *idx) + b'\xff\xff'
-                recs.append(([gu_dm(x['drawMode']), len(rows), x['group'] | (gi << 12) | (x['lod'] << 24),
+                # out of the shadow map, where the smoke cast solid panes, but not out of the light mask pass (0xECF3):
+                # GU then draws a mesh with its shaders without the mask, and has none for this material under the
+                # lights of the Arena, Volcanic Hollow 1 / 2 and Heaven's Mount 4 / 5 (frame dump, shader package)
+                recs.append(([gu_dm(x['drawMode']) & ~GU_SHADOW_BITS, len(rows),
+                              x['group'] | (gi << 12) | (x['lod'] << 24),
                               1 | (x['shape'] << 1) | (x['sort'] << 2) | (3 << 3) | (x['alpha'] << 8) | (GU_STRIDE << 16) |
                               (x['prim'] << 24) | (x['binflip'] << 30), 0, 0, GU_FMT, istart, len(idx), 0, 0, len(e), mi,
                               0, len(rows) - 1, 0], e, gi, x))

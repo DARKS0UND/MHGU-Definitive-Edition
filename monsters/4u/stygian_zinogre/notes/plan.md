@@ -296,7 +296,8 @@ C = read in code / data, S = strong, G = guess.
   game: fallback the IA state IASkinTBC2wt (em080_04 mat 2), then effect models per spike (prep-stygian-86-rest.md).
   2026-12-20 (user's screenshot of 6.1.0-pre.2): they stayed hard, the hull was a red comb. Now cut into 7 stripes of
   constant alpha (mod4u2gu vfade; 13 materials). A CPU render of the shipped mesh against 4U's per-pixel alpha: mean
-  colour error 5.6 -> 0.5 of 255. Untested in game.
+  colour error 5.6 -> 0.5 of 255. Why they stayed hard (2026-12-30): GU's shader package has no program for this material
+  on 0xCBF6C01A (C), so the hull was drawn with the stand-in TMaterialDummy (S). GU's shaders do blend by vertex alpha.
 - G2 body sheen: ON HOLD until a GU day screenshot is compared (the five materials stay as they are; the tint values
   in the prep are estimates, not 4U data).
 - A2 janky exit 9 -> 3: module/area4u.c STRAIGHT_LEGS, gated to his em id: a route leg whose step he sees by 4U's own
@@ -312,6 +313,21 @@ C = read in code / data, S = strong, G = guess.
   with its event, one motion frame long (dead by frame 5). efl4u2gu effect_set `mef_once`: end mode 0 for the list-1
   records of slot mode 0 (also 10 / 25, the tail spins, and 3026). In game: 3001 lives 34 ticks, the bolts show.
 - E4 last howl (1/4: 3020-3022) and E5 charged back slam (7/112: 3008): posted and seen in the same run, nothing changed.
+- G1 still smoke: its texture always scrolled (frame dump: the right shader and texture), but the 7 steps of constant alpha
+  drew hard outlines that stood still over it, and 0xEFFF drew the panes solid into the shadow map. Now 31 stripes
+  (mod4u2gu FADE_BANDS 32; 37 materials, model 403 -> 857 KB) with 0xEDF7: no shadow, still in the light mask pass. In
+  game the smoke moves, and a frame dump (Frozen Seaway; of the softened smoke below, same draw word) shows it in the
+  light mask and colour passes only, with the mask's shader. Not 0xECF3: that also leaves the light mask pass, GU then
+  uses its shaders without the mask, and has none for this material in the Arena, Volcanic Hollow 1 / 2 and Heaven's
+  Mount 4 / 5 (C; untested in game). With the mask only Volcanic Hollow 3 has none, and he never goes there (his
+  area_link: 1, 2, 6, 7, 8).
+  Its sharp edges are the folds of 4U's own flat sheets seen edge-on. 4U's alpha is texture x N.w and nothing else (C:
+  VS_MaterialStdObj color.w = N.w / 127; pixel stage 0x62aed0 multiplies the two), N.w is 0 or 1, every free side is 0.
+  The same mesh drawn by 4U's rule at 1080 lines has the same lines; 4U's 240 lines blur them (S, CPU render). A softened
+  smoke (five copies of the sheets shifted along their normals, each at 0.3 of the alpha) ran against it in one fight:
+  the maintainer kept 4U's sheets (design decision).
+  Not used: one mesh with vertex alpha on GU's 0xCC510026 (sphere map set): no GU shader in Volcanic Hollow 3 and 5, area
+  6 of the Everwood / Sunken Hollow host map, the Fortress, the Great Desert and map 25 (C, all 314 area settings).
 - G3 dim glow at medium charge: no fault found. The aura changes at 4U's charge values (records 3250 / 3225 / 3200 at 37 /
   62 / 90 in game), and Capcom's own aura of Zinogre has the same brightness in both games (0.67 -> 0.63, S).
 - A3-A5 hunger: not ported, he keeps GU's like GU's own monsters (design decision).

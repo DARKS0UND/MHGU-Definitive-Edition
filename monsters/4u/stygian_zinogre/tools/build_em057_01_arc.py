@@ -331,10 +331,9 @@ def model(S, rom, src_name, dst_name, gu_tex, notes):
     of its first animation (the later ports' rule, notes/porting-guide.md "Blended materials"): his only one is the
     hull over the charged spikes, 'XfBAN__IW_0__m00_effect_' (dark red texture, noise in its alpha, emission 1,
     diffuse 0), which went through the lit additive 'add' until issue #8 (pale ghost hull, the reporter: the flaming
-    dracoenergy is missing). Its 4U vertex alpha (N.w: the panes fade toward their tips) has no GU counterpart on a
-    monster mesh (only GU's effect models blend by vertex alpha, through the EflEmu functions; 1.0.16's vertex-colour mesh
-    did not fade in the game, user's screenshot 2026-12-20: a hard red comb): the hull is cut into stripes, each with its
-    own copy of the material at the stripe's alpha (HULL_VFADE, mod4u2gu vfade).
+    dracoenergy is missing). For its 4U vertex alpha (N.w: the panes fade toward their tips) the hull is cut into
+    stripes, each with its own copy of the material at the stripe's alpha (HULL_VFADE; why not a vertex colour: mod4u2gu
+    FADE_BANDS).
     Every 4U material animation is converted (constants = the 4U material's own for the variables its tracks drive),
     with 4U's autoplay flag (bit 1, as tools/stage4u2gu.py): only the hull's UV scroll has it; 4U picks the others
     from code (names unknown hashes: notes/phase1-assets.md).
