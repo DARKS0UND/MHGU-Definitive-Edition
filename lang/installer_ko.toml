@@ -81,9 +81,6 @@
 "{} is not in this release" = "이 릴리스에는 {}이(가) 없습니다"
 "Could not replace {} ({})" = "{}을(를) 교체할 수 없습니다 ({})"
 
-# core/src/i18n.rs
-"..." = "..."
-
 # core/src/manifest.rs
 "{}, with {}" = "{}, {} 포함"
 "Unreadable manifest ({})" = "매니페스트를 읽을 수 없습니다 ({})"

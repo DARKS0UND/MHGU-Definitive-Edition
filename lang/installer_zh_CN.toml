@@ -81,9 +81,6 @@
 "{} is not in this release" = "此版本中没有 {}"
 "Could not replace {} ({})" = "无法替换 {}（{}）"
 
-# core/src/i18n.rs
-"..." = "..."
-
 # core/src/manifest.rs
 "{}, with {}" = "{}，含{}"
 "Unreadable manifest ({})" = "无法读取的清单（{}）"

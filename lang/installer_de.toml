@@ -81,9 +81,6 @@
 "{} is not in this release" = "{} ist nicht in diesem Release"
 "Could not replace {} ({})" = "{} konnte nicht ersetzt werden ({})"
 
-# core/src/i18n.rs
-"..." = "..."
-
 # core/src/manifest.rs
 "{}, with {}" = "{}, mit {}"
 "Unreadable manifest ({})" = "Unlesbares Manifest ({})"

@@ -1,6 +1,6 @@
 //! Translations of the messages made here: the window sets the lookup (gui/src/i18n.rs reads
 //! lang/installer_<code>.toml); without one (the command line, tests) the English text is used.
-//! installer/tools/i18n.py extracts every `tr("...")` / `trf("...", ...)` of core/src and gui/src.
+//! installer/tools/i18n.py extracts every string given to `tr` / `trf` / `trn` in core/src and gui/src.
 
 use std::fmt::Display;
 use std::sync::{OnceLock, RwLock};
