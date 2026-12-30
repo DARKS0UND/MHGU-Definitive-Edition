@@ -4,8 +4,9 @@
 is the monster, W its work ([this+0x1a48] in 3U, [this+0x1428] in GU). Both monsters share all of it.
 
 ## What a player sees
-He can only call a monster that belongs to the quest: one alive in another area, or one the quest still holds back. No
-monster is made up. A quest without a second large monster has no large call.
+He can only call a monster that belongs to the quest: one alive in another area, or one the quest holds back for him.
+When he is the quest's only large monster, the game picks that extra monster at the quest start, from the quest's own
+list: `quests.md` has every quest, its extra monsters and the ones GU lacks.
 
 ## Who can be called (3U)
 - (C) The AI script asks his class: op `6f 00 q` (interpreter 0x847c5c, handler 0x84bb4c) calls vtable +0x130,

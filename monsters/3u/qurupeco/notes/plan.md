@@ -41,21 +41,7 @@ The registry and file pools of `[pools]` grow with the entries (registry_index p
   4U's types; the Wii U arcs are four times larger.
 
 ## Quests
-(C) The quest files that name one of them (the objective's monster is the em ID after the words 0x00080900 0x00020000):
+`quests.md`: 14 quests to hunt one of them and 3 where he intrudes, with the other monsters of each. Only the two
+Qurupeco are ported now; the monsters GU lacks are listed there for later ports (maintainer, 2026-12-30).
 
-| 3U quest | target | map |
-|---|---|---|
-| 01302 | Qurupeco | Sandy Plains |
-| 01303 | Qurupeco (capture) | open |
-| 01605 | Crimson Qurupeco | Flooded Forest |
-| 01614 | several, Qurupeco among them | Deserted Island |
-| 11105 | Qurupeco | Deserted Island |
-| 11305 | Qurupeco | Misty Peaks |
-| 11306, 11612 | Crimson Qurupeco | Flooded Forest |
-| 11611 | Qurupeco | Sandy Plains |
-| 11640 | several, Qurupeco among them | open |
-| 11732 | several, Crimson Qurupeco among them | open |
-| 11805 | (S) an arena quest: not ported | |
-
-Maps are read from the quest texts; the map field is not decoded yet. The 38 event quests are still to be checked.
-GU has the Deserted Island (map 6) and the Misty Peaks (map 4), not the Sandy Plains or the Flooded Forest.
+GU has the Deserted Island (map 6), the Misty Peaks (map 4) and the Volcano, not the Sandy Plains or the Flooded Forest.
