@@ -1,29 +1,24 @@
 #!/usr/bin/env python3
-"""i18n.py : keep the installer's translation catalogs in step with its source (modelled on MHGU_Editor's
-tools/i18n.py). Pure stdlib plus GNU gettext (msginit, msgmerge, msgattrib, msgfmt).
+"""i18n.py : keep the installer's translations, lang/installer_<code>.toml, in step with its source. Pure stdlib.
 
-  python3 installer/tools/i18n.py           extract the strings, write the template, merge every catalog
-  python3 installer/tools/i18n.py --check   fail when the template is out of date or a catalog is invalid; print how
-                                            much of each catalog is translated
+  python3 installer/tools/i18n.py           extract the strings and update every file: a new string is added empty, one
+                                            no longer used goes, every other line stays as it is
+  python3 installer/tools/i18n.py --check   fail when a file is invalid, lacks a string or has one no longer used;
+                                            print how much of each file is translated
 
 Strings come from installer/gui/ui/**.slint (@tr("text")) and installer/{gui,core}/src/**.rs (tr("text"),
-trf("text", ...)). Writes installer/gui/lang/mhgu-de-installer.pot and gui/lang/<code>/LC_MESSAGES/mhgu-de-installer.po
-(the codes of gui/src/i18n.rs LANGS). A new catalog starts empty; an entry left untranslated shows in English.
+trf("text", ...), trn("one", "many", n)). The files are one line per string, "English" = "translation"; one left empty
+shows in English. gui/build.rs and gui/src/i18n.rs read them.
 """
-import os, re, subprocess, sys, tempfile
+import json, os, re, sys, tomllib
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-LANG = os.path.join(ROOT, 'gui', 'lang')
-DOMAIN = 'mhgu-de-installer'
-POT = os.path.join(LANG, DOMAIN + '.pot')
-PLURALS = {
-    'fr': 'nplurals=2; plural=(n > 1);',
-    'de': 'nplurals=2; plural=(n != 1);',
-    'es': 'nplurals=2; plural=(n != 1);',
-    'it': 'nplurals=2; plural=(n != 1);',
-    'zh_TW': 'nplurals=1; plural=0;',
-    'zh_CN': 'nplurals=1; plural=0;',
-}
+LANG = os.path.join(ROOT, '..', 'lang')
+LANGS = {'fr': 'French', 'de': 'German', 'es': 'Spanish', 'it': 'Italian', 'zh_TW': 'Traditional Chinese',
+         'zh_CN': 'Simplified Chinese'}     # gui/src/i18n.rs LANGS
+HEADER = '''# %s: the installer's text, "English" = "translation", one line each; an empty translation shows in English.
+# Keep the {}: the installer fills them, {} in order, {0} {1} by position. installer/tools/i18n.py adds the new strings.
+'''
 STR = r'"((?:[^"\\]|\\.)*)"'
 
 
@@ -52,88 +47,66 @@ def files(top, ext):
 
 
 def extract():
-    """[(msgid, [file])] in order of first use"""
+    """{string: the file that uses it first}, in that order"""
     found = {}
     def add(s, path):
-        found.setdefault(s, set()).add(os.path.relpath(path, ROOT).replace(os.sep, '/'))
+        found.setdefault(unescape(s), os.path.relpath(path, ROOT).replace(os.sep, '/'))
     for p in files(os.path.join(ROOT, 'gui', 'ui'), '.slint'):
         t = open(p, encoding='utf-8').read()
         for m in re.finditer(r'@tr\(\s*' + STR, t):
-            add(unescape(m.group(1)), p)
+            add(m.group(1), p)
     for top in (os.path.join(ROOT, 'core', 'src'), os.path.join(ROOT, 'gui', 'src')):
         for p in files(top, '.rs'):
             t = open(p, encoding='utf-8').read()
             for m in re.finditer(r'\btrf?\(\s*' + STR, t):
-                add(unescape(m.group(1)), p)
+                add(m.group(1), p)
             for m in re.finditer(r'\btrn\(\s*' + STR + r'\s*,\s*' + STR, t):   # trn("one", "many", n): both
-                add(unescape(m.group(1)), p)
-                add(unescape(m.group(2)), p)
-    return list(found.items())
+                add(m.group(1), p)
+                add(m.group(2), p)
+    return found
 
 
-def po_str(s):
-    s = s.replace('\\', '\\\\').replace('"', '\\"').replace('\t', '\\t')
-    if '\n' not in s:
-        return '"%s"' % s
-    parts = s.split('\n')
-    return '""\n' + '\n'.join('"%s\\n"' % p for p in parts[:-1]) + ('\n"%s"' % parts[-1] if parts[-1] else '')
+def load(path):
+    """{English: (translation, its line)} of a file"""
+    out = {}
+    for n, line in enumerate(open(path, encoding='utf-8'), 1):
+        where = 'lang/%s:%d: ' % (os.path.basename(path), n)
+        try:
+            entry = tomllib.loads(line)
+        except tomllib.TOMLDecodeError as e:
+            sys.exit(where + str(e))
+        for en, text in entry.items():
+            if not isinstance(text, str): sys.exit(where + 'not "English" = "translation"')
+            if en in out: sys.exit(where + 'a second translation of "%s"' % en)
+            out[en] = text, line.strip()
+    return out
 
 
-def template(entries):
-    out = ['# Strings of the MHGU Definitive Edition Installer, extracted by installer/tools/i18n.py.',
-           'msgid ""', 'msgstr ""',
-           '"Project-Id-Version: %s\\n"' % DOMAIN,
-           '"PO-Revision-Date: 2026-11-09 00:00+0000\\n"',
-           '"Content-Type: text/plain; charset=UTF-8\\n"',
-           '"Content-Transfer-Encoding: 8bit\\n"', '']
-    for s, locs in entries:
-        out.append('#: ' + ' '.join(sorted(locs)))
-        if '{' in s:
-            out.append('#. placeholders: {} in order, {0} {1} by position')
-        out += ['msgid ' + po_str(s), 'msgstr ""', '']
-    return '\n'.join(out)
-
-
-def run(*a):
-    r = subprocess.run(a, capture_output=True, text=True)
-    if r.returncode:
-        sys.exit('%s failed:\n%s' % (a[0], r.stderr))
-    return r.stderr
-
-
-def set_plural(po, code):
-    t = open(po, encoding='utf-8').read()
-    hdr = '"Plural-Forms: %s\\n"' % PLURALS[code]
-    if '"Plural-Forms:' in t:
-        t = re.sub(r'"Plural-Forms:[^\n]*', lambda _: hdr, t, count=1)
-    else:
-        t = t.replace('"Content-Transfer-Encoding: 8bit\\n"', '"Content-Transfer-Encoding: 8bit\\n"\n' + hdr, 1)
-    open(po, 'w', encoding='utf-8').write(t)
+def write(path, name, found, old):
+    out, last = [HEADER % name], None
+    for s, src in found.items():
+        if src != last:
+            out.append('\n# %s\n' % src)
+            last = src
+        out.append((old[s][1] if s in old else json.dumps(s, ensure_ascii=False) + ' = ""') + '\n')
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(''.join(out))
 
 
 def main(check):
-    pot = template(extract())
-    if check:
-        old = open(POT, encoding='utf-8').read() if os.path.exists(POT) else ''
-        if old != pot:
-            sys.exit('installer/gui/lang/%s.pot is out of date: run installer/tools/i18n.py' % DOMAIN)
-    else:
-        os.makedirs(LANG, exist_ok=True)
-        open(POT, 'w', encoding='utf-8').write(pot)
-    for code in PLURALS:
-        po = os.path.join(LANG, code, 'LC_MESSAGES', DOMAIN + '.po')
-        if not check:
-            if os.path.exists(po):
-                run('msgmerge', '--quiet', '--update', '--backup=none', '--no-fuzzy-matching', '--no-wrap',
-                    '--add-location=file', po, POT)
-                run('msgattrib', '--no-obsolete', '--no-wrap', '-o', po, po)
-            else:
-                os.makedirs(os.path.dirname(po), exist_ok=True)
-                run('msginit', '--no-translator', '--no-wrap', '-l', code + '.UTF-8', '-i', POT, '-o', po)
-            set_plural(po, code)
-        with tempfile.TemporaryDirectory() as d:
-            stats = run('msgfmt', '--check', '--statistics', '-o', os.path.join(d, 'x.mo'), po).strip()
-        print('%-6s %s' % (code, stats))
+    found, bad = extract(), False
+    for code, name in LANGS.items():
+        path = os.path.join(LANG, 'installer_%s.toml' % code)
+        old = load(path) if check or os.path.exists(path) else {}
+        if check:
+            for s in found.keys() ^ old.keys():
+                print('lang/installer_%s.toml: %s "%s"' % (code, 'lacks' if s in found else 'no longer used:', s))
+                bad = True
+        else:
+            write(path, name, found, old)
+        print('%-6s %d of %d translated' % (code, sum(1 for s in found if s in old and old[s][0]), len(found)))
+    if bad:
+        sys.exit('run installer/tools/i18n.py')
 
 
 if __name__ == '__main__':

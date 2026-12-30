@@ -2,8 +2,9 @@ name: Installer
 
 # MHGU Definitive Edition Installer (installer/): built from code only, no game data (the mod's releases are made by
 # tools/release.py on the machine with the dumps).
-#   tests        every push / PR touching installer/: cargo fmt, cargo test, the catalogs, the end-to-end CLI test
-#                (installer/tests/cli_test.py, a fake release of dummy files) on Linux and Windows
+#   tests        every push / PR touching installer/ or lang/installer_*.toml: cargo fmt, cargo test, the
+#                translations, the end-to-end CLI test (installer/tests/cli_test.py, a fake release of dummy files) on
+#                Linux and Windows
 #   version      v* tags (and by hand): the installer's version, which a tag must match. The builds start from it
 #                at once: the tests run beside them, and only the release waits for them
 #   build-exe    installer/packaging/build.py --exe in an Arch Linux container (the editor's toolchain), one job per
@@ -26,9 +27,9 @@ on:
   push:
     branches: ["**"]
     tags: ["v*"]               # (GitHub does not evaluate path filters for tag pushes)
-    paths: ["installer/**", ".github/workflows/installer.yml"]
+    paths: ["installer/**", "lang/installer_*.toml", ".github/workflows/installer.yml"]
   pull_request:
-    paths: ["installer/**", ".github/workflows/installer.yml"]
+    paths: ["installer/**", "lang/installer_*.toml", ".github/workflows/installer.yml"]
   workflow_dispatch:
 
 permissions:
@@ -54,14 +55,14 @@ jobs:
           python-version: '3.12'
       - name: Linux libraries
         if: runner.os == 'Linux'
-        run: sudo apt-get install -y -q libxkbcommon-dev gettext
+        run: sudo apt-get install -y -q libxkbcommon-dev
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: installer
       - name: Format
         if: runner.os == 'Linux'
         run: cargo fmt --manifest-path installer/Cargo.toml --all --check
-      - name: Catalogs
+      - name: Translations
         if: runner.os == 'Linux'
         run: python3 installer/tools/i18n.py --check
       - name: Unit tests

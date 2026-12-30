@@ -406,7 +406,8 @@ def check():
     for e in (m['name'] for p in packages() for m in p['data']):
         data = os.path.join(paths.gen(e), e + '.bin')
         lt = max([os.path.getmtime(f) for f in glob.glob(os.path.join(translate.LANG_DIR, '*.toml'))
-                  if os.path.basename(f)[:-5] not in translate.PATCH] or [0])     # tools/korean.py: not in the data file
+                  if os.path.basename(f)[:-5] in (*translate.LATIN, *translate.GAME)] or [0])   # not Korean
+        # (tools/korean.py) nor the installer's own text (installer_<code>.toml): neither is in the data file
         if os.path.exists(data) and os.path.getmtime(data) < lt:
             bad.append('%s: data file older than lang/ (repack: tools/portdata.py pack %s)' % (e, e))
     return bad

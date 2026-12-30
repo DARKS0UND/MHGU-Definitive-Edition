@@ -1,6 +1,6 @@
-//! Translations of the messages made here: the window sets the lookup (gui/src/i18n.rs reads its gettext catalogs);
-//! without one (the command line, tests) the English text is used. installer/tools/i18n.py extracts every
-//! `tr("...")` / `trf("...", ...)` of core/src and gui/src.
+//! Translations of the messages made here: the window sets the lookup (gui/src/i18n.rs reads
+//! lang/installer_<code>.toml); without one (the command line, tests) the English text is used.
+//! installer/tools/i18n.py extracts every `tr("...")` / `trf("...", ...)` of core/src and gui/src.
 
 use std::fmt::Display;
 use std::sync::{OnceLock, RwLock};
@@ -36,7 +36,7 @@ pub fn trf(s: &str, args: &[&dyn Display]) -> String {
 }
 
 /// `trf` of `one` when n is 1, else of `many` (both extracted as their own entries: English-style plurals until a
-/// catalog needs more forms); `{}` in either is n.
+/// language needs more forms); `{}` in either is n.
 pub fn trn(one: &str, many: &str, n: usize) -> String {
     trf(if n == 1 { one } else { many }, &[&n])
 }

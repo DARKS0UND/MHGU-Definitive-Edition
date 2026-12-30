@@ -4,11 +4,12 @@ whose fontconfig has no font, the window takes them (gui/src/fonts.rs):
   Inter.ttf             Latin, Greek, Cyrillic, punctuation, arrows, and the installer's characters it has
                         (Inter 4.1, optical size pinned at 14 as Slint's own copy)
   NotoSansSymbols.ttf   the installer's symbols that Inter lacks (the gear)
-  NotoSansSC.ttf        the zh_CN catalog's characters that Inter lacks, and the sources' (the language list's names)
+  NotoSansSC.ttf        lang/installer_zh_CN.toml's characters that Inter lacks, and the sources' (the language list's
+                        names)
   NotoSansTC.ttf        the same for zh_TW
   Inter-OFL.txt, NotoSansSymbols-OFL.txt, NotoSansCJK-OFL.txt   their licences (SIL Open Font License 1.1)
   fonts.conf            packaging/fonts.conf: the fontconfig of a system whose own has no font
-Cut from the catalogs and sources being built (weights 400 to 700 kept), so a few hundred KB, and a new character
+Cut from the translations and sources being built (weights 400 to 700 kept), so a few hundred KB, and a new character
 needs nothing; one that no font has stops the build (it then needs another source font here).
 
   python3 installer/packaging/fonts.py [<folder>]          (default installer/target/fonts)
@@ -16,7 +17,7 @@ needs nothing; one that no font has stops the build (it then needs another sourc
 Needs: fontTools (pip install fonttools; Arch: python-fonttools), the network the first time: the sources below,
 pinned by checksum, are kept in installer/target/fonts-src.
 """
-import hashlib, io, os, shutil, sys, urllib.request, zipfile
+import glob, hashlib, io, os, shutil, sys, urllib.request, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 INST = os.path.dirname(HERE)
@@ -45,10 +46,10 @@ RANGES = ((0x20, 0x7e), (0xa0, 0x24f), (0x370, 0x3ff), (0x400, 0x4ff), (0x1e00, 
 
 
 def chars(path):
-    """The characters a file can put in the window: a catalog's lines but its # comments, a source file whole; no
-    control characters."""
+    """The characters a file can put in the window: a translation file's lines but its # comments, a source file whole;
+    no control characters."""
     text = open(path, encoding='utf-8').read()
-    if path.endswith('.po'):
+    if path.endswith('.toml'):
         text = '\n'.join(l for l in text.splitlines() if not l.startswith('#'))
     return {ord(c) for c in text if ord(c) >= 0x20 and c != '﻿'}
 
@@ -65,9 +66,8 @@ def sources():
 
 
 def catalogs():
-    lang = os.path.join(INST, 'gui', 'lang')
-    return {c: chars(os.path.join(lang, c, 'LC_MESSAGES', 'mhgu-de-installer.po')) for c in sorted(os.listdir(lang))
-            if os.path.isfile(os.path.join(lang, c, 'LC_MESSAGES', 'mhgu-de-installer.po'))}
+    return {os.path.basename(p)[len('installer_'):-len('.toml')]: chars(p)
+            for p in sorted(glob.glob(os.path.join(os.path.dirname(INST), 'lang', 'installer_*.toml')))}
 
 
 def fetch(key):

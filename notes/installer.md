@@ -201,8 +201,8 @@ The recomp loads a new mod folder enabled unless mods/load_order.txt marks it `#
 - Settings and the download cache: `<config>/mhgu-de-installer/settings.json`, `<cache>/mhgu-de-installer/<release>/`;
   after each install only the installed release's zips stay (they serve another place later), older releases'
   folders are deleted.
-- Languages: MHGU_Editor's set (en, fr, de, es, it, zh_TW, zh_CN), gettext catalogs in `installer/gui/lang/`
-  (`installer/tools/i18n.py`); English now, the other catalogs empty.
+- Languages: MHGU_Editor's set (en, fr, de, es, it, zh_TW, zh_CN), one `lang/installer_<code>.toml` each
+  (`installer/tools/i18n.py`; `gui/build.rs` makes the gettext catalogs Slint bundles from them).
 - Tests: core unit tests (synthetic saves: zeros with valid slot pointers, no game data), `installer/tests/cli_test.py`
   (a fake release of dummy files into every kind of place), CI on Linux and Windows; each Windows .exe (x86_64 and
   arm64) is started on its runner and draws its window (MHGU_DE_SNAPSHOT), each AppImage gives its `--version` on

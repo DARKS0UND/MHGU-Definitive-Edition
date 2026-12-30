@@ -1,12 +1,12 @@
 //! Interface languages, MHGU_Editor's set. The .slint files' @tr() strings and the Rust side's tr() (core and gui)
-//! share one gettext catalog per language, gui/lang/<code>/LC_MESSAGES/mhgu-de-installer.po (installer/tools/i18n.py
-//! keeps them in step): Slint bundles them at build time, the Rust side parses them here. English is the source text;
-//! an entry left untranslated shows in English.
+//! share one file per language, the repository's lang/installer_<code>.toml (installer/tools/i18n.py keeps them in
+//! step): Slint bundles them at build time (build.rs), the Rust side parses them here. English is the source text; a
+//! string left untranslated shows in English.
 
 use std::collections::HashMap;
 use std::sync::RwLock;
 
-/// The lang/ folder (gettext locale) and the language's own name, English first.
+/// The code in lang/installer_<code>.toml and the language's own name, English first.
 pub const LANGS: [(&str, &str); 7] = [
     ("en", "English"),
     ("fr", "Français"),
@@ -17,69 +17,21 @@ pub const LANGS: [(&str, &str); 7] = [
     ("zh_CN", "简体中文"),
 ];
 
-macro_rules! po {
+macro_rules! texts {
     ($c:literal) => {
-        include_str!(concat!("../lang/", $c, "/LC_MESSAGES/mhgu-de-installer.po"))
+        include_str!(concat!("../../../lang/installer_", $c, ".toml"))
     };
 }
 
-/// The catalogs in LANGS order (English has none).
-const PO: [&str; 7] = ["", po!("fr"), po!("de"), po!("es"), po!("it"), po!("zh_TW"), po!("zh_CN")];
+/// The translations in LANGS order (English has none).
+const TEXTS: [&str; 7] = ["", texts!("fr"), texts!("de"), texts!("es"), texts!("it"), texts!("zh_TW"), texts!("zh_CN")];
 
 static CATALOG: RwLock<Option<HashMap<String, String>>> = RwLock::new(None);
 
-fn unquote(s: &str) -> Option<String> {
-    let s = s.trim().strip_prefix('"')?.strip_suffix('"')?;
-    let mut out = String::with_capacity(s.len());
-    let mut it = s.chars();
-    while let Some(c) = it.next() {
-        if c != '\\' {
-            out.push(c);
-            continue;
-        }
-        match it.next() {
-            Some('n') => out.push('\n'),
-            Some('t') => out.push('\t'),
-            Some(o) => out.push(o),
-            None => {}
-        }
-    }
-    Some(out)
-}
-
-/// msgid -> msgstr of a catalog (singular entries; a plural entry's first form), translated entries only.
-fn parse(po: &str) -> HashMap<String, String> {
-    let mut map = HashMap::new();
-    let (mut id, mut msg, mut field) = (String::new(), String::new(), 0);
-    let mut flush = |id: &mut String, msg: &mut String| {
-        if !id.is_empty() && !msg.is_empty() {
-            map.insert(std::mem::take(id), std::mem::take(msg));
-        }
-        id.clear();
-        msg.clear();
-    };
-    for line in po.lines().map(str::trim) {
-        if let Some(r) = line.strip_prefix("msgid ") {
-            flush(&mut id, &mut msg);
-            id = unquote(r).unwrap_or_default();
-            field = 1;
-        } else if line.starts_with("msgid_plural ") {
-            field = 0;
-        } else if let Some(r) = line.strip_prefix("msgstr[0] ").or_else(|| line.strip_prefix("msgstr ")) {
-            msg = unquote(r).unwrap_or_default();
-            field = 2;
-        } else if line.starts_with("msgstr[") {
-            field = 0;
-        } else if line.starts_with('"') {
-            let more = unquote(line).unwrap_or_default();
-            match field {
-                1 => id.push_str(&more),
-                2 => msg.push_str(&more),
-                _ => {}
-            }
-        }
-    }
-    flush(&mut id, &mut msg);
+/// English -> translation of a file, translated strings only (build.rs has parsed the same files).
+fn parse(texts: &str) -> HashMap<String, String> {
+    let mut map: HashMap<String, String> = toml::from_str(texts).unwrap();
+    map.retain(|_, t| !t.is_empty());
     map
 }
 
@@ -105,7 +57,7 @@ pub fn set(i: usize) {
     let i = i.min(LANGS.len() - 1);
     mhgu_de_core::i18n::set_lang(LANGS[i].0);
     if let Ok(mut c) = CATALOG.write() {
-        *c = Some(parse(PO[i]));
+        *c = Some(parse(TEXTS[i]));
     }
     let _ = slint::select_bundled_translation(LANGS[i].0);
 }
@@ -120,15 +72,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn catalog_entries_parse() {
-        let po = "msgid \"\"\nmsgstr \"\"\n\"Plural-Forms: x\\n\"\n\nmsgid \"Install\"\nmsgstr \"Installer\"\n\nmsgid \"\"\n\"two \"\n\"lines\"\nmsgstr \"deux \\\"lignes\\\"\"\n\nmsgid \"Untranslated\"\nmsgstr \"\"\n";
-        let m = parse(po);
+    fn translations_parse() {
+        let m = parse("# note\n\"Install\" = \"Installer\"\n\"a \\\"b\\\"\" = \"« b »\"\n\"Untranslated\" = \"\"\n");
         assert_eq!(m.get("Install").map(String::as_str), Some("Installer"));
-        assert_eq!(m.get("two lines").map(String::as_str), Some("deux \"lignes\""));
-        assert!(!m.contains_key("Untranslated") && !m.contains_key(""));
-        for (i, p) in PO.iter().enumerate() {
-            let _ = parse(p);
-            assert!(i == 0 || p.contains("Plural-Forms"), "{} has its header", LANGS[i].0);
+        assert_eq!(m.get("a \"b\"").map(String::as_str), Some("« b »"));
+        assert!(!m.contains_key("Untranslated"));
+        for ((code, _), t) in LANGS.iter().zip(TEXTS).skip(1) {
+            assert!(!parse(t).is_empty(), "{code} has its translations");
         }
     }
 }
