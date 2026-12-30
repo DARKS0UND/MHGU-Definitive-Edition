@@ -86,7 +86,14 @@
  *    (S for the rule: stage 14's areas 5 / 6 are 4U stage 4's caves). Hook em003_01_ceiling at d12c18, before that
  *    stage read (`ldr r0, [r5]; ldr r1, [r0, #0x9c]`; r5 = this, r4 = the type GU chose), gives the same answer on the
  *    Sunken Hollow, for GU's Khezu too (MID_EXIT d12d4c, its return). The points: the map's area_patrol copy
- *    (maps/4u/sunken_hollow package.toml [patrol]). */
+ *    (maps/4u/sunken_hollow package.toml [patrol]).
+ * 10. Out of the tunnel over area 3 (issue #88: he landed in it, then flew up again and came down through the cave's
+ *    roof; C). Both ledges of point 7 have ground bit 0x2000. On such ground every think of GU (0x82ddc -> 0xb6f0c, 4U
+ *    0x9394cc -> 0x92e218) runs AI group 12 instead (g12 s0: take off, fly to the area's origin, land), unless the
+ *    species lists (stage, area, floor). 4U lists both ledges for Khezu and Red Khezu (emd word 16); GU kept the rows
+ *    (em003_00_dtbparts +0x7c) with stage 12, and the alias runs as 13. Hook em003_01_ledge at 82f38, where GU stores
+ *    group 12's script, gives the walk and climb of 4U's g1 s87 for that ledge in its place, for GU's Khezu too, whose
+ *    table lost that case. */
 #include <stdint.h>
 #include "game.h"
 #include "util.h"
@@ -175,6 +182,13 @@ static uint32_t ledge_floor(uint32_t area)
     return area == 2 ? 2 : area == 3 ? 3 : 0;
 }
 
+/* the area whose ledge he stands on, 0 = none */
+static uint32_t on_ledge(const void *self)
+{
+    uint32_t area = FIELD(uint8_t, self, EN_AREA), floor = ledge_floor(area);
+    return floor && FIELD(uint8_t, self, EN_FLOOR) == floor ? area : 0;
+}
+
 static int s87_act(uint32_t act)        /* started only by g1 s68 (2/12, 2/14, 3/91) / s52 (3/92) in his table (C) */
 {
     return act == 0x20c || act == 0x20e || act == 0x35b || act == 0x35c;
@@ -228,8 +242,7 @@ int em003_01_act_c(uint32_t *regs)
         posture_log(self, rec, s_post, post, act);
         s_post = post;
     }
-    ledge = port_ai_stage(self, FIELD(uint8_t, self, EN_STAGE)) == STAGE_CASE_4U2 && ledge_floor(area) &&
-            floor == ledge_floor(area) ? area : 0;
+    ledge = port_ai_stage(self, FIELD(uint8_t, self, EN_STAGE)) == STAGE_CASE_4U2 ? on_ledge(self) : 0;
     if (ledge != s_ledge) {
         s_lines++;
         logf("rkport: em003_01 ledge: %s area %u's floor %u (now area %u floor %u, posture %u, action %u/%u script "
@@ -411,4 +424,23 @@ int em003_01_ceiling_c(uint32_t *regs)
         logf("rkport: em %x leaves area %u for %u over the ceiling (move type %u -> %u)", FIELD(uint16_t, self, EN_ID),
              from, to, regs[R4], regs[R0]);
     return 1;
+}
+
+/* ---- 10. off the ledges (hook em003_01_ledge 0x82f38: r4 = the enemy, r0 = group 12's script, stored next) */
+#define WAY_DOWN(from, to) { 1, 0, 5, 8, from, 0x14, 68, 1, 0, 5, 8, to, 0x14, 52, 0xff }   /* target = 4U's own point,
+                              * g1 s68 (turn, walk, jump onto the ceiling), the next point, g1 s52 (crawl there), end */
+int em003_01_ledge_c(uint32_t *regs)
+{
+    static const uint8_t s_area2[] = WAY_DOWN(1, 0), s_area3[] = WAY_DOWN(3, 2);
+    static uint32_t s_n;
+    void *self = (void *)regs[R4];
+    const struct port_stage *map = port_running_alias();
+    uint32_t area;
+    if (!ours(self) && FIELD(uint16_t, self, EN_ID) != RED_KHEZU_STANDIN_ID) return 0;
+    if (!map || map->folder != SUNKEN_HOLLOW || !(area = on_ledge(self))) return 0;
+    regs[R0] = (uint32_t)(uintptr_t)(area == 2 ? s_area2 : s_area3);
+    if (++s_n <= 40)
+        logf("rkport: em %x on area %u's ledge: 4U's way over the ceiling, not group 12's flight",
+             FIELD(uint16_t, self, EN_ID), area);
+    return 0;
 }

@@ -711,7 +711,7 @@ em009 2`. GU: callers of 0x95abc and of 0xb4e58 in the main asm, the kind bytes 
 kind), the op table 0x837ac, the callers of 0xb3d5c with their key argument (127 = script walk points; the engine's
 own keys are 60..115), a scan of GU's table for every `01 xx 05 08 n` by stage and area case.
 
-## 15. 2026-12-30: flyers leave from 4U's take-off spots, no walk that ends there (issue #88, not played)
+## 15. 2026-12-30: flyers leave from 4U's take-off spots, no walk that ends there (issue #88)
 
 A test of "The Red Menace": Red Khezu, weakened in area 8, walked to its middle and stood in area 3 the same moment (log
 17:57:54.865). C = read in code / data, S = strong.
@@ -727,14 +727,24 @@ A test of "The Red Menace": Red Khezu, weakened in area 8, walked to its middle 
 - A move without such a spot still walks. It came in at 4U's fly-in point, in the middle of the next area, and now
   comes in at GU's entry point (area4u_walks_in). GU's Khezu came in on area 2's ledge that way (own point 3), which
   the ground does not join to the rest (C).
-- Landing: GU's own landing points, open above in every area but 3 and 10. In area 3 Red Khezu takes 4U's (`[stage]
-  fly_in_4u`): own point 5 in the tunnel (floor 3, not joined to the cave on the ground, C); g1 s87 of his own table
-  then takes him to own point 3 and over the ceiling, unbroken to own point 2 (C), next to his sleep spot (point 4).
+- Landing: GU's own landing points, open above in every area but 3 and 10. In area 3 Khezu and Red Khezu take 4U's
+  (`[stage] fly_in_4u`): own point 5 in the tunnel (floor 3, not joined to the cave on the ground, C). The way out is
+  4U's g1 s87: walk to own point 3, up to the ceiling, unbroken to own point 2 (C), next to his sleep spot (point 4).
+- First test: Red Khezu landed there, turned (s87's first action) and flew up again, over the roof and down through it
+  (log 20:27:15..36, script g12 s0). Cause (C): ground bit 0x2000. On such ground GU's think (0x82ddc -> 0xb6f0c, 4U
+  0x9394cc -> 0x92e218) runs AI group 12, a flight to the area's origin, unless the species lists (stage, area, floor).
+  4U's list is emd word 16: Khezu and Red Khezu 2/2/2 and 2/3/3, Gypceros and Purple Gypceros 2/3/3. GU kept the rows
+  (dtbparts +0x7c, count +0x92) but numbers the stage 12, and the map runs as 13. Now both Khezus run s87's walk and
+  climb there in place of group 12 (monsters/4u/red_khezu/module/em003_01.c, point 10; GU's Khezu lost the s87 case).
+- Kept (the maintainer's call, 2026-12-30): Gypceros and Purple Gypceros 8 -> 3 come down through the cave's roof, as
+  their 1 -> 3 does since 2026-12-06: GU's landing point and 4U's own (point 0) both have rock above at y 1500 (C), so
+  4U flies them through it too.
 - Open: Kecha Wacha (type 1, way 4, 8 hops here) still walks to his leap spot and changes the area there. 4U lands him
   in the air, 1000 to 7900 above the ground, and over none on 7 -> 4 (C): GU's landing there is to be looked at first.
 
 To see in a log: `area move of em 103 from area 8 to 3: type 1, walks to its 4U point, then 4U's leap or take-off`,
-`flyin4u: em 103 area 8 -> 3 crosses 4U's half-way plane`, then his 3/91 or 3/92 in area 3 on floor 3.
+`flyin4u: em 103 area 8 -> 3 crosses 4U's half-way plane`, `rkport: em 103 on area 3's ledge: 4U's way over the
+ceiling`, then his 3/91 and 3/92 in area 3 (em 3 = GU's Khezu).
 
 ## Dust colours (2026-12-20, not played)
 The stage arc kept the dust palette of the Primal Forest (C). It now holds 4U's soil colour per area

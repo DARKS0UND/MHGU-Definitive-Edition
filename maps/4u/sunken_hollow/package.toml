@@ -176,11 +176,11 @@ fly_up_4u = [[3, 2], [3, 8]]
                            # and hop keeps the walk_areas rule. Arrival: 4U's fly-in point (area 8: own point 0;
                            # area 2: its origin, the class has no fly-in point there because 4U only passes area 2
                            # in the air; GU lands him there and the next hop walks, walk_areas). Not played.
-fly_in_4u = { em037 = [[8, 3]] }
+fly_in_4u = { em036 = [[8, 3]], em037 = [[8, 3]] }
                            # hops of a 4U monster that land at 4U's fly-in point in spite of walk_areas (issue #88).
-                           # Red Khezu: own point 5, the tunnel ledge with no rock above; GU's landing point of area 3
-                           # lies under the cave's ceiling. Only the ceiling leads out of the tunnel (4U's g1 s87, in
-                           # his own AI table): not for em036, GU's Khezu, whose table lacks that script.
+                           # Khezu and Red Khezu: own point 5, the tunnel ledge with no rock above; GU's landing point
+                           # of area 3 lies under the cave's ceiling. Only the ceiling leads out of the tunnel (4U's
+                           # g1 s87; em003_01.c point 10 runs it for both).
 wall_bit26_4u = true       # 4U's rule for walls whose attribute word has bit 26 (core 3.3.0, stage_alias.c
                            # stage_bit26): no ledge / climbing wall in any monster's bit-27 / bit-10 wall search, as
                            # 4U 0x943a18 for every large monster (emd flags bit 0, C); GU drops them only for Khezu's

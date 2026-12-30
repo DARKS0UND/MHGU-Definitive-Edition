@@ -385,6 +385,9 @@ HOOKS = [
     # Khezu's own area move types 133 / 134 over the ceiling, on the Sunken Hollow too: slot 227 d12bf0 before its stage
     # read, `ldr r0, [r5]; ldr r1, [r0, #0x9c]` (MID_EXIT, em003_01.c)
     ('em003_01_ceiling', 0xD12C18),
+    # Khezu's class on the Sunken Hollow's two ledges: 4U's way over the ceiling where the think 0x82ddc stores group
+    # 12's script, `str r0, [r6]; movw r0, #0x7304` (em003_01.c)
+    ('em003_01_ledge', 0x82F38),
     # Purple Gypceros (uEm009_00 variant 1; monsters/4u/purple_gypceros/module/em009_01.c): his 4U eating cost around the
     # 0x9cf7c(this, 1) calls of 1/18 (d576c0) and 1/21 (d57928); his action / motion log at slot 125 d6059c
     ('em009_01_eat_pre', 0xD576B8), ('em009_01_eat_post', 0xD576C4),
