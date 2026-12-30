@@ -200,6 +200,7 @@ static struct step_walk {         /* a move that walks 4U's route steps (AR4W, a
     float vavg;                   /* PASSES_4U: the smoothed ground speed now (units / frame, PASS_EMA, PASS_VCAP) */
     uint8_t moved;                /* PASSES_4U: last[] holds a position */
     uint8_t k1_said;              /* log only: step + 1 of the last area4u_kind1 line */
+    float spot[2], still;         /* area4u_leg_frame: where it stands, the frames it has walked there */
 } s_sw[PICKS];
 
 static void new_run(void)
@@ -354,7 +355,9 @@ static struct pick *cached(uint32_t en, uint32_t from, uint32_t to)
 #define EN_MOVE_FLAGS 0xba44      /* u32: bit 5 set by the follower's start, cleared at its arrival (0x97174 / 0x97538) */
 #define FOLLOW_WALKS  0x20u
 #define STEP_LIFT     300.0f      /* 4U 0x92ef8c: the ray's height over both ends (0 in postures 1 / 2 / 5 / 6) */
-#define STEP_STALL    300.0f      /* frames without STEP_GAIN progress to a step: taken as reached (G, 4U: 10 passes) */
+#define STEP_STALL    300.0f      /* frames without STEP_GAIN progress to a step: taken as reached (G, 4U: 10 passes).
+                                   * The follower counts them, and it runs only when GU's AI does (an action ended); a
+                                   * walk held on the spot may never end: area4u_leg_frame ends it */
 #define STEP_GAIN     150.0f
 /* 4U's passes (PASSES_4U, 2026-12-15, Oroshi Kirin 0.7.2 on the Everwood; side-session study-kirin-bush.md; C unless
  * marked). On a record with the AR4W walk flag AW_PASSES_4U (tools/leave4u.py records13 sets it for Oroshi Kirin only)
@@ -597,6 +600,7 @@ static void step_walk_set(uint32_t en, const uint8_t *e, uint32_t from, uint32_t
     w->vmax = w->vavg = 0.0f;
     w->moved = 0;
     w->k1_said = 0;
+    w->still = 0.0f;
 }
 
 static float vsqrt4u(float d)                       /* no libm in the module (frenzy.c) */
@@ -1038,6 +1042,7 @@ uint32_t area4u_pick(uint32_t en, uint32_t t)
  * (0x9549c, per frame). */
 #define AK_SIZE       8
 #define EN_SLOT_END   0x3e0       /* vt slot 248: the running action ends (0x75338: the next action is 0 / 3) */
+#define EN_SLOT_GROUND_END 0x3dc  /* vt slot 247: the same on the ground (0x75224: the next action is 0 / 0..2) */
 #define FN_SET_TARGET 0xc6e14u    /* (enemy, kind, sub, n, slot): the target's kind (0x95c20: 5, 19, 0, slot 0) */
 #define FN_TARGET_POS 0xc46c8u    /* (enemy, const float *xyz, slot): the target's position (0x95c30 / 0x95c48) */
 #define MOVE_FLY_UP   64          /* +0xba50 after 0x95abc: the kind-7 script runs (0x8d690 / 0x8d82c) */
@@ -1268,15 +1273,40 @@ static struct step_walk *leg_walk(uint32_t en)
            step_walks(FIELD(uint16_t, en, EN_MOVE_TYPE)) ? w : 0;
 }
 
-/* A leg 4U walks through the stage's walls (AW_NO_COLL): rec+0x918 = 1 every frame of a walk action, as 4U's 2/23 and
+/* The walk actions (category 2) of an AR4W leg, every frame.
+ * A leg 4U walks through the stage's walls (AW_NO_COLL): rec+0x918 = 1 every frame of a walk action, as 4U's 2/23 and
  * 2/29 set W+0x978. From stage_walk_watch_c (0x9549c), which 0xa5198 calls each frame right after it cleared the byte
  * (0xa52ec) and before the frame's collision (0xae1dc). Not from the follower: GU's AI, which calls that, runs only when
- * an action ends (0x82538), so the byte held for one frame of each walk (test 1, 2026-12-30: still stuck at the wall) */
+ * an action ends (0x82538), so the byte held for one frame of each walk (test 1, 2026-12-30: still stuck at the wall).
+ * A walk held on the spot (within STEP_GAIN for STEP_STALL frames) is ended as area4u_fly_watch ends a flight: a walk
+ * like Gendrome's 2/33 ends only at its target, so at a wall the follower never ran again and no step was given up. It
+ * then gives this step up at once (best 0: no distance counts as progress). By position, not by the distance to the
+ * step: a way round by GU's graph is no stall. PASSES_4U records keep 4U's own count */
 void area4u_leg_frame(uint32_t en)
 {
     struct step_walk *w = leg_walk(en);
-    if (w && w->started && w->k >= w->e && step_at(w, w->k)[AW_NO_COLL] && FIELD(uint8_t, en, EN_ACT_CAT) == 2)
-        FIELD(uint8_t, FIELD(uint32_t, en, EN_RECORD), REC_NO_COLL) = 1;
+    uint8_t *rec = FIELD(uint8_t *, en, EN_RECORD);
+    float x, z;
+    if (!w || !w->started || w->k < w->e || FIELD(uint8_t, en, EN_ACT_CAT) != 2) return;
+    if (step_at(w, w->k)[AW_NO_COLL]) rec[REC_NO_COLL] = 1;
+    if (w->passes4u) return;
+    x = FIELD(float, rec, REC_POS_X) - w->spot[0];
+    z = FIELD(float, rec, REC_POS_X + 8) - w->spot[1];
+    if (x * x + z * z >= STEP_GAIN * STEP_GAIN) {
+        w->spot[0] = FIELD(float, rec, REC_POS_X);
+        w->spot[1] = FIELD(float, rec, REC_POS_X + 8);
+        w->still = 0.0f;
+        return;
+    }
+    if ((w->still += FIELD(float, en, EN_DT)) < STEP_STALL) return;
+    w->still = 0.0f;
+    w->best = 0.0f;
+    w->stall = STEP_STALL;
+    if (log_ok())
+        logf("area4u: em %x area %u -> %u: walk %u/%u to step %u held on the spot for %d frames at (%d %d %d): ended here",
+             w->id, w->from, w->to, FIELD(uint8_t, en, EN_ACT_CAT), FIELD(uint8_t, en, EN_ACT_NUM), w->k, (int)STEP_STALL,
+             (int)FIELD(float, rec, REC_POS_X), (int)FIELD(float, rec, REC_POS_X + 4), (int)FIELD(float, rec, REC_POS_X + 8));
+    ((fn1_t)FIELD(uint32_t, FIELD(uint32_t, en, 0), EN_SLOT_GROUND_END))(en);
 }
 
 /* 4U's step script on the leg walked now (2026-12-18, Great Jaggi at the Steppe's hole; tools/leave4u.py STEP_KIND1):
