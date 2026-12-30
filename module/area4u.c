@@ -693,7 +693,10 @@ static void step_plan_as(uint32_t en, struct step_walk *w, int gu_only)
     }
     n = FIELD(uint16_t, en, EN_PATH_N);
     FIELD(uint16_t, en, EN_PATH_N) = PATH_N_NONE;    /* PLAN_MISS: a graph plan that found a path writes +0xba4c */
-    ((plan_t)MAIN(FN_PLAN))(en, 1);
+    /* a leg through a wall (AW_NO_COLL) is no way of GU's graph, which led Gendrome 900 units back first (2026-12-30
+     * log, Sunken Hollow 3 -> 9): not asked, so the leg goes straight as one it finds no path for */
+    if (!(FIELD(uint32_t, en, EN_MOVE_FLAGS) & MOVE_GRAPH) || !step_at(w, w->k)[AW_NO_COLL])
+        ((plan_t)MAIN(FN_PLAN))(en, 1);
     if ((FIELD(uint32_t, en, EN_MOVE_FLAGS) & MOVE_GRAPH) && FIELD(uint16_t, en, EN_PATH_N) == PATH_N_NONE &&
         FIELD(uint16_t, en, EN_MOVE_TYPE) != MOVE_TYPE_NOPLAN && (rec = FIELD(uint8_t *, en, EN_RECORD))) {   /* no graph path: GU's straight branch (0xb4b48..0xb4b78) */
         FIELD(uint16_t, en, EN_PATH_N) = n;
@@ -703,7 +706,7 @@ static void step_plan_as(uint32_t en, struct step_walk *w, int gu_only)
         put3(en + EN_PATH_PT, (const uint8_t *)(en + EN_MOVE_EXIT));   /* PATH_POINT: GU's follower re-reads it */
         FIELD(uint32_t, en, EN_PATH_PT + 12) = 0;
         if (log_ok())
-            logf("area4u: em %x area %u -> %u: GU's way-point graph has no path to step %u: walks straight to it "
+            logf("area4u: em %x area %u -> %u: no way-point path of GU's to step %u: walks straight to it "
                  "(GU's own straight branch) tgt %d %d (GU exit %d %d)", w->id, w->from, w->to, w->k,
                  (int32_t)FIELD(float, rec, REC_TARGET), (int32_t)FIELD(float, rec, REC_TARGET + 8),
                  (int32_t)FIELD(float, (uint8_t *)sv, 0), (int32_t)FIELD(float, (uint8_t *)sv, 8));
