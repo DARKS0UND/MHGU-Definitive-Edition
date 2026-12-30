@@ -19,7 +19,7 @@ texts) with this spec:
   rows        per boss: ('ref', quests.toml's ref of its monster), ('none',) where that ref is the quest itself (GU's
               own rows), ('partner', i) for a boss GU has no record of at that star: by the 4U ratio to boss i, the
               first boss with one
-  rem_from    quests.toml's, per boss
+  rem_from, rem_sub  quests.toml's, rem_from per boss
 Names: setEmMain b_m<stage>em<GU em>_<slot><K0 + the quest's index in package.toml>, past the frenzy package's 0..27;
 an owned quest's <K_OWNED + its index among quests.toml's owned ones>, unique over every package.
 """
@@ -155,7 +155,8 @@ def spec_of(G, e, em_gu, qid):
             else ('ref', ref[s[0]]) for i, s in enumerate(sp)}
     return dict(star=e['star'], rows=rows, guests=guests, icons=icons, **({'rank': e['rank']} if 'rank' in e else {}),
                 **({'rows_from': rows_from} if rows_from else {}),
-                **({'rem_from': dict(enumerate(e['rem_from']))} if 'rem_from' in e else {}))
+                **({'rem_from': dict(enumerate(e['rem_from']))} if 'rem_from' in e else {}),
+                **({'rem_sub': e['rem_sub']} if 'rem_sub' in e else {}))
 
 
 def build_one(ctx, e, spec_q, k, out, hp_table=None):

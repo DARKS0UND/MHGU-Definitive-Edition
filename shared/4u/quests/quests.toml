@@ -13,6 +13,7 @@
 #            species GU has no record of at the star (the frenzy package's rows_from rule)
 #   rem_from   per boss, a GU quest of the rank class led by its species, whose reward row it gives instead of 4U's: a
 #            quest moved to another rank (the frenzy package's rem_from rule)
+#   rem_sub  with rem_from: a GU quest whose subquest row it gives, where 4U's subquest has a row of its own
 #   owner    a quest with a ported boss: the allocations.toml entry whose quests hold it; built into that entry's
 #            monster package (build_quests4u.py --package, the package's build.py step `batch`), not this one
 
@@ -365,6 +366,7 @@ from_4u = 1011
 star = 10
 rank = 3
 ref = [1011]
+rem_from = [1001]          # 4U's rows are caravan ★10's: G-rank items
 
 [[quest]]   # Village ★9 High: Khezu
 quest = 1083
@@ -403,6 +405,8 @@ from_4u = 1023
 star = 7
 rank = 3
 ref = [1023]
+rem_from = [709]           # 4U's rows are caravan ★10's: G-rank items
+rem_sub = 10431            # GU's High Rank hunt of Altaroths
 
 [[quest]]   # Village ★10 High: Diablos (Everwood: left out, notes/placement.md)
 quest = 1089
@@ -417,6 +421,7 @@ from_4u = 1025
 star = 10
 rank = 3
 ref = [1024]
+rem_from = [1002]          # 4U's rows are caravan ★10's: G-rank items
 
 [[quest]]   # Hub ★1: Tetsucabra
 quest = 10129
