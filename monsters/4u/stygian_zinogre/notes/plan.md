@@ -331,6 +331,7 @@ C = read in code / data, S = strong, G = guess.
 - G3 dim glow at medium charge: no fault found. The aura changes at 4U's charge values (records 3250 / 3225 / 3200 at 37 /
   62 / 90 in game), and Capcom's own aura of Zinogre has the same brightness in both games (0.67 -> 0.63, S).
 - A3-A5 hunger: not ported, he keeps GU's like GU's own monsters (design decision).
+- Test switch SZ_FX_LOG (em057_01_efx.c): lines "szfx:" for each bolt record and the aura with its charge.
 
 ## Verified in game
 - No crash over several G-rank-forced and HR runs; charged actions, clear write "list index 1509 of 1520", quest shown

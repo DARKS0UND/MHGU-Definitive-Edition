@@ -37,6 +37,9 @@ int em057_01_act_c(uint32_t *regs)
     em057_01_slam_fx_frame(self);
     em057_01_orb_event_frame(self);
     em057_01_vt77_frame(self);
+#ifdef SZ_FX_LOG
+    em057_01_fxlog_frame(self);
+#endif
 #ifdef TEST_HP_PCT
     {   /* test builds: start at TEST_HP_PCT % of max HP once (as Gogmazios' em089_act.c) */
         static void *s_hp_set;

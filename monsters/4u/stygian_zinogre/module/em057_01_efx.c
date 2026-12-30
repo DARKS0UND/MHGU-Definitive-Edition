@@ -500,6 +500,9 @@ static void *gu_common_post(void *self, uint32_t list, uint32_t id, uint32_t gro
 
 int dlx_psl_c(uint32_t *regs);   /* monsters/4u/delex/module/ems049_fx.c */
 
+#ifdef SZ_FX_LOG
+#define em057_01_psl_c em057_01_psl_run     /* the test log at the end of this file calls it */
+#endif
 int em057_01_psl_c(uint32_t *regs)
 {
     void *self = (void *)regs[R0], *req = (void *)regs[8];
@@ -559,3 +562,90 @@ int em057_01_psl_c(uint32_t *regs)
     FIELD(uint32_t, req, REQ_GROUND) = sz_ground_flags(kind);
     return 0;
 }
+
+#ifdef SZ_FX_LOG
+/* Test switch, off in releases (issue #86: no lightning on his last howl and charged back slam, a dim glow at medium
+ * charge). Lines "szfx:":
+ * - each post of a bolt record, also one 4U's condition holds back, then its place and age;
+ * - the aura, with the charge behind it. */
+#undef em057_01_psl_c
+#define FXLOG_LINES 2000u
+
+static struct {
+    void *eff;
+    uint32_t id, n, placed;
+    float age;                                  /* in 1/60 s */
+} s_fx[16];
+static uint32_t s_fx_n, s_fx_lines;
+
+int em057_01_psl_c(uint32_t *regs)
+{
+    void *self = (void *)regs[R0], *req = (void *)regs[8], *eff;
+    const uint8_t *ent = (const uint8_t *)regs[2];
+    uint32_t list = regs[R1], slot = regs[3], id;
+    int done = em057_01_psl_run(regs);
+    if (!self || !req || !ent || slot >= 32 || FIELD(uint16_t, self, EN_ID) != STYGIAN_ZINOGRE_EM_ID) return done;
+    id = FIELD(uint16_t, ent, 4 + 2 * slot);
+    if (FIELD(uint32_t, ent, 0x44 + 4 * slot) != 4 || (id < 3000 && id != 10 && id != 25)) return done;
+    if (!done) {                                /* what 0x70028 does for kind 4 (C), here for the effect it returns */
+        FIELD(uint32_t, req, 8) = 1;
+        regs[R0] = (uint32_t)efx_post_u(self, list, id, req);
+    }
+    eff = (void *)regs[R0];
+    if (s_fx_lines++ < FXLOG_LINES)
+        logf("szfx: #%u bolt %u motion %x frame %d action %u/%u charge %d%s class %u needs %u set %x stage %u area %u -> %s %x",
+             ++s_fx_n, id, curMotion(self), (int32_t)motionFrame(self), FIELD(uint8_t, self, EN_ACT_CAT),
+             FIELD(uint8_t, self, EN_ACT_NUM), (int32_t)FIELD(int16_t, WORK(self), 0), isCharged(self) ? " charged" : "",
+             FIELD(uint8_t, self, EN_MOVECLASS), mef_b0(id), done ? 0 : FIELD(uint32_t, req, REQ_GROUND),
+             FIELD(uint8_t, self, EN_STAGE), FIELD(uint8_t, self, EN_AREA),
+             eff ? "posted" : done ? "held back" : "no effect", (uint32_t)eff);
+    for (uint32_t i = 0; eff && i < sizeof s_fx / sizeof s_fx[0]; i++) {
+        if (s_fx[i].eff && s_fx[i].eff != eff) continue;
+        s_fx[i].eff = eff;
+        s_fx[i].id = id;
+        s_fx[i].n = s_fx_n;
+        s_fx[i].placed = 0;
+        s_fx[i].age = 0.0f;
+        break;
+    }
+    return 1;
+}
+
+/* every frame, from the slot-125 hook (em057_01_diag.c) */
+void em057_01_fxlog_frame(void *self)
+{
+    static float s_aura_t;
+    static uint32_t s_aura = ~0u;
+    float dt = FIELD(float, self, EN_DT), p[3] = {0.0f, 0.0f, 0.0f};
+    const float *him = &FIELD(float, REC(self), REC_POS_X);
+    uint32_t st = FIELD(uint32_t, self, AURA_STATE) & 0xff;
+    if (s_fx_lines >= FXLOG_LINES) return;
+    for (uint32_t i = 0; i < sizeof s_fx / sizeof s_fx[0]; i++) {
+        void *eff = s_fx[i].eff;
+        if (!eff) continue;
+        s_fx[i].age += dt;
+        if (!sz_efx_alive(eff)) {
+            logf("szfx: #%u bolt %u gone at age %d", s_fx[i].n, s_fx[i].id, (int32_t)s_fx[i].age);
+            s_fx[i].eff = 0;
+            s_fx_lines++;
+        } else if (!s_fx[i].placed && s_fx[i].age >= 3.0f) {
+            s_fx[i].placed = 1;
+            sz_efx_pos(eff, p);
+            logf("szfx: #%u bolt %u at %d %d %d, him %d %d %d yaw %x", s_fx[i].n, s_fx[i].id, (int32_t)p[0],
+                 (int32_t)p[1], (int32_t)p[2], (int32_t)him[0], (int32_t)him[1], (int32_t)him[2],
+                 RU(REC(self), REC_ANGLES + 4) & 0xffff);
+            s_fx_lines++;
+        }
+    }
+    s_aura_t += dt;
+    if (st != s_aura || s_aura_t >= 120.0f) {
+        logf("szfx: aura %u%s record %u effect %x charge %d%s%s area %u", st, st != s_aura ? " new" : "",
+             st < 5 ? s_aura_rec[st] : 0, FIELD(uint32_t, self, AURA_EFX),
+             (int32_t)FIELD(int16_t, WORK(self), 0), isCharged(self) ? " charged" : "", rageOn(self) ? " enraged" : "",
+             FIELD(uint8_t, self, EN_AREA));
+        s_aura = st;
+        s_aura_t = 0.0f;
+        s_fx_lines++;
+    }
+}
+#endif
