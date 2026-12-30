@@ -334,7 +334,7 @@ Code here is maintained by hand: every line you add is a line someone maintains.
   with the patched words under unicorn, against models of GU's rules).
 - **Korean text** (`.github/workflows/lang.yml`, a PR that changes `lang/ko.toml`): `python3 tools/translate.py
   check-file ko`, no game files needed: no string missing or older than its English, no line break the game would show as
-  letters, quest descriptions that fit the board.
+  letters, quest and armor descriptions that fit their panels.
 - **Installer CI** (`.github/workflows/installer.yml`, every push and PR touching `installer/` or its translations,
   `lang/installer_*.toml`): `cargo fmt --check`, the unit tests, the translations (`installer/tools/i18n.py --check`)
   and `installer/tests/cli_test.py`, on Linux and Windows.

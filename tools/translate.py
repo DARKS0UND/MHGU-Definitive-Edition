@@ -269,6 +269,8 @@ def repo_need(code):
 
 DESC_LINES, DESC_WIDTH = 7, 42      # a quest description's box: GU's lines, and its widest Chinese line (a Latin letter
                                     # 1, a Chinese or Korean one 2)
+ARMOR_LINES, ARMOR_WIDTH = 3, 42    # an armor description's: GU's lines, and the widest that stays in the gear page's
+                                    # panel (seen in game, #128: it does not shrink a wider one, as the Item Pouch does)
 
 
 def check_file(code):
@@ -291,11 +293,16 @@ def check_file(code):
         if table == 'ui' and s.count('#') != text('en', table, key).count('#'):
             out.append(at + 'must keep the # (the game puts a number there)')
         if table == 'quests' and key.endswith('.desc'):
-            lines = s.replace('\r', '').split('\n')
-            wide = max(sum(1 if ord(c) < 0x1100 else 2 for c in line) for line in lines)
-            if len(lines) > DESC_LINES or wide > DESC_WIDTH:
-                out.append(at + '%d lines, the widest %d: the quest board has room for %d of %d (a Korean letter is 2)'
-                           % (len(lines), wide, DESC_LINES, DESC_WIDTH))
+            box = 'the quest board', DESC_LINES, DESC_WIDTH
+        elif table == 'text' and key.startswith(('armorSeriesData.', 'otArmorData.')):
+            box = 'the gear page', ARMOR_LINES, ARMOR_WIDTH
+        else:
+            continue
+        lines = s.replace('\r', '').split('\n')
+        wide = max(sum(1 if ord(c) < 0x1100 else 2 for c in line) for line in lines)
+        if len(lines) > box[1] or wide > box[2]:
+            out.append(at + '%d lines, the widest %d: %s has room for %d of %d (a Korean letter is 2)'
+                       % (len(lines), wide, *box))
     return out
 
 
