@@ -29,7 +29,7 @@ Materials: GU template entries + parameter blocks from Fortress MRLs (lit = FLig
 FConstantColor family, by blend state, raster state and 4U name prefix), texture slots repointed.
 Textures: 4U ETC1 -> BC1, ETC1A4 -> BC3 (tools/tex.py), 4U paths kept (no clash with Fortress names).
 """
-import functools, hashlib, inspect, os, struct, sys, json
+import collections, functools, hashlib, inspect, itertools, os, struct, sys, json
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -173,7 +173,541 @@ def opaque_fill_mesh(d, m, src_ib, fill_mi, donor_mi):
     return full, up, share
 
 
-def convert_models(sources, drop_groups=(), solid_alpha=(), opaque_fill=None, fill_info=None):
+def ear_clip(p2):
+    """triangles (index triples, counter-clockwise) of a simple polygon given as 2D points"""
+    idx = list(range(len(p2)))
+    if sum(p2[i - 1][0] * p2[i][1] - p2[i][0] * p2[i - 1][1] for i in idx) < 0: idx.reverse()
+    cross = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    out = []
+    while len(idx) > 3:
+        for k in range(len(idx)):
+            a, b, c = idx[k - 1], idx[k], idx[(k + 1) % len(idx)]
+            if cross(p2[a], p2[b], p2[c]) <= 0: continue
+            if any(cross(p2[a], p2[b], p2[q]) >= 0 and cross(p2[b], p2[c], p2[q]) >= 0 and
+                   cross(p2[c], p2[a], p2[q]) >= 0 for q in idx if q not in (a, b, c)): continue
+            out.append((a, b, c)); idx.pop(k); break
+        else:
+            raise AssertionError('ear_clip: not a simple polygon')
+    return out + [tuple(idx)]
+
+
+def plane_uv(pos4, uv4, tris4, P, e1, e2, who, tol=0.025):
+    """UVs for the points P on the plane spanned by e1, e2 (through P[0]), in the donor's own map where it meets
+    them (pos4 / uv4 / tris4: the donor's vertices, UVs and the triangles to fit from). 4U maps a stage mesh in UV
+    islands (m19a00d mesh 183: a world-planar map east of the camp gap, a hand-placed island ~20 repeats off west of
+    it): each of the 32 triangles nearest P gets its own affine map in the plane, the largest group of agreeing maps
+    (gradients within 3 %, same UV at P's centre within 0.05) is fitted; residual under tol (2.5 % of a repeat).
+    Returns the UVs and the donor vertices fitted."""
+    st = lambda q: np.c_[(q - P[0]) @ e1, (q - P[0]) @ e2, np.ones(len(q))]
+    gap = np.linalg.norm(pos4[tris4][:, :, None] - P[None, None], axis=3).min((1, 2))
+    maps = []
+    for t in tris4[np.argsort(gap)[:32]]:
+        A = st(pos4[t])
+        if abs(np.linalg.det(A)) > 1e-3 * np.abs(A[:, :2]).max() ** 2:
+            maps.append((t, np.linalg.solve(A, uv4[t].astype(np.float64))))
+    assert maps, (who, 'no donor triangle maps onto this plane')
+    c = st(P.mean(0)[None])[0]
+    agree = lambda a, b: (np.abs(a[:2] - b[:2]).max() <= 0.03 * np.abs(b[:2]).max() and
+                          np.abs(c @ a - c @ b).max() <= 0.05)
+    best = max(([t for t, M in maps if agree(M, M0)] for _, M0 in maps), key=len)
+    vi = np.unique(np.concatenate(best))
+    fit, *_ = np.linalg.lstsq(st(pos4[vi]), uv4[vi].astype(np.float64), rcond=None)
+    res = np.abs(st(pos4[vi]) @ fit - uv4[vi]).max()
+    assert res < tol, (who, 'the donor UVs are not one affine map here', float(res))
+    return st(P) @ fit, vi
+
+
+def patch_mesh(d, m, donor_mi, poly, fold=None):
+    """a gap patch (4U never modelled the place; its camera never showed it): the planar polygon poly [(x, y, z)], its
+    vertex order counter-clockwise seen from the side that shows, as (pos, nrm, uv, col, triangles) in 4U's vertex
+    form, triangles wound like the donor 4U mesh's front faces. UVs: the donor's own map where it meets the patch
+    (below; residual under 2.5 % of a texture repeat, a few texels: m19a00d mesh 87 is 1.7 %), so its texture runs on
+    across the seam; colours: the donor's nearest vertices (inverse distance, 4 of them). fold: a polygon whose plane
+    the patch meets at a corner: the patch takes the donor's map on that plane, turned onto it about the line where
+    the planes meet, so a patch beside it carries on its stone round the corner."""
+    x = m['mesh_list'][donor_mi]
+    pos4, nrm4, uv4, col4 = read_mesh_4u(d, m, x)
+    src_ib = np.frombuffer(m['ib'], '<u2')
+    idx = src_ib[x['indexStart']:x['indexStart'] + x['numIndices']].astype(np.int64)
+    tris4 = np.array(strip_triangles(np.where(idx == 0xFFFF, 0xFFFF, idx - x['vertexStart'])), np.int64)
+    def plane(poly):
+        P = np.array(poly, np.float64)
+        n = np.zeros(3)
+        for i in range(len(P)):                           # Newell normal: the shown side, from the vertex order
+            a, b = P[i], P[(i + 1) % len(P)]
+            n += [(a[1] - b[1]) * (a[2] + b[2]), (a[2] - b[2]) * (a[0] + b[0]), (a[0] - b[0]) * (a[1] + b[1])]
+        n /= np.linalg.norm(n)
+        assert np.abs((P - P.mean(0)) @ n).max() < 1.0, 'patch_mesh: polygon not planar'
+        e1 = np.cross(n, [0, 1, 0] if abs(n[1]) < 0.9 else [1, 0, 0]); e1 /= np.linalg.norm(e1)
+        return P, n, e1, np.cross(n, e1)
+    P, n, e1, e2 = plane(poly)
+    tris = ear_clip([((p - P[0]) @ e1, (p - P[0]) @ e2) for p in P])
+    # donor front faces: their winding normal agrees with their vertex normals
+    wn = np.cross(pos4[tris4[:, 1]] - pos4[tris4[:, 0]], pos4[tris4[:, 2]] - pos4[tris4[:, 0]])
+    ccw_front = (np.einsum('ij,ij->i', wn, nrm4[tris4].sum(1)) > 0).mean() >= 0.5
+    if not ccw_front: tris = [(a, c, b) for a, b, c in tris]
+    Q, f1, f2 = P, e1, e2
+    if fold is not None:
+        F, nf, f1, f2 = plane(fold)
+        ax = np.cross(n, nf); ax /= np.linalg.norm(ax)
+        h = np.linalg.solve([n, nf, ax], [n @ P[0], nf @ F[0], ax @ P.mean(0)])   # on the corner line
+        t = np.arctan2(np.linalg.norm(np.cross(n, nf)), n @ nf)
+        K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]])
+        R = np.eye(3) + np.sin(t) * K + (1 - np.cos(t)) * K @ K   # turns n onto nf about the corner
+        Q = h + (P - h) @ R.T
+    uv, _ = plane_uv(pos4, uv4, tris4, Q, f1, f2, ('patch_mesh', donor_mi))
+    dist = np.linalg.norm(P[:, None] - pos4[None], axis=2)
+    k = np.argsort(dist, 1)[:, :4]; w = 1 / np.maximum(np.take_along_axis(dist, k, 1), 1)
+    col = np.round((col4[k].astype(np.float64) * w[..., None]).sum(1) / w.sum(1)[:, None]).astype(np.uint8)
+    return P, np.tile(n, (len(P), 1)), uv, col, tris
+
+
+def side_mesh(d, m, donor_mi, near, a, b, y0, ref):
+    """walls under an open edge of a 4U mesh, as (pos, nrm, uv, col, triangles) in 4U's vertex form: the run of the
+    open loop nearest near (x, y, z) from its vertex nearest a to its vertex nearest b, each of its edges that is not
+    upright carried straight down to height y0 as one upright quad, facing away from the mesh's middle. 4U's
+    staircase (mesh 25) is its treads and risers only, open at both ends (the tester's round-8 view: "we can see right
+    through the layers"); its west end does not lie in one plane (corners up to 10 off a line), so each tread end gets
+    its own quad and every quad's top edge is the stair's own. UVs: the map of the donor triangle nearest ref (a
+    riser) turned onto each quad, so the walls carry the stone at the risers' scale; colours: the donor's nearest
+    vertices, as patch_mesh's."""
+    pos4, nrm4, uv4, col4, tris4, key, loop = open_loop(d, m, donor_mi, near)
+    P = pos4.astype(np.float64)
+    i, j = (int(np.argmin(np.linalg.norm(P[loop] - q, axis=1))) for q in (a, b))
+    run = P[np.roll(loop, -i)[:(j - i) % len(loop) + 1]]
+    return end_walls(P, nrm4, uv4, col4, tris4, run, y0, ref, ('side_mesh', donor_mi, a, b))
+
+
+def end_walls(P, nrm4, uv4, col4, tris4, run, y0, ref, who):
+    """side_mesh's walls under the points run along a 4U mesh's edge, the mesh given as its vertices, normals, UVs,
+    colours and triangles"""
+    t = tris4[np.argmin(np.linalg.norm(P[tris4].mean(1) - ref, axis=1))]
+    nr = np.cross(P[t[1]] - P[t[0]], P[t[2]] - P[t[0]]); nr /= np.linalg.norm(nr)
+    r1 = np.cross(nr, [0, 1, 0]); r1 /= np.linalg.norm(r1); r2 = np.cross(nr, r1)
+    wn = np.cross(P[tris4[:, 1]] - P[tris4[:, 0]], P[tris4[:, 2]] - P[tris4[:, 0]])
+    ccw_front = (np.einsum('ij,ij->i', wn, nrm4[tris4].sum(1)) > 0).mean() >= 0.5
+    mid = P[np.unique(tris4)].mean(0)
+    out = [], [], [], [], []
+    for p, q in zip(run[:-1], run[1:]):
+        h = (q - p) * [1, 0, 1]
+        if np.linalg.norm(h) < 1: continue                  # a riser's end: the quads beside it close it
+        n = np.cross(h, [0, 1, 0]); n /= np.linalg.norm(n)
+        if n @ ((p + q) / 2 - mid) < 0: n = -n
+        Q = np.array([p, q, [q[0], y0, q[2]], [p[0], y0, p[2]]])
+        e1 = np.cross(n, [0, 1, 0]); e2 = np.cross(n, e1)
+        R = P[t].mean(0) + np.outer((Q - Q[0]) @ e1, r1) + np.outer((Q - Q[0]) @ e2, r2)
+        uv, _ = plane_uv(P, uv4, t[None], R, r1, r2, who + (ref,))
+        tris = [(0, 1, 2), (0, 2, 3)]
+        if (np.cross(Q[1] - Q[0], Q[2] - Q[0]) @ n > 0) != ccw_front: tris = [(0, 2, 1), (0, 3, 2)]
+        dist = np.linalg.norm(Q[:, None] - P[None], axis=2)
+        k = np.argsort(dist, 1)[:, :4]; w = 1 / np.maximum(np.take_along_axis(dist, k, 1), 1)
+        col = np.round((col4[k].astype(np.float64) * w[..., None]).sum(1) / w.sum(1)[:, None])
+        base = sum(map(len, out[0]))
+        for o, v in zip(out, (Q, np.tile(n, (4, 1)), uv, col, np.array(tris) + base)):
+            o.append(v)
+    assert out[0], who + ('no edge to wall',)
+    return (np.vstack(out[0]).astype(np.float32), np.vstack(out[1]), np.vstack(out[2]),
+            np.vstack(out[3]).astype(np.uint8), [tuple(t) for t in np.vstack(out[4])])
+
+
+def steps_mesh(d, m, donor_mi, n, y0, ref, end):
+    """steps in place of a 4U staircase's flat far part, as (pos, nrm, uv, col, triangles) in 4U's vertex form. The
+    camp's staircase (mesh 25) models 9 steps (29 high, 43 deep) up to y 872, then one flat quad painted with steps up
+    to its top (1249): flat to the free camera (the tester, round 12). The quad (its only triangles neither level nor
+    upright) gets n treads
+    between its own edges, the first at its foot, the last at its top edge, risers between them (14: 43.5 deep, 13
+    risers of 29), each tread and riser mapped and coloured as the topmost modelled ones one step further up the
+    texture per step (4U's run: u from end to end of each tread, v up the flight), and side_mesh's walls down to y0
+    under the treads' ends nearest end (the other ends lie inside the west block). The steps dip up to a riser below
+    the quad: convert_models' cuts draws it as nothing."""
+    x = m['mesh_list'][donor_mi]
+    pos4, nrm4, uv4, col4 = read_mesh_4u(d, m, x)
+    src_ib = np.frombuffer(m['ib'], '<u2')
+    idx = src_ib[x['indexStart']:x['indexStart'] + x['numIndices']].astype(np.int64)
+    tris4 = np.array(strip_triangles(np.where(idx == 0xFFFF, 0xFFFF, idx - x['vertexStart'])), np.int64)
+    P = pos4.astype(np.float64)
+    wn = np.cross(P[tris4[:, 1]] - P[tris4[:, 0]], P[tris4[:, 2]] - P[tris4[:, 0]])
+    ccw_front = (np.einsum('ij,ij->i', wn, nrm4[tris4].sum(1)) > 0).mean() >= 0.5
+    un = wn / np.linalg.norm(wn, axis=1)[:, None] * (1 if ccw_front else -1)
+    flat = (un[:, 1] > 0.1) & (un[:, 1] < 0.95)
+    c = P[np.unique(tris4[flat])]
+    assert len(c) == 4, ('steps_mesh: the flat part is not one quad', donor_mi, int(flat.sum()))
+    c = c[np.argsort(c[:, 1])]
+    up = (c[2:].mean(0) - c[:2].mean(0)) * [1, 0, 1]; up /= np.linalg.norm(up)
+    side = np.cross(up, [0, 1, 0])
+    foot, top = (e[np.argsort(e @ side)] for e in (c[:2], c[2:]))      # each [side -, side +]
+    rest, ty = ~flat, P[tris4][:, :, 1]
+    tread, riser = rest & (un[:, 1] > 0.95), rest & (un @ up < -0.9)
+    y1 = ty[tread].mean(1).max()
+    t1 = np.unique(tris4[tread & (ty.mean(1) > y1 - 10)])                # the topmost modelled tread
+    t0 = np.unique(tris4[tread & (ty.mean(1) < y1 - 10) & (ty.mean(1) > y1 - 50)])
+    r1 = np.unique(tris4[riser & (ty.max(1) > y1 + 10)])                  # the riser up from it
+    assert len(t1) == len(t0) == len(r1) == 4, ('steps_mesh: no topmost modelled step', donor_mi, len(t1), len(r1))
+    dv = uv4[t1, 1].mean() - uv4[t0, 1].mean()
+    def corners(V, k):                                                    # [side -, side +] x [k -, k +]
+        V = V[np.argsort(P[V] @ side)]
+        return [h[np.argsort(P[h] @ k)] for h in (V[:2], V[2:])]
+    tc, rc = corners(t1, up), corners(r1, np.array([0., 1, 0]))
+    rise = (top[:, 1] - foot[:, 1]) / (n - 1)
+    out = [], [], [], [], []
+    def quad(Q, face, ids, k):
+        nq = np.cross(Q[1] - Q[0], Q[3] - Q[0]); nq /= np.linalg.norm(nq)
+        if nq @ face < 0: nq = -nq
+        tris = [(0, 1, 2), (0, 2, 3)]
+        if (np.cross(Q[1] - Q[0], Q[2] - Q[0]) @ nq > 0) != ccw_front: tris = [(0, 2, 1), (0, 3, 2)]
+        base = sum(map(len, out[0]))
+        for o, v in zip(out, (Q, np.tile(nq, (4, 1)), uv4[ids] + [0, (k + 1) * dv], col4[ids].astype(np.float64),
+                             np.array(tris) + base)):
+            o.append(v)
+    e = int(np.argmin(np.linalg.norm(foot - end, axis=1)))
+    run = []
+    for k in range(n):
+        a, b = (foot + s * (top - foot) for s in (k / n, (k + 1) / n))
+        h = foot[:, 1] + k * rise
+        at = lambda p, y: [[p[0][0], y[0], p[0][2]], [p[1][0], y[1], p[1][2]]]
+        Q = np.array(at(a, h) + at(b, h)[::-1])
+        quad(Q, np.array([0., 1, 0]), [tc[0][0], tc[1][0], tc[1][1], tc[0][1]], k)
+        run += [Q[0 if e == 0 else 1], Q[3 if e == 0 else 2]]
+        if k < n - 1:
+            quad(np.array(at(b, h) + at(b, h + rise)[::-1]), -up, [rc[0][0], rc[1][0], rc[1][1], rc[0][1]], k)
+    walls = end_walls(P, nrm4, uv4, col4, tris4, np.array(run), y0, ref, ('steps_mesh', donor_mi))
+    base = sum(map(len, out[0]))
+    return (np.vstack(out[0] + [walls[0]]).astype(np.float32), np.vstack(out[1] + [walls[1]]),
+            np.vstack(out[2] + [walls[2]]), np.vstack(out[3] + [walls[3]]).astype(np.uint8),
+            [tuple(t) for t in np.vstack(out[4])] + [tuple(np.array(t) + base) for t in walls[4]])
+
+
+def copy_mesh(d, m, donor_mi, centre, radius, ys, offset, flip=False):
+    """a copy of one piece of a 4U mesh (its triangles whose centroid lies within radius of centre (x, z) and between
+    ys (y0, y1)), moved by offset (dx, dy, dz), as (pos, nrm, uv, col, triangles) in 4U's vertex form, wound as drawn
+    there: 4U's own shape, texture mapping and vertex colours somewhere else. flip: wound and lit the other way, the
+    back of a depth-biased mesh (GU has no cull-none state with a depth bias, RSMeshBiasN culls its back)."""
+    x = m['mesh_list'][donor_mi]
+    pos4, nrm4, uv4, col4 = read_mesh_4u(d, m, x)
+    src_ib = np.frombuffer(m['ib'], '<u2')
+    idx = src_ib[x['indexStart']:x['indexStart'] + x['numIndices']].astype(np.int64)
+    tris4 = np.array(strip_triangles(np.where(idx == 0xFFFF, 0xFFFF, idx - x['vertexStart'])), np.int64)
+    c = pos4[tris4].mean(1)
+    sel = tris4[(np.hypot(c[:, 0] - centre[0], c[:, 2] - centre[1]) < radius) & (c[:, 1] > ys[0]) & (c[:, 1] < ys[1])]
+    assert len(sel), ('copy_mesh: no triangles there', donor_mi, centre)
+    vi, tris = np.unique(sel, return_inverse=True)
+    tris = tris.reshape(-1, 3)[:, ::-1] if flip else tris.reshape(-1, 3)
+    return (pos4[vi] + np.array(offset, np.float32), -nrm4[vi] if flip else nrm4[vi], uv4[vi], col4[vi].copy(),
+            [tuple(t) for t in tris])
+
+
+def open_loop(d, m, donor_mi, near):
+    """the 4U mesh donor_mi read as (pos, nrm, uv, col, triangles), its welded vertex keys and its open boundary loop
+    whose centre lies nearest near (x, y, z), as vertex indices in the triangles' winding"""
+    x = m['mesh_list'][donor_mi]
+    pos4, nrm4, uv4, col4 = read_mesh_4u(d, m, x)
+    src_ib = np.frombuffer(m['ib'], '<u2')
+    idx = src_ib[x['indexStart']:x['indexStart'] + x['numIndices']].astype(np.int64)
+    tris4 = np.array(strip_triangles(np.where(idx == 0xFFFF, 0xFFFF, idx - x['vertexStart'])), np.int64)
+    # 4U splits vertices at UV seams: edges are matched on welded positions
+    key = np.unique(np.round(pos4, 1), axis=0, return_inverse=True)[1].ravel()
+    count = collections.Counter(tuple(sorted((key[a], key[b]))) for t in tris4 for a, b in zip(t, np.roll(t, -1)))
+    nxt = {}                                  # boundary edge, in its triangle's winding: welded start -> (end, vertex)
+    for t in tris4:
+        for a, b in zip(t, np.roll(t, -1)):
+            if count[tuple(sorted((key[a], key[b])))] == 1:
+                assert key[a] not in nxt, ('open_loop: boundary not a simple loop', donor_mi, pos4[a].tolist())
+                nxt[key[a]] = (key[b], a)
+    loops, seen = [], set()
+    for k0 in nxt:
+        if k0 in seen: continue
+        loop, k = [], k0
+        while k not in seen:
+            seen.add(k); k, v = nxt[k]; loop.append(v)
+        assert k == k0, ('open_loop: open boundary chain', donor_mi)
+        loops.append(loop)
+    loop = min(loops, key=lambda L: np.linalg.norm(pos4[L].mean(0) - near))
+    assert np.linalg.norm(pos4[loop].mean(0) - near) < 20, ('open_loop: no open loop there', donor_mi, near)
+    return pos4, nrm4, uv4, col4, tris4, key, loop
+
+
+def cap_mesh(d, m, donor_mi, near):
+    """a cap over the open boundary loop of a 4U mesh whose centre lies nearest near (x, y, z): the loop's own
+    vertices, triangulated (below), as (pos, nrm, uv, col, triangles) in 4U's vertex form. 4U left open shells
+    (pillar halves, crate and canopy undersides) where its camera never looked; a free camera sees into them. The cap
+    runs the loop backwards, so it shows the same side as the shell around it. UVs: the map of the shell's faces that
+    run parallel to the cap (within 45 degrees: a barrel's bottom takes its lid's map, the gate's back its front's),
+    fitted as patch_mesh's (plane_uv), kept inside its atlas island (below); the rim's own UVs run along the shell's
+    sides and smeared into stripes (the tester's round-4 shots). Colours: the loop vertices' own."""
+    pos4, nrm4, uv4, col4, tris4, key, loop = open_loop(d, m, donor_mi, near)
+    # loop[i] is the start vertex of the edge loop[i] -> loop[i+1]; the cap runs the loop backwards
+    P = pos4[loop[::-1]].astype(np.float64)
+    C = col4[loop[::-1]].astype(np.float64)
+    wn = np.cross(pos4[tris4[:, 1]] - pos4[tris4[:, 0]], pos4[tris4[:, 2]] - pos4[tris4[:, 0]])
+    side = 1 if (np.einsum('ij,ij->i', wn, nrm4[tris4].sum(1)) > 0).mean() >= 0.5 else -1   # clockwise-front donor
+    area = np.linalg.norm(wn, axis=1)
+    P, C, pieces = cap_pieces(P, C)
+    out = [], [], [], [], []
+    for piece in pieces:
+        Q = P[piece]
+        n, e1, e2, tris = flat_tris(Q)
+        cos = np.abs(wn @ n) / np.maximum(area, 1e-9)
+        parallel = cos >= 0.7 * cos.max()                # the eave's slanted rim has no face within 45 degrees
+        # 5 %: a cap meets its shell at a corner, not in its plane, so no seam has to match (crate 189 at x 1015: 4.8 %)
+        uv, vi = plane_uv(pos4, uv4, tris4[parallel], Q, e1, e2, ('cap_mesh', donor_mi, near), tol=0.05)
+        if uv4.min() >= 0 and uv4.max() <= 1:
+            # a prop atlas (06, komono03, 10: fruit, books, a wheel side by side; a tiling texture's map runs past
+            # one repeat): the piece shrunk evenly into the island its map came from, or it runs on into the
+            # neighbouring props
+            lo, hi = uv4[vi].min(0), uv4[vi].max(0)
+            k = min(1.0, *((hi - lo) / np.maximum(np.ptp(uv, 0), 1e-9)))
+            uv = (uv - (uv.min(0) + uv.max(0)) / 2) * k + (lo + hi) / 2
+        base = sum(map(len, out[0]))
+        for o, v in zip(out, (Q, np.tile(side * n, (len(Q), 1)), uv, np.round(C[piece]), np.array(tris) + base)):
+            o.append(v)
+    return (np.vstack(out[0]).astype(np.float32), np.vstack(out[1]), np.vstack(out[2]),
+            np.vstack(out[3]).astype(np.uint8), [tuple(t) for t in np.vstack(out[4])])
+
+
+def shell_piece(key, tris4, v0):
+    """mask of the vertices welded-connected to vertex v0 (one prop of a mesh that holds several)"""
+    root = list(range(key.max() + 1))
+    def find(a):
+        while root[a] != a: root[a] = root[root[a]]; a = root[a]
+        return a
+    for t in tris4:
+        root[find(key[t[0]])] = find(key[t[1]]); root[find(key[t[1]])] = find(key[t[2]])
+    return np.array([find(k) == find(key[v0]) for k in key])
+
+
+def turn_mesh(d, m, donor_mi, near, axis=1, step=45, offset=(0, 0, 0), snap=15):
+    """the missing back of a 4U turned prop, as (pos, nrm, uv, col, triangles) in 4U's vertex form: the prop around the
+    open loop nearest near (x, y, z), turned about its own axis (parallel to world axis 0 x / 1 y / 2 z) into its own
+    gap. 4U's stair pillars are octagonal turned shapes with a whole capital and their body cut open behind (16 at x
+    -148: half, at x 1590: a quarter): mirroring would double the capital; the barrels lying on the dock are cut off
+    their axis: a mirror came out offset, the lid doubled. The axis: the circle through the prop's lowest ring along
+    it (a pillar's foot, a barrel's end; a centre vertex there is left out). The turn: the eighth turn (the props are
+    octagons) that closes the most rim edges, then moves the fewest vertices off the prop's own; a half turn laid a
+    second barrel over the dock barrel, open on one face only (black where the two fought, the tester's round-7
+    shots). Turned vertices within snap of the prop's own take their positions (the octagons are uneven: radius 148
+    to 160), and turned triangles within 8 of the prop's own faces are dropped. step: the turns tried, in degrees (the
+    wooden posts under the stair-top overhang, mesh 103, are hexagons: 60); offset (dx, dy, dz): the result moved
+    there, to close a copy of the prop (copy_mesh)."""
+    pos4, nrm4, uv4, col4, tris4, key, loop = open_loop(d, m, donor_mi, near)
+    piece = shell_piece(key, tris4, loop[0])
+    vi = np.nonzero(piece)[0]
+    own = tris4[piece[tris4].all(1)]
+    u, w = [i for i in range(3) if i != axis]
+    ring = pos4[vi][pos4[vi, axis] <= pos4[vi, axis].min() + 10][:, [u, w]].astype(np.float64)   # barrel ends lean 5
+    for _ in range(2):                                    # the second pass without a lid's centre vertex
+        cu, cw, k = np.linalg.lstsq(np.c_[2 * ring, np.ones(len(ring))], (ring ** 2).sum(1), rcond=None)[0]
+        rad = np.linalg.norm(ring - [cu, cw], axis=1)
+        ring = ring[rad >= 0.5 * np.median(rad)]
+    C = np.zeros(3); C[u], C[w] = cu, cw
+    rim = {tuple(sorted((key[a], key[b]))) for a, b in zip(loop, np.roll(loop, -1))}
+    def on_own(q):                                        # distance from points q to the pillar's own triangles
+        a, b, c = (pos4[own[:, i]].astype(np.float64) for i in range(3))
+        n = np.cross(b - a, c - a); n /= np.linalg.norm(n, axis=1, keepdims=True)
+        h = np.einsum('qj,tj->qt', q, n) - np.einsum('tj,tj->t', a, n)
+        p = q[:, None] - h[..., None] * n
+        inside = np.ones(h.shape, bool)
+        for u, v in ((a, b), (b, c), (c, a)):
+            inside &= np.einsum('qtj,tj->qt', np.cross(v - u, p - u), n) >= -1e-3
+        return np.where(inside, np.abs(h), np.inf).min(1)
+    best = None
+    for deg in range(step, 360, step):
+        r = np.radians(deg); co, si = np.cos(r), np.sin(r)
+        def rot(q):
+            q = q - C; out = q.copy()
+            out[:, u] = co * q[:, u] - si * q[:, w]; out[:, w] = si * q[:, u] + co * q[:, w]
+            return out + C
+        pos = rot(pos4[vi].astype(np.float64))
+        gap = np.linalg.norm(pos[:, None] - pos4[vi][None], axis=2)
+        hit = gap.min(1) <= snap
+        pos[hit] = pos4[vi][gap.argmin(1)][hit]
+        welded = np.where(hit, key[vi][gap.argmin(1)], -1 - np.arange(len(vi)))
+        remap = np.full(len(pos4), -1); remap[vi] = np.arange(len(vi))
+        new = [tuple(remap[t]) for t in own]
+        new = [t for t in new if on_own(pos[list(t)].mean(0)[None])[0] > 8]
+        closed = {tuple(sorted((welded[a], welded[b]))) for t in new for a, b in zip(t, np.roll(t, -1))} & rim
+        score = (len(closed), -int((~hit).sum()))
+        if best is None or score > best[0]:
+            best = (score, pos, rot(nrm4[vi].astype(np.float64) + C) - C, new)
+    (closed, _), pos, nrm, tris = best
+    assert closed >= len(rim) // 3, ('turn_mesh: no turn closes the prop', donor_mi, near, closed, len(rim))
+    return (pos + offset).astype(np.float32), nrm, uv4[vi], col4[vi].copy(), tris
+
+
+def near_piece(d, m, donor_mi, near):
+    """the 4U mesh donor_mi read as (pos, nrm, uv, col), with the triangles of its piece (welded-connected: one prop
+    of a mesh that holds several) whose centre lies nearest near (x, y, z) and that piece's vertex mask"""
+    x = m['mesh_list'][donor_mi]
+    pos4, nrm4, uv4, col4 = read_mesh_4u(d, m, x)
+    src_ib = np.frombuffer(m['ib'], '<u2')
+    idx = src_ib[x['indexStart']:x['indexStart'] + x['numIndices']].astype(np.int64)
+    tris4 = np.array(strip_triangles(np.where(idx == 0xFFFF, 0xFFFF, idx - x['vertexStart'])), np.int64)
+    key = np.unique(np.round(pos4, 1), axis=0, return_inverse=True)[1].ravel()
+    pieces, left = [], np.zeros(len(pos4), bool)
+    left[np.unique(tris4)] = True
+    while left.any():
+        pieces.append(shell_piece(key, tris4, np.argmax(left))); left &= ~pieces[-1]
+    piece = min(pieces, key=lambda mk: np.linalg.norm(pos4[mk].mean(0) - near))
+    assert np.linalg.norm(pos4[piece].mean(0) - near) < 20, ('near_piece: no piece there', donor_mi, near)
+    return pos4, nrm4, uv4, col4, tris4[piece[tris4].all(1)], piece
+
+
+def box_mesh(d, m, donor_mi, near, offset=(0, 0, 0), tol=4):
+    """the faces 4U left off a box (crate, chest, beam), as (pos, nrm, uv, col, triangles) in 4U's vertex form: the
+    piece nearest near (x, y, z) (near_piece), its faces sorted onto the box's three axes, and for each face missing
+    a copy of the opposite one turned half round about the box's most upright other axis (for a top or bottom:
+    about another one) through the box's centre, so the copy keeps its texture upright and faces out as the
+    original does. 4U modelled the camp's crates as the three faces its camera saw (front, one side, top); caps with
+    a projected map showed where they were filled and the crates' backs stayed open (the tester's round-8 shots).
+    Faces off the box's axes stay as they are and an axis with neither face stays open: the tool crate (mesh 154) is
+    an open box, its inside two slanted triangles under its open top; the green chests (191) have peaked lids. The
+    axes come from the largest faces, sloped ones last: the chests' lid slopes are their largest faces. offset
+    (dx, dy, dz): the faces moved there, to close a copy of the piece (copy_mesh)."""
+    pos4, nrm4, uv4, col4, own, piece = near_piece(d, m, donor_mi, near)
+    P = pos4.astype(np.float64)
+    wn = np.cross(P[own[:, 1]] - P[own[:, 0]], P[own[:, 2]] - P[own[:, 0]])
+    area = np.linalg.norm(wn, axis=1)
+    own, un, area = own[area > 1e-6], (wn / np.maximum(area, 1e-9)[:, None])[area > 1e-6], area[area > 1e-6]
+    axes = []
+    for k in sorted(np.argsort(-area), key=lambda k: 0.3 < abs(un[k, 1]) < 0.95):   # sloped faces last
+        v = un[k] - sum((un[k] @ a) * a for a in axes)
+        if np.linalg.norm(v) > 0.4: axes.append(v / np.linalg.norm(v))
+        if len(axes) == 2: break
+    assert len(axes) == 2, ('box_mesh: not a box', donor_mi, near)
+    A = np.array(axes + [np.cross(*axes)])
+    dots = np.abs(un @ A.T)
+    on = dots.max(1) > 0.95
+    own, dots = own[on], dots[on]
+    o = P[piece] @ A.T
+    lo, hi = o.min(0), o.max(0)
+    c = A.T @ ((lo + hi) / 2)
+    oc = P[own].mean(1) @ A.T
+    face = {}
+    for t, k in enumerate(dots.argmax(1)):
+        assert min(abs(oc[t, k] - lo[k]), abs(oc[t, k] - hi[k])) <= tol, ('box_mesh: a face inside the box', donor_mi, near)
+        face.setdefault((k, int(abs(oc[t, k] - hi[k]) < abs(oc[t, k] - lo[k]))), []).append(own[t])
+    up = np.abs(A[:, 1])
+    out = [], [], [], [], []
+    for k, end in itertools.product(range(3), (0, 1)):
+        if (k, end) in face or (k, 1 - end) not in face: continue
+        others = [j for j in range(3) if j != k]
+        r = A[max(others, key=lambda j: up[j])] if up[k] < up.max() else A[others[0]]
+        vi, tris = np.unique(np.array(face[(k, 1 - end)]), return_inverse=True)
+        q = P[vi] - c
+        base = sum(map(len, out[0]))
+        for o_, v in zip(out, (c + 2 * np.outer(q @ r, r) - q, 2 * np.outer(nrm4[vi] @ r, r) - nrm4[vi], uv4[vi],
+                               col4[vi], tris.reshape(-1, 3) + base)):
+            o_.append(v)
+    assert out[0], ('box_mesh: the box is closed', donor_mi, near)
+    return ((np.vstack(out[0]) + offset).astype(np.float32), np.vstack(out[1]), np.vstack(out[2]),
+            np.vstack(out[3]).copy(), [tuple(t) for t in np.vstack(out[4])])
+
+
+def back_mesh(d, m, donor_mi, near):
+    """a 4U panel modelled as a front sheet made a slab, as (pos, nrm, uv, col, triangles) in 4U's vertex form: the
+    piece nearest near (x, y, z), its front sheet (the faces looking the way its largest faces do, within 40 of their
+    plane) laid onto the plane of the piece's own back edges (a back plate, wound and lit the other way, with the
+    front's UVs and colours; a plate vertex over a back edge's vertex takes that vertex), and a wall from each open
+    edge of the sheet back to the plate, the front's map run on round the edge. The camp gate's leaf (mesh 35) is one
+    sheet facing east with a doorway 120 deep in it: from behind it looked flat (the tester's round-9 shot), and caps
+    over its rim had lain in the sheet's own plane (flicker, round 8)."""
+    pos4, nrm4, uv4, col4, own, piece = near_piece(d, m, donor_mi, near)
+    P = pos4.astype(np.float64)
+    wn = np.cross(P[own[:, 1]] - P[own[:, 0]], P[own[:, 2]] - P[own[:, 0]])
+    ccw_front = (np.einsum('ij,ij->i', wn, nrm4[own].sum(1)) > 0).mean() >= 0.5
+    wn *= 1 if ccw_front else -1
+    area = np.linalg.norm(wn, axis=1)
+    un = wn / np.maximum(area, 1e-9)[:, None]
+    n = un[np.argmax(area)]
+    n = (wn[un @ n > 0.97]).sum(0); n /= np.linalg.norm(n)
+    front = P[own[np.argmax(area)]].mean(0) @ n
+    sheet = (un @ n > 0.5) & (np.abs(P[own].mean(1) @ n - front) < 40)
+    back = np.nonzero(piece & (P @ n < front - 60))[0]
+    assert len(back), ('back_mesh: the piece has no depth to make a slab of', donor_mi, near)
+    e1 = np.cross(n, [0, 1, 0]); e1 /= np.linalg.norm(e1); e2 = np.cross(n, e1)
+    flat = lambda q: np.c_[q @ e1, q @ e2]
+    def plate(v):                                         # vertices v onto the back plane, or a back edge's own
+        q = P[v] - np.outer(P[v] @ n - np.median(P[back] @ n), n)
+        gap = np.linalg.norm(flat(P[v])[:, None] - flat(P[back])[None], axis=2)
+        hit = gap.min(1) < 3
+        q[hit] = P[back][gap.argmin(1)][hit]
+        return q
+    F = own[sheet]
+    vi, tris = np.unique(F, return_inverse=True)
+    out = [[plate(vi)], [np.tile(-n, (len(vi), 1))], [uv4[vi].astype(np.float64)], [col4[vi].astype(np.float64)],
+           [tris.reshape(-1, 3)[:, ::-1]]]
+    key = np.unique(np.round(pos4, 1), axis=0, return_inverse=True)[1].ravel()
+    count = collections.Counter(tuple(sorted((key[a], key[b]))) for t in own for a, b in zip(t, np.roll(t, -1)))
+    for t in F:
+        X = np.linalg.lstsq(np.array([P[t[1]] - P[t[0]], P[t[2]] - P[t[0]]]),
+                            np.array([uv4[t[1]] - uv4[t[0]], uv4[t[2]] - uv4[t[0]]], np.float64), rcond=None)[0]
+        for a, b in zip(t, np.roll(t, -1)):
+            if count[tuple(sorted((key[a], key[b])))] != 1: continue
+            o = np.cross(P[b] - P[a], n); o /= np.linalg.norm(o)
+            if o @ ((P[a] + P[b]) / 2 - P[t].mean(0)) < 0: o = -o
+            Q = np.vstack([P[[a, b]], plate(np.array([b, a]))])
+            depth = (Q[[0, 1]] - Q[[3, 2]]) @ n
+            uv = np.vstack([uv4[[a, b]], uv4[[b, a]] + np.outer(depth[::-1], o @ X)])
+            w = [(0, 1, 2), (0, 2, 3)]
+            if (np.cross(Q[1] - Q[0], Q[2] - Q[0]) @ o > 0) != ccw_front: w = [(0, 2, 1), (0, 3, 2)]
+            base = sum(map(len, out[0]))
+            for o_, v in zip(out, (Q, np.tile(o, (4, 1)), uv, col4[[a, b, b, a]].astype(np.float64), np.array(w) + base)):
+                o_.append(v)
+    return (np.vstack(out[0]).astype(np.float32), np.vstack(out[1]), np.vstack(out[2]),
+            np.vstack(out[3]).astype(np.uint8), [tuple(t) for t in np.vstack(out[4])])
+
+
+def flat_tris(Q):
+    """(normal, e1, e2, triangles) of the flat polygon Q, its normal along Q's winding (Newell)"""
+    n = np.zeros(3)
+    for i in range(len(Q)):
+        a, b = Q[i], Q[(i + 1) % len(Q)]
+        n += [(a[1] - b[1]) * (a[2] + b[2]), (a[2] - b[2]) * (a[0] + b[0]), (a[0] - b[0]) * (a[1] + b[1])]
+    n /= np.linalg.norm(n)
+    e1 = np.cross(n, [0, 1, 0] if abs(n[1]) < 0.9 else [1, 0, 0]); e1 /= np.linalg.norm(e1); e2 = np.cross(n, e1)
+    return n, e1, e2, ear_clip([((q - Q[0]) @ e1, (q - Q[0]) @ e2) for q in Q])
+
+
+def cap_pieces(P, C, tol=10):
+    """the flat faces that close the open loop P (colours C), as (points, colours, index lists into them). 4U's open
+    shells lack whole faces: a crate the three faces around a back corner, a pillar its back and foot, so the rim
+    turns corners and no single surface across it fits (a fan from its centroid made cones, the tester's round-5
+    shots). The rim is cut into runs of edges that lie in one plane (within tol), one per missing face; when three or
+    more such planes meet in one point inside the shell's box (the missing corner), each face is its run closed
+    through that point. Otherwise the rim is split along the chord that leaves the flattest two halves, until each
+    piece is flat."""
+    N = len(P)
+    def flat(ix):
+        c = P[ix].mean(0); n = np.linalg.svd(P[ix] - c)[2][2]
+        return n, n @ c, np.abs((P[ix] - c) @ n).max()
+    runs = None
+    for s in range(N):                                    # the start giving the fewest runs
+        R, i = [], 0
+        while i < N:
+            j = i + 2
+            while j <= N and flat([(s + k) % N for k in range(i, j + 1)])[2] <= tol: j += 1
+            R.append([(s + k) % N for k in range(i, j)]); i = j - 1
+        if runs is None or len(R) < len(runs): runs = R
+    if len(runs) >= 3 and min(map(len, runs)) >= 3:          # a two-point run has no plane
+        planes = [flat(r) for r in runs]
+        A, b = np.array([q[0] for q in planes]), np.array([q[1] for q in planes])
+        G = np.linalg.lstsq(A, b, rcond=None)[0]
+        PG = np.vstack([P, G])
+        def simple(ix):                                   # G past a run's far side folds the face over itself
+            try: return bool(flat_tris(PG[ix]))
+            except AssertionError: return False
+        if (np.abs(A @ G - b).max() <= tol and ((G >= P.min(0) - tol) & (G <= P.max(0) + tol)).all() and
+                all(simple(r + [N]) for r in runs)):
+            return PG, np.vstack([C, C.mean(0)]), [r + [N] for r in runs]
+    def split(ix):
+        if len(ix) <= 3 or flat(ix)[2] <= tol: return [ix]
+        k, i, j = min((max(flat(ix[i:j + 1])[2], flat(ix[j:] + ix[:i + 1])[2]), i, j) for i in range(len(ix))
+                      for j in range(i + 2, len(ix)) if (i, j) != (0, len(ix) - 1))
+        return split(ix[i:j + 1]) + split(ix[j:] + ix[:i + 1])
+    return P, C, split(list(range(N)))
+
+
+def convert_models(sources, drop_groups=(), solid_alpha=(), opaque_fill=None, fill_info=None, patches=None,
+                   copies=None, caps=None, turns=None, boxes=None, backs=None, sides=None, steps=None, cuts=None):
     """sources: [(4U MOD bytes, material-name suffix)] -> (GU MOD bytes, [(new material name, src index, old name)]).
     Several 4U models are merged into one GU model (meshes concatenated, materials renamed per source).
     drop_groups: 4U mesh group ids left out (a group the 4U stage code always hides, e.g. m05a00d group 1);
@@ -181,9 +715,19 @@ def convert_models(sources, drop_groups=(), solid_alpha=(), opaque_fill=None, fi
     opaque_fill: {4U mesh: 4U donor mesh} (one source only): after the source's meshes, one extra solid mesh per entry
     = that mesh's full-alpha triangles (opaque_fill_mesh) on its own vertex block, each as its own 3-index strip + 0xFFFF,
     with the donor's material, drawMode and draw fields. Default None: output byte-identical to before (2026-12-15,
-    Great Desert area 1). fill_info: a dict that gets {mesh: (triangles, facing sign, donor share facing it)}."""
+    Great Desert area 1). fill_info: a dict that gets {mesh: (triangles, facing sign, donor share facing it)}.
+    patches: [(4U donor mesh, polygon)] (one source only): after the source's meshes, one extra mesh per entry on its
+    own vertices (patch_mesh), with the donor's material, group, drawMode and draw fields. Default None: output as
+    before (2026-12-18, issue 95: Battlequarters camp gaps). copies: [(4U donor mesh, (x, z), radius, (y0, y1),
+    offset)] (one source only): the same, one extra mesh per entry from copy_mesh. caps: [(4U donor mesh, (x, y, z))]
+    (one source only): the same, from cap_mesh. turns / boxes / backs / sides / steps: the same, from turn_mesh /
+    box_mesh / back_mesh / side_mesh / steps_mesh. cuts: {4U mesh: [(x, y, z)]} (one source only): the triangles of
+    that mesh whose centres lie at these points drawn as nothing (their vertices, no kept triangle's, onto one point:
+    area 0, the strip as it was)."""
     opaque_fill = dict(opaque_fill or {})
     assert not opaque_fill or len(sources) == 1, 'opaque_fill: one source only'
+    assert not (patches or copies or caps or turns or boxes or backs or sides or steps or cuts) or len(sources) == 1, \
+        'patches / copies / caps / turns / boxes / backs / sides / steps / cuts: one source only'
     vb = bytearray(); ib = bytearray(); meshes = []; envs = []; mats = []; groups = None
     vcount = 0; icount = 0; edges = 0
     lo = np.full(3, np.inf); hi = np.full(3, -np.inf)
@@ -208,6 +752,14 @@ def convert_models(sources, drop_groups=(), solid_alpha=(), opaque_fill=None, fi
             pos, nrm, uv, col = read_mesh_4u(d, m, x)
             if hidden_4u(col, m['material_names'][x['material']]) or x['group'] in drop_groups: continue
             vstart[mi] = vcount
+            if mi in (cuts or {}):
+                ix = src_ib[x['indexStart']:x['indexStart'] + x['numIndices']].astype(np.int64)
+                t4 = np.array(strip_triangles(np.where(ix == 0xFFFF, 0xFFFF, ix - x['vertexStart'])), np.int64)
+                cen = pos[t4].mean(1)
+                gone = [int(np.argmin(np.linalg.norm(cen - c, axis=1))) for c in cuts[mi]]
+                assert all(np.linalg.norm(cen[k] - c) < 2 for k, c in zip(gone, cuts[mi])), ('cuts: no triangle there', mi)
+                assert not set(t4[gone].ravel()) & set(np.delete(t4, gone, 0).ravel()), ('cuts: a vertex kept', mi)
+                pos = pos.copy(); pos[t4[gone].ravel()] = pos[t4[gone[0], 0]]
             if mrllib.name_hash(m['material_names'][x['material']]) in solid_alpha: col[:, 3] = 255
             if VCOL_FLOOR:
                 c = col[:, :3].astype(np.float64)
@@ -267,6 +819,47 @@ def convert_models(sources, drop_groups=(), solid_alpha=(), opaque_fill=None, fi
                                       v0, 0, GU_FMT, new_is, len(idx), 0, 0, 1, len(meshes) + 1,
                                       v0, v0 + xf['numVertices'] - 1, 0))
             edges += len(full)
+        extra = ([(dmi, patch_mesh(d, m, dmi, *spec)) for dmi, *spec in patches or ()] +
+                 [(dmi, copy_mesh(d, m, dmi, *spec)) for dmi, *spec in copies or ()] +
+                 [(dmi, cap_mesh(d, m, dmi, near)) for dmi, near in caps or ()] +
+                 [(dmi, turn_mesh(d, m, dmi, *spec)) for dmi, *spec in turns or ()] +
+                 [(dmi, box_mesh(d, m, dmi, *spec)) for dmi, *spec in boxes or ()] +
+                 [(dmi, back_mesh(d, m, dmi, near)) for dmi, near in backs or ()] +
+                 [(dmi, side_mesh(d, m, dmi, *spec)) for dmi, *spec in sides or ()] +
+                 [(dmi, steps_mesh(d, m, dmi, *spec)) for dmi, *spec in steps or ()])
+        for dmi, (pos, nrm, uv, col, tris) in extra:
+            xd = m['mesh_list'][dmi]
+            assert dmi in vstart, ('patch / copy / cap / turn / box / back / side / steps: donor mesh not converted', dmi)
+            if VCOL_FLOOR:
+                c = col[:, :3].astype(np.float64)
+                col[:, :3] = np.where(c < 127, np.round(c + VCOL_FLOOR * (127 - c)), c).astype(np.uint8)
+            lo = np.minimum(lo, pos.min(0)); hi = np.maximum(hi, pos.max(0))
+            vb += encode_mesh_gu(pos, nrm, uv, col).tobytes()
+            idx = []
+            for t in tris:
+                idx += [vcount + v for v in t] + [0xFFFF]
+            idx.pop()
+            new_is = icount
+            ib += struct.pack('<%dH' % len(idx), *idx) + struct.pack('<H', 0xFFFF)
+            icount += len(idx) + 1
+            # the envelope is the mesh's bounds (bone, pad, sphere, AABB, OBB matrix + half extents): the donor's sat
+            # elsewhere (wall patch 203 carried donor 18's box 8000 east) and GU culled the extra with the donor's
+            # box off screen (issue 95: the west block face vanished as the camera turned)
+            env = bytearray(d[eo + 144 * dmi: eo + 144 * (dmi + 1)])
+            env[4:16] = b'\0' * 12
+            bmin, bmax = pos.min(0).astype(np.float64), pos.max(0).astype(np.float64)
+            mid = (bmin + bmax) / 2
+            obb = np.eye(4); obb[3, :3] = mid
+            env[16:144] = struct.pack('<4f4f4f16f4f', *mid, np.linalg.norm(pos - mid, axis=1).max(), *bmin, 0,
+                                      *bmax, 0, *obb.ravel(), *(bmax - mid), 0)
+            envs.append(bytes(env))
+            d0 = xd['group'] | ((xd['material'] + mat_base) << 12) | (xd['lod'] << 24)
+            d1 = (1 | (xd['shape'] << 1) | (xd['sort'] << 2) | (xd['alpha'] << 8) | (GU_STRIDE << 16) |
+                  (xd['prim'] << 24) | (xd['binflip'] << 30))
+            meshes.append(struct.pack('<HHIIIIIIIIBBHHHI', xd['drawMode'], len(pos), d0, d1,
+                                      vcount, 0, GU_FMT, new_is, len(idx), 0, 0, 1, len(meshes) + 1,
+                                      vcount, vcount + len(pos) - 1, 0))
+            vcount += len(pos); edges += len(tris)
         edges += m['edges']
     assert vcount < 0xFFFF, 'too many vertices for 16-bit indices'
     names = b''.join(struct.pack('<128s', n.encode('ascii')) for n, _, _ in mats)
@@ -380,7 +973,7 @@ def gu_state(name):
     return None
 
 
-def build_mrl(mats, mrl4_by_src):
+def build_mrl(mats, mrl4_by_src, two_sided=False):
     """mats: [(new name, src index, 4U name)]; mrl4_by_src[src] = 4U MRL bytes.
     Returns (GU MRL bytes, [4U texture paths used], report rows).
     Per material: a Fortress template entry + block (pick_template), tAlbedoMap repointed, then the 4U material's own
@@ -421,6 +1014,7 @@ def build_mrl(mats, mrl4_by_src):
         set_st = []
         for s4 in st[:3]:                    # BS*, DS*, RS* of the 4U material
             g = gu_state(s4)
+            if two_sided and g == 'RSMesh': g = 'RSMeshCN'
             if g:
                 mrl_build.set_state(w, g); set_st.append(g)
         w[7] = (w[7] & ~W7_KEEP_4U) | (w4[7] & W7_KEEP_4U)
@@ -574,6 +1168,126 @@ STATIC_CANNONS = [('s05', 'stage\\m19d\\m19a03d\\m19a03d-s05', (1975.0, 0.0, 123
 # drawn static in its intact model k03-01, as 4U shows it until a break (issue 95: without it a gap behind the north
 # ledge showed the c04 ring's edge as a "spike" and the slopes it hides; the maintainer's 4U screenshot).
 STATIC_KOWARE = {'a02': [('k03', 'stage\\m19d\\m19a03d\\m19a03d-k03-01', (165.0, 1700.0, 6315.0))]}
+# issue 95: the camp has a free camera in this mod, and 4U modelled only what its own camera showed: from the camp's
+# floor the free camera saw past 4U's geometry (the clear colour). Patches (convert_models' patches) in 4U's own
+# textures: (4U m19a00d donor mesh, planar polygon, counter-clockwise from the shown side). Outlines from the open
+# edges around each gap (offline renders + a ray cast from the camp floor: 802 leaking rays -> 34, most from the path
+# past the area-3 exit, where a hunter cannot stand); floors 3 below their donor's (627 / 740) so seams never z-fight, sea at 4U's 402.
+WEST_FACE = [(-3185, 2329, -2092), (-3185, 1108, -2104), (-3185, 627, -2109), (-3087, 627, -785), (-3088, 2329, -799)]
+ALLEY_FRONT = [(-3544, 580, -1041), (-3100, 580, -1041), (-3100, 2329, -1041), (-3544, 2329, -1041)]
+ALIAS_PATCHES = {'a00': [
+    # north of the stairs and tower: the ground stops at its last strip, nothing below (tester shots 1 and 3); it runs
+    # on ~900 under the north cliff (mesh 47), whose foot hangs at y 662: low views slipped under it (round 3, shot 8)
+    (183, [(-3077, 627, -917), (-2437, 627, -867), (-2453, 627, -1553), (-2464, 627, -1801), (-3182, 627, -2109),
+           (-2700, 627, -2400), (-2700, 627, -3400), (-2200, 627, -3400), (-2200, 627, -7000),
+           (-4300, 627, -4900), (-4700, 627, -1830), (-4546, 627, -1843), (-3575, 627, -1923)]),
+    (27, [(-2477, 627, -1574), (-2450, 627, -1539), (-2450, 650, -1539), (-2477, 652, -1574)]),   # the step's open side
+    # the corridor to area 1: a slot between its floor and the rock face (tester shot 2)
+    (183, [(-3747, 627, 462), (-3815, 627, 575), (-3545, 627, 835), (-3530, 627, 852), (-3375, 627, 1060),
+           (-3330, 627, 476)]),
+    # the sea ends a little west of the camp; the second piece closes it under the south wall's floating base (its
+    # edge on the sea's own vertices: a seam past them showed a crack)
+    (22, [(-15200, 402, 9233), (4173, 402, 9233), (4173, 402, 8791), (1958, 402, 8796), (564, 402, 8409),
+          (-433, 402, 8138), (-1391, 402, 7729), (-1921, 402, 7451), (-2516, 402, 6999), (-3484, 402, 5994),
+          (-4880, 403, 4424), (-6190, 403, 1454), (-15200, 402, 1454)]),
+    (22, [(-15200, 402, 1454), (-6190, 403, 1455), (-3836, 402, 1455), (-2433, 402, 1454), (-2393, 402, 315),
+          (-2393, 402, -1500), (-15200, 402, -1500)]),
+    # the east building: floorless notches and slots under its walls (their bottoms float up to 220 above the floor)
+    (87, [(2226, 737, -4000), (1903, 737, -3228), (2088, 737, -3016), (2280, 737, -2902),
+          (2340, 737, -2922), (2360, 737, -2938), (2560, 737, -3087), (2230, 737, -3380), (2246, 737, -3994)]),
+    (87, [(2770, 737, -2900), (2620, 737, -2700), (2631, 737, -2664), (2921, 737, -2356), (2990, 737, -2366),
+          (3060, 737, -2400), (3242, 737, -2092), (3663, 737, -2268), (4040, 737, -2596), (3470, 737, -3165)]),
+    # round 3 (the tester's view log): the east stairs' south end and the ramp's side are open, the terrace above (y 773)
+    # hollow: one wall from the floor to the terrace along the ramp's side; in the sea wall's stone (mesh 24: the
+    # ramp's own ishi01 map is two islands here)
+    (24, [(2996, 690, -430), (3018, 773, -430), (3160, 773, -430), (3160, 627, -430), (2971, 627, -430)]),
+    # the north cliff's foot (mesh 47) hangs at y 662 over the floor: a low view under it reaches the floor arbitrarily
+    # far behind, so a skirt from the foot to below the floor, in the cliff's own map (continuous at the corner)
+    (47, [(-3609, 620, -4231), (-831, 620, -7133), (-831, 662, -7133), (-3609, 662, -4231)]),
+    (47, [(-4546, 620, -1843), (-3609, 620, -4231), (-3609, 662, -4231), (-4546, 662, -1843)]),
+    # the west block (mesh 19) is open on its west face; its rim brought onto one plane (at most 6 moved) and mapped
+    # from kabe01 mesh 18 (mesh 19's own map runs around its faces in bands, 17 repeats across this one)
+    (18, WEST_FACE),
+    # round 10: the alley between the stairs' east side and the west block, open up to the overhang (the maintainer:
+    # "wall across its mouth"; hunters cannot walk there, 4U's own collision wall runs across it at z -1008..-729);
+    # round 11: a flat wall left the alley showing over the stairs' east edge, so the west block (mesh 19) grows west
+    # to the stairs instead (the maintainer: its full height, set back at the alley's mouth): its front at the mouth
+    # in the block's own south-face map, a face on the stairs' east edge 17 inside the edge's straight line (the
+    # treads' ends bow in up to 16, a face on the line left slits) in that map turned round the corner, its north face
+    # on the block's own north face line, a top at its eaves (y 2329) in the front's stone turned over its top edge
+    # (the roof's own map, mesh 10, is drawn on its slopes: on a level top it smears; no camp view reaches that high)
+    (19, ALLEY_FRONT),
+    (19, [(-3375, 580, -2186), (-3544, 580, -1041), (-3544, 2329, -1041), (-3375, 2329, -2186)], ALLEY_FRONT),
+    (19, [(-3184, 580, -2100), (-3375, 580, -2186), (-3375, 2329, -2186), (-3184, 2329, -2100)]),
+    (19, [(-3100, 2329, -1041), (-3184, 2329, -2100), (-3375, 2329, -2186), (-3544, 2329, -1041)], ALLEY_FRONT),
+]}
+# issue 95, round 3: open 4U shells the free camera sees into (barrels, crates, the stair-top pillars, the hanging
+# hood, rubble, the gate's back): caps over their open rims (cap_mesh), as (4U donor mesh, rim centre)
+ALIAS_CAPS = {'a00': [
+    (189, (1160, 652, -519)), (189, (1564, 646, -309)), (189, (1015, 652, -364)), (189, (1107, 652, -441)),
+    (189, (1341, 724, -901)),
+    (184, (2563, 643, 95)),
+    (172, (1384, 1919, -4178)), (172, (-2334, 643, -1240)), (172, (1738, 1841, -3912)),
+    (63, (-2567, 781, 85)),                 # the sack's knot hole on top: flat, not a cut half
+    (10, (-2772, 2365, -1196)),
+]}
+# round 7: round props 4U modelled as their front only, open behind: flat caps there read as faces caving in (the
+# tester). Their own sides turned into the gap (turn_mesh), as (donor, near, axis): the octagonal stair pillars
+# (whole capital, body cut open) and, since round 9, the standing barrels and the sack about y, the barrels lying on
+# the dock about z. Round 9: the standing ones had been mirrored across their cut, which is not their axis: the
+# tester saw them flattened ("not round").
+# round 10: the stair-top overhang (mesh 126) stands on 4U's hexagonal posts (mesh 103) under its east half only; its
+# west half over the stair top floated (the maintainer chose "4U's own posts"): post 103.3 (3 of its 6 faces) copied
+# (ALIAS_COPIES) and closed with its own half turn, 30 in from three of the half's corners, on the terrace (y 1007),
+# its top 10 into the overhang's underside (1515 / 1489 / 1444 there), its foot below the terrace
+POSTS = [(-1203, 134, -303), (-605, 108, -258), (-1004, 63, -646)]
+ALIAS_TURNS = {'a00': [(16, (-148, 788, -2396), 1), (16, (1590, 725, -1821), 1), (58, (2925, 676, 93), 2),
+                       (60, (2361, 667, 973), 2), (58, (2264, 704, 257), 1), (58, (2452, 820, -2243), 1),
+                       (63, (-2573, 684, 81), 1)] +
+                      [(103, (-2510, 1066, -1892), 1, 60, off) for off in POSTS]}
+# round 9: the crates and boxes, 4U's three faces each (round 3 had capped some; the tester saw the rest open
+# behind), closed with their own faces turned round (box_mesh), as (donor, piece centre): every camp piece the box
+# test takes whose three sides are 30 or more (the planks and boards stay as they are), the gate's two top blocks,
+# and the tipped tool crate (154: its flip copy below shows the inside of its front and side)
+ALIAS_BOXES = {'a00': [
+    (162, (3159, 841, -462)), (162, (3189, 945, -527)), (162, (3186, 841, -580)),
+    (163, (-2275, 828, -2011)), (163, (-1980, 688, -1893)), (163, (-1905, 790, -1948)), (163, (-1823, 688, -1890)),
+    (163, (-680, 693, -2487)), (163, (-448, 693, -2444)), (163, (1678, 809, -2168)), (163, (1747, 912, -2226)),
+    (163, (1835, 809, -2165)),
+    (165, (940, 1288, -3225)),
+    (168, (-4518, 825, -1370)), (168, (-4499, 695, -1109)), (168, (-3168, 693, -810)), (168, (-3170, 797, -825)),
+    (172, (-2373, 651, -1326)), (172, (1278, 1939, -4242)),
+    (184, (2416, 672, 244)), (184, (2649, 679, 426)), (184, (2751, 667, 299)), (184, (2808, 709, -12)),
+    (185, (1820, 665, -797)), (185, (1895, 665, -724)),
+    (191, (1746, 676, -862)), (191, (1794, 676, -648)),
+    (191, (1443, 676, -974)), (191, (1616, 674, -927)), (191, (1641, 676, -771)), (191, (1652, 737, -862)),
+    (192, (1445, 662, -160)),
+    (154, (2866, 699, -109)),
+    (35, (-2622, 1894, -461)), (35, (-2699, 1895, 23)),
+]}
+# round 9: the gate's leaf (back_mesh), as (donor, piece centre); its round-3 caps lay in its own plane (flicker)
+ALIAS_BACKS = {'a00': [(35, (-2656, 1271, -440))]}
+# round 9: the staircase's open west end (side_mesh), as (donor, loop centre, run start, run end, ground, riser):
+# its modelled steps, walls down to the stair's foot (y 581); its east end is inside the west block's growth
+ALIAS_SIDES = {'a00': [(25, (-4083, 753, -1358), (-4547, 873, -1567), (-4842, 587, -1264), 580, (-3951, 630, -1155))]}
+# round 12: the staircase's flat far part (steps_mesh), as (donor, treads, ground, riser, walled end); the flat part's
+# two triangles (their centres) drawn as nothing (convert_models' cuts)
+ALIAS_STEPS = {'a00': [(25, 14, 580, (-3951, 630, -1155), (-4547, 873, -1567))]}
+ALIAS_CUTS = {'a00': {25: [(-3711, 1123, -1857), (-4100, 997, -1703)]}}
+# issue 95, same free camera: 4U culls the back of every camp surface but 4 (RSMesh), and many are one-sided cards
+# or open shells its camera never saw from behind (canopies, crates, bushes, the area-1 gate, pillar caps:
+# the tester's shots, empty from behind). Those materials draw both sides here (GU's own RSMeshCN, as 4U's cull-none
+# cards); the depth-biased overlays (RSMeshBiasN: GU has no cull-none with a bias) keep 4U's state.
+TWO_SIDED_AREAS = {'a00'}
+# issue 95: 4U's camp torches a10-14 / a10-15 (y 578, over the sea south of the pier) have nothing under them in 4U's
+# model (nearest geometry 190 away, at sea level): the stand of torch a10-00 (595, 825, 105: basket mesh 101, tied legs
+# mesh 106, legs down to the floor at 627) copied under each, the same 247 lower (legs into the sea at 402).
+ALIAS_COPIES = {'a00': [(mi, (595, 105), 120, (600, 900), off) for off in ((-1350, -247, 1611), (-442, -247, 1790))
+                        for mi in (101, 106)] +
+               # round 3: the depth-biased canopy (komono01) and planks (mokuzai01), seen from below / behind
+               [(135, (1293, -304), 400, (850, 1050), (0, 0, 0), True),
+                (154, (2875, -109), 150, (600, 800), (0, 0, 0), True)] +
+               [(103, (-2510, -1892), 40, (700, 1400), off) for off in POSTS]}
 EFFECT_CTRL = 0x5a17f498      # 4U "Effect" / "MhEffect" scheduler controller: no GU scheduler uses this class
 
 
@@ -807,9 +1521,13 @@ def build_area(area, report):
     mods = [u4(a, p, T_MOD) for a, p in srcs]
     mrls = {i: u4(a, p, T_MRL) for i, (a, p) in enumerate(srcs)}
     suffixes = ['' if i == 0 else '_%d' % i for i in range(len(srcs))]
-    gmod, mats = convert_models(list(zip(mods, suffixes)))
+    gmod, mats = convert_models(list(zip(mods, suffixes)), patches=ALIAS_PATCHES.get(area),
+                                copies=ALIAS_COPIES.get(area), caps=ALIAS_CAPS.get(area),
+                                turns=ALIAS_TURNS.get(area), boxes=ALIAS_BOXES.get(area),
+                                backs=ALIAS_BACKS.get(area), sides=ALIAS_SIDES.get(area),
+                                steps=ALIAS_STEPS.get(area), cuts=ALIAS_CUTS.get(area))
     check_model(gmod, mods)
-    gmrl, texs, rows = build_mrl(mats, mrls)
+    gmrl, texs, rows = build_mrl(mats, mrls, two_sided=area in TWO_SIDED_AREAS)
     report[area] = dict(model=gpath, sources=[p for _, p in srcs], meshes=modlib.parse(gmod)['meshes'],
                         materials=rows, textures=texs)
     replaced = {gpath}                          # GU model paths whose MOD + MRL leave the arc

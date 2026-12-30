@@ -11,6 +11,73 @@ stage` and `tools/snd_area.py` (area streams and sounds). Required by Gogmazios.
 map's files byte-identical to the last switch build (gen/battlequarters.bin sha 6b15af14..). The notes below keep
 their history wording ("inside the switch"); the three-area build and the DEVIATION above no longer exist.
 
+## The camp's gaps: filled in 4U's own textures (2026-12-18 to 12-30, issue 95; DEVIATION; checked in game, 12 rounds)
+This mod gives the camp a free camera; 4U's camp camera never showed some places, and 4U never modelled them. From
+the camp floor the camera saw the clear colour (the tester's three screenshots: north of the stairs and the tower,
+the corridor to area 1, the sea's west end). Found with offline renders of the converted camp (clear colour
+magenta) and a ray cast from 427 points of the camp floor (where the visible floor meets 4U's collision; 24
+directions x 3 pitches): 802 rays met nothing (C). `stage4u2gu.ALIAS_PATCHES` adds 7 flat meshes to the camp model
+(`convert_models(patches=)`, `patch_mesh`): a planar polygon traced on the open edges around each gap, with a donor
+4U mesh's material, the donor's UV map continued across the seam (the largest group of agreeing per-triangle maps
+near the patch: 4U maps its ground in islands) and its nearest vertex colours. Ground 183 north of the stairs (and
+the open side of step 27), ground 183 in the slot between the corridor floor and the rock face, sea 22 at its west
+end and under the south wall's floating base, ground 87 in the east building's floorless notches and slots (its
+walls' bottoms float 60 to 220 above the floor). Floors sit 3 below their donor's (627 / 740) so seams never
+z-fight; the sea keeps 4U's 402; seams run through the neighbour's own vertices (a seam past them showed a crack).
+After: 34 rays left from those points, 26 from one point on the path past the area-3 exit trigger, where a hunter
+cannot stand (the views down both exit paths are clean), the rest single rays; points the patches made count as
+floor north of the tower lie inside the rock mass behind it (4U's collision hull): not patched. Renders of the
+tester's three views are clean. Changed: a00.arc only (the camp model, 193 meshes + 7); the alias's other arcs and
+Great Desert's stage step (the other `convert_models` user with an extra-mesh option) rebuilt byte-identical.
+
+**Round 2 (after the first in-game round: the patched places showed no void; the tester's 9 new shots).** Surfaces
+empty from behind: the area-1 gate, pillar caps beside the stairs, crates, bushes, a canopy seen from below, parts of
+the dock. 4U culls the back of every camp material but 4 (RSMesh 163 meshes, RSMeshBiasN 33, RSMeshCN 4; C, the
+converted MRL carries 4U's raster state), and those surfaces are one-sided cards or open shells 4U's camera never saw
+from behind. `stage4u2gu.TWO_SIDED_AREAS`: the camp's RSMesh materials draw both sides (GU's own RSMeshCN, as 4U's
+four cull-none cards); the depth-biased overlays keep 4U's state (GU has no cull-none with a bias). 37 back-to-back
+coincident triangle pairs exist in the camp (centroids within 2 units, opposite normals): 36 in biased meshes 6 and
+135 (unchanged), 1 in mesh 42 (w009). The first round's renders missed all of this: the offline renderer drew both
+sides of every face; its back faces now follow the material's state. Renders before / after: the gate view 247328
+clear-colour pixels -> 0, the west stairs' crate and wall filled.
+4U's camp torches a10-14 / a10-15 (set scheduler m19a00d-a00, y 578, over the sea south of the pier: the tester's
+first shot) have no stand: the set model a00_02 is the flame billboards alone, the camp model's nearest geometry is
+190 away at sea level (C). `stage4u2gu.ALIAS_COPIES` (`convert_models(copies=)`, `copy_mesh`): the stand of torch
+a10-00 (basket mesh 101, 24 triangles; tied legs mesh 106, 54; whole connected pieces, centred on its flame within
+10) copied under each, 247 lower as its flame (legs into the sea at 402). Changed: a00.arc only (193 + 7 + 4 meshes,
+the material file); the other arcs rebuilt byte-identical.
+The temporary pause log (camera eye / target) wrote nothing in the Hub quest: a pause there does not stop the stage
+frame, so the gap it waited for never came (one line, at the quest load). Positions came from the shots' minimaps.
+
+**Rounds 3 to 12 (2026-12-18 to 12-30; each round the tester's paused views, each one checked in game).** From round 3
+on a temporary test switch logged the camera (eye, target, fov) once it had stood still 2 s; offline renders from
+those cameras matched the shots, and a per-pixel mesh id render named what each gap showed. The switch is gone. What
+the free camera found next, each fix an extra mesh in the camp model built from 4U's own geometry, map and vertex
+colours (`stage4u2gu`, `convert_models` options, a00.arc only, 4U's collision unchanged):
+- 8 more patches (`ALIAS_PATCHES`, 15 in all): the east stairs' open side under the terrace, a skirt under the north
+  cliff's foot (it hangs at y 662: low views ran under it), the west block's open west face (mesh 19, mapped from
+  kabe01 mesh 18), and the alley between the stairs and the west block. The alley first had a flat wall (round 10:
+  "only one side of the wall is visible"); since round 11 the west block grows west to the stairs instead (the
+  maintainer's choice: full height, set back at the alley's mouth), its faces in the block's own map turned round
+  its corners (`patch_mesh(fold=)`), its level top in the front's stone (the roof's map smears on a level face).
+- caps over open rims (`ALIAS_CAPS`, `cap_mesh`, 11): shells open where 4U's camera never looked.
+- round props open behind (`ALIAS_TURNS`, `turn_mesh`, 10): the octagonal stair pillars, the standing barrels and the
+  sack, the barrels lying on the dock: their own sides turned round their axis into the gap. Flat caps there read as
+  faces caving in, and a mirror across the cut flattened them (rounds 7 and 9).
+- crates and boxes, 4U's three faces each (`ALIAS_BOXES`, `box_mesh`, 35): closed with their own faces turned round,
+  sloped faces last (the green chests' peaked lids), the gate's two top blocks and the tipped tool crate included.
+- the area-1 gate's leaf (`ALIAS_BACKS`, `back_mesh`): a back plate at the depth of its back vertices and walls on its
+  open edges, a slab; the round-3 caps lay in its own plane and flickered.
+- the stair-top overhang (mesh 126) stood on 4U's hexagonal posts (mesh 103) under its east half only: 3 copies of
+  post 103.3 (`ALIAS_COPIES`) closed with their own half turn under its west half (the maintainer: "4U's own posts").
+- the staircase (mesh 25): walls under its open west end (`ALIAS_SIDES`, `side_mesh`). 4U models 9 steps (29 high, 43
+  deep) up to y 872, then one flat quad painted with steps up to 1249 (round 12: "the upper part is flat"):
+  `ALIAS_STEPS` (`steps_mesh`) builds 14 treads and 13 risers between the quad's edges, each mapped and coloured as
+  the topmost modelled step one step further up the texture, walls under their west ends; the quad itself is drawn
+  as nothing (`convert_models(cuts=)`: its vertices, used by no other triangle, on one point).
+Camp model: 193 4U meshes + 83. Left: a sky speck past the ground patch's east end (x -2200) seen from the stair top
+in one view (round 9 too). Great Desert, the other `convert_models` user, rebuilt byte-identical after round 12.
+
 ## The keep behind the north ledge: 4U breakable k03 (2026-12-18, issue 95; checked in game)
 From the arena (on the north ledge, and from the floor) a thin pale "spike" crossed the sky and two pale slopes
 stood in front of the wall; the maintainer's 4U screenshot from the same place shows a keep there. The arena's three
