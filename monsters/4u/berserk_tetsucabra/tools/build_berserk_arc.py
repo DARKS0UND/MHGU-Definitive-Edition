@@ -903,8 +903,8 @@ ATK_41_42 = (57, 58)           # module/berserk.c BT_ATK_41 / BT_ATK_42: where 4
 
 
 def attack_data(gu, notes):
-    """its own attack data: GU em066_00's 57 records (GU's retunes of the species kept: records 5, 20..23 differ from 4U only
-    in one or two bytes, the project's rule) + 4U's records 41 / 42 appended as 57 / 58. 4U 1/26 (0x74c10c, motion 0x31a)
+    """its own attack data: GU em066_00's 57 records (GU's retune of the species kept: record 5 differs from 4U in one
+    byte, the project's rule) + 4U's records 41 / 42 appended as 57 / 58. 4U 1/26 (0x74c10c, motion 0x31a)
     arms 41 / 42 for em 21 / 91 (power 10 / 20, frames 0..16 of the record, hitsize group 16); GU's 1/26 (0xf5ce18..0xf5cea8)
     arms GU's 41 / 42, which are other records (power 50; every byte but the group differs). Hitsize group 16 is equal in both
     files (C, the build asserts it). module/berserk.c berserk_atk turns 41 / 42 into 57 / 58 in its 1/26 only."""
@@ -913,10 +913,11 @@ def attack_data(gu, notes):
     U, Gr = rec(u4), rec(gu)
     assert len(U) == len(Gr) == ATK_41_42[0] and len(gu) == 16 + 32 * len(Gr), 'GU / 4U attack data no longer 57 records'
     retuned = [i for i in range(len(U)) if any(U[i][k] != Gr[i][k] for k in range(32) if k != 28)]
-    assert retuned == [5, 20, 21, 22, 23, 41, 42], ('the 4U / GU attack records that differ changed', retuned)
+    assert retuned == [5, 41, 42], ('the 4U / GU attack records that differ changed', retuned)
     assert U[41][25] == U[42][25] == 16, '4U 41 / 42 no longer use hitsize group 16'
     data = gu[:8] + struct.pack('<I', len(Gr) + 2) + gu[12:16] + b''.join(Gr) + U[41] + U[42]
-    notes.append("attackdata: GU em066_00's 57 records + 4U 41 / 42 as %d / %d (its 1/26; GU's retunes 5, 20..23 kept)" % ATK_41_42)
+    notes.append("attackdata: GU em066_00's 57 records + 4U 41 / 42 as %d / %d (its 1/26; GU's retune 5 kept)" %
+                 ATK_41_42)
     return data
 
 

@@ -432,7 +432,7 @@ bits 7 / 8. Open, in GU nowhere (no twin):
     0.05, 0xc54d68), 197 plays 222 then 240 (0xc54fe4), 198 has NO effect (0x101dfcc[198] = none: CODE_FX 9116 qe011_000
     removed, a look change told to the user), they end with the attack window (attack +5, 4U +0x16d).
   - 1/26: 4U's records 41 / 42 (power 10 / 20, frames 0..16) where GU arms its own 41 / 42 (power 50): its own attack data
-    (GU's 57 + 4U 41 / 42 as 57 / 58, file 0x10edb, GU's retunes 5, 20..23 kept) and berserk_atk (chained from the attackEx
+    (GU's 57 + 4U 41 / 42 as 57 / 58, file 0x10edb, GU's retune 5 kept) and berserk_atk (chained from the attackEx
     hook em057_01_atk 0x7dc2c).
   - AI: op 0x24 "tired" = 4U 0x92e998 (state 2 / 3, no rage test; berserk_tired entry hook 0x816f0, its only caller is op
     0x24); condition 17 answers 0 (GU's patrol 1/171 -> 7/249 is GU-only).

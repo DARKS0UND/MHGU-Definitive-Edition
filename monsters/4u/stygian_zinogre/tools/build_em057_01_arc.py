@@ -28,7 +28,7 @@ notes/phase1-variant-map.md). The source facts are in notes/phase1-assets.md.
       sound call / waves / bank / request  tools/snd4u2gu.py monster_entries (4U call em048 + bank snd_em049)
       cam_body_data\\em057_01_cambodydata  4U em049's (a copy of its bodydata: 28 records; em048 has 16)
       dt_tune\\em057_01_dttune             GU em057_00's + the bytes where tools/dt_convert.py gives em049 != em048
-      hit_data\\em057_01_attackdata        4U em049's + GU's two extra records (GU retuned 16 shared records)
+      hit_data\\em057_01_attackdata        4U em049's + GU's two extra records (GU retuned 8 shared records)
       hagi\\hagi_s0..s4_em057_01           carves: 4U High tables in s2, G in s4, GU's filler in s0 / s1 / s3
                                            (tools/hagi_em057_01.py)
       cmd_tbl\\em057_01_cmdtbl             4U em048_cmd for em 49 in GU's language (cmdtbl(): op-0x46 em switches
@@ -704,11 +704,12 @@ def vol_4u(code, shell, v):
 
 def hds_rule(r4, group):
     """the em089 rule (build_em089_arc.py / build_dalamadur_arc.py shell_hds): 4U 40-B record -> GU 56-B HDS entry:
-    0x00..0x23 copied, byte 0x12 bits 0-1 kept and its level (bits 2+) to +0x2c, 0x1c by GU_HDS_1C, +0x28 f32 1.0,
-    0x19 = the HTS group"""
+    0x00..0x23 copied, the flags at 0x0c in GU's numbering (emdata4u.attack_flags), byte 0x12 bits 0-1 kept and its
+    level (bits 2+) to +0x2c, 0x1c by GU_HDS_1C, +0x28 f32 1.0, 0x19 = the HTS group"""
     assert not any(r4[0x24:0x28]), r4.hex()
     r = bytearray(56)
     r[0:0x24] = r4[0:0x24]
+    struct.pack_into('<H', r, 0x0c, emdata4u.attack_flags(struct.unpack_from('<H', r4, 0x0c)[0]))
     r[0x12] = r4[0x12] & 3
     r[0x1c] = r4[0x1c] if r4[0x1c] in GU_HDS_1C else 6
     struct.pack_into('<f', r, 0x28, 1.0)
@@ -939,8 +940,8 @@ def arrival(u4, out, lens, notes):
 
 def attackdata(gu, notes):
     """4U em049's attackdata (tools/emdata4u.py; = em048's, asserted) with GU em057_00's byte 28 (GU-only, the
-    converter writes 6), then GU's records 75 / 76 (its own additions: GU code may still post them). GU retuned 16
-    shared records (1, 17, 18, 21, 34..44, 70, 71, 74, Zinogre's uncharged attacks that 4U Stygian also uses); Stygian
+    converter writes 6), then GU's records 75 / 76 (its own additions: GU code may still post them). GU retuned 8
+    shared records (1, 17, 18, 21, 39, 70, 71, 74, Zinogre's uncharged attacks that 4U Stygian also uses); Stygian
     keeps 4U's. Its own indices 48..73 are unchanged in GU (notes/phase1-assets.md)."""
     st = emdata4u.attackdata(emdata4u.load_4u('em049')['etd'])
     assert st == emdata4u.attackdata(emdata4u.load_4u('em048')['etd'])

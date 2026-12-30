@@ -11,7 +11,8 @@ Whole-file formats (GU loads the file into memory and fixes pointers in place, s
       at +40 is a float in both games) + terminator {FFFF FFFF, 0...}. bodydata = the hurt AND push volumes (bone,
       shape, hitzone/part indexes; GU Rathian/Kushala; Dalamadur's gu-walkable.md 6b).
   attackdata (HDE 0x20160121): 4U etd header word 28 -> 40-byte records up to word 29. GU record = 4U[0:32] with
-      byte 18 -> b18 & 3, byte 31 = b18 >> 2 (moved knockback bits), byte 28 = 6 (0xFE on the all-zero record 0).
+      byte 18 -> b18 & 3, byte 31 = b18 >> 2 (moved knockback bits), byte 28 = 6 (0xFE on the all-zero record 0),
+      u16 12 = the flags in GU's numbering (attack_flags).
   hitsize (HTS 0x20131015): 4U etd header word 27 -> one pointer per group, up to word 28; a group is 40-byte
       records closed by a record whose u16 0 is 0xFFFF. GU: header, (count, offset) per group, records of 48 bytes
       (4U record + 8 zero bytes), then one empty group (count 0, offset = end), as in GU's own files.
@@ -59,6 +60,19 @@ def bodydata(emd, word):
 
 # ---------------------------------------------------------------- attackdata
 
+# 4U marks an element's weaker blight with a flag of its own, GU with the element's flag + 0x200 (hit handlers, C: 4U
+# 0xbe8dfc, GU 0x175ff4); copied as it is, 4U's flag gives an attack no element at all in GU (issue #88)
+WEAK_BLIGHT = ((0x200, 0x204), (0x400, 0x210), (0x1000, 0x240), (0x800, 0x280))    # fire, water, thunder, ice
+
+
+def attack_flags(f4):
+    """the flags of a 4U attack record (u16 at +12; attack table and shell hit data alike) in GU's numbering"""
+    for weak, gu in WEAK_BLIGHT:
+        if f4 & weak:
+            return f4 & ~weak | gu
+    return f4
+
+
 def attackdata(etd):
     a, b = hw(etd, 28), hw(etd, 29)
     if not b:     # word 29 absent (Dalamadur em024 / em083: 70 / 24 records): the table runs to the next block named
@@ -72,6 +86,7 @@ def attackdata(etd):
         if not any(r4):
             r[28] = 0xFE
         else:
+            struct.pack_into('<H', r, 12, attack_flags(struct.unpack_from('<H', r4, 12)[0]))
             r[18] = r4[18] & 3
             r[31] = r4[18] >> 2
             r[28] = 6

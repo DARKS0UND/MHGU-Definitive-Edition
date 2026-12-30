@@ -552,7 +552,7 @@
   "aura: MODEL effect\\base\\qe\\qe001\\qe001_000: 2 materials",
   "aura: 0 files added ([]), 13 shipped by the port already",
   "em092 sound: 53 waves (53 used by the bank), bank 11 groups / 145 entries, request 313 entries (20 common-bank entries from GU em067_00, 0 converted, + 17 more of its common-bank requests), sound call 41135 B",
-  "attackdata: 4U em092 (= em022) with GU byte 28; differs from GU in the flags of records [23, 24, 31, 32, 33]",
+  "attackdata: 4U em092 (= em022) with GU byte 28 = GU em067_00's",
   "bodydata: GU em067_00 minus records [12, 13] (bones [131, 142])",
   "dttune: GU em067_00 + 72 bytes of 4U em022 -> em092 differences (GU retuned 3 other bytes)",
   "area data (fields 40-44): GU em007_00's files (GU em067_00 covers map 14 only), map 5 from 4U em092",

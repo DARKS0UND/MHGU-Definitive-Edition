@@ -624,7 +624,7 @@
   "aura: 0 files added ([]), 13 shipped by the port already",
   "em049 sound: 68 waves (68 used by the bank), bank 9 groups / 250 entries, request 272 entries (20 common-bank entries from GU em057_00, 0 converted, + 1 more of its common-bank requests), sound call 41881 B",
   "sound request: the shell / effect post ids (205, 210, 213, 215, 216, 217, 218, 224, 226) are own-bank entries",
-  "attackdata: 4U em049 (75 records) + GU records 75 / 76, GU byte 28; differs from GU in records [1, 17, 18, 21, 34, 35, 36, 37, 39, 40, 41, 43, 44, 70, 71, 74]",
+  "attackdata: 4U em049 (75 records) + GU records 75 / 76, GU byte 28; differs from GU in records [1, 17, 18, 21, 39, 70, 71, 74]",
   "cambodydata: 4U em049 (28 records; GU em057_00 = retuned em048, 19)",
   "dttune: GU em057_00 + 103 bytes of 4U em048 -> em049 differences (GU retuned 3 other bytes)",
   "area_link map 24 (its own, kinds [1, 2, 4]): its 4U hops over the links {1: [5], 5: [1, 6], 6: [5, 7], 7: [5, 6]}; the weak way to area 7: {1: [1, 5, 6, 7], 5: [5, 6, 7], 6: [6, 7], 7: [7]}",

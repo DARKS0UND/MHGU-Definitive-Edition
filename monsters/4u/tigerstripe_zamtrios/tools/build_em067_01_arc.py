@@ -554,9 +554,7 @@ def area_files(rom, gtype, notes):
 
 def attackdata(gu, notes):
     """4U em092's attackdata (tools/emdata4u.py) with GU em067_00's byte 28 (GU-only, the converter writes 6). 4U em092
-    and em022 share one table (asserted), so this is GU's table except where GU retuned 4U fields for its Zamtrios:
-    flags bytes 12-13 of records 23, 24, 31, 32, 33 (4U 01 08, GU 81 02: bit 7 of byte 12 is the bit Zamtrios' ice
-    balls carry in the shell hit data and Tigerstripe's paralysis balls lack)."""
+    and em022 share one table and GU retuned none of it for its Zamtrios (both asserted), so this is GU's table."""
     ts = emdata4u.attackdata(emdata4u.load_4u('em092')['etd'])
     assert ts == emdata4u.attackdata(emdata4u.load_4u('em022')['etd'])
     n = struct.unpack_from('<I', gu, 8)[0]
@@ -564,10 +562,8 @@ def attackdata(gu, notes):
     out = bytearray(ts)
     for k in range(n):
         out[16 + 32 * k + 28] = gu[16 + 32 * k + 28]
-    diff = sorted({(i - 16) // 32 for i in range(16, len(gu)) if out[i] != gu[i]})
-    assert all(out[16 + 32 * k:16 + 32 * k + 32][:12] + out[16 + 32 * k + 14:16 + 32 * k + 32] ==
-               gu[16 + 32 * k:16 + 32 * k + 12] + gu[16 + 32 * k + 14:16 + 32 * k + 32] for k in diff), 'more than flags'
-    notes.append('attackdata: 4U em092 (= em022) with GU byte 28; differs from GU in the flags of records %s' % diff)
+    assert out == gu, 'GU em067_00 attackdata is no longer 4U em022\'s'
+    notes.append('attackdata: 4U em092 (= em022) with GU byte 28 = GU em067_00\'s')
     return bytes(out)
 
 

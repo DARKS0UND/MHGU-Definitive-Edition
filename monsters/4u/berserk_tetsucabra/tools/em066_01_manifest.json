@@ -583,7 +583,7 @@
   "  PEL list 2 id 25: GU cm202_250 -> em091_017, mask ffffffff",
   "its shell family shell\\em\\em066_01_shell16\\em066_01_16: 22 files from shell\\em\\em066_00_shell16\\em066_00_16; HDS / HTS: 003_196 record 196 (power 40, window 0 + 12, bone 255 r 200); 003_197 record 197 (power 80, window 0 + 12, bone 255 r 800); 003_198 record 198 (power 80, window 0 + 12, bone 255 r 400); 033_2 record 8 (power 40, window 0 + 10, bone 255 r 400); 033_3 record 10 (power 40, window 0 + 10, bone 255 r 200); 033_4 record 4 (power 40, window 0 + 10, bone 255 r 400); 033_5 record 5 (power 40, window 0 + 10, bone 255 r 200); 013_27 record 16 (power 60, window 0 + 99, bone 255 r 400); 013_28 record 17 (power 40, window 0 + 99, bone 255 r 200); 001_55 record 55 (power 55, window 0 + 99, bone 1001 r 200); 003_254 record 254 (power 60, window 0 + 12, bone 255 r 400); 005_5 record 5 (power 0, window 0 + 10, bone 255 r 600); bodydata 00 = 4U 0x102e674 (sphere r 350); bodydata 02 = 4U 0x102e724 (sphere r 200); bodydata 01 = 4U 0x102e6cc (sphere r 200)",
   "its splash family for GU shell 0x11b: shell\\em\\em066_01_shell01\\em066_01_01 with its hitsize group 2 r 250 -> 300 (4U uShell003 173 volume)",
-  "attackdata: GU em066_00's 57 records + 4U 41 / 42 as 57 / 58 (its 1/26; GU's retunes 5, 20..23 kept)",
+  "attackdata: GU em066_00's 57 records + 4U 41 / 42 as 57 / 58 (its 1/26; GU's retune 5 kept)",
   "  def shell\\em\\em066_01_shell00\\em066_01_00 (file ID 0x10ed8)",
   "  def shell\\em\\em066_01_shell16\\em066_01_16 (file ID 0x10ed9)",
   "  def shell\\em\\em066_01_shell01\\em066_01_01 (file ID 0x10eda)",

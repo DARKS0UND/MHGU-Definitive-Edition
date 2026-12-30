@@ -54,7 +54,7 @@ quests.md, weapons.md, heavens-mount.md.
   10/112 skip and 10/110's table; GU dropped every Stygian charged attack index (variant 1 gets the uncharged Zinogre
   index), the orb / shell / effect posts, and whole 4U move families (7/2-13, 7/15, 7/42, 7/160-220, turn 2/47-62,
   2/75-77 and some parameter sets): 26 of the actions 4U's script names end at once in GU.
-- Assets: 4U motions (GU re-encoded all of Zinogre's), 4U camera, own cambodydata / dttune / attackdata (GU retuned 16
+- Assets: 4U motions (GU re-encoded all of Zinogre's), 4U camera, own cambodydata / dttune / attackdata (GU retuned 8
   shared attack records; Stygian's own indices 48-73 unchanged), shared dtbase / bodydata / hitsize.
 - 208 reachable 4U actions (the same for em 48 / 49): KEEP 89, GU-PARAMS equivalent 11 (7/21, 7/31, 7/40, orb family
   7/32-34 61-63 66 87 = GU efa930 with 4U params + the port's shell post), GU-PARAMS not equivalent 20, PORT-chain 16 (GU
