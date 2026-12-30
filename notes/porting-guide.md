@@ -13,7 +13,7 @@ Say for every fact written down whether it is verified in code or data, a strong
 | `notes/` | core notes (this guide, registry, enemy-class, port, api-map, assets, data, gear-weapons, installer) |
 | `monsters/<game>/<name>/` | one monster: `module/` (its C code, compiled into the core module), `tools/`, `notes/`, `package.toml` (version, C prefix), `build.py` (every generator, in order) |
 | `monsters/<game>/<name>/gen/`, `romfs/` | gitignored game data: its data file `<name>.bin` (+ the `.sec` sections) and its converted RomFS (= its assets) |
-| `lang/` | all of the mod's own text, one file per installer language, keyed by stable IDs: `en.toml` the English of what 4U does not give (the module's interface texts `[ui]`, the installer's cards `[packages]`, own quests, items and names), `fr`, `de`, `it`, `es.toml` its translations, `zh_TW.toml`, `zh_CN.toml` every text in GU's two Chinese languages, which 4U lacks; no shown text in C, a builder or a `package.toml`; `tools/translate.py` (worksheet, apply, check) |
+| `lang/` | all of the mod's own text, one file per installer language, keyed by stable IDs: `en.toml` the English of what 4U does not give (the module's interface texts `[ui]`, the installer's cards `[packages]`, own quests, items and names), `fr`, `de`, `it`, `es.toml` its translations, `zh_TW.toml`, `zh_CN.toml` every text in GU's two Chinese languages, which 4U lacks, `ko.toml` every text in Korean, for the Korean fan patch (`module/korean.c`, `tools/korean.py`); no shown text in C, a builder or a `package.toml`; `tools/translate.py` (worksheet, apply, check) |
 | `maps/<game>/<map>/` | one map package (since 2026-11, core 2.0.0): a ported 4U arena (stage arcs, map UI, map_com, area streams) with its `package.toml` (`kind = "map"`, `folder`, `[stage]`), `build.py`, `tools/`, `notes/`; `romfs/` is gitignored. Monsters name it in their `package.toml` `requires` |
 | `dump/scratch/<monster>-session/` | gitignored local archive of one-off RE / check scripts and their outputs (the "scratch" scripts notes mention); keep them there, not in /tmp |
 
@@ -110,7 +110,8 @@ pairs where possible (tools/dt_vote.py, dt_map.py, snd4u2gu.py selftest), then a
    `quest4u.quest_gmds` add (4U has no Chinese). A new port: `python3 tools/translate.py worksheet zh_TW` (and
    zh_CN), fill the new strings with GU's own Chinese terms, `translate.py apply`, repack; monster names go in
    `[monsters]` by hand, official ones first (a Capcom Chinese release), a community one marked as such.
-   `release.py check` refuses a missing or stale translation.
+   Once `lang/ko.toml` is there, the same for `ko` (the Korean fan patch's terms; no repack: `tools/korean.py` makes
+   its files at install and release). `release.py check` refuses a missing or stale translation.
 4. **Content** (Phase 5b): the monster's save slot, materials, carves / rewards, armor, weapons, skill and
    decorations, Hunter's Notes entry and quests. The tools write them into the data file
    (`nativeNX/mhgu_de/<name>.bin`, tools/portdata.py: sections ITEM, BUI, TBLA, TXTA, NOTE, NAME, SKIL, PWLF, FILE);

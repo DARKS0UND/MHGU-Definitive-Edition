@@ -9,6 +9,7 @@
 #include "game.h"
 #include "port.h"
 #include "frenzy.h"
+#include "korean.h"
 
 enum { R0, R1, R2, R3, R4, R5, R12, LR };
 
@@ -33,6 +34,7 @@ typedef void (*fs_close_t)(fs_file f);
  * module's image past MHGU Recomp's code region (subsdk1 must end by 0x2ab000, else "no room for exefs/subsdk1",
  * exit 23) */
 static uint8_t *s_pool;
+static uint32_t s_pool_size;            /* POOL_SIZE, more for a Korean game's data files (korean.c) */
 static uint32_t s_pool_state;           /* 0 not asked, 1 being allocated, 2 asked (s_pool, 0 = no room) */
 static uint32_t s_pool_used;
 static const uint8_t *s_data[PORT_DATA_N];
@@ -59,15 +61,17 @@ static void sleep_ns(uint32_t ns)          /* svcSleepThread */
     __asm__ volatile("svc #0x0b" : "+r"(r0), "+r"(r1) : : "memory");
 }
 
-/* the data pool: POOL_SIZE bytes from sEquipBox's heap ("Resource", equipbox_alloc, kept until the game closes),
+/* the data pool: s_pool_size bytes from sEquipBox's heap ("Resource", equipbox_alloc, kept until the game closes),
  * asked once. The first load is the boot's rItemData one (items.c item_data_loaded_c), after GU made its heaps */
 static uint8_t *pool(void)
 {
     uint32_t zero = 0;
     if (__atomic_compare_exchange_n(&s_pool_state, &zero, 1, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
-        uint8_t *p = equipbox_alloc(POOL_SIZE);
-        if (p) logf("mhgu-de: data pool of %u B at %x (GU's heap)", POOL_SIZE, (uint32_t)(uintptr_t)p);
-        else logf("mhgu-de: data pool of %u B could NOT be allocated: no data file loads", POOL_SIZE);
+        korean_look();
+        s_pool_size = korean() ? POOL_SIZE + PORT_KOREAN_POOL : POOL_SIZE;
+        uint8_t *p = equipbox_alloc(s_pool_size);
+        if (p) logf("mhgu-de: data pool of %u B at %x (GU's heap)", s_pool_size, (uint32_t)(uintptr_t)p);
+        else logf("mhgu-de: data pool of %u B could NOT be allocated: no data file loads", s_pool_size);
         s_pool = p;
         __atomic_store_n(&s_pool_state, 2u, __ATOMIC_RELEASE);
     }
@@ -116,24 +120,24 @@ static int load(int m)
     fs_file f;
     int64_t size = 0;
     uint32_t got = 0, base = 0;
-    put(put(put(path, DATA_DIR), name), ".bin");
+    uint8_t *pl = pool();                       /* first: it says which text the game has */
+    put(put(put(path, DATA_DIR), name), korean() ? ".ko" : ".bin");
     if (fs_open(&f, path, 1)) {
         logf("mhgu-de: %s: no data file %s: its gear / items / quests stay off, later monsters' tables too", name,
              path);
         __atomic_fetch_add(&s_missing, 1, __ATOMIC_RELAXED);
         return 0;
     }
-    uint8_t *pl = pool();
-    int ok = pl && !fs_size(&size, f) && size > 0 && size <= POOL_SIZE;
+    int ok = pl && !fs_size(&size, f) && size > 0 && size <= s_pool_size;
     if (ok) {
         uint32_t need = ((uint32_t)size + 15u) & ~15u;
         base = __atomic_fetch_add(&s_pool_used, need, __ATOMIC_ACQ_REL);
-        ok = base + need <= POOL_SIZE && !fs_read(&got, f, 0, pl + base, (uint32_t)size) && got == (uint32_t)size;
+        ok = base + need <= s_pool_size && !fs_read(&got, f, 0, pl + base, (uint32_t)size) && got == (uint32_t)size;
     }
     fs_close(f);
     if (!ok || !valid(m, pl + base, (uint32_t)size)) {
         logf("mhgu-de: %s: data file %s unreadable (size %u, read %u, pool %u of %u)", name, path, (uint32_t)size, got,
-             s_pool_used, POOL_SIZE);
+             s_pool_used, s_pool_size);
         return 0;
     }
     s_data[m] = pl + base;

@@ -98,6 +98,7 @@ DATA_POOL = 1568 * 1024     # the module's memory for every monster's data file 
                             # module/build.py). 256 KB until Monoblos, which left 864 bytes of it free; 512 KB until core
                             # 3.2.0 (98 % used with the frenzy and Apex packages); 1 MB until Dah'ren Mohran and the
                             # three subspecies with it (850,720 B used before them, 2026-12-09; they need ~200-280 KB)
+KOREAN_POOL = 128 * 1024    # more of it for a Korean game: Korean is longer than the English it replaces (tools/korean.py)
 
 
 def board_byte(ui_index):
@@ -745,7 +746,7 @@ def header(reg=None):
            '#define PORT_TOUR_COUNT %du' % len(pkg_quests(reg)),
            '#define PORT_STAGE_COUNT %du' % len(stages()),
            '#define PORT_FILE_ID_MIN 0x%xu' % reg['pools']['file_ids'][0],
-           '#define PORT_DATA_POOL %du' % DATA_POOL]
+           '#define PORT_DATA_POOL %du' % DATA_POOL, '#define PORT_KOREAN_POOL %du' % KOREAN_POOL]
     for e in shared(reg):                           # a shared package's appended items (wystone.c)
         if e.get('items'): out.append('#define SHARED_%s_ITEM_FIRST %du' % (e['name'].upper(), e['items'][0]))
     alt = lambda m, q: dict(map(tuple, m.get('alt_in', []))).get(q)

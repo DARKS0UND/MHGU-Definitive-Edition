@@ -14,7 +14,7 @@ import concurrent.futures, glob, os, re, shutil, struct, subprocess, sys, tomlli
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import actions, alloc, frenzy4u, nso, paths, se4u, title, translate, ui_icons
+import actions, alloc, frenzy4u, korean, nso, paths, se4u, title, translate, ui_icons
 
 MONSTERS = alloc.monsters()        # registry order (allocations.toml): registry indexes, append order
 QUESTS_PER_ENTRY = alloc.QUESTS_PER_ENTRY   # port.h PORT_QUESTS
@@ -1852,7 +1852,7 @@ def main():
                                             'apex_tab.c', 'title.c', 'area4u.c', 'area_kinds.c', 'flyin4u.c',
                                             'spots4u.c', 'small_port.c', 'emc4u.c', 'patrol4u.c', 'route4u.c',
                                             'resultskip.c', 'melody_hud.c', 'key_badge.c', 'events.c',
-                                            'quest_banner.c', 'options.c')]
+                                            'quest_banner.c', 'options.c', 'korean.c')]
     for d in mods:                                     # every registered monster's code, registry order
         srcs += sorted(glob.glob(os.path.join(d, '*.c')))
     srcs += [os.path.join(OUT, 'port_monsters.c'), os.path.join(OUT, 'tables.S')]
@@ -1961,7 +1961,7 @@ def install():
         if not os.path.exists(src): sys.exit('no data file %s: run %s' % (src, os.path.join(
             paths.package_dir(alloc.package(m)), 'build.py')))
         shutil.copy(src, os.path.join(dst, 'nativeNX', 'mhgu_de'))
-    for name in ui_icons.FILES + se4u.FILES + title.FILES:
+    for name in ui_icons.FILES + se4u.FILES + title.FILES + korean.build(OUT):
         shutil.copy(os.path.join(OUT, name), os.path.join(dst, 'nativeNX', 'mhgu_de'))
     sel = os.environ.get('PORT_ASSETS', 'all')          # package names (an entry name selects its package; a monster
     names = alloc.packages() + paths.maps() + paths.shared() + paths.bundles() if sel == 'all' else \

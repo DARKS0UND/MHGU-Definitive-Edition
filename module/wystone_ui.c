@@ -186,7 +186,7 @@ typedef void (*board_relist_t)(void *board, uint32_t sub);
 #define gui_show       FN(gui_show_t, 0x545630)
 
 /* our texts (lang/ [ui]): the menu entry, the empty choice and their help lines */
-static const struct { const char *entry, *none, *entry_help, *none_help; } s_text[7] = UI_WYSTONE_UI;
+static const struct { const char *entry, *none, *entry_help, *none_help; } s_text[LANG_N] = UI_WYSTONE_UI;
 
 /* the picker's cells after "No Wystone", column by column: 4U's four in the maintainer's order, then the rework's */
 static const uint8_t s_order[WYSTONE_TYPES] = {
@@ -199,7 +199,7 @@ static const uint8_t s_sub_elem[SUB_ROWS] = { 18, 19, 20, 21, 29, 30 };   /* the
 static const uint8_t s_me_label[SUB_ROWS] = { 17, 18, 19, 222, 20, 21 };  /* Manage Equipment's, by GU's entry (0x5c23e4) */
 static const uint8_t s_board_label[5] = { 17, 20, 21, 26, 30 };       /* the Palico Board's (0x5c31ac) */
 
-static uint32_t s_lang;          /* items.c LANGS index */
+static uint32_t s_lang;          /* items.c LANGS index, or LANG_KO */
 static uint32_t s_gui_n;         /* menu_left's instances once patched (gui_patch), 0 = not patched */
 static int s_pick = -1;          /* the slot the picker edits, -1 = the slot list */
 static int s_row, s_col;         /* the picker's cursor cell */
@@ -210,7 +210,7 @@ static const char *s_help;       /* the help text we set last */
 /* the menu our sub-list is open in: the Item Box's (the hunter's pair) or the Palico Board's (the Prowler's) */
 static struct { uint8_t *menu, *cur; uint32_t *entry; uint32_t sel, sub; } s_host;
 
-void wystone_ui_lang(uint32_t lang) { s_lang = lang < 7 ? lang : 0; }
+void wystone_ui_lang(uint32_t lang) { s_lang = lang < LANG_N ? lang : 0; }
 uint32_t wui_lang(void) { return s_lang; }
 void wystone_ui_items(const uint8_t *msg) { s_items = msg; }
 
@@ -278,7 +278,7 @@ static uint32_t cell_inst(int r, int c)
 /* the Prowler's lines of the stones that change for it (WYSTONES.md "Prowlers"; lang/ [ui]) */
 static const struct {
     const char *force_malus, *focus_bonus, *focus_malus, *impact_malus, *rally_malus;
-} s_ot_line[7] = UI_WYSTONE_PROWLER;
+} s_ot_line[LANG_N] = UI_WYSTONE_PROWLER;
 
 /* stone t's description for a Prowler: the item's, its first two lines replaced where the Prowler's version differs
  * (one buffer per stone: help() tells texts apart by their pointer) */

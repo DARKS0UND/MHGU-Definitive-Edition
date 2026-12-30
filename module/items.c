@@ -18,6 +18,8 @@
 #include "game.h"
 #include "port.h"
 #include "wystone_ui.h"
+#include "korean.h"
+#include "lang.h"
 
 enum { R0, R1, R2, R3, R4, R5, R12, LR };
 
@@ -71,6 +73,15 @@ int item_data_loaded_c(uint32_t *regs)
     return 0;
 }
 
+static int is_dummy_item(const char *s)     /* GU's unused items; the Korean patch translates the word ("deomi", 1..) */
+{
+    static const char k_ko[] = "\xEB\x8D\x94\xEB\xAF\xB8";
+    if (str_eq(s, "DUMMY")) return 1;
+    for (uint32_t i = 0; k_ko[i]; i++)
+        if (s[i] != k_ko[i]) return 0;
+    return korean();
+}
+
 /* names of the ITEM records (u32 text[lang][item][name, description] after the records) */
 static void item_names(int m, const char **str, uint32_t n, uint32_t lang, const char *path)
 {
@@ -78,7 +89,7 @@ static void item_names(int m, const char **str, uint32_t n, uint32_t lang, const
     uint32_t cnt = s ? PORT_U32(s, 0) : 0, done = 0, t = 4 + ITEM_DATA * cnt;
     for (uint32_t i = 0; i < cnt; i++) {
         uint32_t k = 2u * FIELD(uint16_t, s + 4 + ITEM_DATA * i, 0);
-        if (k + 1 >= n || !str[k] || !str_eq(str[k], "DUMMY")) continue;
+        if (k + 1 >= n || !str[k] || !is_dummy_item(str[k])) continue;
         str[k] = PORT_STR(s, t + 4 * (2 * (lang * cnt + i)));
         str[k + 1] = PORT_STR(s, t + 4 * (2 * (lang * cnt + i) + 1));
         done++;
@@ -237,9 +248,11 @@ static void item_text_loaded(uint8_t *msg)
     for (const char *p = path; p < path + 64 && *p; p++)
         if (*p == '_') suffix = p + 1;
     for (uint32_t k = 0; suffix && k < sizeof(LANGS) / sizeof(LANGS[0]); k++)
-        if (str_eq(suffix, LANGS[k])) lang = k;          /* others: English */
+        if (str_eq(suffix, LANGS[k])) lang = k;          /* others: English (or the Korean in its place) */
     gmd_text_loaded(msg, name, lang);                    /* gear, skill, weapon, Notes texts (gear.c) */
-    if (str_eq(name, "Lb_ItemBoxMsg")) wystone_ui_lang(lang);   /* the Wystone menu's language */
+    if (str_eq(name, "Lb_ItemBoxMsg"))                   /* the module's own menus' language */
+        wystone_ui_lang(!lang && korean() ? LANG_KO : lang);
+    korean_quest(msg, path);
     /* read the string table only now: a TXTA append (appended items' itemData) replaces it with a grown copy, and
      * names written into the old one were lost (test 2026-10-21: every DUMMY material named DUMMY) */
     const char **str = FIELD(const char **, msg, 0x98);

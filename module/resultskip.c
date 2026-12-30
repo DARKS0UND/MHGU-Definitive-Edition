@@ -95,7 +95,7 @@ typedef void *(*ui_mgr_t)(void *mgr, uint32_t a);                  /* 0x55d2b4 *
 typedef void *(*ui_obj_t)(void *unit, uint32_t index);             /* 0x65cb3c */
 typedef void (*key_draw_t)(void *bar, uint32_t id, uint32_t flags, uint32_t force);   /* 0x6439ec */
 
-static const struct { const char *hint; } s_text[7] = UI_RESULTSKIP;   /* lang/ [ui] */
+static const struct { const char *hint; } s_text[LANG_N] = UI_RESULTSKIP;   /* lang/ [ui] */
 
 static uint32_t s_vt[2 + RESULT_SLOTS];   /* offset-to-top, RTTI, the slots */
 static int s_vt_ok;

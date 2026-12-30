@@ -37,7 +37,8 @@ extracts into the game's mod directory ('<mods>/contents/<title>/' for Ryujinx, 
 as one 'MHGU Definitive Edition' folder, the files of every package: core = exefs/{subsdk1, <build id>.ips} +
 romfs/nativeNX/mhgu_de/<every monster>.bin and <every shared package appending items>.bin (tools/alloc.py data_entries)
 + the icon atlases micon_sd/hd.tex and hudicon_sd/hd.tex + the sounds se4u.* (tools/se4u.py) + the title splash
-title.tex (tools/title.py) + quest_spawns.bin (tools/quest_spawns.py, for other mods) + LICENSE and CREDITS.md
+title.tex (tools/title.py) + quest_spawns.bin (tools/quest_spawns.py, for other mods) + the Korean text *.ko, once there
+is a lang/ko.toml (tools/korean.py) + LICENSE and CREDITS.md
 + mod.json at the folder's root (mod_json(): the dreamSort mod manager's manifest, also a release file); a
 monster = its romfs assets; a map = a map package's RomFS (maps/<game>/<map>: a ported arena); a shared package = its RomFS
 (shared/<game>/<name>, kind "utility"; shared/4u/frenzy = the frenzy arcs); a bundle (bundles/<name>) = no files. NOTES.md (the
@@ -58,7 +59,7 @@ import concurrent.futures, glob, hashlib, io, json, os, re, struct, subprocess, 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import alloc, paths, portdata, quest_spawns, se4u, title, translate, ui_icons
+import alloc, korean, paths, portdata, quest_spawns, se4u, title, translate, ui_icons
 
 ROOT = paths.ROOT
 TITLE_ID = '0100770008DD8000'
@@ -395,13 +396,17 @@ def check():
                 if hp < low:
                     bad.append('%s: quest %d has HP row %d, below GU\'s lowest %d at its board (a test build?)' % (
                         name, qid, hp, low))
+    lang_h = os.path.join(MODULE_OUT, 'lang.h')
+    if not os.path.exists(lang_h) or open(lang_h, encoding='utf-8').read() != translate.ui_header():
+        bad.append('module built before a change of lang/ [ui] (release.py build)')
     for code, r in translate.check().items():
         if r['missing'] or r['stale']:
             bad.append('lang/%s.toml: %d missing, %d stale translations (tools/translate.py check %s)' % (
                 code, len(r['missing']), len(r['stale']), code))
     for e in (m['name'] for p in packages() for m in p['data']):
         data = os.path.join(paths.gen(e), e + '.bin')
-        lt = max([os.path.getmtime(f) for f in glob.glob(os.path.join(translate.LANG_DIR, '*.toml'))] or [0])
+        lt = max([os.path.getmtime(f) for f in glob.glob(os.path.join(translate.LANG_DIR, '*.toml'))
+                  if os.path.basename(f)[:-5] not in translate.PATCH] or [0])     # tools/korean.py: not in the data file
         if os.path.exists(data) and os.path.getmtime(data) < lt:
             bad.append('%s: data file older than lang/ (repack: tools/portdata.py pack %s)' % (e, e))
     return bad
@@ -729,7 +734,7 @@ def package(out, pre, hd):
     members += [('romfs/nativeNX/mhgu_de/%s.bin' % m['name'], os.path.join(paths.gen(m['name']), m['name'] + '.bin'))
                 for p in pk for m in p['data']]
     members += [('romfs/nativeNX/mhgu_de/' + name, os.path.join(MODULE_OUT, name))
-                for name in ui_icons.FILES + se4u.FILES + title.FILES]
+                for name in ui_icons.FILES + se4u.FILES + title.FILES + korean.build(MODULE_OUT)]
     # the GPL's license text and copyright notice travel with the binaries. In the data folder, not the mod folder's
     # root: the installer takes only exefs/ and romfs/ paths and mod.json (installer/core/src/manifest.rs safe_path),
     # and on an SD card every mod shares one romfs, where mhgu_de is ours alone

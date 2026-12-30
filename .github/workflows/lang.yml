@@ -1,0 +1,15 @@
+# lang.yml : a PR that changes the Korean text leaves it complete and fit for the game (CONTRIBUTING.md, Checks). Only
+# such a PR: a port's new strings get their Chinese and Korean before the release (tools/release.py check), not in its PR
+name: lang
+on:
+  pull_request:
+    paths: [lang/ko.toml]
+jobs:
+  korean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 tools/translate.py check-file ko

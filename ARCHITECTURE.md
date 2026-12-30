@@ -23,6 +23,7 @@ A release is one mod folder, `MHGU Definitive Edition/`, loaded by the emulator 
 | `exefs/subsdk1` | `module/` (C) + each monster's `module/` | Code injected into GU: hooks and the ported monster classes |
 | `exefs/<build id>.ips` | `module/build.py` | Patch to GU's `main` that branches into the hooks (trampolines) |
 | `romfs/nativeNX/mhgu_de/<name>.bin` | `monsters/<game>/<name>/gen/`, `shared/<game>/<name>/gen/` (`tools/portdata.py`) | Per-monster data file read by the code at run time (also a shared package that appends items: the frenzy package) |
+| `romfs/nativeNX/mhgu_de/*.ko` | `tools/korean.py`, at every install and release, from `lang/ko.toml` | The Korean copy of each data file and the quests' Korean text, read instead of the English when the game runs with the Korean fan patch (`module/korean.c`) |
 | `romfs/nativeNX/mhgu_de/quest_spawns.bin` | `tools/quest_spawns.py`, at every install and release | For other mods, never read by the mod: the monsters and maps of its quests (`COMPATIBILITY.md`, Quest data for other mods) |
 | `romfs/nativeNX/...` (arcs, textures, sounds) | `monsters/<game>/<name>/romfs/`, `maps/<game>/<map>/romfs/` | Converted 4U assets (layeredFS) |
 
@@ -126,7 +127,7 @@ installer/            MHGU Definitive Edition Installer (Rust + Slint): core/ (r
                       (notes/installer.md)
 notes/                Project docs: porting-guide (start here), 3u-formats, port, api-map, data, enemy-class,
                       registry, gear-weapons, items-append, palico-gear, assets, installer, release-news
-.github/workflows/    ci.yml (checks without game data), installer.yml (installer tests; builds and a draft
+.github/workflows/    ci.yml (checks without game data), lang.yml (the Korean text), installer.yml (installer tests; builds and a draft
                       release on v* tags). A mod release cannot be built in CI: it needs ~15 GB of dumps
 ```
 

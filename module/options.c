@@ -59,7 +59,7 @@ typedef void (*ui_t)(void *ui);
 #define gu_draw_page FN(ui_t, 0x5e635c)
 
 /* our texts (lang/ [ui]); On and Off are GU's */
-static const struct { const char *name, *no_banner, *help; } s_text[7] = UI_OPTIONS;
+static const struct { const char *name, *no_banner, *help; } s_text[LANG_N] = UI_OPTIONS;
 
 static uint32_t s_vt[2 + GAME_SLOTS];     /* offset-to-top, RTTI, the slots */
 static int s_vt_ok;

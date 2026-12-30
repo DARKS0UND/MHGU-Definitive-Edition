@@ -66,7 +66,7 @@ typedef void (*gui_setf_t)(void *gui, uint32_t inst, float v);
 #define set_y       FN(gui_setf_t, 0x545ac0)
 
 /* lang/ [ui]: # = the seconds; GU's tags show the buttons' icons (buttonName: 14 is PAD_START) */
-static const struct { const char *text; } s_text[7] = UI_QUEST_BANNER;
+static const struct { const char *text; } s_text[LANG_N] = UI_QUEST_BANNER;
 
 static int s_gui_ok;                     /* hud3_popup.gui got the banner's objects */
 static uint32_t s_vt[2 + POP_SLOTS];     /* offset-to-top, RTTI, the slots */

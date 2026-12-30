@@ -78,7 +78,7 @@ typedef uint32_t (*flag_t)(void *obj, uint32_t a);
 #define cursor_move FN(cursor_move_t, 0x54ee98)
 
 /* our texts (lang/ [ui]): the label, the help line while open / locked */
-static const struct { const char *tab, *open, *locked; } s_text[7] = UI_APEX_TAB;
+static const struct { const char *tab, *open, *locked; } s_text[LANG_N] = UI_APEX_TAB;
 
 static uint8_t *s_menu;          /* the menu our rows belong to, 0 = GU's menu as shipped */
 static uint8_t s_n;              /* rows */

@@ -8,7 +8,7 @@
 int wystone_sel(int slot, int *type);
 int wystone_sel_ot(int slot, int *type);
 
-/* items.c: the language index (items.c LANGS) of the Lb_ItemBoxMsg GMD the game loaded */
+/* items.c: the language index (items.c LANGS, or lang.h LANG_KO) of the Lb_ItemBoxMsg GMD the game loaded */
 void wystone_ui_lang(uint32_t lang);
 /* items.c: the itemData rGUIMessage the game loaded, its strings appended (the stones' names and descriptions) */
 void wystone_ui_items(const uint8_t *msg);
