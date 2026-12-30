@@ -62,7 +62,7 @@ P0 = 'enemy\\em067\\em067_00\\'  # GU variant 0
 P = 'enemy\\em067\\em067_01\\'   # ours
 BANKS = (0, 2, 3, 4)             # motion lists of em092 and em067_00 (neither has list 1): manifest field 4 + bank
 # manifest fields with our own file: IDs are given in this order (append only: IDs never move once shipped)
-OWN_ORDER = [0, 3, 4, 6, 7, 8, 11, 37, 17, 18, 20, 21, 22, 30, 33, 12, 13, 46, 47, 48, 49, 50, 26, 40, 41, 42, 43, 44]
+OWN_ORDER = [0, 3, 4, 6, 7, 8, 11, 37, 17, 18, 20, 21, 22, 30, 33, 12, 13, 46, 47, 48, 49, 50, 40, 41, 42, 43, 44]
 DT_DIR = os.path.join(ROOT, 'dump/converted/em092')           # build.sh step dt
 PEL_U = 'effect\\pel\\em\\em067_01u'
 PSL = 'effect\\psl\\enemy\\em067\\em067_01\\mot\\em067_01_%d'
@@ -552,21 +552,6 @@ def area_files(rom, gtype, notes):
     return {k: (p, t, area[AREA_FIELDS[k]]) for k, (p, t, d) in out.items()}
 
 
-def attackdata(gu, notes):
-    """4U em092's attackdata (tools/emdata4u.py) with GU em067_00's byte 28 (GU-only, the converter writes 6). 4U em092
-    and em022 share one table and GU retuned none of it for its Zamtrios (both asserted), so this is GU's table."""
-    ts = emdata4u.attackdata(emdata4u.load_4u('em092')['etd'])
-    assert ts == emdata4u.attackdata(emdata4u.load_4u('em022')['etd'])
-    n = struct.unpack_from('<I', gu, 8)[0]
-    assert ts[:16] == gu[:16] and len(ts) == len(gu) == 16 + 32 * n
-    out = bytearray(ts)
-    for k in range(n):
-        out[16 + 32 * k + 28] = gu[16 + 32 * k + 28]
-    assert out == gu, 'GU em067_00 attackdata is no longer 4U em022\'s'
-    notes.append('attackdata: 4U em092 (= em022) with GU byte 28 = GU em067_00\'s')
-    return bytes(out)
-
-
 def dttune(gu, notes):
     """GU em067_00's dttune + the bytes where tools/dt_convert.py (donor em067_00) gives em092 != em022: Tigerstripe's
     4U differences on GU's own Zamtrios tuning (GU's retuned bytes and these never overlap: asserted)."""
@@ -633,8 +618,7 @@ def main():
     files, fields = sound(rom, notes)
     ents += files
     own.update(fields)
-    for k, path, conv in ((26, 'enemy\\hit_data\\em067_01_attackdata', attackdata),
-                          (30, 'enemy\\body_data\\em067_01_bodydata', bodydata),
+    for k, path, conv in ((30, 'enemy\\body_data\\em067_01_bodydata', bodydata),
                           (33, 'enemy\\dt_tune\\em067_01_dttune', dttune)):
         typ = ghash[fileid_entry(img, gman[k])][1]
         ents.append((path, typ, conv(gfile(k), notes)))

@@ -123,7 +123,8 @@ GU variant paths without any 4U counterpart: none found (every GU variant test l
   not expected to run (guess; em092 cmd table not cross-checked per action).
 - Attack data indices on variant 1: 58 59 60 61 62 63 64 (+ the shared ones). 4U em022 and em092 attack data
   (em_data.arc etd words 28..29) are byte-identical, 69 records; GU em067_00_attackdata has 69 records and
-  differs from both in the same 34 records. -> GU's attackdata serves variant 1 (inferred).
+  differs from both in the same 34 records, by its numbering of the flags alone (tools/emdata4u.py; byte 28 is GU's
+  own). -> GU's attackdata serves variant 1 (C).
 - Shells: GU variant 1 posts no TS-specific shell (section D). 4U TS shells: uShell012 subtypes 40 41 42 43,
   uShell016 subtypes 40 48. GU em067_00.arc has `shell\em\em067_00_shell01\...` sets; TS subtype data would have
   to be built (not inspected further).

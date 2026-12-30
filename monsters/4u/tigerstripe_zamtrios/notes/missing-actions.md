@@ -381,7 +381,7 @@ network (shells.md section 4). So:
 2. W+0x7948 meaning. Log the GU candidates (rec+0x5c8c) while airborne in 3/x, or skip the store.
 3. 0xa6d04 results with mask2 20480 (7/77-78) and 8192 (7/200, 7/201) on GU Dunes stage 5. The area data is shared
    from em067_00 and may not cover stage 5 (plan.md risk).
-4. GU attackdata records 54, 59, 61, 65, 66, 67 against 4U em092 (GU differs from 4U in 34 of 69 records; not checked
-   per index).
+4. Closed (2026-12-30): GU's attackdata is 4U em092's in every record, in GU's numbering of the flags (tools/emdata4u.py),
+   but for byte 28, which 4U does not have.
 5. Whether any 2/n >= 38 or 3/0..2 ever starts. tzreport needs categories 2, 8 and 12 added to its decode.
 6. The uShell016 38 / 49 visuals: the effect and volume tables were not resolved to EFL / radii.
