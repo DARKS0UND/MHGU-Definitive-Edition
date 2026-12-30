@@ -244,9 +244,9 @@ static void tusk_snd(void *self)
  * (0xb0709c) while the action is 10/100 or 11/18 (0x94d788; its sleep / rest, S); at 0 it sets 98.0, flips work+0x98 and
  * requests 137 / 138 (137 first) at joint 3 (0x2fcc50(mgr, id, this, 3, area W+0x14c, -2) = GU 0x4efd74). The start
  * callback 0x75a9b4 sets the timer 0 for 10/100 (0x75b2e4) and 410.0 for 11/18 (0x75b3bc). GU's class has none of it
- * (0xf665e8, no 98 / 410 literal, no 137 / 138 in 0xf5ae48..0xf68df4). 137 / 138 are requests of its own 4U bank. G: GU's
- * shared motion sound data (PTS) plays no snore of its own on these motions: if a test hears two, this goes. Each
- * machine runs it for its own monster, as 4U. */
+ * (0xf665e8, no 98 / 410 literal, no 137 / 138 in 0xf5ae48..0xf68df4): GU plays the two sounds for every class, from the
+ * first frame of 11/18, while it lies down (motion 0x314, 321 frames), so GU's is held off (EN_SNORE_T). 137 / 138 are
+ * requests of its own 4U bank. Each machine runs it for its own monster, as 4U. */
 typedef void *(*snd_joint_t)(void *mgr, uint32_t id, void *owner, uint32_t joint, uint32_t area, int32_t m2);
 #define sndJoint   FN(snd_joint_t, 0x4efd74)
 #define SND_MGR    (*(void **)MAIN(0x1896f5c))
@@ -265,6 +265,7 @@ static void snore(void *self)
         if (sleep) { u->t = c == 10 ? 0.0f : 410.0f; u->tog = 0; }
     }
     if (!sleep) return;
+    FIELD(float, self, EN_SNORE_T) = 120.0f;
     u->t -= FIELD(float, self, EN_DT);
     if (u->t > 0.0f) return;
     u->t = 98.0f;

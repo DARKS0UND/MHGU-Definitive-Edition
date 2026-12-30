@@ -439,8 +439,8 @@ bits 7 / 8. Open, in GU nowhere (no twin):
   - Core frenzy (module/frenzy.c): a frenzied 7/13 runs at its rage speed (4U 0x75ad64 -> 0x94c7cc, no speed pick);
     START_ROW(0x142, em022) (its re-frenzy plays 4U's 1/77 roar; no MEF 1016 in its effects, 1019 / 1026 present).
   - Its snore (4U 0x75c850, em 21 / 91): in 10/100 / 11/18 (start timer 0 / 410, then every 98 frames) requests 137 /
-    138 alternately at joint 3; GU's class has none (berserk.c snore; G that GU's motion sound data has none: a test
-    that hears two drops it).
+    138 alternately at joint 3; GU's class has none (berserk.c snore). GU plays them for every class itself, every 120
+    frames from the start of 11/18 (0xadec8, notes/enemy-class.md slot 283, C): held off for it, 4U's rhythm stays.
   - The rock state's end runs before the action's own start as in 4U 0x75aa1c (GU 0xf5be78 runs it after the switch, so
     an expired state followed by a new start lost sound 213): berserk_boulder.c rock_end_first in berserk_ev.
   - Checked equal, nothing to do: drop at cat 10 (100 %, rock bit), 1/2 (GU 0xf5bf24 b 0xc2660), 1/20 (+600 stamina in

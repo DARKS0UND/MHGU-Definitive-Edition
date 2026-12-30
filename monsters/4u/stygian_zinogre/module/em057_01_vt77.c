@@ -7,7 +7,8 @@
  * for variant 0 / 4 only: em057_01_mv_d.c, em057_01_posts.c), but no sound call at all (no 0x4efd74 / 0x4efb98 /
  * 0x4efe58 call in ef27b0..ef3200). 4U's sounds there, all for em 49 (C):
  * - preamble 0x857c48..0x857cb8: when the timer runs out the byte flips, then sound 137 (byte 1) or 138 (byte 0) at
- *   joint 4. GU flips the byte as 4U does (C: ef2814..ef2838), so the flip is watched here and the sound follows it.
+ *   joint 4. GU flips the byte as 4U does (C: ef2814..ef2838), so the flip is watched here and the sound follows it;
+ *   GU's snore for every class, the same two sounds in its own rhythm, is held off (EN_SNORE_T).
  * - motion tree 0x857f2c..: (motion, frames, charged only, sound, where)
  *     0x219 (0x857ff8 -> 0x858000): charged, 81 or 119 -> 208 at joint 2 (0x85853c)
  *     0x21a (0x85856c): charged, 71 / 76 / 81 -> 208 at joint 1 (0x8585c8)
@@ -55,6 +56,7 @@ static struct {
 
 static void toggle_sound(void *self)
 {
+    FIELD(float, self, EN_SNORE_T) = 120.0f;
     uint8_t now = FIELD(uint8_t, WORK(self), WK_TOGGLE);
     uint32_t i = 0;
     while (i < SZ_N(s_tog) && s_tog[i].self && s_tog[i].self != self) i++;

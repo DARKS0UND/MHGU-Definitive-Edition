@@ -79,7 +79,7 @@ by resource type once the arc is loaded (not verified; check how uEnemy fetches 
 | 171/172 | | 47 | slots 267/268 (0xcb330/0xcc154) | get/set *(work+0x24) (verified) - net sync |
 | 227 | mov r0,r1 | 28 | 0x8f004 | |
 | 230 | | 1 | 0xb6200.. | |
-| 283 | 0x6c25c: action 10/100 or 11/18 | 2 | 0xadb3c | asleep: sounds 137 / 138 in turn every 120 frames at joint 3, the snore 4U's classes play themselves (verified): a port adds none |
+| 283 | 0x6c25c: action 10/100 or 11/18 | 2 | 0xadb3c | asleep: sounds 137 / 138 in turn every 120 frames at joint 3, the snore 4U's classes play themselves (verified). A port adds none, or keeps the timer +0xb7cc (EN_SNORE_T) up and plays 4U's (Berserk Tetsucabra, Stygian Zinogre, Great Jaggi) |
 
 ## MH4U uEnemy (0xe6b058, 95 slots) -> MHGU uFestaEnemy slot map
 Evidence: Rathian is em001 in both games; uEm001 (4U) vs uEm001_00 (GU) overrides compared by size, immediates,

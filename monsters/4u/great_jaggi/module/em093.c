@@ -42,13 +42,15 @@ void em093_state_frame(void *self)
 /* 4U slot 77 0x71bf68 (C): while in action 10/100 or 11/18 (the sleep tables): timerDown(W+0x14); at 0: W+0x14 = 108,
  * W+0x10 toggled, sound 137 (W+0x10 now 1) or 138 at joint 4: 0x2fcc50(mgr *0xfccd6c, id, this, 4, area, -2) = GU
  * 0x4efd74(mgr *(main+0x1896f5c), ...) (C: Berserk berserk.c, Dalamadur em090_act7.c). The ids are 4U's numbers in
- * his own sound bank (the bank question is the package's, notes/plan.md). */
+ * his own sound bank (the bank question is the package's, notes/plan.md). GU's snore for every class would play on top:
+ * held off (EN_SNORE_T). */
 typedef void (*snd_joint_t)(void *mgr, uint32_t id, void *owner, uint32_t joint, uint32_t area, int32_t arg);
 #define sndJoint   FN(snd_joint_t, 0x4efd74)
 #define SND_MGR    (*(void **)MAIN(0x1896f5c))
 void em093_snore(void *self)
 {
     if (!isAction(self, 10, 100) && !isAction(self, 11, 18)) return;
+    FIELD(float, self, EN_SNORE_T) = 120.0f;
     if (!timerDown(self, &GJ_W(float, self, GW_14), 1.0f)) return;
     GJ_W(float, self, GW_14) = 108.0f;
     uint8_t t = GJ_W(uint8_t, self, GW_10) == 0 ? 1 : 0;

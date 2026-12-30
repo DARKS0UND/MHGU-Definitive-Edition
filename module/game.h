@@ -270,6 +270,8 @@ typedef void (*act_base_t)(void *self);
 #define EN_ACT_CAT  0x73e0   /* current action category / number, previous pair at +2/+3 (setAction 0x76154) */
 #define EN_ACT_NUM  0x73e1
 #define EN_ACT_SERIAL 0x73e8 /* u16 action serial, incremented by setAction */
+#define EN_SNORE_T  0xb7cc   /* float: timer of the snore GU plays for every class (0xadec8: each 120 frames asleep, the
+                              * first as it lies down). A port with 4U's own snore keeps it from running out */
 /* base slot 253 (0x7ff90): 1 = AI think blocked (categories 11 / 14, death 12/255) */
 #define SLOT_THINK_BLOCKED 253
 typedef int (*think_blocked_t)(void *self);
