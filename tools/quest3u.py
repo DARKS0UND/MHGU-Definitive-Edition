@@ -1,0 +1,151 @@
+"""quest3u.py : MH3U's quests: the quest files, the small monsters of each and the extra monsters a quest can bring.
+
+  python3 tools/quest3u.py EM [EM ...]    every quest that hunts or can bring one of these 3U monsters (by em number)
+
+Field order from the game's loaders (EUR 3DS code, C): quest files 0x15bc4c, small monsters (quest/btl) 0x3cb888, extra
+monsters 0x62b724 (they are not in the quest file: its `extra` byte picks a list in the code). The 38 event quests come
+from the extdata of dump/3u/extdata (notes/3u-formats.md). They and the arena challenges (6xxxx) hold their small
+monsters in the quest file, then the arena's five fixed equipment sets, which are not read here.
+"""
+import glob, os, struct, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import arcpack, paths                               # noqa: E402
+
+ROMFS = os.path.join(paths.DUMP_3U, '3ds', 'romfs')
+CODE, BASE = os.path.join(paths.DUMP_3U, '3ds', 'exefs', 'mem.bin'), 0x100000
+EXTRA_LISTS, STARTS = 0xC27900, 0xC38348
+MAPS = {1: 'Deserted Island', 2: 'Sandy Plains', 3: 'Flooded Forest', 4: 'Tundra', 5: 'Volcano', 6: 'Great Desert',
+        7: 'Ruins', 8: 'Land Arena', 9: 'Land Arena', 10: 'Water Arena', 11: 'Sacred Land', 12: 'Water Arena',
+        13: 'Misty Peaks', 14: 'Tower', 15: 'Tainted Sea'}
+START_MAP = {13: 12, 25: 24}                        # the start table holds these maps under another number (0x631014)
+
+
+class _Stream:
+    def __init__(self, d, p=0):
+        self.d, self.p = d, p
+
+    def get(self, fmt):
+        v = struct.unpack_from('<' + fmt, self.d, self.p)
+        self.p += struct.calcsize('<' + fmt)
+        return v if len(v) > 1 else v[0]
+
+    def texts(self):
+        """one text in the five languages (English, French, German, Italian, Spanish)"""
+        out = []
+        for _ in range(5):
+            n = self.get('I')
+            out.append(self.d[self.p:self.p + n].decode('utf-8'))
+            self.p += n
+        return out
+
+
+def parse(d):
+    """a quest file: {field: value}. `monsters`: (em, start point, type, count, seven stat bytes); `extra`: the list of
+    extra monsters, 0 = none; `extra_call`: 1 when the extra monster is held back for Qurupeco's call"""
+    s, q = _Stream(d), {}
+    assert s.get('4s') == b'QTDS' and s.get('I') == 5, 'not a 3U quest file (QTDS, version 5)'
+    q['title'], q['number'], q['client'] = s.texts(), s.get('H'), s.texts()
+    q['stars'], q['map'] = s.get('2B')
+    q['text30'], q['minutes'], q['text48'], q['h5c'] = s.texts(), s.get('H'), s.texts(), s.get('3H')
+    q['text64'], q['text78'], q['b8c'], q['flags'] = s.texts(), s.texts(), s.get('2B'), s.get('2I')
+    rows = [s.get('11B') for _ in range(5)]
+    q['monsters'] = [(r[0], r[2], r[1]) + r[3:] for r in rows if r[0]]
+    q['chance'], q['chance2'], q['b221'], q['extra_max'], q['extra'], q['extra_call'] = s.get('6B')
+    pairs = [(s.get('HBB'), s.get('HBB')) for _ in range(32)]
+    q['items1'], q['items2'] = [a for a, _ in pairs], [b for _, b in pairs]
+    q['money'], q['rank'], q['bf5'] = s.get('5i'), s.get('B'), s.get('3B')
+    q['hfa'], q['i10c'], q['h11c'] = s.get('8H'), s.get('4I'), s.get('6H')
+    q['i124'], q['h12c'], q['goals'] = s.get('2I'), s.get('H'), [s.get('IHH') for _ in range(2)]
+    q['tail'], q['end'] = s.get('2H4IB'), s.p
+    return q
+
+
+def small(d, p=0):
+    """small monsters: [(em, count, area, (x, y, z), (rx, ry, rz))], of a quest_btl file or of an event quest from p"""
+    if d[p:p + 4] == b'QTDB':
+        p += 8                                      # magic, version
+    s = _Stream(d, p)
+    out = []
+    for _ in range(s.get('I')):
+        em, count, _, _, b = s.get('i'), s.get('i'), s.get('b'), s.get('I'), s.get('8B')
+        out.append((em, count, b[1], s.get('3f'), s.get('3f')))
+    return out
+
+
+def rom_quests():
+    for p in sorted(glob.glob(os.path.join(ROMFS, 'quest', 'eu', '*.quest'))):
+        with open(p, 'rb') as f:
+            yield os.path.basename(p)[2:7], f.read()
+
+
+def event_quests():
+    for k in (1, 2, 4):                             # quest3 holds none
+        p, = glob.glob(os.path.join(paths.DUMP_3U, 'extdata', '**', 'quest%d' % k), recursive=True)
+        with open(p, 'rb') as f:
+            d = f.read()
+        for o in range(0x28, len(d) - 0x200F, 0x2010):
+            if d[o:o + 4] == b'QTDS':
+                yield d[o + 0x2000:o + 0x2010].split(b'\0')[0].decode()[2:7], d[o:o + 0x2000]
+
+
+def code():
+    with open(CODE, 'rb') as f:
+        return f.read()
+
+
+def extras(m, n):
+    """list n of the extra monsters: [(em, start point, type, weight, minimum hunter rank, stat bytes)]"""
+    p, out = struct.unpack_from('<I', m, EXTRA_LISTS + 4 * n - BASE)[0], []
+    while p and m[p - BASE]:
+        r = struct.unpack_from('<15H', m, p - BASE)
+        out.append((r[0], r[7], r[8], r[10], r[14], (r[1], r[2], r[3], r[5], r[4], r[6], r[9])))
+        p += 30
+    return out
+
+
+def start_area(m, em, stage, point):
+    """the area of a large monster's start point on a map, None where the game has none"""
+    p = struct.unpack_from('<I', m, STARTS + 4 * em - BASE)[0]
+    while p and m[p - BASE] != 0xFF:
+        if m[p - BASE] == START_MAP.get(stage, stage):
+            return m[struct.unpack_from('<I', m, p + 4 - BASE)[0] + 56 * point + 9 - BASE]
+        p += 8
+
+
+def gmd_texts(d):
+    """strings of a 3U GMD (tools/gulib/gmd.py reads GU's, whose header is longer), entry n = the game's text n"""
+    count, _, size, _ = struct.unpack_from('<4I', d, 0x10)
+    return [x.decode('utf-8') for x in d[len(d) - size:].split(b'\0')[:count]]
+
+
+def monster_names():
+    with open(os.path.join(ROMFS, 'arc', 'ID', 'ID_com_eng.arc'), 'rb') as f:
+        ents = arcpack.read(f.read())[1]
+    return gmd_texts(next(d for name, _, d in ents if name.endswith('Monster_eng')))
+
+
+def main():
+    try:
+        want = {int(x, 0) for x in sys.argv[1:]}
+    except ValueError:
+        want = set()
+    if not want:
+        sys.exit(__doc__.strip())
+    m, names = code(), monster_names()
+    for src in (rom_quests, event_quests):
+        for no, d in src():
+            q = parse(d)
+            ex = extras(m, q['extra'])
+            if not want & {r[0] for r in q['monsters'] + ex}:
+                continue
+            print('%s  stars %d  rank %d  %s  hunt: %s' % (no, q['stars'], q['rank'], MAPS[q['map']], ', '.join(
+                '%s (%d) x%d, area %s' % (names[r[0]], r[0], r[3], start_area(m, r[0], q['map'], r[1]))
+                for r in q['monsters'])))
+            for em, point, _, weight, hr, _ in ex:
+                print('       extra: %s (%d) %d %%, HR %d, area %s%s' % (names[em], em, weight, hr, start_area(
+                    m, em, q['map'], point), ', held for the call' if q['extra_call'] else ''))
+
+
+if __name__ == '__main__':
+    main()

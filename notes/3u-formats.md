@@ -20,9 +20,13 @@ What a 3U port starts from. Every line is marked: (C) confirmed on the EUR ROM, 
 - (C) No `em_data.arc`: each monster's data is inside its own arc as separate files (EMS status, EMG, EML landing,
   EMM map positions, EMT turn positions, EAR area routes, HTD hit data, HTS hit sizes, BDD, ESQ).
 - (C) A monster arc holds no sound bank (4U's SNDB / SREQ); the sounds are under `arc/sound`.
-- (C) Quests: `quest/eu/q_NNNNN.quest` (365 files and `quest.list`), magic `QTDS`, titles in the five languages
-  near the start. The objective's monster is the big-endian word after `00080900 00020000 <flags>` (flags 0x81 =
-  capture): the `emNNN` number. The map field is not found yet.
+- (C) Quests: `quest/eu/q_NNNNN.quest` (365 files and `quest.list`), magic `QTDS`; `tools/quest3u.py` reads them in the
+  order of the game's loader (0x15bc4c). 353 end where the loader stops and have their small monsters in
+  `quest/btl/q_NNNNN.quest_btl` (`QTDB`); the 12 arena challenges (60000..60011) hold them in the quest file, then five
+  equipment sets of 172 bytes, as every event quest does (empty sets outside the arena).
+- (C) A quest can bring monsters its file does not name: the header byte +0x223 picks a list in the code (0xc27900).
+- (C) Texts (`arc/ID`, GMD): the header is shorter than GU's, so `tools/gulib/gmd.py` does not read them;
+  `quest3u.gmd_texts` does.
 
 ## Containers and file versions (u16 after the magic; Rathian em001 against 4U em001)
 | kind | 3U | 4U | GU |
@@ -73,7 +77,7 @@ What a 3U port starts from. Every line is marked: (C) confirmed on the EUR ROM, 
   DSP-ADPCM, 48 kHz; the 3DS's MADP are 8..22 kHz and shorter), banks SBKR version 2 (GU 4), requests SRQR version 5
   (GU's), sound calls MSS 0x20110404. `tools/snd3u2gu.py` converts them; its header has the field widths, the
   distance curves and the measured 5 dB between the two games.
-- (C) Distance curves: 3U `sound/initial.scsr` (Wii U, 423 sets), GU `sound\\initial` (539 sets): request words 14 / 15
+- (C) Distance curves: 3U `sound/initial.scsr` (Wii U, 423 sets), GU `sound\initial` (539 sets): request words 14 / 15
   index them, so the numbers differ per game.
 - (C) Code: `update/code/MH3G_Cafe_EU.rpx` (v32), a PowerPC ELF with zlib-compressed sections, linked at 0x02000000
   (text, 0x11962fc bytes) and 0x10000000 (rodata, data); only the calls and data reads of the system libraries are
