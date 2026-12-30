@@ -1084,7 +1084,7 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "itemCategoryTypeData.344" = { text = "호산룡 소재", en = "16a6b146" }
 "itemCategoryTypeData.345" = { text = "호산룡 소재", en = "16a6b146" }
 "itemCategoryTypeData.346" = { text = "호산룡 소재", en = "16a6b146" }
-"itemData.5982" = { text = "사왕룡의 강철비늘", en = "5ff0984f" }
+"itemData.5982" = { text = "사왕룡의 강린", en = "5ff0984f" }
 "itemData.5983" = { text = "비늘 중의 왕이라 불릴 만큼 단단해 가장 날카로운 칼날도 막아 낸다.\r\n놀라운 장비를 만들 수 있다.", en = "d58eec3b" }
 "itemData.5984" = { text = "사왕룡의 꼬리비늘", en = "358dba42" }
 "itemData.5985" = { text = "단단하면서도 유연한 비늘.\r\n관절과 급소를 보호하는 부드러운 방어구를 만드는 데 쓰인다.", en = "2fcf6aa5" }
@@ -1092,13 +1092,13 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "itemData.5987" = { text = "모든 것을 꿰뚫어 보는 눈.\r\n마음이 약한 장인은 이 눈을 보는 것만으로 정신을 잃는다고 한다.", en = "e82ac5ef" }
 "itemData.5988" = { text = "사왕룡의 흉각", en = "d2f78c1f" }
 "itemData.5989" = { text = "강철처럼 단단한 몸에서도 가장 견고한 부위.\r\n그야말로 난공불락이다.", en = "7972e789" }
-"itemData.5990" = { text = "사왕룡의 인비늘", en = "1d776ef7" }
+"itemData.5990" = { text = "사왕룡의 칼날비늘", en = "1d776ef7" }
 "itemData.5991" = { text = "특이한 비늘로, 몸 전체를\r\n산을 가르고 바위를 쪼갤 수 있는 무수한 칼날로 만든다.", en = "871858f6" }
-"itemData.5992" = { text = "사왕룡의 대강조", en = "fcb8d83d" }
+"itemData.5992" = { text = "사왕룡의 거대발톱", en = "fcb8d83d" }
 "itemData.5993" = { text = "무시무시할 정도로 거대한 발톱.\r\n대지를 사납게 파헤치며 지나간 곳에는 풀 한 포기 남지 않는다.", en = "41ca8d8c" }
-"itemData.5994" = { text = "사왕룡의 미갑각", en = "a8729408" }
+"itemData.5994" = { text = "사왕룡의 꼬리갑각", en = "a8729408" }
 "itemData.5995" = { text = "채찍 같은 꼬리를 감싼 갑각.\r\n휘두르면 천상과 지상을 뒤흔들 정도라고 한다.", en = "c0d28f69" }
-"itemData.5996" = { text = "사왕룡의 부채칼비늘", en = "b6320a5b" }
+"itemData.5996" = { text = "사왕룡의 부채날", en = "b6320a5b" }
 "itemData.5997" = { text = "사왕룡의 등에서 가장 발달한 칼날 비늘.\r\n대지마저 비명을 지르게 만든다고 한다.", en = "b928192c" }
 "itemData.5998" = { text = "나선골", en = "db014017" }
 "itemData.5999" = { text = "사왕룡의 몸에서 나온 뒤틀린 나선형 뼈.\r\n단련하면 그 강도를 가늠할 수 없을 정도다.", en = "bbf1f554" }
@@ -1112,38 +1112,38 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "itemData.6007" = { text = "작게 부서진 사왕룡 소재.\r\n모양은 불규칙하지만, 모으면\r\n동반자용 장비를 만들 수 있다.", en = "6898ea5e" }
 "itemData.6008" = { text = "사왕룡의 강철가죽+", en = "426f462b" }
 "itemData.6009" = { text = "두껍고 위엄이 느껴지는 비늘.\r\n강인하면서도 유연해 먹잇감을 손쉽게 제압한다.", en = "4b5a60e8" }
-"itemData.6010" = { text = "사왕룡의 칼비늘+", en = "158e2454" }
+"itemData.6010" = { text = "사왕룡의 칼날비늘+", en = "158e2454" }
 "itemData.6011" = { text = "수많은 갈고리 비늘 중 하나.\r\n사왕룡이 기어 지나가면 산맥마저 찢어 놓는다.", en = "686dd637" }
-"itemData.6012" = { text = "사왕룡의 중흉각", en = "84f470dd" }
+"itemData.6012" = { text = "사왕룡의 중갑각", en = "84f470dd" }
 "itemData.6013" = { text = "불길한 울림을 내는 갑각.\r\n닿는 모든 것을 언제든 찢어발길 준비가 되어 있다.", en = "28016c36" }
 "itemData.6014" = { text = "사왕룡의 갈고리발톱", en = "57d64d66" }
 "itemData.6015" = { text = "생사를 쥐락펴락하는 갈고리 발톱.\r\n먼저 죽이느냐, 나중에 죽이느냐의 차이일 뿐이라고 한다.", en = "27620cf0" }
-"itemData.6016" = { text = "사왕룡의 부채칼비늘+", en = "8e728239" }
+"itemData.6016" = { text = "사왕룡의 부채날+", en = "8e728239" }
 "itemData.6017" = { text = "특별히 거대한 한 쌍의 부채 모양 칼날.\r\n한때 대지의 용맥을 잘라 냈다고 한다.", en = "4cd18010" }
 "itemData.6018" = { text = "사왕룡의 꼬리비늘+", en = "8ba2f831" }
 "itemData.6019" = { text = "촘촘히 겹쳐진 두꺼운 비늘로 공기마저 찢어 놓는다.\r\n장비를 크게 강화할 수 있다.", en = "640db672" }
-"itemData.6020" = { text = "사왕룡의 중미각", en = "7bd287b8" }
+"itemData.6020" = { text = "사왕룡의 견고한 꼬리갑각", en = "7bd287b8" }
 "itemData.6021" = { text = "거대한 가위처럼 생긴 갑각.\r\n먹잇감 앞에 치켜들면 사신의 낫처럼 보인다.", en = "61b35b02" }
 "itemData.6022" = { text = "천검의 용신옥", en = "26809181" }
 "itemData.6023" = { text = "세계를 다시 빚어 낸다는 보옥.\r\n피는 바다가 되고 살은 대지가 되며 뼈는 숲이 된다고 한다.", en = "7f04e11d" }
-"itemData.6024" = { text = "사황룡의 강철가죽+", en = "8b30b98b" }
+"itemData.6024" = { text = "사황룡의 강린+", en = "8b30b98b" }
 "itemData.6025" = { text = "사황룡의 외피.\r\n단단하면서도 유연한 비늘이 겹겹이 쌓여 빈틈없는 방어를 이룬다.", en = "b0cf9958" }
-"itemData.6026" = { text = "사황룡의 인비늘+", en = "c23adcc9" }
+"itemData.6026" = { text = "사황룡의 칼날비늘+", en = "c23adcc9" }
 "itemData.6027" = { text = "멸망을 예고하는 진홍빛 비늘.\r\n위대한 운명마저 가차 없이 베어 낸다.", en = "512068ab" }
 "itemData.6028" = { text = "사황룡의 마안", en = "db7862d8" }
 "itemData.6029" = { text = "차갑고 날카로운 눈빛을 지닌 눈.\r\n대부분의 사람은 바라보는 것조차 견디지 못한다.", en = "f1f5564b" }
-"itemData.6030" = { text = "사황룡의 중흉갑각", en = "78fb5117" }
+"itemData.6030" = { text = "사황룡의 중갑각", en = "78fb5117" }
 "itemData.6031" = { text = "심장을 감싸는 두꺼운 갑각.\r\n범인이 만든 칼날로는 흠집 하나 낼 수 없다.", en = "a4babc2b" }
 "itemData.6032" = { text = "사황룡의 갈고리발톱", en = "1263b642" }
 "itemData.6033" = { text = "거대한 갈고리 발톱.\r\n천지마저 산산조각 낼 수 있다고 한다.", en = "0e4d6747" }
-"itemData.6034" = { text = "사황룡의 부채칼비늘+", en = "53f1b391" }
+"itemData.6034" = { text = "사황룡의 부채날+", en = "53f1b391" }
 "itemData.6035" = { text = "특별히 거대한 한 쌍의 부채 모양 칼날.\r\n하늘을 가르고 유성을 불러온다고 전해진다.", en = "f2d906d1" }
 "itemData.6036" = { text = "사황룡의 꼬리비늘+", en = "fbf7d116" }
 "itemData.6037" = { text = "진홍빛으로 뒤틀린 비늘.\r\n거침없이 휘둘러지는 꼬리에 빽빽하게 늘어서 있다.", en = "8458b2c2" }
-"itemData.6038" = { text = "사황룡의 중미갑각", en = "1ac6224c" }
+"itemData.6038" = { text = "사황룡의 견고한 꼬리갑각", en = "1ac6224c" }
 "itemData.6039" = { text = "단단한 갑각.\r\n몸을 지키는 갑옷이자 파괴를 위한 무기다.", en = "29163b7e" }
 "itemData.6040" = { text = "사왕룡의 편린+", en = "1fd348b7" }
-"itemData.6041" = { text = "부서진 고급 소재.\r\n모양은 불규칙하지만, 모으면\r\n동반자용 장비를 만들 수 있다.", en = "81c36afe" }
+"itemData.6041" = { text = "부서진 고급 사왕룡 소재.\r\n모양은 불규칙하지만, 모으면\r\n동반자용 장비를 만들 수 있다.", en = "81c36afe" }
 "itemData.6042" = { text = "옥랑룡의 견갑각", en = "0c8c4006" }
 "itemData.6043" = { text = "옥랑룡의 검은 갑각.\r\n몸에 지니면 지옥을 짊어진 듯한 기분이 든다.", en = "83e052ba" }
 "itemData.6044" = { text = "옥랑룡의 첨예뿔", en = "200ced19" }
@@ -1334,8 +1334,8 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "itemData.6229" = { text = "부서진 고급 호교 소재.\r\n모양은 불규칙하지만, 모으면\r\n동반자용 장비를 만들 수 있다.", en = "fa608629" }
 "itemData.6230" = { text = "사왕룡의 편린+", en = "335d14fe" }
 "itemData.6231" = { text = "부서진 고급 사왕룡 소재.\r\n모양은 불규칙하지만, 모으면\r\n동반자용 장비를 만들 수 있다.", en = "fa608629" }
-"itemData.6232" = { text = "사제룡의 편린+", en = "b75014cb" }
-"itemData.6233" = { text = "부서진 고급 사제룡 소재.\r\n모양은 불규칙하지만, 모으면\r\n동반자용 장비를 만들 수 있다.", en = "fa608629" }
+"itemData.6232" = { text = "사황룡의 편린+", en = "b75014cb" }
+"itemData.6233" = { text = "부서진 고급 사황룡 소재.\r\n모양은 불규칙하지만, 모으면\r\n동반자용 장비를 만들 수 있다.", en = "fa608629" }
 "itemData.6234" = { text = "옥랑룡의 편린+", en = "8981e2de" }
 "itemData.6235" = { text = "부서진 고급 옥랑룡 소재.\r\n모양은 불규칙하지만, 모으면\r\n동반자용 장비를 만들 수 있다.", en = "81c36afe" }
 "itemData.6236" = { text = "옥랑룡의 중편린", en = "275f2ed5" }
@@ -1363,7 +1363,7 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "itemData.6258" = { text = "적괴룡의 편린+", en = "69753bfb" }
 "itemData.6259" = { text = "부서진 고급 적괴룡 소재.\r\n모양은 불규칙하지만, 모으면\r\n동반자용 장비를 만들 수 있다.", en = "81c36afe" }
 "itemData.6260" = { text = "적괴룡의 중편린", en = "5d6dd430" }
-"itemData.6261" = { text = "부서진 최고급 소재.\r\n모양은 불규칙하지만, 모으면\r\n동반자용 장비를 만들 수 있다.", en = "fa608629" }
+"itemData.6261" = { text = "부서진 최고급 적괴룡 소재.\r\n모양은 불규칙하지만, 모으면\r\n동반자용 장비를 만들 수 있다.", en = "fa608629" }
 "itemData.6262" = { text = "독괴조의 편린+", en = "0a4fd459" }
 "itemData.6263" = { text = "부서진 고급 독괴조 소재.\r\n모양은 불규칙하지만, 모으면\r\n동반자용 장비를 만들 수 있다.", en = "81c36afe" }
 "itemData.6264" = { text = "독괴조의 중편린", en = "8870de85" }
@@ -4753,7 +4753,7 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "2983.name" = { text = "전화의 용신옥", en = "d2adf30e" }
 "2984.desc" = { text = "거극룡의 온몸을 흐르는 위험한 액체.\r\n고온에 닿으면 폭발한다.", en = "e64c5e23" }
 "2984.name" = { text = "초중질용골기름", en = "058f595b" }
-"2985.desc" = { text = "부서진 고급 소재.\r\n모양은 불규칙하지만, 모으면\r\n동반자용 장비를 만들 수 있다.", en = "81c36afe" }
+"2985.desc" = { text = "부서진 고급 거극룡 소재.\r\n모양은 불규칙하지만, 모으면\r\n동반자용 장비를 만들 수 있다.", en = "81c36afe" }
 "2985.name" = { text = "거극룡의 편린+", en = "982105e8" }
 "2986.desc" = { text = "단단한 두꺼운 비늘. 매끄러운 표면은\r\n모래에 갈린 것인지, 모래를 위해 태어난 것인지 알 수 없다.", en = "5eea41b2" }
 "2986.name" = { text = "호교의 두툼비늘", en = "cac378fc" }
