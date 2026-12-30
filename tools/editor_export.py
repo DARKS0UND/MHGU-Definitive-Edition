@@ -1,7 +1,9 @@
 """editor_export.py : the items and gear one PUBLISHED release adds, for MHGU_Editor's asset pack (its
 tools/build_assets.py takes the output as 4th argument: names, icons, rarity of the added IDs).
 
-  editor_export.py RELEASE [OUT]   RELEASE like 3.1.1; OUT default dump/editor/mhgu-de-<RELEASE>.json
+  editor_export.py RELEASE [OUT [ZIPS]]   RELEASE like 3.1.1; OUT default dump/editor/mhgu-de-<RELEASE>.json; ZIPS a
+                   folder with the release's zips, read instead of the published ones (every file is still checked
+                   against the published manifest's sha256)
 
 Only what players have: manifest.json (schema 3 or 4, 4.0.0 and later) of the release v<RELEASE> of release.REPO, and
 core's data files read in place from the release's zip(s) by HTTP ranges (a draft's assets can't be downloaded
@@ -19,17 +21,28 @@ Output (JSON):
                    their texts
   quests           [[list index, quest ID], ...]: the quest list entries that are the mod's (the manifest's
                    save_format), which its save files split by
+  quest_info       [{id, star, type, titles: [per language]}]: each of those quests' questData (.ext +0x12 star,
+                   +0x10 type) and board title (its questData GMD's entry 0), from the packages' files (none for a
+                   quest the mod dropped, whose list entry stays)
+  monsters         [{file, name: {entry, names}, note: {list, unlock, after}}]: the data files' NAME and NOTE
+                   sections (a ported monster's monsterName entry and Hunter's Notes record)
+  fills            {GMD name: {string index: [per language, Western ones only]}}: GU's blank strings (DUMMY or @) the
+                   mod fills in (TXTD: MHXX's collaboration items and gear, at GU's own IDs)
+  events           [{id, titles: [per language, Western ones only]}]: the event quests the mod serves (EVTQ), at
+                   GU's own quest list entries
 """
-import hashlib, io, json, os, re, sys, urllib.request, zipfile
+import hashlib, io, json, os, re, struct, sys, urllib.request, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import paths, portdata, release
+import arcpack, paths, portdata, quest4u, release
 
 DATA = 'romfs/nativeNX/mhgu_de/'
 # the GU tables and texts MHGU_Editor's build_assets.py reads names, icons, rarity and slots from
-TABLES = re.compile(r'table\\(itemData|armorSeriesData|decoData|weapon\d\d(BaseData|LevelData))')
-TEXTS = re.compile(r'itemData|armorSeriesData|weapon\d\dMsgData')
+TABLES = re.compile(r'table\\(itemData|armorSeriesData|decoData|weapon\d\d(BaseData|LevelData)|ot(Weapon|Armor)(Data|Create)'
+                    r'|weaponCreateW\d\d|armorCreateA\d\d|decoCreate)')
+TEXTS = re.compile(r'itemData|armorSeriesData|weapon\d\dMsgData|ot(Weapon|Armor)Data|monsterName')
+QUEST_EXT = re.compile(r'romfs/nativeNX/loc/quest/questData/questData_(\d+)\.ext')
 
 
 def url(rel, name):
@@ -88,7 +101,7 @@ def blocks(found, what):
     return found
 
 
-def main(rel, out):
+def main(rel, out, local=None):
     m = json.loads(fetch(url(rel, 'manifest.json')))
     if m.get('schema') not in (3, 4):     # 4 adds only the core's mod.json
         sys.exit('manifest.json of v%s: schema %s, not 3 or 4 (release 4.0.0 and later)' % (rel, m.get('schema')))
@@ -98,13 +111,19 @@ def main(rel, out):
     if fmt.get('version') != 1:
         sys.exit('v%s: save_format %s, not 1 (core 3.0.0 and later)' % (rel, fmt.get('version')))
     core = next(p for p in m['packages'] if p['kind'] == 'core')
-    zips = [zipfile.ZipFile(io.BufferedReader(Remote(url(rel, z['name']), z['size']), 1 << 16)) for z in m['zips']]
-    items, tables, texts = [], {}, {}
-    for f in (f for f in core['files'] if f['path'].startswith(DATA) and f['path'].endswith('.bin')):
+    zips = [zipfile.ZipFile(os.path.join(local, z['name']) if local else
+                            io.BufferedReader(Remote(url(rel, z['name']), z['size']), 1 << 16)) for z in m['zips']]
+
+    def zread(f):
         name = release.MOD_NAME + '/' + f['path']
         d = next(z for z in zips if name in z.NameToInfo).read(name)
         if sha(d) != f['sha256']:
             sys.exit('%s: sha256 differs from the manifest' % f['path'])
+        return d
+
+    items, tables, texts, monsters, fills, events = [], {}, {}, [], {}, []
+    for f in (f for f in core['files'] if f['path'].startswith(DATA) and f['path'].endswith('.bin')):
+        d = zread(f)
         # portdata reads a path: the release's data files are kept beside the output
         p = os.path.join(os.path.dirname(out), 'v' + rel, os.path.basename(f['path']))
         os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -113,8 +132,11 @@ def main(rel, out):
         h, secs = portdata.read(p)
         nl = portdata.nlangs(h)
         assert nl == len(portdata.TEXT_LANGS), '%s: data file format %d' % (f['path'], h['format'])
+        mon = {}
         for tag, b in secs:
-            if tag == 'ITEM':
+            if tag in ('NAME', 'NOTE'):
+                mon[tag.lower()] = portdata.decode(tag, b, nl)
+            elif tag == 'ITEM':
                 s = portdata.decode(tag, b, nl)
                 items += [dict(id=r[0], rarity=r[1], icon=r[2], colour=r[3], names=[s['text'][l][i][0] for l in range(nl)])
                           for i, r in enumerate(s['items'])]
@@ -125,26 +147,55 @@ def main(rel, out):
                         ok = portdata.TBL_NEEDS_KIREAJI | portdata.TBL_NEEDS_RAPIDSHOT
                         assert not t['flags'] & ~ok, '%s: %s flags %d' % (f['path'], t['path'], t['flags'])
                         tables.setdefault(t['path'], []).append((t['base'], t['count'], t['rec_bytes'], t['records']))
+            elif tag == 'TXTD':
+                for t in portdata.decode(tag, b, nl):
+                    fills.setdefault(t['gmd'], {}).update(
+                        {i: [t['text'][l][k] for l in range(len(portdata.LANGS))] for k, i in enumerate(t['index'])})
+            elif tag == 'EVTQ':
+                for q in portdata.decode(tag, b, nl):
+                    ents = {p: x for p, _, x in arcpack.read(q['arc'])[1]}
+                    events.append(dict(id=q['quest'], titles=[
+                        quest4u.gmd_unpack(ents['%s\\quest\\questData\\questData_%07d_%s' % (l, q['quest'], l)])[1][0].decode()
+                        for l in portdata.LANGS]))
             elif tag == 'TXTA':
                 for t in portdata.decode(tag, b, nl):
                     if TEXTS.fullmatch(t['gmd']):
                         texts.setdefault(t['gmd'], []).append((t['base'], len(t['text'][0]), t['text']))
+        if mon:
+            monsters.append(dict(file=os.path.basename(f['path']), **mon))
+    # the mod's quests: star and type from questData, the board title from its GMD, per text language
+    files = {f['path']: f for pk in m['packages'] for f in pk['files']}
+    quest_info = []
+    for path in sorted(files):
+        q = QUEST_EXT.fullmatch(path)
+        if not q:
+            continue
+        e, qid = zread(files[path]), int(q.group(1))
+        assert struct.unpack_from('<I', e, 0xC)[0] == qid, path
+        gmds = ['romfs/nativeNX/%s/quest/questData/questData_%07d_%s.gmd' % (l, qid, l) for l in portdata.TEXT_LANGS]
+        titles = [quest4u.gmd_unpack(zread(files[g]))[1][0].decode() for g in gmds]
+        quest_info.append(dict(id=qid, star=e[0x12], type=e[0x10], titles=titles))
+    # a quest of the list without files is one the mod dropped after shipping it: a placeholder keeps its index
+    assert {q['id'] for q in quest_info} <= {i for _, i in fmt['quests']}, 'quest files not in save_format'
     ids = [i['id'] for i in items]
     assert len(ids) == len(set(ids)), 'an item slot filled twice'
     blocks(tables, 'table')
     blocks(texts, 'text')
     res = dict(release=rel, langs=list(portdata.TEXT_LANGS), items=sorted(items, key=lambda i: i['id']),
                tables={k: [[b, r, h] for b, _, r, h in v] for k, v in tables.items()},
-               texts={k: [[b, t] for b, _, t in v] for k, v in texts.items()}, quests=fmt['quests'])
+               texts={k: [[b, t] for b, _, t in v] for k, v in texts.items()}, quests=fmt['quests'],
+               quest_info=quest_info, monsters=monsters,
+               fills=fills, events=events)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, 'w', encoding='utf-8') as f:
         json.dump(res, f, ensure_ascii=False, separators=(',', ':'))
-    print('v%s: %d item slots, %d tables, %d texts, %d quests -> %s' % (rel, len(items), len(tables), len(texts),
-                                                                      len(fmt['quests']), out))
+    print('v%s: %d item slots, %d tables, %d texts, %d quests, %d monsters -> %s'
+          % (rel, len(items), len(tables), len(texts), len(fmt['quests']), len(monsters), out))
 
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if not 1 <= len(a) <= 2 or not re.fullmatch(r'\d+\.\d+\.\d+(-pre\.\d+)?', a[0]):
+    if not 1 <= len(a) <= 3 or not re.fullmatch(r'\d+\.\d+\.\d+(-pre\.\d+)?', a[0]):
         sys.exit(__doc__)
-    main(a[0], a[1] if len(a) > 1 else os.path.join(paths.DUMP, 'editor', 'mhgu-de-%s.json' % a[0]))
+    main(a[0], a[1] if len(a) > 1 else os.path.join(paths.DUMP, 'editor', 'mhgu-de-%s.json' % a[0]),
+         a[2] if len(a) > 2 else None)
