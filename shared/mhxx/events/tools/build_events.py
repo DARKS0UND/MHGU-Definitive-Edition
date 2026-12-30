@@ -3,11 +3,11 @@
   build_events.py data      gen/EVTQ.sec (the quests) and gen/TXTD.sec (the gear's and items' text)
   build_events.py models    the gear's archives and the Guild Card images, copied from MHXX's RomFS into romfs/
 
-A quest is GU's own loc/arc/quest/q<ID>.arc with the English text put in, packed as GU's downloads are: the zlib streams
-right after the table, no 0x8000 alignment, so that it fits the 7 KB slot GU stores and sends (module/events.c). French,
-German, Italian and Spanish come from lang/ (tools/translate.py); the text GU has (its Chinese, a few Italian lines) stays.
+A quest is GU's own loc/arc/quest/q<ID>.arc with the Western text put in, packed as GU's downloads are: the zlib streams
+right after the table, no 0x8000 alignment, so that it fits the 7 KB slot GU stores and sends (module/events.c). Its
+text is lang/'s (tools/translate.py); what GU has (its Chinese, a few Italian lines) stays.
 """
-import os, re, shutil, struct, sys, tomllib
+import os, shutil, struct, sys, tomllib
 
 PKG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(PKG, '..', '..', '..', 'tools'))
@@ -20,32 +20,22 @@ SLOT_ARC = 0x1C00 - 8 - 0x100      # a slot: u32 ID, u32 size, the archive, a 25
 
 ARC = os.path.join('nativeNX', 'arc')
 BLANK = ('DUMMY', '@')             # what GU's Western text has for the content it leaves out
-ULTIMATE = ('<CNTR><COL FF0000FF>== Ultimate Form ==</COL>/The coveted Ultimate Form of the/'
-            '<COL FF0000FF>%s</COL>.')            # GU's sentence
+# events.toml's lists: their GMD and the strings of a record there (its names, then its descriptions)
+GEAR = {'items': ('itemData', 2), 'armor': ('armorSeriesData', 10), 'palico_weapons': ('otWeaponData', 2),
+        'palico_armor': ('otArmorData', 4), 'palico_skills': ('ot_skl', 2)}
 
 
-def lines(s):
-    return re.sub('(?<!<)/', '\r\n', s)        # not the slash of a </COL>
-
-
-def in_lang(lang, table, key, en):
-    """a string in a language of portdata.LANGS (English without a translation: translate.py check names it)"""
-    code = {v: k for k, v in translate.LATIN.items()}.get(lang)
-    return code and translate.text(code, table, key) or en
-
-
-def quest_slot(rom, q):
+def quest_slot(rom, qid):
     """(resource name, archive) of an event quest"""
-    sid = '%07d' % q['id']
+    sid = '%07d' % qid
     ents = arcpack.read(rom.read('/nativeNX/loc/arc/quest/q%s.arc' % sid))[1]
-    strs = [lines(q[k]) for k in ('title', 'client', 'description', 'other', 'objective', 'failure', 'subquest')]
     out, done = [], 0
     for path, th, data in ents:
         if th == quest4u.T_GMD and path[:3] in portdata.LANGS:
             name, old, unk = quest4u.gmd_unpack(data)
             if old[0] != b'DUMMY': sys.exit('q%s.arc: %s has a title already' % (sid, path))
             # three Italian files have an objective or a failure line: GU's own stays
-            new = [in_lang(path[:3], 'quests', '%d.%s' % (q['id'], f), en) for f, en in zip(translate.QUEST_FIELDS, strs)]
+            new = [translate.own(path[:3], 'quests', '%d.%s' % (qid, f)) for f in translate.QUEST_FIELDS]
             text = [n if o == b'DUMMY' else o.decode() for o, n in zip(old, new)]
             data, done = quest4u.gmd(name, text, unk), done + 1
         out.append((path, th, data))
@@ -71,17 +61,17 @@ def compact(arc):
 def check_split(cfg):
     """every ID here is one the save split moves out of GU's file (tools/modsave.py CUT_*): they are below GU's counts,
     so one it does not name would stay in the player's save without the mod"""
-    for key, cut in (('item', modsave.CUT_ITEMS), ('armor', modsave.CUT_ARMOR), ('palico_weapon', modsave.CUT_OT_WEAPON),
-                     ('palico_armor', modsave.CUT_OT_ARMOR), ('weapon', modsave.CUT_WEAPONS)):
-        ids = {(e['class'], e['id']) if key == 'weapon' else e['id'] for e in cfg[key]}
-        named = set(cut) if key == 'weapon' else {i for a, b in cut for i in range(a, b + 1)}
-        if ids != named: sys.exit('events.toml [[%s]] and tools/modsave.py differ: %s' % (key, sorted(ids ^ named)))
+    for key, cut in (('items', modsave.CUT_ITEMS), ('armor', modsave.CUT_ARMOR), ('weapons', modsave.CUT_WEAPONS),
+                     ('palico_weapons', modsave.CUT_OT_WEAPON), ('palico_armor', modsave.CUT_OT_ARMOR)):
+        ids = set(map(tuple, cfg[key])) if key == 'weapons' else set(cfg[key])
+        named = set(cut) if key == 'weapons' else {i for a, b in cut for i in range(a, b + 1)}
+        if ids != named: sys.exit('events.toml %s and tools/modsave.py differ: %s' % (key, sorted(ids ^ named)))
 
 
 def data(cfg):
     check_split(cfg)
     rom = RomFS(paths.GU_ROMFS)
-    quests = [(q['id'], *quest_slot(rom, q)) for q in cfg['quest']]
+    quests = [(q, *quest_slot(rom, q)) for q in cfg['quests']]
     s = portdata.Section('EVTQ')
     off = 4 + 16 * len(quests)
     s.u32(len(quests))
@@ -95,18 +85,14 @@ def data(cfg):
         s.align()
     portdata.write_section('events', s)
 
-    text = gear_text(cfg)                        # GMD -> {string index: English}
-    for gmd, strs in text.items():
+    text = text_ids(cfg, rom)
+    for gmd, ids in text.items():
         old = gu_text(rom, gmd)
-        for k in strs:
-            if old[k] not in BLANK: sys.exit('events.toml: %s string %d is not blank in GU' % (gmd, k))
-    for key, gmd in (('card_titles', 'GC_Title_1'), ('card_backgrounds', 'GC_background')):
-        old = gu_text(rom, gmd)                  # the texts, then as many hints: how each is earned
-        text[gmd].update({k + len(old) // 2: 'Collaboration bonus.' for k in list(text[gmd])
-                          if old[k + len(old) // 2] in BLANK})
+        for k in ids:
+            if old[k] not in BLANK: sys.exit('lang/en.toml: %s.%d is not blank in GU' % (gmd, k))
     portdata.write_section('events', portdata.txtd([
-        (g, [{k: in_lang(l, 'text', '%s.%d' % (g, k), lines(x)) for k, x in t.items()} for l in portdata.LANGS])
-        for g, t in text.items()]))
+        (g, [{k: translate.own(l, 'text', '%s.%d' % (g, k)) for k in ids} for l in portdata.LANGS])
+        for g, ids in text.items()]))
     print('text: %d strings' % sum(map(len, text.values())))
 
 
@@ -118,28 +104,19 @@ def gu_text(rom, gmd):
     return gmd_strings(rom.read(path))
 
 
-def resolved(entries):
-    """the entries of one kind; one with same_as takes that entry's text, its names with a suffix"""
-    by_id = {e['id']: e for e in entries}
-    for e in entries:
-        src = by_id[e.get('same_as', e['id'])]
-        names, descs = (src.get('names') or [src['name']]), (src.get('descriptions') or [src['description']])
-        yield e, [n + e.get('suffix', '') if n not in ('', '(None)') else n for n in names], descs
-
-
-def gear_text(cfg):
+def text_ids(cfg, rom):
+    """{GMD: the string indexes of the package's records that lang/en.toml [text] fills}"""
     out = {}
 
-    def put(gmd, base, strs):                    # '' = GU's own string stays
-        out.setdefault(gmd, {}).update({base + i: x for i, x in enumerate(strs) if x})
-    for key, gmd in (('item', 'itemData'), ('armor', 'armorSeriesData'), ('palico_weapon', 'otWeaponData'),
-                     ('palico_armor', 'otArmorData'), ('palico_skill', 'ot_skl')):
-        for e, names, descs in resolved(cfg[key]): put(gmd, 2 * len(names) * e['id'], names + descs)
-    for e in cfg['weapon']:                      # three forms of {name, description}
-        (a, b, c), (da, db) = e['names'], e['descriptions']
-        put('weapon%02dMsgData' % e['class'], 6 * e['id'], [a, da, b, db, c, ULTIMATE % a])
+    def put(gmd, ids):
+        out.setdefault(gmd, []).extend(i for i in ids if translate.text('en', 'text', '%s.%d' % (gmd, i)))
+    for key, (gmd, n) in GEAR.items():
+        for x in cfg[key]: put(gmd, range(n * x, n * x + n))
+    for c, x in cfg['weapons']:                  # three forms of {name, description}
+        put('weapon%02dMsgData' % c, range(6 * x, 6 * x + 6))
     for key, gmd in (('card_titles', 'GC_Title_1'), ('card_backgrounds', 'GC_background')):
-        out[gmd] = {int(k): x for k, x in cfg[key].items()}
+        half = len(gu_text(rom, gmd)) // 2       # the texts, then as many hints: how each is earned
+        put(gmd, cfg[key] + [half + k for k in cfg[key]])
     return out
 
 
@@ -148,7 +125,7 @@ def models(cfg):
     copy(['player/com/%s/%d' % (sex, n) for sex in 'mf' for n in m['player']] + ['otomo/mod/' + n for n in m['palico']] +
          ['weapon/%s.arc' % n for n in m['weapon']])
     # the card images are files of GU's, all the same grey picture there
-    images = ['ui/gc/%02d.arc' % (int(k) + 1) for k in cfg['card_backgrounds']]
+    images = ['ui/gc/%02d.arc' % (k + 1) for k in cfg['card_backgrounds']]
     grey = {arcpack.read(open(os.path.join(paths.GU_ROMFS, ARC, *f.split('/')), 'rb').read())[1][0][2] for f in images}
     if len(grey) != 1: sys.exit('events.toml: a card background of GU\'s is not the grey placeholder')
     copy(images, blank=True)

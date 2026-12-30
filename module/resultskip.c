@@ -40,6 +40,7 @@
 #include "wystone_ui.h"
 #include "quest_banner.h"
 #include "options.h"
+#include "lang.h"
 
 enum { R0, R1, R2, R3, R4, R5, R12, LR };
 
@@ -94,10 +95,7 @@ typedef void *(*ui_mgr_t)(void *mgr, uint32_t a);                  /* 0x55d2b4 *
 typedef void *(*ui_obj_t)(void *unit, uint32_t index);             /* 0x65cb3c */
 typedef void (*key_draw_t)(void *bar, uint32_t id, uint32_t flags, uint32_t force);   /* 0x6439ec */
 
-/* items.c LANGS order */
-static const char *const s_hint[7] = {
-    "Return to Hub", "Retour rapide", "Schnell zurück", "Ritorno rapido", "Regreso rápido", "快速返回", "快速返回",
-};
+static const struct { const char *hint; } s_text[7] = UI_RESULTSKIP;   /* lang/ [ui] */
 
 static uint32_t s_vt[2 + RESULT_SLOTS];   /* offset-to-top, RTTI, the slots */
 static int s_vt_ok;
@@ -114,11 +112,11 @@ static void hint(int on)
     if (!bar || *(uint32_t *)bar != MAIN(KEY_BAR_VT)) return;
     int32_t *x = (int32_t *)(bar + KEY_EXTRA), mine = -1, free = -1;
     for (int k = 0; k < 4; k++) {
-        if (x[2 * k] == GLYPH_PLUS && x[2 * k + 1] == (int32_t)(uintptr_t)s_hint[wui_lang()]) mine = k;
+        if (x[2 * k] == GLYPH_PLUS && x[2 * k + 1] == (int32_t)(uintptr_t)s_text[wui_lang()].hint) mine = k;
         if (x[2 * k] == -1 && free < 0) free = k;
     }
     if (on == (mine >= 0) || (on && free < 0)) return;
-    if (on) x[2 * free] = GLYPH_PLUS, x[2 * free + 1] = (int32_t)(uintptr_t)s_hint[wui_lang()];
+    if (on) x[2 * free] = GLYPH_PLUS, x[2 * free + 1] = (int32_t)(uintptr_t)s_text[wui_lang()].hint;
     else x[2 * mine] = -1, x[2 * mine + 1] = 0;
     FN(key_draw_t, 0x6439ec)(bar, FIELD(uint32_t, bar, KEY_ID), FIELD(uint32_t, bar, KEY_FLAGS), 1);
     logf("mhgu-de: result skip: hint %s (bar id %d, flags %x, slot %d)", on ? "shown" : "taken away",

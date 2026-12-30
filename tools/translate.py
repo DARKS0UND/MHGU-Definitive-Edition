@@ -1,5 +1,5 @@
-"""translate.py : the mod's own translations, lang/<code>.toml, for the text 4U cannot give (4U has no Chinese, and
-no text of the mod's own quests: OWN_TEXT).
+"""translate.py : the mod's own text, lang/<code>.toml, for what 4U cannot give: its Chinese (4U has none), and in every
+language the strings the mod adds itself, whose English is lang/en.toml.
 
   translate.py check [CODE ...]       every key the data files and quests need: missing, stale (its English changed
                                       since it was translated) and unused ones, characters GU's own text of that
@@ -7,11 +7,15 @@ no text of the mod's own quests: OWN_TEXT).
   translate.py worksheet CODE [FILE]  a local sheet for a translator (default dump/translate/<code>.json, never
                                       committed: it holds the English): each distinct English string once, with
                                       what it is, the keys that use it and its current translation
-  translate.py apply CODE [FILE]      the filled sheet -> lang/<code>.toml [text] / [items] / [quests] (every key
-                                      of a string, with its source hash)
+  translate.py apply CODE [FILE]      the filled sheet -> lang/<code>.toml's tables but [monsters] and [maps] (every
+                                      key of a string, with its source hash)
 
-lang/<code>.toml (codes: installer/gui/src/i18n.rs LANGS) holds only translations, keyed by stable IDs, never the
-English or 4U text they translate:
+lang/<code>.toml (codes: installer/gui/src/i18n.rs LANGS) holds only the mod's own text, keyed by stable IDs, never 4U's
+or the English a string translates:
+  [ui]        "<table>.<field>" = { text, en }                the module's own texts: UI_<TABLE> in module/out/lang.h
+              (ui_header), one per language, the fields those of the C struct
+  [packages]  "<package>.title" / ".subtitle" = { text, en }  the installer's card of a bundle, a utility package or a
+              monster package with a card of its own (Apex): tools/release.py shown_names
   [monsters]  <allocations.toml entry> = "<name>"              (data file NAME)
   [maps]      <map package> = { board = "<board name>", full = "<full name>" }   board: the quest board's name (the
               installer shows it); English, French, German, Italian and Spanish take theirs from 4U, so their files
@@ -21,10 +25,10 @@ English or 4U text they translate:
   [items]     "<GU item ID>.name" / ".desc" = { text, en }    data file ITEM records
   [quests]    "<quest ID>.<field>" = { text, en }             questData GMDs (fields: QUEST_FIELDS)
 `en` = the first 8 hex digits of the English string's SHA-1 when it was translated: a changed English string makes
-the key stale. Chinese (GAME) needs every key; French, Spanish, German and Italian (LATIN) only the OWN_TEXT quests',
-own_items' (the Wystone rework's stones) and shared/mhxx/events'. Line breaks are GU's \\r\\n, written "\\r\\n" in
-TOML. The data file languages chT / chS come from zh_TW / zh_CN (portdata.py ZH, packed by portdata.pack); a key a file
-lacks shows English.
+the key stale. lang/en.toml holds the mod's own English under the same keys, as plain strings; the builders read it
+there (own). Chinese (GAME) needs every key; the others (LATIN) only those of lang/en.toml.
+Line breaks are GU's \\r\\n, written "\\r\\n" in TOML. The data file languages chT / chS come from zh_TW / zh_CN
+(portdata.py ZH, packed by portdata.pack); a key a file lacks shows English.
 """
 import glob, hashlib, json, os, struct, sys, tomllib
 
@@ -35,19 +39,11 @@ import paths
 ROOT = paths.ROOT
 LANG_DIR = os.path.join(ROOT, 'lang')
 GAME = {'zh_TW': 'chT', 'zh_CN': 'chS'}     # translated code -> GU text language (portdata.ZH order)
-LATIN = {'fr': 'fre', 'es': 'spa', 'de': 'ger', 'it': 'ita'}   # codes 4U gives text in, but not for OWN_TEXT quests
+LATIN = {'en': 'eng', 'fr': 'fre', 'es': 'spa', 'de': 'ger', 'it': 'ita'}   # 4U's: need only the mod's own strings
 # shared packages whose quests are the mod's own (no 4U quest): only these questData fields are new text, the others
 # are GU's own in every language (shared/4u/apex_deviants/tools/build_quests.py)
 OWN_TEXT = {'apex_deviants': ('title', 'client', 'desc')}
-
-
-def own_items():
-    """item IDs whose itemData strings are the mod's own (no 4U text: needed in LATIN too): the Wystone rework's 15
-    stones (shared/4u/frenzy/tools/items_frenzy.py STONES): the frenzy entry's four Lv1 stones after its crystal and
-    every frenzy_stones item"""
-    import alloc
-    f, (a, b) = alloc.data_entry('frenzy')['items'][0], alloc.data_entry('frenzy_stones')['items']
-    return set(range(f + 1, f + 5)) | set(range(a, b + 1))
+CODES = {lang: code for code, lang in (*LATIN.items(), *GAME.items())}   # GU text language -> code
 QUEST_FIELDS = ('title', 'client', 'desc', 'other', 'obj', 'fail', 'sub')   # questData GMD string order
 _CACHE = {}
 
@@ -72,6 +68,30 @@ def text(code, table, key, en=None):
     return v or None
 
 
+def own(lang, table, key):
+    """the mod's own string for key in GU text language lang: its translation, else lang/en.toml's English"""
+    en = text('en', table, key)
+    if en is None: sys.exit('lang/en.toml: no [%s] %s' % (table, key))
+    return text(CODES[lang], table, key) or en
+
+
+def ui_header():
+    """module/out/lang.h (module/build.py): UI_<TABLE> per table of [ui], the initializer of its C array of structs: a
+    { .field = "text", ... } per language of portdata.TEXT_LANGS (module/items.c LANGS)"""
+    import portdata
+    fields = {}
+    for key in load('en')['ui']:
+        fields.setdefault(key.split('.')[0], []).append(key)
+    out = ['/* lang.h: generated by module/build.py from lang/*.toml [ui] (tools/translate.py) -- do not edit */',
+           '#pragma once']
+    for table, keys in fields.items():
+        rows = ['    { %s }' % ', '.join('.%s = %s' % (k.split('.')[1], json.dumps(own(lang, 'ui', k),
+                                                                                   ensure_ascii=False)) for k in keys)
+                for lang in portdata.TEXT_LANGS]
+        out.append('#define UI_%s { \\\n%s }' % (table.upper(), ', \\\n'.join(rows)))
+    return '\n'.join(out) + '\n'
+
+
 def game_text(lang, table, key, en, missing=None):
     """the string of GU language lang (chT / chS) for key: its translation, else the English (key added to missing)"""
     code = {v: k for k, v in GAME.items()}[lang]
@@ -83,11 +103,12 @@ def game_text(lang, table, key, en, missing=None):
 
 # ---- the keys the mod needs ----
 def needed(code=None):
-    """[(table, key, English)] of every string the data files and quests carry (their source sections and arcs); for a
-    LATIN code only the OWN_TEXT quests' and own_items' strings, and those GU left out in the West (TXTD, EVTQ: its
+    """[(table, key, English)] of every string of [ui], [packages], the data files and quests (their source sections and
+    arcs); for a LATIN code only the mod's own (lang/en.toml's), and those GU left out in the West (TXTD, EVTQ: its
     Chinese has them)"""
     import alloc, arcpack, portdata
-    out, mine = [], own_items()
+    en_own = load('en')
+    out = [(table, k, en, True) for table in ('ui', 'packages') for k, en in en_own[table].items()]
     for m in alloc.data_entries():
         e = m['name']
         d = portdata.sec_dir(e)
@@ -97,14 +118,15 @@ def needed(code=None):
             b = open(os.path.join(d, f), 'rb').read()
             tag, body = b[:4].decode(), b[4:]
             if tag == 'NAME':
-                out.append(('monsters', e, portdata.decode(tag, body)['name'][0]))
+                out.append(('monsters', e, portdata.decode(tag, body)['name'][0], e in en_own['monsters']))
             elif tag == 'TXTA':
                 for t in portdata.decode(tag, body):
                     for i, en in enumerate(t['text'][0]):
                         if en and t['gmd'] == 'monsterName':     # an appended name (portdata.name_section)
-                            out.append(('monsters', e, en))
-                        elif en: out.append(('text', '%s.%d' % (t['gmd'], t['base'] + i), en,
-                                             t['gmd'] == 'itemData' and (t['base'] + i) // 2 in mine))
+                            out.append(('monsters', e, en, e in en_own['monsters']))
+                        elif en:
+                            k = '%s.%d' % (t['gmd'], t['base'] + i)
+                            out.append(('text', k, en, k in en_own['text']))
             elif tag == 'TXTD' and code in LATIN:
                 for t in portdata.decode(tag, body):
                     out += [('text', '%s.%d' % (t['gmd'], i), en, True) for i, en in zip(t['index'], t['text'][0])]
@@ -204,7 +226,7 @@ def check(codes=None):
                 r['missing'].append('[%s] %s' % (table, key))
             elif isinstance(v, dict) and v.get('en') and v['en'] != src_hash(en):
                 r['stale'].append('[%s] %s' % (table, key))
-        for table in ('text', 'items', 'quests', 'monsters'):
+        for table in TRANSLATED + ('monsters',):
             r['unused'] += ['[%s] %s' % (table, k) for k in tr.get(table, {}) if (table, k) not in keys]
         if code in GAME:
             chars = gu_chars(GAME[code])
@@ -221,7 +243,7 @@ def kind(table, key):
     """what a key is, for the translator: the GMD or table and the field"""
     if table == 'text':
         return key.rsplit('.', 1)[0]
-    return '%s %s' % (table, key.rsplit('.', 1)[-1]) if table in ('items', 'quests') else table
+    return '%s %s' % (table, key.rsplit('.', 1)[-1]) if table in TRANSLATED else table
 
 
 def worksheet(code, path=None):
@@ -247,7 +269,7 @@ def toml_str(s):
 
 
 def apply(code, sheet):
-    """lang/<code>.toml [text] / [items] / [quests] from a filled worksheet (entries without text are left out); the
+    """lang/<code>.toml's TRANSLATED tables from a filled worksheet (entries without text are left out); the
     file's head, [monsters] and [maps] are kept as they are, and so are the hand comments of the generated tables
     (table_comments) and the keys' own texts of an entry whose text is still its `was`"""
     en = {(table, key): e for table, key, e in needed(code)}
@@ -287,7 +309,7 @@ def apply(code, sheet):
     return p, sum(len(v) for v in vals.values())
 
 
-TRANSLATED = ('text', 'items', 'quests')
+TRANSLATED = ('ui', 'packages', 'text', 'items', 'quests')
 
 
 def table_comments(section):

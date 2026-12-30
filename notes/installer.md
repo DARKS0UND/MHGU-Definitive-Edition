@@ -38,7 +38,8 @@ and repaired, removed again, with the saves of those places migrated. Code map i
   (the release that first shipped it: what is new to a place), requires, every file with size and sha256 (the
   installer extracts a package's files from whichever zip holds them); a monster's entries and icon, a map's folder; from 2.1.0 `titles`, `class` and `with`: its name,
   GU's class name and the package's other monsters per installer language, as the game shows them (data file NAME,
-  GU's monsterName; a map: its quest-board name, 4U's mapName and lang/zh_*.toml [maps]), English where one is
+  GU's monsterName; a map: its quest-board name, 4U's mapName and lang/zh_*.toml [maps]; a bundle, a utility package or
+  the Apex package: lang/ [packages], the subtitle as its `class`), English where one is
   missing; older installers show `title` and the English `subtitle`), `warnings_i18n` (the warnings per language;
   core.toml `warnings` entries are strings or {en = ..., fr = ...} tables), `migrations` (migrations.toml), `cleaning` (per
   monster package: its item ranges, armor series and weapons), `warnings`. A newer schema asks for a newer installer.

@@ -22,24 +22,6 @@ requires = ["frenzy", "sunken_hollow", "heavens_mount", "tower_summit", "dunes_n
                            # frenzied bosses / intruders (the frenzy package), quests on those maps' aliases,
                            # the Star Knight models (MHXX's, the events package)
 
-[titles]                   # per installer language
-en = "MH4U Quests"
-fr = "Quêtes MH4U"
-de = "MH4U-Quests"
-it = "Missioni MH4U"
-es = "Misiones MH4U"
-zh_TW = "MH4U任務"
-zh_CN = "MH4U任务"
-
-[subtitles]                # the second line per installer language
-en = "MH4U's own quests of the monsters GU already has"
-fr = "Les quêtes de MH4U des monstres que GU a déjà"
-de = "Die Quests aus MH4U mit den Monstern, die GU schon hat"
-it = "Le missioni di MH4U dei mostri che GU ha già"
-es = "Las misiones de MH4U de los monstruos que GU ya tiene"
-zh_TW = "GU已有怪物的MH4U原版任務"
-zh_CN = "GU已有怪物的MH4U原版任务"
-
 [[quest]]
 quest = 350
 from_4u = 502

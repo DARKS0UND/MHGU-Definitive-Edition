@@ -61,6 +61,7 @@
 #include "melody_hud.h"
 #include "quest_banner.h"
 #include "key_badge.h"
+#include "lang.h"
 
 enum { R0, R1, R2, R3, R4, R5, R12, LR };
 
@@ -184,21 +185,8 @@ typedef void (*board_relist_t)(void *board, uint32_t sub);
 #define gui_text       FN(gui_text_t, 0x547564)
 #define gui_show       FN(gui_show_t, 0x545630)
 
-/* our text: items.c LANGS order: the menu entry, the empty choice and their help lines (ours, built from 4U's words:
- * its text has Wystones / Wyvpierres / Wysteine / Wypietre / wypiedras). Chinese (4U has none): ours, 抗龍石 / 抗龙石
- * after 4G's 抗竜石; every character occurs in GU's own chT / chS text. */
-static const struct { const char *entry, *none, *entry_help, *none_help; } s_text[7] = {
-    { "Manage Wystones", "No Wystone", "Choose the Wystones you take on quests.", "Take no Wystone in this slot." },
-    { "Wyvpierres", "Aucune Wyvpierre", "Choisissez les Wyvpierres emportées en quête.",
-      "Aucune Wyvpierre dans cet emplacement." },
-    { "Wysteine verwalten", "Kein Wystein", "Wähle die Wysteine für deine Quests.", "Kein Wystein in diesem Platz." },
-    { "Wypietre", "Nessuna Wypietra", "Scegli le Wypietre da portare in missione.",
-      "Nessuna Wypietra in questo spazio." },
-    { "Gestionar wypiedras", "Sin wypiedra", "Elige las wypiedras que llevas a las misiones.",
-      "Ninguna wypiedra en esta ranura." },
-    { "管理抗龍石", "無抗龍石", "選擇出發狩獵時攜帶的抗龍石。", "此欄位不攜帶抗龍石。" },
-    { "管理抗龙石", "无抗龙石", "选择出发狩猎时携带的抗龙石。", "此栏位不携带抗龙石。" },
-};
+/* our texts (lang/ [ui]): the menu entry, the empty choice and their help lines */
+static const struct { const char *entry, *none, *entry_help, *none_help; } s_text[7] = UI_WYSTONE_UI;
 
 /* the picker's cells after "No Wystone", column by column: 4U's four in the maintainer's order, then the rework's */
 static const uint8_t s_order[WYSTONE_TYPES] = {
@@ -287,31 +275,19 @@ static uint32_t cell_inst(int r, int c)
     return c ? COL1_INST + (uint32_t)r : r < SUB_ROWS ? s_sub_elem[r] : COL0_INST + (uint32_t)(r - SUB_ROWS);
 }
 
-/* the Prowler's lines of the stones that change for it (WYSTONES.md "Prowlers"), by language: Force's malus, Focus'
- * bonus and malus, Impact's malus, Rally's malus */
-static const char *const s_ot_line[7][5] = {
-    { "Support Gauge fills half as fast.", "Support Gauge fills faster.", "Recharges 1.5x as slowly.",
-      "Support Gauge fills more slowly.", "Lowers max health." },
-    { "Jauge de soutien 2x moins vite.", "Jauge de soutien plus rapide.", "Se recharge 1,5x moins vite.",
-      "Jauge de soutien plus lente.", "Réduit la vie max." },
-    { "Unterstützungsleiste halb so schnell.", "Unterstützungsleiste lädt schneller.", "Lädt 1,5x langsamer nach.",
-      "Unterstützungsleiste lädt langsamer.", "Senkt die max. Gesundheit." },
-    { "Barra di supporto a metà velocità.", "La barra di supporto carica prima.", "Si ricarica 1,5 volte più piano.",
-      "Barra di supporto più lenta.", "Riduce la salute massima." },
-    { "Medidor de apoyo a la mitad.", "El medidor de apoyo carga antes.", "Se recarga 1,5x más lento.",
-      "Medidor de apoyo más lento.", "Reduce la salud máxima." },
-    { "支援量表累積減半。", "支援量表累積加快。", "回復時間延長1.5倍。", "支援量表累積變慢。", "體力上限降低。" },
-    { "支援量表累积减半。", "支援量表累积加快。", "回复时间延长1.5倍。", "支援量表累积变慢。", "体力上限降低。" },
-};
+/* the Prowler's lines of the stones that change for it (WYSTONES.md "Prowlers"; lang/ [ui]) */
+static const struct {
+    const char *force_malus, *focus_bonus, *focus_malus, *impact_malus, *rally_malus;
+} s_ot_line[7] = UI_WYSTONE_PROWLER;
 
 /* stone t's description for a Prowler: the item's, its first two lines replaced where the Prowler's version differs
  * (one buffer per stone: help() tells texts apart by their pointer) */
 static const char *ot_desc(int t, const char *hunter)
 {
     static char s_buf[WYSTONE_TYPES + 1][256];
-    const char *l1 = t == WYSTONE_FOCUS ? s_ot_line[s_lang][1] : 0, *l2 =
-        t == WYSTONE_FORCE ? s_ot_line[s_lang][0] : t == WYSTONE_FOCUS ? s_ot_line[s_lang][2] :
-        t == WYSTONE_IMPACT ? s_ot_line[s_lang][3] : t == WYSTONE_RALLY ? s_ot_line[s_lang][4] : 0;
+    const char *l1 = t == WYSTONE_FOCUS ? s_ot_line[s_lang].focus_bonus : 0, *l2 =
+        t == WYSTONE_FORCE ? s_ot_line[s_lang].force_malus : t == WYSTONE_FOCUS ? s_ot_line[s_lang].focus_malus :
+        t == WYSTONE_IMPACT ? s_ot_line[s_lang].impact_malus : t == WYSTONE_RALLY ? s_ot_line[s_lang].rally_malus : 0;
     const char *e2 = hunter, *rest;
     if (!l2 || !hunter) return hunter;
     while (*e2 && !(e2[0] == '\r' && e2[1] == '\n')) e2++;                 /* line 1's end */

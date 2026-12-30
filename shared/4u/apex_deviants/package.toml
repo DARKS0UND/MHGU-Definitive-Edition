@@ -34,21 +34,3 @@ quest = [{ quest = 2040112 }, { quest = 2040114 }, { quest = 2040116 },
          { quest = 2041612 }, { quest = 2041614 }, { quest = 2041616 },
          { quest = 2041712 }, { quest = 2041714 }, { quest = 2041716 },
          { quest = 2041812 }, { quest = 2041814 }, { quest = 2041816 }]
-
-[titles]                   # per installer language: GU's own word for the Deviants (its item category "Deviant", C)
-en = "Apex Deviants"       # and the Apex package's for Apex
-fr = "Exotiques Apex"
-de = "Apex-Devianz"
-it = "Devianti Apex"
-es = "Mutados Apex"
-zh_TW = "極限個體別名"
-zh_CN = "极限个体别名"
-
-[subtitles]                # the second line per installer language
-en = "New quests: MHGU's Deviants in MH4U's Apex state"
-fr = "Nouvelles quêtes : les monstres exotiques de MHGU en état Apex de MH4U"
-de = "Neue Quests: die Devianz-Monster aus MHGU im Apex-Zustand aus MH4U"
-it = "Nuove missioni: i mostri devianti di MHGU nello stato Apex di MH4U"
-es = "Misiones nuevas: los monstruos mutados de MHGU en estado Apex de MH4U"
-zh_TW = "新任務：MHGU的別名怪物，以MH4U的極限個體狀態登場"
-zh_CN = "新任务：MHGU的别名怪物，以MH4U的极限个体状态登场"

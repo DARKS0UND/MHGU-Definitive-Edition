@@ -19,6 +19,7 @@
 #include "melody_hud.h"
 #include "quest_banner.h"
 #include "options.h"
+#include "lang.h"
 
 #define UI_MGR      0x1899458u    /* GOT 0x1838bd8 */
 #define MGR_HUD     2             /* its unit 2 (+0x150): the quest HUD */
@@ -64,12 +65,8 @@ typedef void (*gui_setf_t)(void *gui, uint32_t inst, float v);
 #define set_x       FN(gui_setf_t, 0x545a40)
 #define set_y       FN(gui_setf_t, 0x545ac0)
 
-/* items.c LANGS order; # = the seconds. GU's tags show the buttons' icons (buttonName: 14 is PAD_START) */
-#define KEYS "  <ICON PAD_L>+<ICON PAD_R>+<ICON PAD_START>  "
-static const char *const s_text[7] = {
-    "Return in # s" KEYS "Skip", "Retour : # s" KEYS "Passer", "Zurück in # s" KEYS "Weiter",
-    "Ritorno tra # s" KEYS "Salta", "Regreso: # s" KEYS "Saltar", "# 秒後返回" KEYS "跳過", "# 秒后返回" KEYS "跳过",
-};
+/* lang/ [ui]: # = the seconds; GU's tags show the buttons' icons (buttonName: 14 is PAD_START) */
+static const struct { const char *text; } s_text[7] = UI_QUEST_BANNER;
 
 static int s_gui_ok;                     /* hud3_popup.gui got the banner's objects */
 static uint32_t s_vt[2 + POP_SLOTS];     /* offset-to-top, RTTI, the slots */
@@ -145,7 +142,7 @@ void quest_banner(int32_t left)
     if (sec == s_sec) return;
     s_sec = sec;
     char buf[128], *p = buf;
-    for (const char *t = s_text[wui_lang()]; *t; t++) {
+    for (const char *t = s_text[wui_lang()].text; *t; t++) {
         if (*t != '#') {
             *p++ = *t;
             continue;

@@ -14,7 +14,7 @@ Dalamadur and Gogmazios scraps follow that rule); its categories (+0x1c) the por
 G (items4u.category_types: a base species' without its family category, as GU's scraps; Shah's Dalamadur's).
 Shah Dalamadur's family: the Dalamadur weapons whose recipe holds a Shah material give it (tools/weapons4u.py
 SCRAP_VARIANT; the maintainer's decision, 2026-12-14).
-Names (SCRAPS, eng fre ger ita spa): GU's base-family pattern with the port's 4U name; where longer than GU's longest
+Names (lang/ [text] itemData.<2 x id>): GU's base-family pattern with the port's 4U name; where longer than GU's longest
 scrap name in that language (English: 22 characters, the maintainer's rule), shortened as GU shortens its own:
 English 4U's short form (B.Gravios) and Hvy (GU's Hvy Great Jaggi Scrap); French a cut qualifier (GU: Fatalis anc);
 German the words run together, then the qualifier's initial (GU: SchwerSeltasKöniginRest, Schwerer K. Fatalis-Rest);
@@ -28,106 +28,55 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import paths
 sys.path.insert(0, paths.GU_PY)
-import alloc, gear4u, items4u, portdata
+import alloc, gear4u, items4u, portdata, translate
 from items4u import EXE, text_4u
 from romfs import RomFS
 
 NAME = 'palico'
 MONOBLOS_PLUS_4U, SCRAP_CATEGORY = 1696, 1
 LIMIT = dict(eng=22, fre=26, ger=25, ita=25, spa=24)
-# (entry, tier: '+' GU rarity 4..7 / 'H' 8..10, template GU item, colour, names eng fre ger ita spa), registry order
+# (entry, tier: '+' GU rarity 4..7 / 'H' 8..10, template GU item, colour), registry order
 SCRAPS = (
-    ('gogmazios', 'H', 2442, 3, ('Heavy Gogmazios Scrap', 'Débris Gogmazios lourd', 'Schwerer Gogmazios-Rest',
-                                 'Scarto Gogmazios pesante', 'Gran resto Gogmazios')),
-    ('tigerstripe_zamtrios', 'H', 2295, 4, ('Heavy T.Zamtrios Scrap', 'Débris Zamtrios tig. lourd',
-                                            'Schwerer G. Zamtrios-Rest', 'Scarto Zamtrios tigr. p.',
-                                            'Gran resto Zamtrios t.')),
-    ('dalamadur', 'H', 2442, 10, ('Heavy Dalamadur Scrap', 'Débris Dalamadur lourd', 'Schwerer Dalamadur-Rest',
-                                  'Scarto Dalamadur pesante', 'Gran resto Dalamadur')),
-    ('shah_dalamadur', 'H', 2442, 1, ('Hvy S.Dalamadur Scrap', 'Débris Dalamad Shah lourd', 'SchwerShahDalamadurRest',
-                                      'Scarto Shah Dalamadur p.', 'Gran resto Zar Dalamadur')),
-    ('stygian_zinogre', '+', 2389, 10, ('Stygian Zinogre Scrap+', 'Débris Zinogre stygien +', 'Höllen-Zinogre-Rest+',
-                                        'Scarto Zinogre stigeo+', 'Resto Zinogre estigio+')),
-    ('stygian_zinogre', 'H', 2390, 10, ('Heavy S.Zinogre Scrap', 'Débris Zinogre styg lourd',
-                                        'Schwerer H. Zinogre-Rest', 'Scarto Zinogre stigeo p.',
-                                        'Gran resto Zinogre est.')),
-    ('black_gravios', '+', 2367, 10, ('Black Gravios Scrap+', 'Débris Gravios onyx +', 'Schwarzer-Gravios-Rest+',
-                                      'Scarto Gravios nero+', 'Resto Gravios negro+')),
-    ('black_gravios', 'H', 2368, 10, ('Heavy B.Gravios Scrap', 'Débris Gravios onyx lourd', 'Schwerer S. Gravios-Rest',
-                                      'Scarto Gravios nero pes.', 'Gran resto Gravios negro')),
-    ('monoblos', 'H', 2442, 0, ('Heavy Monoblos Scrap', 'Débris Monoblos lourd', 'Schwerer Monoblos-Rest',
-                                'Scarto Monoblos pesante', 'Gran resto Monoblos')),
-    ('tidal_najarala', 'H', 2300, 6, ('Heavy T.Najarala Scrap', 'Débris Najarala dél. lourd',
-                                      'Schwerer G. Najarala-Rest', 'Scarto Najarala abiss. p.',
-                                      'Gran resto Najarala ab.')),
-    ('shrouded_nerscylla', 'H', 2320, 5, ('Hvy S.Nerscylla Scrap', 'Débris Nerscylla sp. lourd',
-                                          'Schwerer G. NerscyllaRest', 'Scarto Nerscylla omb. p.',
-                                          'Gran resto Nerscylla s.')),
-    ('desert_seltas', 'H', 2323, 9, ('Heavy D.Seltas Scrap', 'Débris Seltas désert lourd', 'Schwerer WüstenSeltasRest',
-                                     'Scarto Seltas deserto p.', 'Gran resto Seltas sílice')),
-    ('desert_seltas_queen', 'H', 2323, 2, ('Heavy D.S.Queen Scrap', 'Débris R.Seltas dés. lourd',
-                                           'SchwerW.SeltasKöniginRest', 'Scarto Seltas r.d. pes.',
-                                           'Gran resto Seltas s. r.')),
-    ('black_diablos', 'H', 2442, 10, ('Heavy B.Diablos Scrap', 'Débris Diablos noire lourd', 'Schwerer S. Diablos-Rest',
-                                      'Scarto Diablos nera pes.', 'Gran resto Diablos negro')),
-    ('blue_yian_kut_ku', '+', 2215, 3, ('Blue Kut-Ku Scrap+', 'Débris Yian Kut-Ku bleu +', 'Blauer-Yian-Kut-Ku-Rest+',
-                                        'Scarto Yian Kut-Ku blu+', 'Resto Kut-Ku azul+')),
-    ('blue_yian_kut_ku', 'H', 2216, 3, ('Hvy Blue Kut-Ku Scrap', 'Débris Kut-Ku bleu lourd',
-                                        'Schwerer B. YianKutKuRest', 'Scarto Yian Kut-Ku blu p.',
-                                        'Gran resto Kut-Ku azul')),
-    ('red_khezu', '+', 2348, 8, ('Red Khezu Scrap+', 'Débris Khezu grenat +', 'Roter-Khezu-Rest+',
-                                 'Scarto Khezu rosso+', 'Resto Khezu rojo+')),
-    ('red_khezu', 'H', 2349, 8, ('Heavy Red Khezu Scrap', 'Débris Khezu grenat lourd', 'Schwerer Roter-Khezu-Rest',
-                                 'Scarto Khezu rosso pes.', 'Gran resto Khezu rojo')),
-    ('purple_gypceros', '+', 2220, 5, ('Purple Gypceros Scrap+', 'Débris Gypceros amé. +', 'Lilaner-Gypceros-Rest+',
-                                       'Scarto Gypceros viola+', 'Resto Gypceros morado+')),
-    ('purple_gypceros', 'H', 2221, 5, ('Heavy P.Gypceros Scrap', 'Débris Gypceros amé. lourd',
-                                       'Schwerer L. GypcerosRest', 'Scarto Gypceros viola p.',
-                                       'Gran resto Gypceros mor.')),
-    ('pink_rathian', '+', 2371, 8, ('Pink Rathian Scrap+', 'Débris Rathian sakura +', 'Rosa-Rathian-Rest+',
-                                    'Scarto Rathian rosa+', 'Resto Rathian rosa+')),
-    ('pink_rathian', 'H', 2372, 8, ('Heavy P.Rathian Scrap', 'Débris Rathian sak lourd', 'Schwerer RosaRathianRest',
-                                    'Scarto Rathian rosa pes.', 'Gran resto Rathian rosa')),
-    ('azure_rathalos', '+', 2380, 3, ('Azure Rathalos Scrap+', 'Débris Rathalos azur +', 'Azurner-Rathalos-Rest+',
-                                      'Scarto Rathalos azzurro+', 'Resto Rathalos celeste+')),
-    ('azure_rathalos', 'H', 2381, 3, ('Heavy A.Rathalos Scrap', 'Débris Rathalos azur lourd',
-                                      'Schwerer A. Rathalos-Rest', 'Scarto Rathalos azz. pes.',
-                                      'Gran resto Rathalos cel.')),
+    ('gogmazios', 'H', 2442, 3),
+    ('tigerstripe_zamtrios', 'H', 2295, 4),
+    ('dalamadur', 'H', 2442, 10),
+    ('shah_dalamadur', 'H', 2442, 1),
+    ('stygian_zinogre', '+', 2389, 10),
+    ('stygian_zinogre', 'H', 2390, 10),
+    ('black_gravios', '+', 2367, 10),
+    ('black_gravios', 'H', 2368, 10),
+    ('monoblos', 'H', 2442, 0),
+    ('tidal_najarala', 'H', 2300, 6),
+    ('shrouded_nerscylla', 'H', 2320, 5),
+    ('desert_seltas', 'H', 2323, 9),
+    ('desert_seltas_queen', 'H', 2323, 2),
+    ('black_diablos', 'H', 2442, 10),
+    ('blue_yian_kut_ku', '+', 2215, 3),
+    ('blue_yian_kut_ku', 'H', 2216, 3),
+    ('red_khezu', '+', 2348, 8),
+    ('red_khezu', 'H', 2349, 8),
+    ('purple_gypceros', '+', 2220, 5),
+    ('purple_gypceros', 'H', 2221, 5),
+    ('pink_rathian', '+', 2371, 8),
+    ('pink_rathian', 'H', 2372, 8),
+    ('azure_rathalos', '+', 2380, 3),
+    ('azure_rathalos', 'H', 2381, 3),
     # issue #82's ports (2026-12-15), the same rules; the tiers their gear needs (Dah'ren Mohran's plain and "+": 4U's
     # own, its package's; Great Jaggi: GU's family, tools/weapons4u.py SCRAP_FAMILY)
-    ('emerald_congalala', '+', 2243, 2, ('E.Congalala Scrap+', 'Débris Congalala émer. +', 'Smaragd-Congalala-Rest+',
-                                         'Scarto Congalala smer.+', 'Resto Congalala esm.+')),
-    ('emerald_congalala', 'H', 2244, 2, ('Hvy E.Congalala Scrap', 'Débris Congalala ém. lourd',
-                                         'Schwerer S. CongalalaRest', 'Scarto Congalala smer. p.',
-                                         'Gran resto Congalala e.')),
-    ('berserk_tetsucabra', 'H', 2287, 2, ('Hvy B.Tetsucabra Scrap', 'Débris Tetsucabra f. lourd',
-                                          'Schwer B. TetsucabraRest', 'Scarto Tetsucabra br. p.',
-                                          'Gran resto Tetsucabra b.')),
-    ('ash_kecha_wacha', 'H', 2252, 0, ('Hvy Ash Kecha Scrap', 'Débris Kecha Wa bl. lourd', 'Schwer G. KechaWachaRest',
-                                       'Scarto Kecha cinereo p.', 'Gran resto Kecha índigo')),
-    ('plum_daimyo_hermitaur', 'H', 2305, 5, ('Hvy P.Hermitaur Scrap', 'Débris Hermitaur pr. lourd',
-                                             'Schwerer P. HermitaurRest', 'Scarto Hermitaur viola p.',
-                                             'Gran resto Hermitaur m.')),
-    ('rusted_kushala_daora', 'H', 2468, 10, ('Heavy R.K.Daora Scrap', 'Débris Daora cuivre lourd',
-                                             'Schwerer R. K.Daora-Rest', 'Scarto K.Daora rugg. pes.',
-                                             'Gran resto K. Daora ox.')),
-    ('dahren_mohran', 'H', 2442, 1, ('Heavy D.Mohran Scrap', "Débris Dah'ren Mo. lourd", "SchwerDah'renMohranRest",
-                                     'Scarto D.Mohran pesante', 'Gran resto D. Mohran')),
-    ('oroshi_kirin', '+', 2464, 5, ('Oroshi Kirin Scrap+', 'Débris Kirin Oroshi +', 'Oroshi-Kirin-Rest+',
-                                    'Scarto Kirin oscuro+', 'Resto Kirin boreal+')),
-    ('oroshi_kirin', 'H', 2465, 5, ('Hvy Oroshi Kirin Scrap', 'Débris Kirin Oroshi lourd', 'Schwerer O. Kirin-Rest',
-                                    'Scarto Kirin oscuro pes.', 'Gran resto Kirin boreal')),
-    ('white_monoblos', 'H', 2442, 0, ('Heavy W.Monoblos Scrap', 'Débris Monoblos iv. lourd',
-                                      'Schwerer W. Monoblos-Rest', 'Scarto Monoblos bianco p.',
-                                      'Gran resto Monoblos bl.')),
-    ('brute_tigrex', '+', 2428, 10, ('Brute Tigrex Scrap+', 'Débris Tigrex berserk +', 'Brachial-Tigrex-Rest+',
-                                     'Scarto Tigrex brutale+', 'Resto Tigrex pardo+')),
-    ('brute_tigrex', 'H', 2429, 10, ('Heavy B.Tigrex Scrap', 'Débris Tigrex bers. lourd', 'Schwerer B. Tigrex-Rest',
-                                     'Scarto Tigrex brutale p.', 'Gran resto Tigrex pardo')),
-    ('molten_tigrex', '+', 2428, 1, ('Molten Tigrex Scrap+', 'Débris Tigrex magma +', 'Magma-Tigrex-Rest+',
-                                     'Scarto Tigrex lavico+', 'Resto Tigrex ígneo+')),
-    ('molten_tigrex', 'H', 2429, 1, ('Heavy M.Tigrex Scrap', 'Débris Tigrex magma lourd', 'Schwerer M. Tigrex-Rest',
-                                     'Scarto Tigrex lavico p.', 'Gran resto Tigrex ígneo')),
+    ('emerald_congalala', '+', 2243, 2),
+    ('emerald_congalala', 'H', 2244, 2),
+    ('berserk_tetsucabra', 'H', 2287, 2),
+    ('ash_kecha_wacha', 'H', 2252, 0),
+    ('plum_daimyo_hermitaur', 'H', 2305, 5),
+    ('rusted_kushala_daora', 'H', 2468, 10),
+    ('dahren_mohran', 'H', 2442, 1),
+    ('oroshi_kirin', '+', 2464, 5),
+    ('oroshi_kirin', 'H', 2465, 5),
+    ('white_monoblos', 'H', 2442, 0),
+    ('brute_tigrex', '+', 2428, 10),
+    ('brute_tigrex', 'H', 2429, 10),
+    ('molten_tigrex', '+', 2428, 1),
+    ('molten_tigrex', 'H', 2429, 1),
 )
 TIER_RARITY = {'+': 6, 'H': 8}                  # GU's scrap rarity of each tier (its templates', checked)
 
@@ -136,7 +85,7 @@ def families():
     """{entry: {tier: GU item ID}} of the palico items (tools/weapons4u.py scrap_family): Monoblos Scrap+ and SCRAPS"""
     first = alloc.data_entry(NAME)['items'][0]
     out = {'monoblos': {'+': first}}
-    for k, (entry, tier, _, _, _) in enumerate(SCRAPS):
+    for k, (entry, tier, _, _) in enumerate(SCRAPS):
         out.setdefault(entry, {})[tier] = first + 1 + k
     return out
 
@@ -147,7 +96,8 @@ def scraps(R, first):
     desc = {lang: gear4u.gmd(gear4u.gu_arc(R.read('/nativeNX/%s/arc/resident_%s.arc' % (lang, lang)))[
         '%s\\table\\itemData_%s' % (lang, lang)]) for lang in items4u.LANGS}
     recs, strs = bytearray(), [[] for _ in items4u.LANGS]
-    for k, (entry, tier, tpl, col, names) in enumerate(SCRAPS):
+    for k, (entry, tier, tpl, col) in enumerate(SCRAPS):
+        names = [translate.own(lang, 'text', 'itemData.%d' % (2 * (first + k))) for lang in items4u.LANGS]
         r = bytearray(d[8 + items4u.ITEM_FILE_REC * tpl:8 + items4u.ITEM_FILE_REC * (tpl + 1)])
         assert struct.unpack_from('<I', r, 0)[0] == tpl and r[0x10] == 49 and r[5] + 1 == TIER_RARITY[tier], \
             '%s %s: GU %d is no scrap of that tier' % (entry, tier, tpl)

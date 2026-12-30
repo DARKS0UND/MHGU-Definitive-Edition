@@ -58,7 +58,7 @@ import concurrent.futures, glob, hashlib, io, json, os, re, struct, subprocess, 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import alloc, paths, portdata, quest_spawns, se4u, title, ui_icons
+import alloc, paths, portdata, quest_spawns, se4u, title, translate, ui_icons
 
 ROOT = paths.ROOT
 TITLE_ID = '0100770008DD8000'
@@ -157,23 +157,29 @@ def map_titles(p):
     from lang/zh_*.toml [maps] board (English without one)"""
     from items4u import msg4u, gu_text
     out = {code: gu_text(msg4u(lang)['mapName'][p['stage_4u']]) for code, lang in SHOWN if lang in portdata.LANGS}
-    import translate
     for code in translate.GAME:
         b = translate.load(code).get('maps', {}).get(p['name'], {}).get('board')
         out[code] = b or out['en']
     return out
 
 
+def own_card(p):
+    """the package's card has its own text (lang/ [packages]), not its monster's name and class"""
+    return p.get('kind') in ('bundle', 'utility') or p['name'] + '.title' in translate.load('en')['packages']
+
+
 def shown_names(p):
     """(titles, class, with) of a package for the manifest: its name, class (GU's) and the other named entries
     (Shah Dalamadur), each {installer language: text}; a map has its quest-board names (map_titles); a bundle or a
-    shared package its package.toml [titles], and [subtitles] as its class (the installer shows the class in its
-    language as the card's second line); so does a monster package with [titles] (the Apex package: its 8 entries show
-    their parents' names and span five classes)"""
+    shared package its lang/ [packages] title, and its subtitle as its class (the installer shows the class in its
+    language as the card's second line); so does a monster package with a title there (the Apex package: its 8 entries
+    show their parents' names and span five classes)"""
     if p.get('kind') == 'map':
         return map_titles(p), {}, []
-    if p.get('kind') in ('bundle', 'utility') or 'titles' in p:
-        return dict(p.get('titles', {'en': p['title']})), dict(p.get('subtitles', {})), []
+    if own_card(p):
+        title, sub = ({code: translate.own(lang, 'packages', '%s.%s' % (p['name'], k)) for code, lang in SHOWN}
+                      for k in ('title', 'subtitle'))
+        return title, sub, []
     names = [n for n in (entry_names(m['name']) for m in shown_entries(p)) if n]
     return names[0], gu_classes()[p['class']], names[1:]
 
@@ -346,7 +352,7 @@ def check():
                 bad.append('%s: data file version %x != package.toml %s' % (e, hdr['version'], p['version']))
             if os.path.getmtime(data) < os.path.getmtime(os.path.join(paths.package_dir(e), 'package.toml')):
                 bad.append('%s: data file older than package.toml (repack)' % e)
-        if p.get('kind') not in ('map', 'bundle', 'utility') and 'titles' not in p and all(os.path.exists(os.path.join(paths.gen(m['name']), m['name'] + '.bin'))
+        if p.get('kind') != 'map' and not own_card(p) and all(os.path.exists(os.path.join(paths.gen(m['name']), m['name'] + '.bin'))
                                           for m in p['entries']):
             if p.get('class') not in gu_classes():
                 bad.append('%s: class %r is not one of GU\'s (%s)' % (name, p.get('class'), ', '.join(gu_classes())))
@@ -356,11 +362,9 @@ def check():
                     bad.append('%s: package.toml title %r, the game shows %r' % (name, p['title'], titles['en']))
                 if p.get('zh') and titles['zh_CN'] != p['zh'][shown_entries(p)[0]['name']][1]:
                     bad.append('%s: data file has no Chinese name (rebuild its name step)' % name)
-        if p.get('kind') in ('bundle', 'utility') or 'titles' in p:
-            codes = {code for code, _ in SHOWN}
-            for key in ('titles', 'subtitles'):
-                if set(p.get(key, {})) != codes:
-                    bad.append('%s: package.toml [%s] needs %s' % (name, key, ', '.join(sorted(codes))))
+        if own_card(p):                      # its translations: translate.check, below
+            bad += ['lang/en.toml: no [packages] %s.%s' % (name, k) for k in ('title', 'subtitle')
+                    if translate.text('en', 'packages', '%s.%s' % (name, k)) is None]
         if p.get('kind') == 'bundle':        # no files: its requires are checked by tools/alloc.py
             continue
         game = os.path.basename(os.path.dirname(paths.package_dir(name)))      # monsters/<game>/<name>
@@ -393,7 +397,6 @@ def check():
                 if hp < low:
                     bad.append('%s: quest %d has HP row %d, below GU\'s lowest %d at its board (a test build?)' % (
                         name, qid, hp, low))
-    import translate
     for code, r in translate.check().items():
         if r['missing'] or r['stale']:
             bad.append('lang/%s.toml: %d missing, %d stale translations (tools/translate.py check %s)' % (
@@ -677,7 +680,7 @@ def manifest(rel, pre, c, pk, out, icons, files, zips, updates, hd_files):
             more['folder'] = p['folder']
             if p.get('unlisted'): more['unlisted'] = True   # no card in the installer's map list (installer 6.0.0)
         elif p.get('kind') in ('bundle', 'utility'):
-            more['subtitle'] = p.get('subtitles', {}).get('en', '')
+            more['subtitle'] = cls['en']
             if p.get('card'): more['card'] = True     # a utility shown with the monsters (the frenzy package)
         else:
             more['entries'] = [m['name'] for m in p['entries']]

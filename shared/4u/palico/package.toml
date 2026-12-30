@@ -6,21 +6,3 @@ game = "4u"                # the game it is ported from: "4u" or "3u"
 version = "0.1.2"          # bump on every published change of its data files (0.1.1: issue #82's scrap families)
                            # 0.1.2 (2026-12-22, 6.1.0-pre.3): 4U's mid-line forges are at their tree's level (#108);
 requires_core = "6.1.0"    # 6.1.0: the weapons' trees (module/gear.c tree_step)
-
-[titles]                   # per installer language: GU's own word (its Palico Ticket item names)
-en = "Palico"
-fr = "Palico"
-de = "Kamerad"
-it = "Compagno"
-es = "Camarada"
-zh_TW = "隨從"
-zh_CN = "随从"
-
-[subtitles]                # the second line per installer language
-en = "Palico scraps of the ported monsters' weapons"
-fr = "Débris Palico des armes des monstres portés"
-de = "Kameraden-Reste der Waffen der portierten Monster"
-it = "Scarti per il compagno dalle armi dei mostri portati"
-es = "Restos de camarada de las armas de los monstruos portados"
-zh_TW = "移植怪物武器的隨從餘料"
-zh_CN = "移植怪物武器的随从余料"

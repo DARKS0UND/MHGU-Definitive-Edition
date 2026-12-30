@@ -17,10 +17,10 @@ GU's Whetstone record 56 (the item the stones' use stands in for, module/wystone
 are other GU icons; the item bar draws 4U's art itself, wystone.c). Price 0: never in the pouch or box, never sold.
 Text: 4U's names and descriptions (3 lines, CRLF), 5 languages; Chinese from lang/zh_*.toml.
 The Wystone rework (WYSTONES.md, the maintainer's design of 2026-12-10, not 4U): the four Lv1 stones get the mod's own
-text (STONES: their 4U effects changed), the Lv2 ones keep 4U's (unused). The rework's 11 stones are the
+text (their 4U effects changed), the Lv2 ones keep 4U's (unused). The rework's 11 stones are the
 frenzy_stones entry's items (allocations.toml, data file frenzy_stones.bin): the Whetstone template as above, rarity 5
-(4U's Lv1), the colours of STONES, the mod's own text. Own text: English here, the other languages from lang/
-(tools/translate.py OWN_ITEMS; a missing one shows English). The texts and colours were approved by the maintainer
+(4U's Lv1), the colours of STONES, the mod's own text. Own text: lang/ [text] itemData.<2 x id>, .<2 x id + 1>
+(tools/translate.py; a missing translation shows English). The texts and colours were approved by the maintainer
 (2026-12-10, review page WYSTONE_ITEMS.md).
 """
 import os, sys
@@ -30,7 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import paths
 sys.path.insert(0, paths.GU_PY)
-import alloc, gear4u, items4u, portdata
+import alloc, gear4u, items4u, portdata, translate
 from items4u import EXE, text_4u
 from romfs import RomFS
 
@@ -57,41 +57,17 @@ def check_family(R, exe):
 WYSTONES_4U = (1237, 1238, 1239, 1240, 1813, 1814, 1815, 1816)
 WHETSTONE_GU, WHETSTONE_ICON = 56, 42
 NEW_NAME, STONE_RARITY = 'frenzy_stones', 5
-# module/wystone.h type order: (name, bonus line, malus line, GU item colour); the first four are 4U's Lv1 stones,
-# whose 4U colour stays (None)
+# module/wystone.h type order: (name, GU item colour); the first four are 4U's Lv1 stones, whose 4U colour stays (None)
 STONES = (
-    ('Brace Wystone', 'Reduces damage taken.', 'Healing items heal half as much.', None),
-    ('Element Wystone', 'Full element damage, raised.', 'Elemental hits and blights worse.', None),
-    ('Force Wystone', 'Raises raw damage.', 'Blades dull 2x, guns use 2x ammo.', None),
-    ('Drive Wystone', 'Weakens Apex monsters faster.', 'Recharges twice as slowly.', None),
-    ('Focus Wystone', 'Hunter Arts charge faster.', 'Stamina recovers half as fast.', 4),
-    ('Siphon Wystone', 'Heals you as you deal damage.', 'Hits take all health at once.', 8),
-    ('Breaker Wystone', 'Breaks parts more easily.', 'No help weakening Apex.', 11),
-    ('Evade Wystone', 'Longer evasion and rolls.', 'Increases damage taken.', 9),
-    ('Bulwark Wystone', 'Guarding costs less stamina.', 'Shorter evasion window.', 3),
-    ('Ward Wystone', 'Immune to the Frenzy Virus.', 'Max health capped at 80%.', 0),
-    ('Status Wystone', 'Full status build-up, raised.', 'Your ailments last longer.', 2),
-    ('Impact Wystone', 'Stuns and exhausts faster.', 'Actions cost more stamina.', 10),
-    ('Rally Wystone', 'Once, heals you near death.', 'Lowers max stamina.', 12),
-    ('Rider Wystone', 'Easier mounts, stronger holds.', 'Stuns are harder to escape.', 13),
-    ('Overdrive Wystone', 'Raises all damage.', 'Drains health; it can kill.', 1),
+    ('Brace', None), ('Element', None), ('Force', None), ('Drive', None), ('Focus', 4), ('Siphon', 8),
+    ('Breaker', 11), ('Evade', 9), ('Bulwark', 3), ('Ward', 0), ('Status', 2), ('Impact', 10), ('Rally', 12),
+    ('Rider', 13), ('Overdrive', 1),
 )
-STONE_LINE3 = 'Stops Apex deflects when active.'
 
 
-def own_text(item, k, lang, en):
-    """the mod's own itemData string k (0 name, 1 description) of item `item` in GU language lang: the English en,
-    else lang/'s translation (en without one)"""
-    import translate
-    if lang == 'eng': return en
-    code = {v: c for c, v in translate.LATIN.items()}[lang]
-    return translate.text(code, 'text', 'itemData.%d' % (2 * item + k)) or en
-
-
-def stone_strings(item, t, lang):
-    """[name, description] of stone type t (1-based, STONES) as item `item` in GU language lang"""
-    name, bonus, malus, _ = STONES[t - 1]
-    return [own_text(item, 0, lang, name), own_text(item, 1, lang, '\r\n'.join((bonus, malus, STONE_LINE3)))]
+def stone_strings(item, lang):
+    """[name, description] of the stone that is item `item` in GU language lang"""
+    return [translate.own(lang, 'text', 'itemData.%d' % (2 * item + k)) for k in (0, 1)]
 
 
 def wystones(R, exe, text, first):
@@ -113,7 +89,7 @@ def wystones(R, exe, text, first):
         recs += r
         print('item %d (appended) <- 4U %d %s' % (first + i, k, text['eng'][0][k]))
     strs = [[s for i, k in enumerate(WYSTONES_4U) for s in (
-                stone_strings(first + i, i + 1, lang) if i < 4 else
+                stone_strings(first + i, lang) if i < 4 else
                 (items4u.gu_str(text[lang][0][k]), items4u.gu_str(text[lang][1][k])))]
             for lang in items4u.LANGS]
     return bytes(recs), strs
@@ -127,7 +103,7 @@ def new_stones(R):
     d = gear4u.gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))['table\\itemData']
     tpl = d[8 + items4u.ITEM_FILE_REC * WHETSTONE_GU:8 + items4u.ITEM_FILE_REC * (WHETSTONE_GU + 1)]
     recs = bytearray()
-    for i, (name, _, _, col) in enumerate(STONES[4:]):
+    for i, (name, col) in enumerate(STONES[4:]):
         r = bytearray(tpl)
         struct.pack_into('<I', r, 0, first + i)
         r[5] = STONE_RARITY - 1                     # GU's byte is rarity - 1
@@ -135,8 +111,8 @@ def new_stones(R):
         r[0x11] = col
         struct.pack_into('<II', r, 0x13, 0, 0)
         recs += r
-        print('item %d (appended) <- %s' % (first + i, name))
-    return recs, [[s for i in range(len(STONES) - 4) for s in stone_strings(first + i, i + 5, lang)]
+        print('item %d (appended) <- %s Wystone' % (first + i, name))
+    return recs, [[s for i in range(len(STONES) - 4) for s in stone_strings(first + i, lang)]
                   for lang in items4u.LANGS], first
 
 

@@ -139,7 +139,7 @@ monsters/*/*/romfs*/    Converted assets of each monster (its assets package; ro
 monsters/*/*/gen/       Generated tables holding 4U text / records -> packed into <name>.bin
 maps/*/*/romfs/         Converted assets of each map package
 ryuroot/              Isolated Ryujinx data dir used by tools/ryutest.sh (keys, mods, test save)
-module/out/           Build output (subsdk1, IPS, alloc.h)
+module/out/           Build output (subsdk1, IPS, alloc.h, lang.h)
 installer/target|dist Rust build output
 install.sh            Maintainer's personal install dashboard (+ .install.state)
 .venv/                Python venv (requirements.txt)

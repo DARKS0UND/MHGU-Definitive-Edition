@@ -31,9 +31,9 @@ Boss set: GU's setEmMain of the Deviant on that map (stage % 100: a night stage 
   searched skip GU's challenge quests 900NN, whose set names do not follow their stage (90032: Ruined Pinnacle,
   b_m09em001_00); a permit G quest of the nearest level first, then the lowest ID. GU's resource names hold one content
   each over all its quest arcs (C, every setEmMain / emSetList / rem / supp), so its names are reused as they are.
-Text (7 languages): title, client and description = quests.toml's English, the other 6 from lang/<code>.toml [quests]
-  "<ID>.<field>" (tools/translate.py; a missing or stale one shows the English, counted on stdout). The description is
-  wrapped as GU's (WRAP: at most 7 lines, C: GU's permit and hub quests) unless the text holds its own line breaks.
+Text (7 languages): title, client and description = lang/<code>.toml [quests] "<ID>.<field>"
+  (tools/translate.py; a missing or stale one shows the English, counted on stdout). The description is wrapped as GU's
+  (WRAP: at most 7 lines, C: GU's permit and hub quests) unless the text holds its own line breaks.
   Other monsters: the map donor's; objective: the source's (a multi-boss source: the line's EX quest's); failure: GU's
   line of that objective and cart count (FAIL; GU has no 2-cart quest and its 3-cart line names no count, so 2 carts
   take it); subquest: the source's, or the line's EX quest's (none) when it was dropped.
@@ -56,7 +56,6 @@ INTRUDER_FLAG = quest4u.INTRUDER_FLAG
 OUTBREAK_APEX = alloc.board_byte(alloc.ICON_OUTBREAK_APEX)
 # GU's failure lines by (objective type +0x1F, one cart): each shared by its kind of quest (C: 1023 / 17 / 77 GU quests)
 FAIL = {(1, False): 40316, (1, True): 40314, (2, False): 40407}
-TR_CODE = {'fre': 'fr', 'spa': 'es', 'ger': 'de', 'ita': 'it', 'chT': 'zh_TW', 'chS': 'zh_CN'}
 WRAP = {'chT': 16, 'chS': 16}                       # characters per line; GU's p95 (C); 34 for the others, as reviewed
 WRAP_LATIN, MAX_LINES = 34, 7
 CJK_PUNCT = '，。！？：；、」）…'
@@ -153,20 +152,20 @@ def wrap(text, lang):
     return '\r\n'.join(lines)
 
 
-def texts(qid, q, lang, missing):
+def texts(qid, lang, missing):
     """[title, client, desc] in lang: the English, or its lang/<code>.toml [quests] translation when that is current"""
     out = []
     for field in ('title', 'client', 'desc'):
-        en = q[field]
-        s = en
+        key = '%d.%s' % (qid, field)
+        s = en = translate.own('eng', 'quests', key)
         if lang != 'eng':
-            v = translate.load(TR_CODE[lang]).get('quests', {}).get('%d.%s' % (qid, field))
+            v = translate.load(translate.CODES[lang]).get('quests', {}).get(key)
             # keyed on the English as built (translate.py reads the arcs): the description wrapped
             built = wrap(en, 'eng') if field == 'desc' else en
             if isinstance(v, dict) and v.get('text') and v.get('en') == translate.src_hash(built):
                 s = v['text']
             else:
-                missing.append('%s %d.%s' % (TR_CODE[lang], qid, field))
+                missing.append('%s %s' % (translate.CODES[lang], key))
         out.append(wrap(s, lang if s is not en else 'eng') if field == 'desc' else s)
     return out
 
@@ -256,7 +255,7 @@ def build(G, q, defaults, out, missing):
         fail = [x.decode() for x in g(ff, fail_q)[1]][5]
         obj = s_ex[4] if multi else s_src[4]
         sub = s_ex[6] if dropped else s_src[6]
-        gmds[lang] = quest4u.gmd('questData_' + sid, texts(qid, q, lang, missing) + [other, obj, fail, sub], unk)
+        gmds[lang] = quest4u.gmd('questData_' + sid, texts(qid, lang, missing) + [other, obj, fail, sub], unk)
     quest4u.write(out, quest4u.assemble(res, link, gmds, qd, sid))
     r0 = recs(qd)[0]
     print('quest %d (%s %s, source %d%s): stage %d, %d min, carts %d; boss %#x rows %d/%d/%d d%d size %d/%d; '

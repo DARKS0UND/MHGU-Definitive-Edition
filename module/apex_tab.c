@@ -21,6 +21,7 @@
 #include "port.h"
 #include "apex_dev.h"
 #include "wystone_ui.h"
+#include "lang.h"
 
 enum { R0, R1, R2, R3, R4, R5, R12, LR };
 
@@ -76,17 +77,8 @@ typedef uint32_t (*flag_t)(void *obj, uint32_t a);
 #define play_se     FN(se_t, 0x54f260)
 #define cursor_move FN(cursor_move_t, 0x54ee98)
 
-/* our texts (wystone_ui.c's language order): the label, the help line while open / locked. 4U's Apex word, GU's
- * Deviant words (exotiques, Devianz, devianti, mutados, 別名) */
-static const struct { const char *tab, *open, *locked; } s_text[7] = {
-    { "Apex Deviants", "Hunt Deviants in the Apex state.", "Opens once you clear a Deviant's G2 quest." },
-    { "Exotiques Apex", "Chassez des monstres exotiques en état Apex.", "S'ouvre après une quête G2 d'un monstre exotique." },
-    { "Apex-Devianz", "Jage Devianz-Monster im Apex-Zustand.", "Öffnet sich nach einer G2-Quest eines Devianz-Monsters." },
-    { "Devianti Apex", "Caccia mostri devianti nello stato Apex.", "Si apre dopo una missione G2 di un mostro deviante." },
-    { "Mutados Apex", "Caza monstruos mutados en estado Apex.", "Se abre tras una misión G2 de un monstruo mutado." },
-    { "極限別名", "狩獵極限個體狀態的別名怪物。", "完成別名怪物的G2任務後開放。" },
-    { "极限别名", "狩猎极限个体状态的别名怪物。", "完成别名怪物的G2任务后开放。" },
-};
+/* our texts (lang/ [ui]): the label, the help line while open / locked */
+static const struct { const char *tab, *open, *locked; } s_text[7] = UI_APEX_TAB;
 
 static uint8_t *s_menu;          /* the menu our rows belong to, 0 = GU's menu as shipped */
 static uint8_t s_n;              /* rows */

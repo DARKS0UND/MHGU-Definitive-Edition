@@ -14,7 +14,7 @@ import concurrent.futures, glob, os, re, shutil, struct, subprocess, sys, tomlli
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import actions, alloc, frenzy4u, nso, paths, se4u, title, ui_icons
+import actions, alloc, frenzy4u, nso, paths, se4u, title, translate, ui_icons
 
 MONSTERS = alloc.monsters()        # registry order (allocations.toml): registry indexes, append order
 QUESTS_PER_ENTRY = alloc.QUESTS_PER_ENTRY   # port.h PORT_QUESTS
@@ -1837,6 +1837,7 @@ def main():
     open(os.path.join(OUT, 'alloc.h'), 'w').write(alloc.header())
     open(os.path.join(OUT, 'frenzy_data.h'), 'w', encoding='utf-8').write(frenzy4u.header())   # 4U numbers, gitignored
     open(os.path.join(OUT, 'modsave_quests.h'), 'w').write(modsave_quests_h())
+    open(os.path.join(OUT, 'lang.h'), 'w', encoding='utf-8').write(translate.ui_header())
     open(os.path.join(OUT, 'port_monsters.c'), 'w').write(monsters_c())
     open(os.path.join(OUT, 'gear_hooks.inc'), 'w').write(           # gear.c: one wrapper per table class hook
         ''.join('GEAR_HOOK(%s)\n' % l.split()[0] for l in open(_GEAR_HOOKS) if l.strip()))

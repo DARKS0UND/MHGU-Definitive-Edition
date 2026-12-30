@@ -145,7 +145,8 @@ minutes and carts 3 / 2 / 1 at G2 / G4 / EX. GU facts behind the setup (C):
   quests, one step per level past the last, at most 83), attack / other of the source's stronger Deviant record,
   difficulty 1 as every GU solo quest below EX. Their HP: 2.23 .. 2.65 x against 1.6 .. 2.4 x per boss in the source.
 - Objective, failure, subquest and small-monster lines come from GU's own quests (7 languages); only title, client
-  and description are new text (lang/<code>.toml [quests] for the other 6 languages, keyed on the built English).
+  and description are new text (lang/<code>.toml [quests], English in en.toml; a translation is keyed on the built
+  English).
 
 Built by shared/4u/apex_deviants/tools/build_quests.py (its docstring: every byte's source). GU facts it rests on (C):
 - GU's failure line follows the objective type and the carts: one line on its 3-cart hunts (1023 quests, no count
