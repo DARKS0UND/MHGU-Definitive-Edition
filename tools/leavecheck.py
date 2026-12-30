@@ -44,7 +44,8 @@ REVIEWED = {
     ('em021', 0): 'Tetsucabra class: 6/80 6/81 on every step (S: its hops, its only way to move along a route; the '
                   'actions themselves not read); GU walks the steps with its own walk kind, then digs (types 3 / 4)',
     ('em091', 0): 'as em021 (Berserk Tetsucabra, the same class)',
-    ('em036', 0): 'Khezu class: 3/27, then 3/95 or 3/83, no category-2 action (S: its crawl is category 3)',
+    ('em036', 0): 'Khezu class: 3/27, then 3/95 or 3/83, no category-2 action (C: its walk over the ceiling, posture '
+                  "6); on the Sunken Hollow GU's own ceiling moves, types 133 / 134 (red_khezu/module/em003_01.c)",
     ('em037', 0): 'as em036 (Red Khezu)',
     ('em092', 0): 'Zamtrios class: 6/19 `5d` 6/10 on one-step routes (S: under the ice / sand to the step); left '
                   "to GU's own way (its dig types)",

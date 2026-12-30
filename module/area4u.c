@@ -1342,6 +1342,12 @@ int area4u_sees(uint32_t en, const uint8_t *st)
     return rec ? step_sees(en, rec, st) : -1;
 }
 
+/* Khezu's own ceiling moves (vt slot 227 d12bf0: Khezu, Red Khezu; C): their exit is the ground point he climbs at and
+ * 134's entry the point on the next cave's ceiling, both his area_patrol records (keys 91 / 95). The AR4U points of
+ * those hops are the END of 4U's ceiling route (and 4U's entry 450 above the ceiling), so GU's stay. */
+#define CEIL_OUT      133         /* cave -> outside (0x9350c) */
+#define CEIL_CAVE     134         /* cave -> cave (0x93950) */
+
 static void put3(uint32_t out, const uint8_t *src)
 {
     FIELD(float, out, 0) = FIELD(float, src, 0);
@@ -1355,7 +1361,7 @@ int area4u_exit_c(uint32_t *regs)
     struct pick *p;
     if (s_inside || !en || !out || (var != 0 && var != 2)) return 0;
     p = cached(en, regs[R2], regs[R3]);
-    if (!p || !p->e || !(p->e[6] & AR_EXIT)) return 0;
+    if (!p || !p->e || !(p->e[6] & AR_EXIT) || p->type == CEIL_OUT || p->type == CEIL_CAVE) return 0;
     s_inside = 1;
     regs[R0] = ((fn5_t)MAIN(FN_EXIT))(en, out, regs[R2], regs[R3], var);
     s_inside = 0;
@@ -1373,7 +1379,7 @@ int area4u_entry_c(uint32_t *regs)
     struct pick *p;
     if (s_inside || !en || !out) return 0;
     p = cached(en, regs[R1], regs[R2]);
-    if (!p || !p->e || !(p->e[6] & AR_ENTRY)) return 0;
+    if (!p || !p->e || !(p->e[6] & AR_ENTRY) || p->type == CEIL_CAVE) return 0;
     s_inside = 1;
     regs[R0] = ((fn5_t)MAIN(FN_ENTRY))(en, regs[R1], regs[R2], out, regs[SP0]);
     s_inside = 0;

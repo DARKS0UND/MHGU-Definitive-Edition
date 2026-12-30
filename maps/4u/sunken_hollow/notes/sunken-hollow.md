@@ -236,7 +236,9 @@ Facts are read in code or data unless marked "inferred" or "not verified".
 - Khezu / Red Khezu leaving area 8 (to 3 / 6 / 9; core 4.1.0, 2026-12-07, C): 4U walks to own point 1 when he
   stands on floor 4 (op 0x51), else to own point 2 when it is at most 4000 away in the ground plane (op 0x18
   `18 00 02`, case 40), else to own point 3; the AR4U entries carry both conditions (tools/leave4u.py COND_FLOOR /
-  COND_NEAR, module/area4u.c), so these 12 hop-states are no longer GU's.
+  COND_NEAR, module/area4u.c), so these 12 hop-states are no longer GU's. Own point 2 lies on the east ledge, which
+  no way point led to: he walked against its wall until he took off (issue #88, 2026-12-30); OWN_EXITS
+  (build_sunken_hollow.py) chains it to the nearest way point.
 - No exit for a hop's point group (walk_areas, core 4.0.2 walk_exit): the monster takes off where it stands (the
   user's choice, 2026-12-06); where 4U walks to a point of its own first (its route's step 0: Tigrex / Apex Tigrex
   1 <-> 8 and 4 <-> 8, Rathian / Pink Rathian 4 <-> 8, Khezu / Red Khezu 3 -> 9, Gypceros / Purple Gypceros 1 -> 3, Rajang 7 <-> 8
@@ -261,8 +263,15 @@ Facts are read in code or data unless marked "inferred" or "not verified".
   Nerscylla 0x7a7a90; stage 2 areas 4 / 5 / 6 -> bit 31) as a ceiling table: they are the MEF ground condition bits
   (b0 30 / 31 of motion effects, the component's ground code 0x3934b8; notes/porting-guide.md "MEF byte 0 gates the
   post", monsters/4u/black_gravios/module/em005_01_fx.c ground_bits).
-- Open: how GU Khezu's ceiling / wall walking reads the flag or the collision (wall walking was seen in the port; the
-  area it happened in is not known).
+- Leaving areas 2 / 3 (issue #88, 2026-12-30): 4U climbs at a ground point, crosses the ceiling, drops onto the way
+  out's ledge and flies off from its end (g1 s47, s39); between the two caves it changes area on the ceiling (g1 s67)
+  (C). GU has both as area moves of his: type 133 (0x9350c, key 91) and 134 (0x93950, key 95), used on its maps 7 / 14.
+  The port had turned them into ground walks (GU gives 133 / 134 by its own map numbers, walk_areas then made his
+  flights walks); monsters/4u/red_khezu/module/em003_01.c em003_01_ceiling now gives them here, for both Khezus, on
+  4U's points (package.toml [patrol] ceiling). On the ledge already, he leaves as before.
+- His cling test (0xd22258) takes any surface above him without attribute bit 29, so he clung to Nerscylla's webs in
+  area 6 and stayed there; module/stage_alias.c gives him bit 29 under a web (bit 7: on this map only the webs' floors
+  of areas 4 / 6 have it, C). The mod's own rule: 4U's test (0x7fcde0) is the same as GU's.
 
 ### Levels (floorLvData, relation)
 - GU's level system (data of every GU stage): floorLvData lists per area the level floors; relation attribute 16
@@ -562,7 +571,7 @@ Base list (IDs before the moves below):
 - 4U's Low Rank tours m312 (Village 3*) / m10102 (Hub 1*): no GU tour on the host to template.
 - tools/routes4u.py vs monsters/4u/desert_seltas/tools/routes_seltas.py (now also Heaven's Mount's): both read the same
   4U data (emd words 14 / 15 / 17, EMC routing): one shared reader.
-- Khezu's ceiling / wall walking in GU (section 7); the crystal translucency (section 5); area 8 gathering (section 6).
+- The crystal translucency (section 5); area 8 gathering (section 6).
 
 ## 13. 2026-12-13: Gypceros / Purple Gypceros leaving area 3 (the wall, again)
 User log 12-25-30 (quest 11142): Purple Gypceros' 3 -> 2 walked 900 frames (16.6 s) without progress, "dx -261 dz

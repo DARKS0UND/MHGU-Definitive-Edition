@@ -75,7 +75,17 @@
  *    joint 2. GU's twin d229f8 still counts both timers down and starts them again, but plays nothing. Hook
  *    em003_01_crackle at d22fdc, where its hitzone rows end (`movw r0, #0xcac0; mov r5, r4`, r4 = this), plays 4U's for
  *    him and leaves GU's silent block out (MID_EXIT d23064). 231 / 232 / 211 are in GU's sound request, 215 is his own
- *    (tools/build_em003_01_arc.py sound_request). GU's Khezu stays as GU has it. */
+ *    (tools/build_em003_01_arc.py sound_request). GU's Khezu stays as GU has it.
+ * 9. The ceiling moves out of the Sunken Hollow's caves, areas 2 and 3 (issue #88: he walked out on the ground; C
+ *    unless marked). 4U's Khezu climbs onto the ceiling, walks over it (g2 s0 = 3/83, weakened 3/95) and drops before
+ *    he leaves the caves (g1 s47), or stays on it into the other cave (g1 s67). GU kept both as area move types of
+ *    Khezu's own: 133 (0x9350c: to its key-91 point 0, climb, point 1 on the ceiling, drop, point 2, take off) and 134
+ *    (0x93950: to its key-95 point 0, climb, point 2 = the way over, in the next area from its point 2 to point 1). His
+ *    class's slot 227 d12bf0 picks them, on GU's stages 7 and 14 only: 133 from a cave outside, 134 from cave to cave
+ *    (S for the rule: stage 14's areas 5 / 6 are 4U stage 4's caves). Hook em003_01_ceiling at d12c18, before that
+ *    stage read (`ldr r0, [r5]; ldr r1, [r0, #0x9c]`; r5 = this, r4 = the type GU chose), gives the same answer on the
+ *    Sunken Hollow, for GU's Khezu too (MID_EXIT d12d4c, its return). The points: the map's area_patrol copy
+ *    (maps/4u/sunken_hollow package.toml [patrol]). */
 #include <stdint.h>
 #include "game.h"
 #include "util.h"
@@ -374,5 +384,30 @@ int em003_01_crackle_c(uint32_t *regs)
         sndEnd(SND_MGR, 232, self, -2);
         shell_snd_joint_pos(self, 215, 2, area);
     }
+    return 1;
+}
+
+/* ---- 9. the ceiling moves (hook em003_01_ceiling 0xd12c18: r5 = this; nonzero -> MID_EXIT 0xd12d4c, returns r0) */
+#define SUNKEN_HOLLOW   31u     /* the map's folder m31 (maps/4u/sunken_hollow/package.toml) */
+#define EN_NEXT         0x73f8  /* u8 the move's next area */
+#define MOVE_CEIL_OUT   133u
+#define MOVE_CEIL_CAVE  134u
+int em003_01_ceiling_c(uint32_t *regs)
+{
+    static uint32_t s_n;
+    void *self = (void *)regs[R5];
+    const struct port_stage *map = port_running_alias();
+    uint32_t from, to;
+    if (!map || map->folder != SUNKEN_HOLLOW) return 0;
+    from = FIELD(uint8_t, self, EN_AREA);
+    to = FIELD(uint8_t, self, EN_NEXT);
+    if (from != 2 && from != 3) return 0;
+    if (to == 2 || to == 3) regs[R0] = MOVE_CEIL_CAVE;
+    else if (FIELD(uint8_t, self, EN_FLOOR) == from) return 0;   /* on the way out's ledge (floor 2 in area 2, 3 in
+                                                                  * area 3): 4U's s47 climbs only from below it */
+    else regs[R0] = MOVE_CEIL_OUT;
+    if (++s_n <= 40)
+        logf("rkport: em %x leaves area %u for %u over the ceiling (move type %u -> %u)", FIELD(uint16_t, self, EN_ID),
+             from, to, regs[R4], regs[R0]);
     return 1;
 }

@@ -231,7 +231,10 @@ int stage_bit26_c(uint32_t *regs)
  * 0x10, its flight cap under a bit-4 sheet. Hook stage_noclimb_ceil @0xbdfa4 (`ldr r1, [r5]; str r0, [r1, #0x5b0]`
  * right after the 0x49ba8 call; r4 = this): for such a monster (not in posture 5 / 6) the word loses bit 3 (and bit 4
  * with it, so Seltas' test reads as before) and gets bit 29, so no hang / cling test passes; the hit and its y stay
- * (Gypceros' ledge check, the flight caps and the jump limits read those). Not closed (S / G): a class move that
+ * (Gypceros' ledge check, the flight caps and the jump limits read those). Khezu's class gets bit 29 under a bit-7
+ * surface: Nerscylla's webs over the ground of areas 4 / 6 (every bit-7 floor of the map, C); he clung to them and
+ * stayed there (issue #88). The mod's own rule: 4U's test (0x7fcde0) is GU's, webs and all (C).
+ * Not closed (S / G): a class move that
  * reaches a ceiling without such a test (Nerscylla's condition 14 asks only for a surface within reach; an EMC
  * script that starts a ceiling jump without its condition): hook stage_noclimb_posture @0xbc8b0 (setPosture entry,
  * r0 = this, r1 = the posture; 5 = wall, 6 = ceiling, C for Khezu's class: some classes use 6 for other states) logs
@@ -241,7 +244,9 @@ int stage_bit26_c(uint32_t *regs)
 #define REC_CEIL_Y    0x980       /* float its y */
 #define CEIL_HANG     0x08u       /* bit 3: a hang ceiling (Kecha Wacha, Nerscylla, Congalala) */
 #define CEIL_SHEET    0x10u       /* bit 4: Seltas' flight-cap sheet ((w & 0x18) == 0x10) */
+#define CEIL_WEB      0x80u       /* bit 7: a web */
 #define CEIL_NOCLING  0x20000000u /* bit 29: no cling (Khezu, Shogun Ceanataur) */
+#define KHEZU         3           /* em type of Khezu's class (Khezu, Red Khezu) */
 #define EN_AREA       0x1054      /* u8 current area */
 #define CLIMB_LOGS    16          /* monsters logged per quest run */
 #define CLIMB_LINES   3           /* lines per monster and kind (wall, ceiling, posture) */
@@ -312,12 +317,12 @@ int stage_noclimb_ceil_c(uint32_t *regs)
     const struct port_stage *s;
     uint8_t *self = (uint8_t *)(uintptr_t)regs[R4], *rec;
     uint32_t w, nw, post;
-    if (!self || !(s = climb_alias()) || climb_allowed(s, self) || !(rec = FIELD(uint8_t *, self, EN_RECORD)))
-        return 0;
+    if (!self || !(s = climb_alias()) || !(rec = FIELD(uint8_t *, self, EN_RECORD))) return 0;
     post = FIELD(uint8_t, rec, REC_STATE);
     if (FIELD(uint8_t, rec, REC_CEIL_HIT) != 1 || post == 5 || post == 6) return 0;
     w = FIELD(uint32_t, rec, REC_CEIL_ATTR);
-    nw = (w & CEIL_HANG ? w & ~(CEIL_HANG | CEIL_SHEET) : w) | CEIL_NOCLING;
+    if (!climb_allowed(s, self)) nw = (w & CEIL_HANG ? w & ~(CEIL_HANG | CEIL_SHEET) : w) | CEIL_NOCLING;
+    else nw = (FIELD(uint16_t, self, EN_ID) & 0xff) == KHEZU && (w & CEIL_WEB) ? w | CEIL_NOCLING : w;
     if (nw == w) return 0;
     FIELD(uint32_t, rec, REC_CEIL_ATTR) = nw;
     if (climb_log(FIELD(uint16_t, self, EN_ID), 1))

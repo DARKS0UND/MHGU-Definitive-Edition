@@ -909,8 +909,8 @@ def sbc_tris(d):
     return np.array(out)
 
 
-def floor_dist(tris, x, y, z):
-    """|y - nearest ground height| over (x, z), None where no ground triangle"""
+def heights(tris, x, z):
+    """the height of every triangle over (x, z)"""
     import numpy as np
     A, B, C = tris[:, 0], tris[:, 1], tris[:, 2]
     e0, e1 = C - A, B - A
@@ -921,8 +921,13 @@ def floor_dist(tris, x, y, z):
     ok = np.abs(den) > 1e-6
     den = np.where(ok, den, 1)
     u = (d11 * d20 - d01 * d21) / den; v = (d00 * d21 - d01 * d20) / den
-    h = (A[:, 1] + u * e0[:, 1] + v * e1[:, 1])[ok & (u >= 0) & (v >= 0) & (u + v <= 1)]
-    return float(np.abs(h - y).min()) if len(h) else None
+    return (A[:, 1] + u * e0[:, 1] + v * e1[:, 1])[ok & (u >= 0) & (v >= 0) & (u + v <= 1)]
+
+
+def floor_dist(tris, x, y, z):
+    """|y - nearest ground height| over (x, z), None where no ground triangle"""
+    h = heights(tris, x, z)
+    return float(abs(h - y).min()) if len(h) else None
 
 
 def pp_records(d):
@@ -1013,6 +1018,11 @@ WP_TIERS = (WP_CLEAR, 100.0, 50.0)   # clearance asked of a path, lowered where 
 FAR_REACH = 2500.0                   # far point within this x / z distance of the passage
 HUB_CLEAR = 400.0                    # an own graph's hub: clearance asked (GU m12 way points: median 400..730)
 PP_MASK = 0x3fffff
+# {area: (4U class, own point)}: a monster's own 4U exit point no passage leads to, chained to the nearest way point of
+# the passages' chains. Khezu / Red Khezu leave area 8 by own point 2 on the east ledge when it is within 4000 (C,
+# module/area4u.c AR_COND_NEAR): from every way point of the passages the straight walk to it ends at the ledge's wall,
+# 390 or more short (issue #88: he walked against it until he took off).
+OWN_EXITS = {8: ('em036', 2)}
 
 
 def yaw(frm, to):
@@ -1036,7 +1046,7 @@ def passage(a, b):
 
 def navigation(graph, rep):
     """{area: (point_pos bytes, way_point bytes or None = keep the plain choice, report)} (comment above)"""
-    import stagenav, waypoint
+    import routes4u, stagenav, waypoint
     out = {}
     for a in sorted(graph):
         pp, what = point_pos_m12(a, graph, point_pos_4u(a, graph)[0])
@@ -1132,6 +1142,17 @@ def navigation(graph, rep):
                 chain = path
                 notes.append('%d: GU edge %s, path clearance %d' % (b, [round(v) for v in nav.nodes[far]], mc))
             chains.append((nav.simplify(chain, mc), mc))
+        if a in OWN_EXITS:
+            em, n = OWN_EXITS[a]
+            sources = {i for ch, _ in chains for i in ch}
+            tiers = {mc: nav.dijkstra(sorted(sources), mc) for mc in WP_TIERS}
+            far, mc = reached_near(routes4u.emd_points(em, S4_STAGE)[a][n], 0.0, 600, 1.0)
+            path = [far]
+            while path[-1] not in sources:
+                path.append(tiers[mc][1][path[-1]])
+            chains.append((nav.simplify(path, mc), mc))
+            notes.append('4U %s exit point %d: %s, path clearance %d' % (em, n, [round(v) for v in nav.nodes[far]],
+                                                                         mc))
         if own_graph:
             pts, ids, edges = [], {}, set()
         else:
@@ -1456,13 +1477,22 @@ PATROL_GU_CONV = 10                 # GU's own conversion files 4U stage s under
                                     # 4U stages 1 / 3 at the numbering its code reads, 12 = stage 2; C, positions)
 
 
+# Khezu's area moves over a ceiling (GU move types 133 cave -> outside 0x9350c, 134 cave -> cave 0x93950, C) walk three
+# points of his area_patrol file each: 133 key 91 = where he climbs, where he drops, where he takes off; 134 key 95 =
+# where he climbs, where his walk ends in the cave he enters, where he passes over (in both caves). Per point the g00
+# surface it lies on: the floor (the lowest there) or the ceiling (the highest). GU's own records (maps 7 / 14) stand on
+# the floor exactly, on the ceiling within 100.
+CEILING_KEYS = {91: (min, max, min), 95: (min, max, max)}
+
+
 def patrol_records(em, arr):
     """package.toml [patrol]: map-STAGE records of em's area_patrol from its 4U stage-2 walk points (emd word 18,
     routes4u.emd_points), each listed area's points from 4U number `first` on (GU index = n - first), radius = 4U's;
     the record / point fields not in 4U (mAutoDelete, mMoveNo, mActNo, mFlag, w) = GU's, which are the same in every
     record of the file (asserted), mIndex = PATROL_KEY (Gypceros' file has only such records; Khezu's has none, only
     its area-move keys 40 / 41 / 90 / 91 / 95, C). Asserted: GU's own conversion (map S4_STAGE + 10) has the same
-    positions at the same numbering where it has the point; the same_4u classes have the same stage-2 points."""
+    positions at the same numbering where it has the point; the same_4u classes have the same stage-2 points.
+    ceiling: [area, key, 4U numbers] of his ceiling moves' records (CEILING_KEYS), radius GU's (100)."""
     import copy, routes4u
     spec = PATROL[em]
     pts = routes4u.emd_points(M4U[em], S4_STAGE)
@@ -1492,6 +1522,15 @@ def patrol_records(em, arr):
         what.append('area %d: 4U %d..%d (%d of them in GU map %d)' % (area, first, first + len(src) - 1,
                                                                       min(len(src), len(conv.get(area, []))),
                                                                       S4_STAGE + PATROL_GU_CONV))
+    for area, key, numbers in spec.get('ceiling', []):
+        ground = sbc_tris(sbc.convert_4u(collision_4u('%sa%02dd' % (S4, area), 'g00')[1]))
+        r = copy.deepcopy(arr[0])
+        r['mMapNo'], r['mAreaNo'], r['mIndex'] = STAGE, area, key
+        r['mAreaDataArray']['mpArray'] = [dict(copy.deepcopy(plist(arr[0])[0]), mPointPos=sum(
+            f2i(v) << (32 * k) for k, v in enumerate((x, float(side(heights(ground, x, z))), z, 0.0))))
+            for (x, _, z, _), side in zip([pts[area][n] for n in numbers], CEILING_KEYS[key], strict=True)]
+        recs.append(r)
+        what.append('area %d key %d: 4U %s' % (area, key, numbers))
     return recs, '; '.join(what)
 
 

@@ -382,6 +382,9 @@ HOOKS = [
     ('em003_01_entry', 0xD1361C),
     # the sounds of his charge, which GU's per-frame twin d229f8 no longer plays (MID_EXIT, em003_01.c)
     ('em003_01_crackle', 0xD22FDC),
+    # Khezu's own area move types 133 / 134 over the ceiling, on the Sunken Hollow too: slot 227 d12bf0 before its stage
+    # read, `ldr r0, [r5]; ldr r1, [r0, #0x9c]` (MID_EXIT, em003_01.c)
+    ('em003_01_ceiling', 0xD12C18),
     # Purple Gypceros (uEm009_00 variant 1; monsters/4u/purple_gypceros/module/em009_01.c): his 4U eating cost around the
     # 0x9cf7c(this, 1) calls of 1/18 (d576c0) and 1/21 (d57928); his action / motion log at slot 125 d6059c
     ('em009_01_eat_pre', 0xD576B8), ('em009_01_eat_post', 0xD576C4),
@@ -737,6 +740,7 @@ MID_EXIT = {
     'em003_01_cond3': 0xD223C8,    # em003_01.c: slot 133 d221ec's stage-254 branch (`mov r0, #2`: area 2's threshold)
     'em003_01_entry': 0xD136D8,    # em003_01.c: slot 137 d1360c's path for any other stage (`movw r0, #0x1428`)
     'em003_01_crackle': 0xD23064,  # em003_01.c: d229f8's epilogue: past GU's two silent sound timers
+    'em003_01_ceiling': 0xD12D4C,  # em003_01.c: d12bf0's `pop {r4, r5, r6, r7, r11, pc}`, r0 = the move type
     'em009_01_cond0': 0xD56C50,    # em009_01.c: slot 133 d569b8's return (`uxtb r0, r0`, frame pop) with 4U's answer
     'em009_01_light': 0xD61628,    # em009_01.c: slot 132 past its countdown 0x72128 (`mov r0, r4`: GU's parts states)
     # bgm.c: the selector call skipped, the caller's next instruction kept
