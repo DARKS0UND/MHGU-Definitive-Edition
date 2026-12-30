@@ -13,7 +13,8 @@ camera, Khezu's effects, sounds, AI table), and em037's attackdata, hitsize, bod
 equal em036's. His own:
   own (model: GU Khezu's in his 4U colours, OWN_TEX / gu_model() below; the rest converted from MH4U em037.arc):
       mod\\em003_01 MOD + MRL              GU em003_00's (4U em037's model = em036's, C), texture paths his, with 4U
-                                           em037's frenzy layer (frenzy_model(): his tint and the vein overlay)
+                                           em037's frenzy layer (frenzy_model(): his tint and the vein overlay) and
+                                           his 4U charge look (own_look())
       mod\\em003_01_BM, _03_BM             his 4U colours on GU em003_00's albedo detail (recolour_em003_01.py)
       mod\\em003_01_02_BM, _BM+A, _NM_MIRROR   GU em003_00's blend, specular and normal maps under his paths
       mod\\em003_01 XFS                    GU em003_00's parts states (his 4U rows = em036's, C), the frenzy layer hidden
@@ -34,6 +35,8 @@ equal em036's. His own:
                                            think) stage-2 / stage-4 cases as 254 / 14: tools/ai_em003_01.py
       area_select\\em003_01                GU em003_00's with the Frozen Seaway's (map 14) records from 4U em037's
                                            stage-4 routing (SELECT_PATH below, tools/routes4u.py select_file)
+      sound\\se\\em\\em003_01\\snd_em003_01   GU em003_00's sound request + 4U's 215 (sound_request()); the bank and its
+                                           waves stay GU's
   shared, GU em003_00 (original paths + file IDs): motion banks, camera, sounds, PEL c / u, PSLs, shells,
       attack / hit / body / cambody data, dtbparts, dou mou ka, area data but area_select.
 Inputs besides the arcs: dump/converted/em037/dt_*/ (build.py step dt).
@@ -47,7 +50,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))     # core converters + paths.py
 import paths
 sys.path.insert(0, paths.GU_PY)
 from romfs import RomFS
-import alloc, arcpack, emc, emdata4u, frenzy_arc, lmt, mod as modlib, mrl, portdata, tex
+import alloc, arcpack, emc, emdata4u, frenzy_arc, lmt, mod as modlib, mrl, mrl_anim, mrl_build, portdata, snd4u2gu, tex
 
 NAME = 'red_khezu'
 ALLOC = alloc.monster(NAME)
@@ -69,8 +72,9 @@ OWN_ORDER = [0, 3, 33, 32, 46, 47, 48, 49, 50, 6, 20, 17]
 EXTRA_ORDER = ['shell01', 'shell00']    # own files without a manifest field, IDs after the fields' (append only):
                                          # his shells' family (module/em003_01_shots.c RK_SHELL_FILE), his copy of GU
                                          # family 101 (RK_SHELL00_FILE; shots_em003_01.py)
-OWN_LATE = [37, 43]                      # own manifest fields added after the extras, IDs after theirs (append only):
-                                         # 37 = his AI table (tools/ai_em003_01.py), 43 = his area_select (below)
+OWN_LATE = [37, 43, 13]                  # own manifest fields added after the extras, IDs after theirs (append only):
+                                         # 37 = his AI table (tools/ai_em003_01.py), 43 = his area_select (below), 13 =
+                                         # his sound request (sound_request)
 # His next areas on GU's Frozen Seaway (map 14 = 4U stage 4; 842 / 10550 / 11259): GU
 # em003_00's area_link hops, stay areas, eating / sleeping areas and stay timers there are 4U em037's (asserted,
 # routes4u.gu_against_4u), its area_select is not (area 3 coming from 6: GU 6, 4U 4; area 4 with no area before: GU 5,
@@ -79,6 +83,9 @@ OWN_LATE = [37, 43]                      # own manifest fields added after the e
 SELECT_PATH, SELECT_TYPE = 'enemy\\area_select\\em003_01', 0x15E98D21
 ROUTE_MAP, ROUTE_4U, ROUTE_STAGE = 14, 'em037', 4       # GU map, 4U data class (em037 = em036 there, C), 4U stage
 ROUTE_EAT, ROUTE_SLEEP = 5, 6                           # 4U uEm036 slot 66 0x7fd964 on stage 4
+# His sound request: the bank it names (GU em003_00's) keeps its path, so the arc's order is bank, then this file
+SOUND_PATH, SOUND_4U = 'sound\\se\\em\\em003_01\\snd_em003_01', 'sound\\se\\em\\em036\\snd_em036'
+SOUND_CHARGE_END = 215
 SHOTS_C = os.path.join(MON, 'module', 'em003_01_shots.c')
 SHELL_TABLE_GOT = 0x48C404 + 0x13B1450   # GU shell table pointer (0x48c388: rows of 12 B {class, param DTI, file ID})
 DTI_EMBASE01 = 0x188CB88                 # the core shell request's param class (module/shell.c DTI_PARAM)
@@ -143,11 +150,62 @@ def frenzy_model(rom, notes):
     return out, tex4
 
 
-def gu_model(G, rom, notes, tex4):
+def own_look(d, d4, notes):
+    """his 4U charge look (d4: 4U em037's MRL) on GU Khezu's MRL d, whose animations are white Khezu's (issue #88):
+    - the flash of Body_ / Alpha_Taiden_Repeat = 4U em037's emission keys (peak .86 / .88 / .94; em036's and GU's peak
+      is .45 / .54 / .76, C);
+    - no reflection: his 4U materials name no reflection map (iMaterialStdReflectionType 0, C). GU's body and wings
+      reflect the map's cube map, white during the charge (silver wings), and the body keeps twice its rest value for
+      the rest of the hunt (an animation's last value stays in the material, 0xb12948, C);
+    - the body's specular after the charge = its rest value, as 4U's keys (GU's end at 40 % of it);
+    - Death, GU's brown tint on a dead Khezu's veins (slot 132 d216a4 state 11; 4U's twin 0x7fc36c has none, C) = his
+      Nomal_Repeat, what 4U goes on playing."""
+    names = {mrl.name_hash(n): n for n in ('Body_Taiden_Repeat', 'Alpha_Taiden_Repeat', 'Body_Taiden_End',
+                                           'Nomal_Repeat', 'Death')}
+    r, anims4 = mrl.read(d), mrl_anim.material_anims(d4)[1]
+    anims, done = {}, []
+    for i, m in enumerate(r['mats']):
+        cbs = {n: v for n, k, v in m['params'] if k == 1}
+        if 'CBMaterial' in cbs:
+            block = bytearray(m['block'])
+            mrl_build.set_constant(m['words'], block, 'CBMaterial', 'fReflectiveColor', (0.0, 0.0, 0.0))
+            m['block'] = bytes(block)
+        if not m['anim']: continue
+        entries = mrl_anim.parse(m['anim'])
+        by_name = {names[e['name']]: e for e in entries if e['name'] in names}
+        track = lambda e, ver, var: next(t for t in e['tracks'] if mrl_anim.var_name(ver, t['cb'], t['var'])[1] == var)
+        for e in entries:
+            for t in e['tracks']:
+                if mrl_anim.var_name(0x22, t['cb'], t['var'])[1] == 'fReflectiveColor':
+                    t['keys'] = [(k[0], 0.0, 0.0, 0.0, k[4]) for k in t['keys']]
+        for n in ('Body_Taiden_Repeat', 'Alpha_Taiden_Repeat'):
+            if n not in by_name: continue
+            e4 = next(e for e in anims4[m['name']] if e['name'] == mrl.name_hash(n))
+            gu, his = track(by_name[n], 0x22, 'fEmissionColor'), track(e4, 0x20, 'fMaterialStdEmission')
+            assert [k[0] for k in gu['keys']] == [k[0] for k in his['keys']], (n, 'emission keys at other frames')
+            gu['keys'] = his['keys']
+            done.append('%s peak %s' % (n, tuple(round(x, 2) for x in max(his['keys'], key=lambda k: k[1])[1:4])))
+        if 'Body_Taiden_End' in by_name:
+            fo, rows, cols = mrl.cb_layout(0x22, '$Globals')['fSpecularColor']
+            rest = struct.unpack_from('<3f', m['block'], cbs['$Globals'] + 4 * fo)
+            t = track(by_name['Body_Taiden_End'], 0x22, 'fSpecularColor')
+            t['keys'][-1] = (t['keys'][-1][0],) + rest + t['keys'][-1][4:]
+        if 'Death' in by_name:
+            by_name['Death'].update({k: by_name['Nomal_Repeat'][k] for k in ('frames', 'flags', 'tracks')})
+            done.append('Death = Nomal_Repeat')
+        anims[i] = mrl_anim.build(entries)
+    assert len(done) == 3, ('GU em003_00 material animations changed', done)
+    notes.append('look: no reflection (4U has no reflection map), %s, specular back to rest after the charge' %
+                 ', '.join(done))
+    return frenzy_arc.gu_mrl(d, r, anims=anims)
+
+
+def gu_model(G, rom, notes, tex4, mrl4):
     """GU em003_00's model files under his paths (P), in GU's arc order (textures before MRL and MOD: a model fetches
     them by path while it loads; Black Diablos 0.2.3 was drawn white without it), the body and vein albedo maps in his
     4U colours (recolour_em003_01.py). The MRL names textures by path; ours swaps em003_00 for em003_01 (same length).
-    G: GU's files, the MOD / MRL with the frenzy layer; tex4: that layer's own textures (frenzy_model)."""
+    G: GU's files, the MOD / MRL with the frenzy layer; tex4: that layer's own textures (frenzy_model); mrl4: 4U em037's
+    MRL (own_look)."""
     sys.path.insert(0, HERE)
     import recolour_em003_01
     recoloured = recolour_em003_01.build(rom, notes)
@@ -171,6 +229,7 @@ def gu_model(G, rom, notes, tex4):
             d = d.replace(old, new)
             assert b'em003_00' not in d and [q for th, q in mrl.read(d)['textures']] == [
                 q.replace('em003_00', 'em003_01') for th, q in r['textures']]
+            d = own_look(d, mrl4, notes)
         else:
             assert b'em003_00' not in d, 'a GU MOD names a path'
         out.append((p.replace(P0, P).replace('em003_00', 'em003_01'), t, d))
@@ -217,6 +276,23 @@ def dt_merge(gu, c6, c7, kind, notes):
     return bytes(out), delta
 
 
+def sound_request(gu, req4, notes):
+    """GU em003_00's sound request + 4U's 215, the end of his charge (4U 0x7fd874; module/em003_01.c point 8), which GU
+    left out with the posts; its wave is in GU's bank (group 20 note 12, GU's 212..214 play it, C)"""
+    n = struct.unpack_from('<I', gu, 8)[0]
+    ents = [gu[0x34 + 132 * i:0x34 + 132 * (i + 1)] for i in range(n)]
+    build = lambda e: snd4u2gu.req_build({'ents': []}, {}, snd4u2gu.reqgu_strings(gu), extra=e)[0]
+    assert build(ents) == gu, 'GU em003_00\'s sound request does not round-trip'
+    ids = [struct.unpack_from('<H', e)[0] for e in ents]
+    w = next(w for w in snd4u2gu.req4_parse(req4)['ents'] if w[0] & 0xFFFF == SOUND_CHARGE_END)
+    gu214 = struct.unpack('<33I', ents[ids.index(214)])
+    assert SOUND_CHARGE_END not in ids and (w[0] >> 16, w[7]) == (gu214[0] >> 16, gu214[7]), \
+        'request 215 is no longer missing in GU, or not on the wave of GU\'s 214'
+    ents.insert(sum(i < SOUND_CHARGE_END for i in ids), snd4u2gu.req_ent_gu(w))
+    notes.append('sound request: GU em003_00\'s %d + 4U\'s 215 (the end of his charge)' % n)
+    return build(ents)
+
+
 def shots_check(img, shell_fid, shell00_fid):
     """module/em003_01_shots.c names his families by file ID and GU row, his kinds of the family-101 copy, its HDS
     entries and the PEL list-2 records by number: they must be this build's"""
@@ -261,7 +337,7 @@ def main():
     sys.path.insert(0, HERE)
     fm, tex4 = frenzy_model(rom, notes)
     G.update(fm)
-    ents += gu_model(G, rom, notes, tex4)
+    ents += gu_model(G, rom, notes, tex4, S[(P4 + 'mod\\em037', T['MRL'])])
     own[0] = (P + 'mod\\em003_01', T['MOD'])
     m0 = modlib.parse(G[(P0 + 'mod\\em003_00', T['MOD'])])
     groups = sorted({x['group'] for x in m0['mesh_list']})
@@ -306,6 +382,10 @@ def main():
                  'GU\'s pick differed: %s' % (ROUTE_MAP, ROUTE_4U, ROUTE_STAGE, where, '; '.join(
                      'area %d came from %d: GU %s, 4U %s' % d for d in diff)))
 
+    assert ghash[fileid_entry(img, gman[13])] == ('sound\\se\\em\\em003_00\\snd_em003_00', snd4u2gu.TG['REQ'])
+    sound = (SOUND_PATH, snd4u2gu.TG['REQ'], sound_request(gfile(13), S[(SOUND_4U, snd4u2gu.T4['REQ'])], notes))
+    own[13] = sound[:2]
+
     # ---- the shared GU em003_00 files: everything but what ours replace and em003_00's model (MOD, MRL, textures)
     replaced = {ghash[fileid_entry(img, gman[k])] for k in own if gman[k] != -1}
     drop = replaced | {(p, t) for p, t, _ in gents if p.startswith(P0 + 'mod\\')}
@@ -323,6 +403,7 @@ def main():
     # finds its EFL by path among what the arc has loaded, S: Tidal Najarala's lesson), then the family (its def names
     # that PEL); extras = own files without a manifest field
     ents += shot_files
+    ents.append(sound)                   # after the bank it names, one of the kept files
     # the frenzy aura and start effects (module/frenzy.c) in his PEL u, their files just before it (4U MEF em036_0,
     # shipped in em037.arc)
     ents, aura_notes = frenzy_arc.add_aura('em003_01', 36, SRC_4U, ents)
@@ -348,6 +429,7 @@ def main():
                     'GU em003_00_cmdtbl + 4U em036_cmd g1 s87\'s stage-2 case, g0 s1\'s stage-2 / 4 cases' \
                     if k == 37 else \
                     'GU em003_00 area_select, map 14 from 4U em037\'s stage-4 routing' if k == 43 else \
+                    'GU em003_00 sound request + 4U\'s 215' if k == 13 else \
                     'converted (4U em037)'
     for k in [k for k in OWN_ORDER if k in own]:
         own_field(k)

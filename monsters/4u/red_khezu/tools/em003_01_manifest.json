@@ -3,7 +3,7 @@
  "id": "0x103",
  "registry_index": 161,
  "file_id_base": "0x10d40",
- "file_count": 16,
+ "file_count": 17,
  "manifest": [
   {
    "field": 0,
@@ -89,10 +89,10 @@
   },
   {
    "field": 13,
-   "file_id": "0x786e",
-   "path": "sound\\se\\em\\em003_00\\snd_em003_00",
+   "file_id": "0x10d50",
+   "path": "sound\\se\\em\\em003_01\\snd_em003_01",
    "type": "0x1bcc4966",
-   "source": "shared (GU em003_00, its file ID)"
+   "source": "GU em003_00 sound request + 4U's 215"
   },
   {
    "field": 14,
@@ -432,6 +432,12 @@
    "path": "enemy\\area_select\\em003_01",
    "type": "0x15e98d21",
    "path_hash": "0x498f097e"
+  },
+  {
+   "file_id": "0x10d50",
+   "path": "sound\\se\\em\\em003_01\\snd_em003_01",
+   "type": "0x1bcc4966",
+   "path_hash": "0x5c3c94c4"
   }
  ],
  "notes": [
@@ -446,6 +452,7 @@
   "recolour: 3956 GU triangles matched to their 4U twin (corners within 2e-04), 134 to the nearest whole 4U triangle; 0 with twins on different UV places",
   "recolour: em003_00_BM (1024, 1024), 63.3 % of the texels inside a triangle, detail scale 4.0",
   "recolour: em003_00_03_BM (256, 256) from 4U em037_03_BM x 2 (GU = 4U Khezu's at that size: mean difference 3.2)",
+  "look: no reflection (4U has no reflection map), Death = Nomal_Repeat, Body_Taiden_Repeat peak (0.86, 0.88, 0.94), Alpha_Taiden_Repeat peak (0.86, 0.88, 0.94), specular back to rest after the charge",
   "model: GU em003_00 MOD / MRL / textures under em003_01 paths (GU's entry order), albedo maps ['em003_00_03_BM', 'em003_00_BM'] in his 4U colours",
   "parts states: 5 (GU em003_00's, its model's groups [0, 1, 2, 50, 100]), hidden at spawn: [50]",
   "dt_tune: GU em003_00 + 35 bytes of 4U em036 -> em037 differences ['0x3c', '0x3d', '0x6e', '0x8c', '0x8e', '0x8f', '0x90', '0x98', '0x99', '0x9a', '0xa3', '0xa4', '0xad', '0xae', '0xb7', '0xb8', '0xc1', '0xc2', '0xdc', '0xde', '0xdf', '0xe0', '0xe8', '0xe9', '0xea', '0xf3', '0xf4', '0xf9', '0xfd', '0xfe', '0x103', '0x107', '0x108', '0x111', '0x112']; GU's retunes of 4U Khezu kept (8 bytes)",
@@ -477,8 +484,9 @@
   "Red Khezu, reachability on 4U stage 2 / GU stage 254: every 4U action reached but 2/11 (4U's area leave: g1 s78 (`1d 07 -> 2/1`, then 2/11) is the walk to an own exit point of g1 s47 / s63 / s67, which only 4U's area-move script g1 s79 (4U-only op 0x49) and the leave g1 s69 call: GU's root runs its engine area move there with his area kinds (g1 s100..s109), GU's language for the same move, kept); GU-only reached: [(0, 255), (1, 11), (1, 41), (7, 1), (7, 18), (7, 71), (7, 82)]",
   "Red Khezu, reachability on 4U stage 4 / GU stage 14: every 4U action reached but 2/11 (4U's area leave: g1 s78 (`1d 07 -> 2/1`, then 2/11) is the walk to an own exit point of g1 s47 / s63 / s67, which only 4U's area-move script g1 s79 (4U-only op 0x49) and the leave g1 s69 call: GU's root runs its engine area move there with his area kinds (g1 s100..s109), GU's language for the same move, kept); GU-only reached: [(0, 255), (1, 11), (1, 41), (7, 1), (7, 18), (7, 71), (7, 82)]",
   "area_select: map 14 from 4U em037 stage 4 routing g0 s10 (GU area_link / map_info there = 4U's); where GU's pick differed: area 3 came from 6: GU ((6, 100),), 4U ((4, 100),); area 4 came from 255: GU ((5, 100),), 4U ((3, 100),)",
+  "sound request: GU em003_00's 189 + 4U's 215 (the end of his charge)",
   "kept effect\\pel\\em\\em003_00u although replaced: named by ['shell\\\\em\\\\em003_00_shell00\\\\em003_00_00', 'shell\\\\em\\\\em003_00_shell01\\\\em003_00_01', 'shell\\\\em\\\\em003_00_shell03\\\\em003_00_03', 'shell\\\\em\\\\em003_00_shell05\\\\em003_00_05']",
-  "shared from em003_00: 650 files kept, 19 dropped (replaced or its model)",
+  "shared from em003_00: 649 files kept, 20 dropped (replaced or its model)",
   "aura: MEF 1013 -> PEL u list 2 record 4013, em036_020 element 0, joint 3, every 40 f, scale 1.00, offset [0, 0, 0]",
   "aura: MEF 1014 -> PEL u list 2 record 4014, em036_020 element 1, joint 3, every 20 f, scale 1.00, offset [0, 0, 0]",
   "aura: MEF 1015 -> PEL u list 2 record 4015, em036_020 element 2, joint 3, every 30 f, scale 1.00, offset [0, 0, 0]",

@@ -67,12 +67,21 @@
  *    names each start of 2/12, 2/14, 3/91 or 3/92 (in his table only g1 s68 / s52 start them, and only g1 s87 calls
  *    those, C) and each time he gets onto or off one of the two ledges while his alias runs, with the number of
  *    slot-125 calls in between (one per think frame, S). An area move set up while he stands on a ledge is GU's: a
- *    walk from there (the core's "area move of em 103 from area A floor F" line). */
+ *    walk from there (the core's "area move of em 103 from area A floor F" line).
+ * 8. The sounds of his charge (issue #88: his enraged electric walk 7/11 looked and sounded like a plain walk; C).
+ *    4U's per-frame 0x7fd1d4 plays them for every charged action, by the charge level work+0x2d and the frame before's
+ *    +0x2e: request 231 every 100 frames at joint 0; at a strong level (2, 6, 7, 9) also 232 every 60; 211 when the
+ *    level goes 1 -> 2, 3 -> 6, 4 -> 7 or 8 -> 9; when a strong level ends, 232 is ended (0x2fff74, S) and 215 plays at
+ *    joint 2. GU's twin d229f8 still counts both timers down and starts them again, but plays nothing. Hook
+ *    em003_01_crackle at d22fdc, where its hitzone rows end (`movw r0, #0xcac0; mov r5, r4`, r4 = this), plays 4U's for
+ *    him and leaves GU's silent block out (MID_EXIT d23064). 231 / 232 / 211 are in GU's sound request, 215 is his own
+ *    (tools/build_em003_01_arc.py sound_request). GU's Khezu stays as GU has it. */
 #include <stdint.h>
 #include "game.h"
 #include "util.h"
 #include "alloc.h"
 #include "port.h"
+#include "shell.h"      /* shell_snd_joint_pos: 4U 0x304c34 */
 
 enum { R0, R1, R2, R3, R4, R5, R12, LR };
 
@@ -285,5 +294,85 @@ int em003_01_entry_c(uint32_t *regs)
              "x / z (%d, %d) and yaw %d kept (4U slot 54 0x7fda70)", gu_khezu ? "GU's Khezu" : "him", stage,
              FIELD(uint8_t, self, EN_AREA), stage, (int)FIELD(float, rec, REC_POS_X), (int)FIELD(float, rec, REC_POS_Z),
              (int)FIELD(uint16_t, rec, REC_YAW));
+    return 1;
+}
+
+/* ---- 8. his charge's sounds (hook em003_01_crackle 0xd22fdc: r4 = this; nonzero -> MID_EXIT 0xd23064) */
+#define WK_CHARGED    0x20      /* u8 1 while a charged action runs: its handler sets it each frame, d13738 clears it */
+#define WK_ARC_T      0x24      /* float frames to the next 231 */
+#define WK_STRONG_T   0x28      /* float frames to the next 232 */
+#define WK_LEVEL      0x2d      /* u8 the charge level, set and cleared with WK_CHARGED */
+#define WK_LEVEL_WAS  0x2e      /* u8 the frame before's (d13738) */
+#define SND_MGR       (*(void **)MAIN(0x1896f5c))
+typedef void (*snd_joint_t)(void *mgr, uint32_t id, void *owner, uint32_t joint, uint32_t area, int32_t m2);
+#define sndJoint      FN(snd_joint_t, 0x4efd74)     /* [4U 0x2fcc50] */
+typedef void (*snd_end_t)(void *mgr, uint32_t id, void *owner, int32_t m2);
+#define sndEnd        FN(snd_end_t, 0x4eff88)       /* [4U 0x2fff74] */
+
+#ifdef RK_LOOK_LOG
+/* Test switch, off in releases (issue #88: he turns pale or dark purple in flight, on the ceiling and when killed).
+ * Lines "rklook:": the look state of slot 132 d216a4 and the running animation of his body, wings and veins (index
+ * in the material's list, frame), at each change of look, charge or posture, and every 2 s off the ground or dead. */
+#define WK_LOOK       0x48      /* u8 0 calm, 1 enraged, 2 / 3 the same charged, 7 / 8 the charge fading, 0xb dead */
+static void look_log(void *self, const uint8_t *wk)
+{
+    static uint32_t s_key = ~0u, s_lines;
+    static float s_t;
+    uint32_t post = FIELD(uint8_t, REC(self), REC_STATE), cat = FIELD(uint8_t, self, EN_ACT_CAT);
+    uint32_t key = wk[WK_LOOK] | (uint32_t)wk[WK_CHARGED] << 8 | post << 16 | (uint32_t)(cat == 11) << 24;
+    s_t += FIELD(float, self, EN_DT);
+    if (key == s_key && (s_t < 120.0f || (!post && cat != 11))) return;
+    s_key = key;
+    s_t = 0.0f;
+    if (s_lines++ >= 1500) return;
+    logf("rklook: look %u charge %u level %u posture %u action %u/%u stage %u area %u", wk[WK_LOOK], wk[WK_CHARGED],
+         wk[WK_LEVEL], post, cat, FIELD(uint8_t, self, EN_ACT_NUM), FIELD(uint8_t, self, EN_STAGE),
+         FIELD(uint8_t, self, EN_AREA));
+    for (uint32_t k = 0; k < 3; k++) {
+        const void *mat = FIELD(void *, wk, 0x30 + 4 * k);
+        if (mat) logf("rklook:   %s animation %d frame %d", k == 0 ? "body" : k == 1 ? "wings" : "veins",
+                      FIELD(int16_t, mat, 0x50), (int)FIELD(float, mat, 0x54));
+    }
+}
+#endif
+
+static int strong(uint32_t level)
+{
+    return level == 2 || level == 6 || level == 7 || level == 9;
+}
+
+int em003_01_crackle_c(uint32_t *regs)
+{
+    static uint32_t s_n;
+    void *self = (void *)regs[R4];
+    uint8_t *wk;
+    uint32_t now, was, area;
+    if (!ours(self)) return 0;
+    wk = FIELD(uint8_t *, self, EN_WORK);
+    now = wk[WK_LEVEL];
+    was = wk[WK_LEVEL_WAS];
+    area = FIELD(uint8_t, self, EN_AREA);
+#ifdef RK_LOOK_LOG
+    look_log(self, wk);
+#endif
+    if (now != was && ++s_n <= 60)
+        logf("rkport: charge level %u -> %u (action %u/%u)", was, now, FIELD(uint8_t, self, EN_ACT_CAT),
+             FIELD(uint8_t, self, EN_ACT_NUM));
+    if (wk[WK_CHARGED] == 1) {
+        if (timerDown(self, &FIELD(float, wk, WK_ARC_T), 1.0f)) {       /* 4U 0xb0709c */
+            FIELD(float, wk, WK_ARC_T) = 100.0f;
+            sndJoint(SND_MGR, 231, self, 0, area, -2);
+        }
+        if (strong(now) && timerDown(self, &FIELD(float, wk, WK_STRONG_T), 1.0f)) {
+            FIELD(float, wk, WK_STRONG_T) = 60.0f;
+            sndJoint(SND_MGR, 232, self, 0, area, -2);
+        }
+        if ((was == 1 && now == 2) || (was == 3 && now == 6) || (was == 4 && now == 7) || (was == 8 && now == 9))
+            shell_snd_joint_pos(self, 211, 0, area);
+    }
+    if (strong(was) && (now == 0 || (was == 6 && now == 5))) {
+        sndEnd(SND_MGR, 232, self, -2);
+        shell_snd_joint_pos(self, 215, 2, area);
+    }
     return 1;
 }
