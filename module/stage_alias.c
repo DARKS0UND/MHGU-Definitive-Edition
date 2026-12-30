@@ -588,8 +588,8 @@ int stage_walk_c(uint32_t *regs)
         if (walks) walk_4u(s, en, t, k, from, to, "");
         return 0;
     }
-    if (area4u_leaps(en)) {                      /* the second exception: 4U walks there and leaps (area4u.c) */
-        walk_4u(s, en, t, k, from, to, ", then 4U's leap (no walk_areas walk)");
+    if (area4u_takes_off(en)) {                  /* the second exception: 4U leaps or flies off there (area4u.c) */
+        walk_4u(s, en, t, k, from, to, ", then 4U's leap or take-off (no walk_areas walk)");
         return 0;
     }
     if (!walk_exit(en, from, to) && walks) {
@@ -613,6 +613,7 @@ int stage_walk_c(uint32_t *regs)
         return 0;
     }
     walk_follow(k, en, t, MOVE_WALK, from, to);
+    area4u_walks_in(en);
     regs[R0] = MOVE_WALK;
     if (walk_log())
         logf("port: %s area move of em %x from area %u to %u: type %u would fly, a rock ceiling (walk_areas): walks "

@@ -711,6 +711,31 @@ em009 2`. GU: callers of 0x95abc and of 0xb4e58 in the main asm, the kind bytes 
 kind), the op table 0x837ac, the callers of 0xb3d5c with their key argument (127 = script walk points; the engine's
 own keys are 60..115), a scan of GU's table for every `01 xx 05 08 n` by stage and area case.
 
+## 15. 2026-12-30: flyers leave from 4U's take-off spots, no walk that ends there (issue #88, not played)
+
+A test of "The Red Menace": Red Khezu, weakened in area 8, walked to its middle and stood in area 3 the same moment (log
+17:57:54.865). C = read in code / data, S = strong.
+
+- 4U (C): his area 8 routes 0 / 1 / 2 (own points 2 / 3 / 1) and area 7 route 0 have head 252, a walk inside the area:
+  the route's end 0x930264 changes the area only for a head that is an area. Then every trace takes off and flies out
+  (3/0 3/12 3/8, `leave4u.run_traces(..., acts=True)`), into 3, 6 and 9 alike.
+- Ours (C): walk_areas turned his type 1 into a walk (type 2), and a walk on a 4U exit changes the area at its end
+  (module/spots4u.c). The same for every flyer of this map (types 0 / 1: Rathian, Pink Rathian, Tigrex, Apex Tigrex,
+  Gypceros, Purple Gypceros, Seltas, Khezu, Red Khezu); the leapers (type 5) were let out of the rule on 2026-12-17.
+- Now type 1 is let out too (module/area4u.c area4u_takes_off): it walks to 4U's spot and takes off there. No surface
+  of 4U's collision lies over those spots, but over Gypceros' in area 6 (a web) and the edge of his in area 1 (C).
+- A move without such a spot still walks. It came in at 4U's fly-in point, in the middle of the next area, and now
+  comes in at GU's entry point (area4u_walks_in). GU's Khezu came in on area 2's ledge that way (own point 3), which
+  the ground does not join to the rest (C).
+- Landing: GU's own landing points, open above in every area but 3 and 10. In area 3 Red Khezu takes 4U's (`[stage]
+  fly_in_4u`): own point 5 in the tunnel (floor 3, not joined to the cave on the ground, C); g1 s87 of his own table
+  then takes him to own point 3 and over the ceiling, unbroken to own point 2 (C), next to his sleep spot (point 4).
+- Open: Kecha Wacha (type 1, way 4, 8 hops here) still walks to his leap spot and changes the area there. 4U lands him
+  in the air, 1000 to 7900 above the ground, and over none on 7 -> 4 (C): GU's landing there is to be looked at first.
+
+To see in a log: `area move of em 103 from area 8 to 3: type 1, walks to its 4U point, then 4U's leap or take-off`,
+`flyin4u: em 103 area 8 -> 3 crosses 4U's half-way plane`, then his 3/91 or 3/92 in area 3 on floor 3.
+
 ## Dust colours (2026-12-20, not played)
 The stage arc kept the dust palette of the Primal Forest (C). It now holds 4U's soil colour per area
 (maps/4u/dunes_night/notes/dunes-night.md, Dust colours; the user's wish).

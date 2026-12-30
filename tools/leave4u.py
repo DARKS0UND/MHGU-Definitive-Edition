@@ -578,6 +578,15 @@ def fly_up_hops(where):
     return set()
 
 
+def fly_in_hops(where, em):
+    """[stage] fly_in_4u of the map alias at `where`: the hops (a, b) that end at 4U em's own fly-in point in spite of
+    walk_areas (GU's landing point lies under rock there); an empty set elsewhere"""
+    for name, (w, _) in MAP_ALIASES.items():
+        if w == where:
+            return {tuple(h) for h in paths.package_toml(name).get('stage', {}).get('fly_in_4u', {}).get(em, [])}
+    return set()
+
+
 def flies_up(em, stage, a, b, weak):
     """True when every 4U trace of the hop-state (on the ground, not passing) runs one of the class's FLY_TO actions"""
     fly = FLY_TO.get(em)
@@ -856,13 +865,15 @@ def records(em_id, where, em, stage, notes, skip=()):
     hs = [((a, b, weak, tr), v) for tr in (0, 1) for (a, b, weak), v in hop_states(em, stage, bool(tr)).items()]
     types, walk, flys, nofly = (gu_types(em_id) if em_id else None), walk_areas(where), [], []
     ups, upped = (fly_up_hops(where) if em in FLY_UP_SCRIPTS and em_id else set()), []
+    lands = fly_in_hops(where, em)
     for (a, b, weak, tr), v in sorted(hs):
         name = '%d->%d %s%s' % (a, b, 'weak' if weak else 'normal', ' passing' if tr else '')
         if (a, b) in skip: continue
         up = not tr and (a, b) in ups       # WAY_FLY_UP: flown as 4U flies it after its walk (a passing move runs
                                             # only g1 s0 in 4U: its entries stay as they are)
         fly = None if up else fly_in(em, stage, a, b, weak, P, (types[weak], types[2 + weak]) if tr and types else
-                                     (types[weak],) if types else (), walk, bool(tr))   # 4U's walk-over fly-in (flyin4u)
+                                     (types[weak],) if types else (), () if (a, b) in lands else walk,
+                                     bool(tr))          # 4U's walk-over fly-in (flyin4u)
         if up:
             import flyin4u
             assert flies_up(em, stage, a, b, weak) and flies_in(em, stage, a, b, weak) is True, (

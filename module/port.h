@@ -230,8 +230,9 @@ uint32_t area4u_kind1(uint32_t en);
 /* 4U's flight up (area4u.c, WAY_FLY_UP): 1 = the move just picked is one; the stage number its script's case has in
  * GU's table while that script runs (0 = none); its per-frame net */
 int area4u_flies_up(uint32_t en);
-/* 1 = the move just picked walks to a 4U exit and leaps there (type 5): the walk_areas exception (stage_alias.c) */
-int area4u_leaps(uint32_t en);
+/* 1 = the move just picked walks to a 4U exit and leaps or takes off there: the walk_areas exception (stage_alias.c) */
+int area4u_takes_off(uint32_t en);
+void area4u_walks_in(uint32_t en);  /* the walk_areas rule made the move a walk: GU's own entry point */
 uint32_t area4u_fly_stage(uint32_t en);
 void area4u_fly_watch(uint32_t en);
 void area4u_leg_frame(uint32_t en);

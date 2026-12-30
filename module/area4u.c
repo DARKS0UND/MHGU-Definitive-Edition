@@ -1096,15 +1096,29 @@ int area4u_flies_up(uint32_t en)
     return p && p->e && p->k && p->e[AR_WAY] == WAY_FLY_UP && p->type <= 1;
 }
 
-/* 1 = the move just picked walks to its 4U exit (an AR_EXIT entry) and keeps the jumpers' type 5, GU's leap there (kind
- * 15): 4U's class leaps out there too (the head >= 250 routes end inside the area, then its own leap: Emerald
- * Congalala on the Sunken Hollow, C in tools/leave4u.py run_traces). The walk_areas rule asks it (stage_alias.c): the
- * maintainer's call (2026-12-17, a player's report of Congalala "teleporting" from the middle of area 8): such a hop
- * leaps as in 4U, the walk it was turned into changed the area on the spot at the route's end */
-int area4u_leaps(uint32_t en)
+/* 1 = the move just picked walks to its 4U exit (an AR_EXIT entry) and leaves the ground there: the jumpers' type 5
+ * leaps (kind 15), the flyers' type 1 takes off (kind 7). 4U's class does so too (the head >= 250 routes end inside the
+ * area, then its own leap or flight: Emerald Congalala, Red Khezu on the Sunken Hollow, C in tools/leave4u.py
+ * run_traces); a type-1 entry with an entry point and no fly-in is a route that walks into the next area, or Kecha
+ * Wacha's leap (WAY_JUMP_AT), not let out: 4U lands him in the air, on 7 -> 4 there over no ground (C). The walk_areas
+ * rule asks it (stage_alias.c): the walk such a hop was turned into changed the area on the spot at the route's end.
+ * It leaves as in 4U: the maintainer's call for the leaps (2026-12-17, a player's report of Congalala "teleporting"
+ * from the middle of area 8), for type 1 since 2026-12-30 (Red Khezu 8 -> 3, issue #88). The flyers' spots on the
+ * Sunken Hollow have no rock above (rays through 4U's collision, C), but Gypceros' in area 6, below a web */
+int area4u_takes_off(uint32_t en)
 {
     struct pick *p = cached(en, FIELD(uint8_t, en, EN_AREA_NOW), FIELD(uint8_t, en, EN_NEXT));
-    return p && p->e && (p->e[6] & AR_EXIT) && p->type == 5;
+    return p && p->e && (p->e[6] & AR_EXIT) &&
+           (p->type == 5 || (p->type == 1 && (!(p->e[6] & AR_ENTRY) || p->e[AR_WAY] == WAY_FLY_IN)));
+}
+
+/* The walk_areas rule made the move just picked a walk (stage_alias.c): an entry of 4U's flight from where it stands is
+ * dropped, for its entry point is where 4U lands it, in the middle of the next area, and GU's transfer put the walker
+ * there (GU's Khezu 1 -> 2 on a ledge without a way down for him). GU's own entry point then */
+void area4u_walks_in(uint32_t en)
+{
+    struct pick *p = cached(en, FIELD(uint8_t, en, EN_AREA_NOW), FIELD(uint8_t, en, EN_NEXT));
+    if (p && p->e && (p->e[6] & FLAG_WALKOVER)) p->e = 0;
 }
 
 int area4u_kind7_c(uint32_t *regs)
