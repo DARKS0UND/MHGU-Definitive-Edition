@@ -21,7 +21,8 @@ What a 3U port starts from. Every line is marked: (C) confirmed on the EUR ROM, 
   EMM map positions, EMT turn positions, EAR area routes, HTD hit data, HTS hit sizes, BDD, ESQ).
 - (C) A monster arc holds no sound bank (4U's SNDB / SREQ); the sounds are under `arc/sound`.
 - (C) Quests: `quest/eu/q_NNNNN.quest` (365 files and `quest.list`), magic `QTDS`, titles in the five languages
-  near the start.
+  near the start. The objective's monster is the big-endian word after `00080900 00020000 <flags>` (flags 0x81 =
+  capture): the `emNNN` number. The map field is not found yet.
 
 ## Containers and file versions (u16 after the magic; Rathian em001 against 4U em001)
 | kind | 3U | 4U | GU |
@@ -39,7 +40,10 @@ What a 3U port starts from. Every line is marked: (C) confirmed on the EUR ROM, 
 - (C) `tools/arcpack.py` reads the 0x10 container (78 entries in em001).
 - (S) The model, material and texture converters (`tools/mod4u2gu.py`, `mrl*.py`, `tex.py`) take 3U files with
   little change: same versions. Untried.
-- (G) LMT 66 against 67 is a small step; EFL, EMC and MSS need their own readers.
+- (C) LMT 66 (3DS) and 67 (Wii U, 4U, GU) have the same structure; only the rotation keys of buffer types 11..13
+  differ: 66 stores plain 14-bit values / 4095, 67 scales 14 bits by the track's bounds block. The Wii U lists
+  are the source: `tools/lmt.py from_wiiu` (209 lists of 85 monster arcs; headers and event blocks as on the 3DS).
+- EFL and EMC need their own readers (not written yet).
 
 ## The Wii U version (`dump/3u/wiiu/`)
 - (C) MH3U Wii U EUR, decrypted folders (`code/ content/ meta/`, as dumpling writes them): the game in `base/`, the
@@ -61,8 +65,16 @@ What a 3U port starts from. Every line is marked: (C) confirmed on the EUR ROM, 
 - (C) Every file is big-endian: the ARC magic reads `\0CRA`, its entry table and the files inside are byte-swapped
   (TEX: `\0XET`, its header words the 3DS bit fields in big-endian order). MOD is version 230 and LMT 67 there
   (4U's LMT version); EAN, EFL, EMC and the other versions sit at another offset and are not compared yet.
-- (S) The textures are in the Wii U's tiled (GX2) layout: they need an untiler before `tools/tex.py` can convert
-  them. No big-endian reader or untiler is written yet: they come with the first 3U port.
+- (C) ARC: the size field is size << 3 | flags (3DS: size | flags << 29); `tools/arcpack.py` reads both.
+- (C) Textures: format 11 = BC1, 12 = BC3 (the 3DS's ETC1 / ETC1A4 numbers), no mip offset table, GX2-tiled.
+  `tools/tex.py` untiles them and `wiiu_to_gu` moves the BC blocks to GU's layout unchanged (83 textures of em001,
+  em003, em012 and em051; their shared mips match the 3DS ones).
+- (C) Sounds (`arc/sound/se/em/<family>/snd_<em>.arc`): GU's own types, big-endian. Waves are DSPW (mono Nintendo
+  DSP-ADPCM, 48 kHz; the 3DS's MADP are 8..22 kHz and shorter), banks SBKR version 2 (GU 4), requests SRQR version 5
+  (GU's), sound calls MSS 0x20110404. `tools/snd3u2gu.py` converts them; its header has the field widths, the
+  distance curves and the measured 5 dB between the two games.
+- (C) Distance curves: 3U `sound/initial.scsr` (Wii U, 423 sets), GU `sound\\initial` (539 sets): request words 14 / 15
+  index them, so the numbers differ per game.
 - (C) Code: `update/code/MH3G_Cafe_EU.rpx` (v32), a PowerPC ELF with zlib-compressed sections, linked at 0x02000000
   (text, 0x11962fc bytes) and 0x10000000 (rodata, data); only the calls and data reads of the system libraries are
   left to the loader (7,189 calls, 14 data imports). `tools/rpx2elf.py` (`tools/setup.py 3u_wiiu_elf`) inflates it

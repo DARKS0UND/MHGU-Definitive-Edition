@@ -267,7 +267,11 @@ def req_build(r4, common_gu, strs, keep_volume=False, extra=()):
         if w[21] == 1 and (w[4] & 0xFFFF) == 0x0A:      # GU common-bank entries carry 0x14 here (all pairs)
             e = e[:16] + struct.pack('<I', (w[4] & 0xFFFF0000) | 0x14) + e[20:]
         ents.append(e)
-    ents += list(extra)
+    return req_file(ents + list(extra), strs), stats
+
+
+def req_file(ents, strs):
+    """132-byte GU entries + the bank paths -> a GU request file"""
     n = len(ents)
     stab = 0x34 + 132 * n
     blob = b''.join(s.encode('ascii') + b'\0' for s in strs)
@@ -277,7 +281,7 @@ def req_build(r4, common_gu, strs, keep_volume=False, extra=()):
     end = (stab + 4 * len(strs) + len(blob) + 15) // 16 * 16
     hdr = struct.pack('<4s7I5I', b'SRQR', 5, n, 0, 0, 0, 0, SRQR_HASH, stab, end, end, end, end)
     body = hdr + b''.join(ents) + struct.pack('<%dI' % len(strs), *offs) + blob
-    return body + bytes(end - len(body)), stats
+    return body + bytes(end - len(body))
 
 
 # ------------------------------------------------------------------ sound call

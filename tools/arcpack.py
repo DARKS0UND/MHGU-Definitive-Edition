@@ -11,6 +11,8 @@ Container (both games): 'ARC\\0', u16 version, u16 count, u32 0, then count x 0x
 GU (0x11): flags = 2 on every entry, all entries zlib-compressed, data starts at the header size rounded up
            to 0x8000 (zero padding), entries stored contiguously in table order.
 4U (0x13): flags = 1 (5 on a few), data right after the header (aligned to 0x20); not needed for output.
+3U (0x10): as 4U on the 3DS. The Wii U's are big-endian, magic '\\0CRA', with size << 3 | flags in the size field
+          (read() takes both).
 """
 import os, struct, sys, zlib
 
@@ -20,13 +22,14 @@ HEADER_ALIGN = 0x8000
 
 
 def read(d):
-    magic, ver, n = struct.unpack_from('<4sHH', d, 0)
-    assert magic == b'ARC\0', magic
+    e = '>' if d[:4] == b'\0CRA' else '<'
+    magic, ver, n = struct.unpack_from(e + '4sHH', d, 0)
+    assert magic in (b'ARC\0', b'\0CRA'), magic
     out = []
     for i in range(n):
-        name, th, cs, ds, off = struct.unpack_from('<64s4I', d, 0xC + 0x50 * i)
+        name, th, cs, ds, off = struct.unpack_from(e + '64s4I', d, 0xC + 0x50 * i)
         raw = d[off:off + cs]
-        size = ds & 0x1FFFFFFF
+        size = ds >> 3 if e == '>' else ds & 0x1FFFFFFF
         data = zlib.decompress(raw) if (cs != size or raw[:1] == b'\x78') else raw
         assert len(data) == size, (name, len(data), size)
         out.append((name.split(b'\0')[0].decode('ascii'), th, data))

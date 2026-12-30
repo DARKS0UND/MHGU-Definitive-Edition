@@ -1,4 +1,5 @@
-"""tex.py : MT Framework rTexture (TEX) for MH4U (3DS, version 0xA5/0xA6) and MHGU (Switch, version 0xA0).
+"""tex.py : MT Framework rTexture (TEX) for MH4U / MH3U (3DS, version 0xA5/0xA6), MH3U Wii U (big-endian) and MHGU
+(Switch, version 0xA0).
 
   tex.py info FILE.tex
   tex.py topng FILE.tex OUT.png [mip]       decode (4U: ETC1/ETC1A4/RGBA..., GU: BC1/3/4/5/RGBA8) to PNG
@@ -9,6 +10,8 @@
 Header (both): 'TEX\\0', tier0 (version:8, unk:6, unk:14, type:4), tier1 (mips:6, width:13, height:13),
 u8 faces, u8 format, u16 depth.  4U: then mips x u32 offsets, data (3DS 8x8 tiles).
 GU: then u32 data size, mips x u32 offsets, data (block-linear, each mip with its own block height).
+Wii U: magic '\\0XET', the same words big-endian with their fields from the top bit down (tier0 version:12, tier1 mips:6
+width:13 height:13), no offsets: the mips follow the 16-byte header, GX2-tiled (wiiu_layout).
 """
 import struct, sys
 import numpy as np
@@ -21,6 +24,7 @@ BLOCK_BYTES = {'bc1': 8, 'bc4': 8, 'bc3': 16, 'bc5': 16}
 
 
 def parse(t):
+    if t[:4] == b'\0XET': return parse_wiiu(t)
     magic, t0, t1, faces, fmt, depth = struct.unpack_from('<4sIIBBH', t, 0)
     assert magic == b'TEX\0', magic
     h = dict(version=t0 & 0xFF, unk0=(t0 >> 8) & 0x3F, unk1=(t0 >> 14) & 0x3FFF, type=t0 >> 28,
@@ -369,6 +373,77 @@ def decode_gu(h, mip=0):
     return img[:H, :W]
 
 
+# ---------------------------------------------------------------- Wii U (GX2: BC blocks in 2D or 1D tiles)
+
+FMT_WIIU = {0x0B: 'bc1', 0x0C: 'bc3'}                       # the 3DS version's ETC1 / ETC1A4 numbers
+
+
+def parse_wiiu(t):
+    t0, t1, faces, fmt, depth = struct.unpack_from('>IIBBH', t, 4)
+    h = dict(version=t0 >> 20, mips=t1 >> 26, width=(t1 >> 13) & 0x1FFF, height=t1 & 0x1FFF, faces=faces, fmt=fmt,
+             depth=depth, tier0=t0, wiiu=True, data=t[16:])
+    if h['version'] != 0xA5 or fmt not in FMT_WIIU:
+        raise SystemExit('Wii U TEX version %#x format %d not supported' % (h['version'], fmt))
+    lay = wiiu_layout(h['width'], h['height'], h['mips'], FMT_WIIU[fmt])
+    if lay[-1][3] + lay[-1][4] != len(h['data']):
+        raise SystemExit('Wii U TEX %dx%d: %d data bytes, its tiles need %d' % (
+            h['width'], h['height'], len(h['data']), lay[-1][3] + lay[-1][4]))
+    return h
+
+
+def wiiu_layout(width, height, mips, fmt_name):
+    """per mip (blocks wide, blocks high, 2D-tiled, offset, size). GX2 pads the top level to 32 x 16-block macro tiles
+    (2D_TILED_THIN1); a smaller level that no longer fills one uses 8 x 8-block tiles. parse_wiiu checks the sizes."""
+    out, off = [], 0
+    for m in range(mips):
+        w, h = div_up(max(1, width >> m), 4), div_up(max(1, height >> m), 4)
+        big = m == 0 or (w >= 32 and h >= 16)
+        aw, ah = (div_up(w, 32) * 32, div_up(h, 16) * 16) if big else (div_up(w, 8) * 8, div_up(h, 8) * 8)
+        size = aw * ah * BLOCK_BYTES[fmt_name]
+        out.append((w, h, big, off, size)); off += size
+    return out
+
+
+def wiiu_blocks(h, mip):
+    """one mip's BC blocks in rows: (blocks high, blocks wide, block bytes) uint8. The address formula is the GX2 address
+    library's for 2 pipes, 4 banks, 256-byte pipe interleave, no swizzle."""
+    w, hh, big, off, _ = wiiu_layout(h['width'], h['height'], h['mips'], FMT_WIIU[h['fmt']])[mip]
+    n = BLOCK_BYTES[FMT_WIIU[h['fmt']]]
+    y, x = np.mgrid[0:hh, 0:w]
+    bit = lambda v, k: (v >> k) & 1
+    lead = [bit(y, 0), bit(x, 0)] if n == 16 else [bit(x, 0), bit(y, 0)]
+    order = lead + [bit(x, 1), bit(x, 2), bit(y, 1), bit(y, 2)]
+    elem = sum(v << i for i, v in enumerate(order)) * n
+    if big:
+        pipe = ((y >> 3) ^ (x >> 3)) & 1
+        bank = (((y >> 5) ^ (x >> 3)) & 1) | ((((y >> 4) ^ (x >> 4)) & 1) << 1)
+        total = elem + ((x // 32 + div_up(w, 32) * (y // 16)) * n * 512 >> 3)
+        addr = (bank << 9) | (pipe << 8) | (total & 0xFF) | ((total & ~0xFF) << 3)
+    else:
+        addr = elem + n * 64 * (x // 8 + div_up(w, 8) * (y // 8))
+    raw = np.frombuffer(h['data'], np.uint8)
+    return raw[(addr + off)[..., None] + np.arange(n)]
+
+
+def decode_wiiu(h, mip=0):
+    b = wiiu_blocks(h, mip)
+    img = from_blocks(bc_decode(b.reshape(-1, b.shape[-1]), FMT_WIIU[h['fmt']]), b.shape[0], b.shape[1])
+    return img[:max(1, h['height'] >> mip), :max(1, h['width'] >> mip)]
+
+
+def wiiu_to_gu(t):
+    """a Wii U TEX -> MHGU TEX, its BC blocks moved to GU's layout, not re-encoded."""
+    h = parse(t)
+    fmt = FMT_WIIU[h['fmt']]
+    lay = gu_layout(h['width'], h['height'], h['mips'], fmt)
+    data = bytearray()
+    for m, (w, hh, bpp, bh, off, size) in enumerate(lay):
+        b = wiiu_blocks(h, m)
+        assert b.shape == (hh, w, bpp) and len(data) == off
+        data += swizzle(b, bpp, bh)
+    return gu_header(h['width'], h['height'], h['mips'], GU_FMT[fmt], [l[4] for l in lay], len(data)) + bytes(data)
+
+
 def mip_chain(img, mips):
     out = [img]
     for _ in range(1, mips):
@@ -415,6 +490,7 @@ def reencode_gu_container(t):
 
 def decode(t, mip=0):
     h = parse(t)
+    if h.get('wiiu'): return decode_wiiu(h, mip)
     return decode_gu(h, mip) if h['version'] == 0xA0 else decode_3ds(h, mip)
 
 

@@ -10,10 +10,15 @@ at load). Layout read off 4U em022 / em092 and GU em067_00 (tools/efl4u2gu.py lm
   splice(dst, src, [(src index, dst index)]) -> dst with those animations of src appended (dst slots must be empty)
   grow(dst, n) -> dst rebuilt with n slots (the new ones empty), for a splice past its last slot
   with_tracks(dst, src, [(src index, dst index)]) -> dst rebuilt, those animations with src's tracks and dst's event block
+  from_wiiu(d) -> MH3U's Wii U motion list (big-endian, already version 67) as a GU one. MH3U's 3DS lists are version
+      66: the same animations, but rotation keys of types 11..13 without bounds, so the Wii U files are the source
 """
 import struct
 
 ANIM, TRACK, BOUNDS, GROUP, GROUPS = 0x40, 0x24, 0x20, 0x48, 4
+# bytes per swapped unit of a key buffer, by buffer type. Checked on em001 / em003 / em012 against the 3DS lists: types
+# 4..7 are the same keys byte for byte, 11 / 12 the same rotations within the 3DS keys' rounding (0.0014)
+KEY_UNIT = {4: 2, 5: 1, 6: 8, 7: 4, 11: 4, 12: 4, 13: 4}
 
 
 def anims(d):
@@ -207,3 +212,32 @@ def with_tracks(dst, src, pairs):
         want = _view(src, sa[use[i]]) if i in use else vd
         assert tracks(vr, n) == tracks(want, n), (i, 'tracks')
     return res
+
+
+def from_wiiu(d):
+    ver, n = struct.unpack_from('>HH', d, 4)
+    if d[:4] != b'\0TML' or ver != 67: raise SystemExit('not a Wii U LMT v67 (%r, version %d)' % (d[:4], ver))
+    out, done = bytearray(d), bytearray(len(d))
+
+    def swap(o, size, unit=4):
+        assert o + size <= len(d) and size % unit == 0, 'LMT: %#x bytes at %#x' % (size, o)
+        for a in range(o, o + size, unit): out[a:a + unit] = d[a:a + unit][::-1]
+        done[o:o + size] = b'\1' * size
+
+    u32 = lambda o: struct.unpack_from('>I', d, o)[0]
+    swap(0, 4); swap(4, 4, 2); swap(8, 4 * n)
+    for o in filter(None, struct.unpack_from('>%dI' % n, d, 8)):
+        swap(o, ANIM)
+        for t in range(u32(o), u32(o) + TRACK * u32(o + 4), TRACK):
+            swap(t, TRACK)
+            kind, size, buf, bounds = u32(t) & 0xFF, u32(t + 8), u32(t + 0xC), u32(t + 0x20)
+            if buf:
+                if kind not in KEY_UNIT: raise SystemExit('LMT: buffer type %d not supported' % kind)
+                swap(buf, size, KEY_UNIT[kind])
+            if bounds: swap(bounds, BOUNDS)
+        ev = u32(o + 0x34)
+        for g in range(ev, ev + GROUP * GROUPS if ev else 0, GROUP):
+            swap(g, 0x40, 2); swap(g + 0x40, 8)
+            if u32(g + 0x44): swap(u32(g + 0x44), 8 * u32(g + 0x40))
+    assert not any(b for b, k in zip(d, done) if not k), 'LMT: bytes no structure names'
+    return bytes(out)
