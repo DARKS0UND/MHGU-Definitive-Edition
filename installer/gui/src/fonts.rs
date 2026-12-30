@@ -4,10 +4,10 @@
 //! that has no font it would not open (fontique 0.11 unwraps fontconfig's empty match). There, the window takes the
 //! bundled ones.
 
-/// The fonts (packaging/fonts.py NAMES), in the order Slint falls back through them (the Chinese one of the window's
-/// language first).
+/// The fonts (packaging/fonts.py NAMES), in the order Slint falls back through them (the Chinese or Korean one of
+/// the window's language first).
 #[cfg(target_os = "linux")]
-const FILES: [&str; 4] = ["Inter.ttf", "NotoSansSymbols.ttf", "NotoSansSC.ttf", "NotoSansTC.ttf"];
+const FILES: [&str; 5] = ["Inter.ttf", "NotoSansSymbols.ttf", "NotoSansSC.ttf", "NotoSansTC.ttf", "NotoSansKR.ttf"];
 
 /// What the system has: fonts, no fontconfig, or a fontconfig without fonts.
 #[cfg(target_os = "linux")]
@@ -57,8 +57,10 @@ pub fn fallback(lang: &str) {
         return;
     };
     let mut files = FILES;
-    if lang == "zh_TW" {
-        files.swap(2, 3);
+    match lang {
+        "zh_TW" => files.swap(2, 3),
+        "ko" => files.swap(2, 4),
+        _ => {}
     }
     let own = std::env::var_os("SLINT_FONT_PATH").is_some() || std::env::var_os("SLINT_DEFAULT_FONT").is_some();
     // SAFETY: main calls this before the window and before any thread: nothing reads the environment meanwhile

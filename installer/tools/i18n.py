@@ -15,7 +15,7 @@ import json, os, re, sys, tomllib
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 LANG = os.path.join(ROOT, '..', 'lang')
 LANGS = {'fr': 'French', 'de': 'German', 'es': 'Spanish', 'it': 'Italian', 'zh_TW': 'Traditional Chinese',
-         'zh_CN': 'Simplified Chinese'}     # gui/src/i18n.rs LANGS
+         'zh_CN': 'Simplified Chinese', 'ko': 'Korean'}     # gui/src/i18n.rs LANGS
 HEADER = '''# %s: the installer's text, "English" = "translation", one line each; an empty translation shows in English.
 # Keep the {}: the installer fills them, {} in order, {0} {1} by position. installer/tools/i18n.py adds the new strings.
 '''

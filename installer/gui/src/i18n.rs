@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use std::sync::RwLock;
 
 /// The code in lang/installer_<code>.toml and the language's own name, English first.
-pub const LANGS: [(&str, &str); 7] = [
+pub const LANGS: [(&str, &str); 8] = [
     ("en", "English"),
     ("fr", "Français"),
     ("de", "Deutsch"),
@@ -15,6 +15,7 @@ pub const LANGS: [(&str, &str); 7] = [
     ("it", "Italiano"),
     ("zh_TW", "繁體中文"),
     ("zh_CN", "简体中文"),
+    ("ko", "한국어"),
 ];
 
 macro_rules! texts {
@@ -24,7 +25,8 @@ macro_rules! texts {
 }
 
 /// The translations in LANGS order (English has none).
-const TEXTS: [&str; 7] = ["", texts!("fr"), texts!("de"), texts!("es"), texts!("it"), texts!("zh_TW"), texts!("zh_CN")];
+const TEXTS: [&str; 8] =
+    ["", texts!("fr"), texts!("de"), texts!("es"), texts!("it"), texts!("zh_TW"), texts!("zh_CN"), texts!("ko")];
 
 static CATALOG: RwLock<Option<HashMap<String, String>>> = RwLock::new(None);
 

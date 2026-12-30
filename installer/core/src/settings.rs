@@ -15,7 +15,7 @@ pub struct Settings {
     pub hd_textures: bool,
     /// Look for a newer installer at start.
     pub check_updates: bool,
-    /// "" = the system's language, else a catalog code (fr, de, es, it, zh_TW, zh_CN, en).
+    /// "" = the system's language, else a catalog code (fr, de, es, it, zh_TW, zh_CN, ko, en).
     pub language: String,
     /// The ticked places (Place::id).
     pub ticked: Vec<String>,

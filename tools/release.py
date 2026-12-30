@@ -95,10 +95,17 @@ def toml(path):
         return tomllib.load(f)
 
 
-# the installer's languages (installer/gui/src/i18n.rs LANGS) in the order of a data file's NAME (portdata LANGS + ZH)
+# the installer's languages (installer/gui/src/i18n.rs LANGS) but Korean (with_ko), in the order of a data file's NAME
+# (portdata LANGS + ZH)
 SHOWN = (('en', 'eng'), ('fr', 'fre'), ('de', 'ger'), ('it', 'ita'), ('es', 'spa'), ('zh_TW', 'chT'), ('zh_CN', 'chS'))
 GU_CLASSES = range(253, 268)   # monsterName entries: GU's monster classes (package.toml class = the English one)
 _CLASSES = []
+
+
+def with_ko(names, ko):
+    """names with their Korean, lang/ko.toml's: no GU language has it (module/korean.c); without one (None) the
+    installer shows the English"""
+    return dict(names, ko=ko) if ko else names
 
 
 _GU_HP = {}
@@ -136,7 +143,8 @@ def gu_classes():
         rom = RomFS(paths.GU_ROMFS)
         s = [(code, portdata.zh_text(rom, lang)[0] if lang in portdata.ZH else gmd.gmd_strings(
             rom.read('/nativeNX/%s/GUI/06_msg/monsterName_%s.gmd' % (lang, lang)))) for code, lang in SHOWN]
-        _CLASSES.append({s[0][1][i]: {code: x[i] for code, x in s} for i in GU_CLASSES})
+        _CLASSES.append({s[0][1][i]: with_ko({code: x[i] for code, x in s}, translate.text('ko', 'classes', s[0][1][i]))
+                         for i in GU_CLASSES})
     return _CLASSES[0]
 
 
@@ -150,7 +158,7 @@ def entry_names(e):
     if not n:
         return None
     n = n[0] + [n[0][0]] * (len(SHOWN) - len(n[0]))
-    return {code: x for (code, _), x in zip(SHOWN, n)}
+    return with_ko({code: x for (code, _), x in zip(SHOWN, n)}, translate.text('ko', 'monsters', e))
 
 
 def map_titles(p):
@@ -161,7 +169,7 @@ def map_titles(p):
     for code in translate.GAME:
         b = translate.load(code).get('maps', {}).get(p['name'], {}).get('board')
         out[code] = b or out['en']
-    return out
+    return with_ko(out, translate.load('ko').get('maps', {}).get(p['name'], {}).get('board'))
 
 
 def own_card(p):
@@ -178,8 +186,9 @@ def shown_names(p):
     if p.get('kind') == 'map':
         return map_titles(p), {}, []
     if own_card(p):
-        title, sub = ({code: translate.own(lang, 'packages', '%s.%s' % (p['name'], k)) for code, lang in SHOWN}
-                      for k in ('title', 'subtitle'))
+        title, sub = (with_ko({code: translate.own(lang, 'packages', k) for code, lang in SHOWN},
+                              translate.text('ko', 'packages', k))
+                      for k in (p['name'] + '.title', p['name'] + '.subtitle'))
         return title, sub, []
     names = [n for n in (entry_names(m['name']) for m in shown_entries(p)) if n]
     return names[0], gu_classes()[p['class']], names[1:]
@@ -399,6 +408,8 @@ def check():
     lang_h = os.path.join(MODULE_OUT, 'lang.h')
     if not os.path.exists(lang_h) or open(lang_h, encoding='utf-8').read() != translate.ui_header():
         bad.append('module built before a change of lang/ [ui] (release.py build)')
+    if translate.load('ko'):            # translate.check has not its [maps] and [classes]
+        bad += ['lang/ko.toml: ' + x for x in translate.check_file('ko')]
     for code, r in translate.check().items():
         if r['missing'] or r['stale']:
             bad.append('lang/%s.toml: %d missing, %d stale translations (tools/translate.py check %s)' % (
@@ -799,6 +810,7 @@ def quest_list(p):
         for q in m.get('quests', []):
             qd = open(os.path.join(rf, 'nativeNX/loc/quest/questData/questData_%07d.ext' % q), 'rb').read()
             titles = {code: gmd.gmd_strings(open(gmd_path % (lang, q, lang), 'rb').read())[0] for code, lang in SHOWN}
+            titles = with_ko(titles, translate.text('ko', 'quests', '%d.title' % q))
             out.append((m.get('title', p['title']),
                         dict(board='village' if q < 10000 else 'hub', star=qd[0x12], titles=titles)))
     return out

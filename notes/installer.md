@@ -193,7 +193,7 @@ The recomp loads a new mod folder enabled unless mods/load_order.txt marks it `#
   `fontconfig-dlopen`, as winit loads Wayland and xkbcommon): the AppImages need no libfontconfig. A system without
   fontconfig would show no text, and a fontconfig without fonts would stop the window from opening (fontique 0.11
   unwraps fontconfig's empty match). There the window takes the AppImage's own fonts (`usr/share/mhgu-de-installer/
-  fonts`: Inter, Noto Sans Symbols for the gear, Noto Sans SC and TC, the window's Chinese first) through
+  fonts`: Inter, Noto Sans Symbols for the gear, Noto Sans SC, TC and KR, the window's language first) through
   `SLINT_FONT_PATH`, plus `FONTCONFIG_FILE` (their `fonts.conf`) when fontconfig has none. `installer/packaging/
   fonts.py` cuts the fonts at each AppImage build to the characters the installer shows (about 500 KB), so a new
   translation needs nothing; a character no source font has stops the build. Windows always has its own fonts
@@ -201,7 +201,7 @@ The recomp loads a new mod folder enabled unless mods/load_order.txt marks it `#
 - Settings and the download cache: `<config>/mhgu-de-installer/settings.json`, `<cache>/mhgu-de-installer/<release>/`;
   after each install only the installed release's zips stay (they serve another place later), older releases'
   folders are deleted.
-- Languages: MHGU_Editor's set (en, fr, de, es, it, zh_TW, zh_CN), one `lang/installer_<code>.toml` each
+- Languages: MHGU_Editor's set (en, fr, de, es, it, zh_TW, zh_CN) and ko, one `lang/installer_<code>.toml` each
   (`installer/tools/i18n.py`; `gui/build.rs` makes the gettext catalogs Slint bundles from them).
 - Tests: core unit tests (synthetic saves: zeros with valid slot pointers, no game data), `installer/tests/cli_test.py`
   (a fake release of dummy files into every kind of place), CI on Linux and Windows; each Windows .exe (x86_64 and

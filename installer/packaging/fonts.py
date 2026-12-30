@@ -7,6 +7,7 @@ whose fontconfig has no font, the window takes them (gui/src/fonts.rs):
   NotoSansSC.ttf        lang/installer_zh_CN.toml's characters that Inter lacks, and the sources' (the language list's
                         names)
   NotoSansTC.ttf        the same for zh_TW
+  NotoSansKR.ttf        the same for ko
   Inter-OFL.txt, NotoSansSymbols-OFL.txt, NotoSansCJK-OFL.txt   their licences (SIL Open Font License 1.1)
   fonts.conf            packaging/fonts.conf: the fontconfig of a system whose own has no font
 Cut from the translations and sources being built (weights 400 to 700 kept), so a few hundred KB, and a new character
@@ -35,11 +36,14 @@ SOURCES = {
            'a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da'),
     'tc': (GF + '3be1884c48c3e45b52ecc725676a08f87776373e/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf',
            '864727d210d54f2537bbe23b3a839436c3992af72de9322af5270897246bd44f'),
+    'kr': (GF + 'b38c5c93af322c45f633e17ac440ec1e6c94d489/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf',
+           '194018e6b2b293a7964f037b25c0249ce1418bc9ab3c971060a03aa57861e252'),
     'cjk-ofl': (GF + 'a85815a42757630ce188fdad368c2dfc444d4773/ofl/notosanssc/OFL.txt',
                 '1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9'),
 }
 # the files, as gui/src/fonts.rs FILES names them
-NAMES = {'inter': 'Inter.ttf', 'symbols': 'NotoSansSymbols.ttf', 'sc': 'NotoSansSC.ttf', 'tc': 'NotoSansTC.ttf'}
+NAMES = {'inter': 'Inter.ttf', 'symbols': 'NotoSansSymbols.ttf', 'sc': 'NotoSansSC.ttf', 'tc': 'NotoSansTC.ttf',
+         'kr': 'NotoSansKR.ttf'}
 # Inter keeps what it has of these whole: text the installer does not write (folder and file names) shows too
 RANGES = ((0x20, 0x7e), (0xa0, 0x24f), (0x370, 0x3ff), (0x400, 0x4ff), (0x1e00, 0x1eff), (0x2000, 0x206f),
           (0x20a0, 0x20cf), (0x2190, 0x21ff), (0x2200, 0x22ff))
@@ -98,7 +102,7 @@ def make(out=OUT):
         sys.exit('the AppImage fonts need fontTools (pip install fonttools; Arch: python-fonttools)')
     inter_zip = zipfile.ZipFile(io.BytesIO(fetch('inter')))
     data = {'inter': inter_zip.read('InterVariable.ttf'), 'symbols': fetch('symbols'), 'sc': fetch('sc'),
-            'tc': fetch('tc')}
+            'tc': fetch('tc'), 'kr': fetch('kr')}
     # recalcTimestamp off: the same sources and characters give the same files
     fonts = {k: TTFont(io.BytesIO(d), recalcTimestamp=False) for k, d in data.items()}
     cmap = {k: set(f.getBestCmap()) for k, f in fonts.items()}
@@ -106,24 +110,24 @@ def make(out=OUT):
     src, cats = sources(), catalogs()
     every = src.union(*cats.values())
     take = {'inter': ({c for lo, hi in RANGES for c in range(lo, hi + 1)} | every) & cmap['inter'], 'sc': set(),
-            'tc': set()}
+            'tc': set(), 'kr': set()}
     rest = every - take['inter']
     # Noto Sans Symbols: what neither Chinese font has (they draw their own punctuation)
     take['symbols'] = {c for c in rest if c in cmap['symbols'] and c not in cmap['sc'] | cmap['tc']}
     rest -= take['symbols']
     missing = []
     for code, chs in cats.items():
-        font = {'zh_CN': 'sc', 'zh_TW': 'tc'}.get(code)
+        font = {'zh_CN': 'sc', 'zh_TW': 'tc', 'ko': 'kr'}.get(code)
         left = chs & rest
         if font:
             take[font] |= left & cmap[font]
             left -= cmap[font]
         missing += ['%s U+%04X %s' % (code, c, chr(c)) for c in sorted(left)]
-    # the sources' own (the language list's 简体中文, 繁體中文): from whichever Chinese font has them, both if both
+    # the sources' own (the language list's 简体中文, 繁體中文, 한국어): from every one of the three fonts that has them
     for c in sorted(src & rest):
-        if c not in cmap['sc'] | cmap['tc']:
+        if c not in cmap['sc'] | cmap['tc'] | cmap['kr']:
             missing.append('sources U+%04X %s' % (c, chr(c)))
-        for k in ('sc', 'tc'):
+        for k in ('sc', 'tc', 'kr'):
             if c in cmap[k]:
                 take[k].add(c)
     if missing:
@@ -139,7 +143,7 @@ def make(out=OUT):
         sub = subset.Subsetter(opts)
         sub.populate(unicodes=sorted(take[k]))
         sub.subset(font)
-        # the window's weights, 400 the default (Noto Sans SC and TC start at Thin; their names follow); Inter's
+        # the window's weights, 400 the default (Noto Sans SC, TC and KR start at Thin; their names follow); Inter's
         # optical size pinned
         axes = {'wght': (400, 400, 700), **({'opsz': 14} if k == 'inter' else {})}
         font = instancer.instantiateVariableFont(font, axes, updateFontNames=True)

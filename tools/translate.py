@@ -23,6 +23,8 @@ or the English a string translates:
   [maps]      <map package> = { board = "<board name>", full = "<full name>" }   board: the quest board's name (the
               installer shows it); English, French, German, Italian and Spanish take theirs from 4U, so their files
               hold only `full` (unused for now)
+  [classes]   "<GU's English class>" = "<name>"                Korean only: the monster classes, for the installer (GU
+              has its other languages')
   [text]      "<GMD>.<string index>" = { text = "...", en = "<hash>" }   data file TXTA strings (gear, skills, Notes,
               itemData, the stage name)
   [items]     "<GU item ID>.name" / ".desc" = { text, en }    data file ITEM records
@@ -31,8 +33,8 @@ or the English a string translates:
 the key stale. lang/en.toml holds the mod's own English under the same keys, as plain strings; the builders read it
 there (own). Chinese (GAME) needs every key; the others (LATIN) only those of lang/en.toml.
 Korean (PATCH) is no GU language: a fan patch puts it in GU's English files (module/korean.c). lang/ko.toml, once there,
-needs every key too, but those of what the patch translates itself (TXTD) or the game never shows ([packages]);
-tools/korean.py makes its files.
+needs every key too, but those of what the patch translates itself (TXTD); tools/korean.py makes its files, and
+tools/release.py gives the installer its names ([packages], [maps] board and [classes] are for that alone).
 Line breaks are GU's \\r\\n, written "\\r\\n" in TOML. The data file languages chT / chS come from zh_TW / zh_CN
 (portdata.py ZH, packed by portdata.pack); a key a file lacks shows English.
 """
@@ -116,8 +118,7 @@ def needed(code=None):
     Chinese has them; the Korean patch has TXTD's); for a PATCH code every line of every quest"""
     import alloc, arcpack, portdata
     en_own = load('en')
-    out = [(table, k, en, True) for table in (('ui',) if code in PATCH else ('ui', 'packages'))
-           for k, en in en_own[table].items()]
+    out = [(table, k, en, True) for table in ('ui', 'packages') for k, en in en_own[table].items()]
     for m in alloc.data_entries():
         e = m['name']
         d = portdata.sec_dir(e)
@@ -251,12 +252,13 @@ def check(codes=None):
 
 def repo_need(code):
     """{(table, key): the hash of its English, None if not known here} of a PATCH code's strings (needed), from the
-    repository alone: lang/zh_CN.toml's (4U's text), lang/en.toml's [ui] and [quests], and every line of the OWN_TEXT
-    packages' quests"""
+    repository alone: lang/zh_CN.toml's (4U's text), lang/en.toml's [ui], [packages] and [quests], every line of the
+    OWN_TEXT packages' quests, and the monster packages' classes"""
     import alloc
-    need = {(t, k): v['en'] if isinstance(v, dict) else None for t in ('monsters', 'text', 'items', 'quests')
-            for k, v in load('zh_CN')[t].items()}
-    for t in ('ui', 'quests'):
+    need = {(t, k): v.get('en') if isinstance(v, dict) else None
+            for t in ('monsters', 'maps', 'text', 'items', 'quests') for k, v in load('zh_CN')[t].items()}
+    need.update({('classes', c): None for c in {paths.package_toml(p).get('class') for p in alloc.packages()} if c})
+    for t in ('ui', 'packages', 'quests'):
         for k, en in load('en')[t].items(): need.setdefault((t, k), src_hash(en))
     for s in alloc.load()['shared']:
         if s['name'] in OWN_TEXT:
@@ -278,7 +280,7 @@ def check_file(code):
     out = []
     for (table, key), en in repo_need(code).items():
         v, at = tr.get(table, {}).get(key), '[%s] %s: ' % (table, key)
-        s = v.get('text') if isinstance(v, dict) else v
+        s = v.get('board' if table == 'maps' else 'text') if isinstance(v, dict) else v
         if not isinstance(s, str) or not s:
             out.append(at + 'no translation')
             continue
