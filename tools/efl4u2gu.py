@@ -961,8 +961,9 @@ def gu_roar(gu, bank=None):
 def build_psl(lmt, known_ids, log=None, rings=(), air=None):
     """one PSL per motion list: entry per animation with group-2 effect slots whose MEF id has a PEL record. rings: the
     MEF ids of 4U's roar (ROAR_4U); their slots become one: GU's roar air of the same motion (air = gu_roar's
-    motions, its frames), or without air the ring pulses' own id from the burst to the last pulse."""
-    anims = lmt_events(lmt)
+    motions, its frames), or without air the ring pulses' own id from the burst to the last pulse. lmt: a motion list, or
+    lmt_events' rows for one whose effects are not in it (3U, efl3u2gu.motion_effects)."""
+    anims = lmt if isinstance(lmt, list) else lmt_events(lmt)
     n = len(anims)
     entries = []
     for a in anims:

@@ -1,0 +1,96 @@
+# Qurupeco's looks and sounds
+
+What 3U draws and plays for both Qurupeco, and what it becomes in GU. Built by `tools/build_em094_arc.py`. Addresses are
+the 3DS version's. (C) confirmed in code or data, (S) strong, (G) guess.
+
+## Sources
+- **Model and materials from the 3DS version.** The Wii U has the same 6,476 triangles, 45 bones and materials (C).
+- **Textures, animations, effects and sounds from the Wii U version.** Body and normal map are 1024x1024 there, 512x512
+  on the 3DS. GU's own monsters are 1024x1024, so he has no HD version.
+- 3U em003 is em094_00 here, Crimson's em051 is em094_01. Motion lists 000, 100 and 200 are GU's lists 0, 1 and 2.
+
+## Normal map
+One image, mirrored on the model. GU has it with green inverted: its Rathalos, Duramboros, Lagombi, Volvidon and
+Lagiacrus all differ from the Wii U's that way (red correlates +0.65 to +0.95, green -0.69 to -0.96) (C). Its alpha is
+the specular mask.
+
+## Mesh groups
+| Group | What | Shown |
+|---|---|---|
+| 0 | body | always |
+| 1 / 2 | beak whole / broken | part 6, 3 breaks |
+| 3 | closed eyelids | blinking, asleep |
+| 4 / 5 | pale throat / red throat over it | 5 only while it fades (below) |
+| 6 / 7, 8 / 9 | left and right wing flint whole / broken | parts 1 and 2, 1 break each |
+| 10 | tail fan's scales, with gaps cut out by the texture | always |
+| 11 | the whole fan under them | always |
+| 12 | the pattern glowing on the fan | additive, black when off |
+| 100 | shadow proxies | never drawn |
+
+## Materials
+Each has a GU material that Capcom made of a 3U one with the same settings (C).
+
+| 3U material | GU's |
+|---|---|
+| body, `m03_tail_red` (group 11) | Rathian's body |
+| `m02_bust` (group 5) | Khezu's blended, normal-mapped one, nearer by `RSMeshBias6` as in 3U |
+| `m04_tail_moyou` (group 12) | Lagiacrus's glow |
+| `tail` (group 10) | Rathian's wing: alpha test at 0x80 |
+| `eye` | Volvidon's eye |
+
+Groups 5 and 10 lie in the same plane as the body and the fan, so they have the body's specular values. Opaque materials
+get a colour map without alpha: GU draws its transparent texels black, and the fan's lie under the scales' gaps.
+
+## Colours his class changes
+Slot 55 (0x69d584, values from 0x6a4598), once per 30 FPS tick (C). GU ticks at 60: half steps.
+
+- **Fan** (material type 3), 0x10 per tick and channel: enraged (1.0, 0.35, 0.35), else exhausted (0.4, 0.5, 1.0), else
+  white.
+- **Pattern** (type 4), 0x20 per tick: full while the timer at W+0xa30 runs, else 0. Which timer that is: to be read.
+- **Red throat** (type 2, group 5), 0x40 per tick, towards a curve of the motion's frame. At 0 the group is hidden.
+  Frame: alpha, straight lines between, the last value holds before the first and after the last frame:
+
+| Motion | Curve | Else |
+|---|---|---|
+| 5 | 154: 0, 166: 255, 214: 255, 246: 0 | 0 |
+| 200 | 0: 0, 10: 255, 180: 255 | 255 |
+| 201 | 0: 255, 42: 0 | 0 |
+| 202 | 0: 255, 218: 255 | 0 |
+| 203 | 0: 0, 18: 255, 254: 255 | 255 |
+| 204 | 0: 255, 148: 255, 186: 0 | 0 |
+| 205 | 0: 255, 72: 255 | 255 |
+| 218 | 0: 0, 56: 0, 64: 255, 184: 255, 198: 0 | 0 |
+| 220 | 0: 255, 46: 0 | 0 |
+| 225 | 0: 0, 24: 0, 58: 255, 112: 255, 150: 0 | 0 |
+
+## Effects
+3U starts a motion's effects from a sequence file (`tools/efl3u2gu.py` `esq`), GU from a PSL and a PEL
+(`motion_effects`).
+
+- **His own effects** are 3U's files at 3U's frames, joints and offsets: 36 starts for Qurupeco, 56 for Crimson.
+- **Ground dust is GU's own**, at 3U's moments: 3U's common effects as Capcom replaced them on the 18 monsters both
+  games have. Settings and size are Yian Kut-Ku's, scaled as 3U scales his. 3U has one effect per kind of ground, GU one
+  for all.
+- **011 and Crimson's 021** are white in the file and take the ground's colour, 012 and 022 the water's (C). The ground
+  ones use GU's map palette, as its own dust does.
+- **Started by his class** instead of the sequence (slot 39, 0x69ccd8):
+
+| Motion | Frame | File | Where |
+|---|---|---|---|
+| 200 | 148, 164 | 004 | model (0, 610, 80) |
+| 203 | 238 | 010 | head (0, 50, 150) |
+| 211 | 18 | 011 on land, 012 in water, Crimson 027 in lava | body, on the ground |
+| 227 | 48 | 007, x 0.8 | model (25, 120, 175) |
+| 238 | 54 | Crimson 021, x 1.1 | model (0, 0, -200), 70 degrees |
+| 5, 28, 43 | from the start, every 16 | Crimson common 081, 082 | head |
+
+## Sounds
+- Both have the Wii U's waves (48 kHz). Crimson's bank holds everything he uses, his thunder and flash sounds included.
+- 12 requests have no wave in 3U either and are left out, 16 for Crimson.
+- Left out for now, to be read: sound commands 0x160 (motions 5, 28, 43) and 0x161 (motions 200, 202).
+- Slot 38 (0x69c410) starts requests of bank 7 with his own effects 012 (24), 013 (260), 014 (22), 016 (260) and
+  Crimson's 027 (260).
+
+## Differences from 3U
+- Ground dust is GU's.
+- The Wii U's subwoofer and surround layers have no GU counterpart.

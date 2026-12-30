@@ -15,7 +15,7 @@ sizes, the same values in the packed words, and 1,062 of 3,343 emitters and 458 
 
 What a monster plays when is in its effect sequence (ESQ 0x20110217), which 4U and GU no longer have: esq() reads it.
 """
-import os, struct, sys
+import itertools, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arcpack, paths                               # noqa: E402
 
@@ -161,6 +161,95 @@ def esq(d, order='>'):
             if m != motion: raise ValueError('ESQ step of motion %d in the row of motion %d' % (m, motion))
             feet.setdefault(motion, []).append((frame, -1 if joint == 255 else joint, kind))
     return effects, feet
+
+
+# The common effects 3U starts for the kinds of a sequence's feet (0x335df4, table 0xb0511c)
+FEET = {0: 0x5c, 1: 0x5e, 2: 0x5f, 3: 0x60, 4: 0x68, 5: 0x6b}
+# GU's ground dust for 3U's common effects, as the PEL c id GU's monsters keep it under. From the 18 monsters both games
+# have, at the same frame of the same motion: 5c 68 cm202_020, 5e 5f cm202_001, 6b cm202_021, 67 cm202_006, 69
+# cm202_080; 60 (a sliding foot) is cm202_002 by its use, 66 (Qurupeco only) is 69 with one more element.
+DUST = {0x5c: 5, 0x68: 5, 0x5e: 0, 0x5f: 0, 0x60: 2, 0x6b: 6, 0x67: 250, 0x66: 3000, 0x69: 3000}
+
+
+def placed_as_3u(r, tail=None):
+    """The bytes from +0x34 on of a PEL record for an esq() record: a GU record's (tail), else Capcom's for a joint
+    record, with 3U's placement."""
+    import efl4u2gu
+    t = bytearray(0x34) + (tail or efl4u2gu.PEL_TAIL_LOCAL)
+    t[0x36] = r['mode'] == 1            # placed once at its frame, else it follows the joint
+    # turned with the joint, with the body (which is what a record on the model means), or not at all
+    t[0x38] = 2 if r['part'] == 1 else int(r['flags'] & 2 > 0 or r['joint'] < 0)
+    t[0x3a] = 0                         # plays out
+    t[0x3c] = {0x10: 0, 0x20: 1, 0x40: 2}.get(r['flags'] & 0x70, 3)
+    # on the ground (S): on 80 to 94 % of GU's ground dust records against 16 % of its monsters' own effects; Rathian's
+    # wing-beat dust has it on a joint up to 318 units above the ground
+    t[0x5c] = r['flags'] & 1
+    t[0x86] = r['mode'] == 0            # its units in the joint's space
+    if tail is None: t[0x48:0x4c] = b'\xff' * 4         # all its elements
+    return bytes(t[0x34:])
+
+
+def ground_colour(d):
+    """A converted EFL that 3U multiplies by the ground's colour (header block +0x2c: bit 4, byte +0xe 1; 0x2701c0) with
+    GU's mean dust colour at the same brightness instead, for the map's palette on its PEL record (ground_palette);
+    None for any other."""
+    import efl4u2gu
+    head = 0x30 + struct.unpack_from('<I', d, 0x2c)[0]
+    if head == 0x30 or not d[head] & 0x10 or d[head + 0xe] != 1: return None
+    out = bytearray(d)
+    for e in efl4u2gu.efl_parse(d)['ents']:
+        unit = (e[1] >> 8) + 0x30
+        level = struct.unpack_from('<f', d, unit + 0x20)[0] * max(d[unit + 0x48:unit + 0x4b]) / 255
+        struct.pack_into('<f', out, unit + 0x20, level / efl4u2gu.DUST_LEVEL)
+        for c in (unit + 0x48, unit + 0x4c): out[c:c + 3] = bytes(efl4u2gu.DUST_MEAN)
+    return bytes(out)
+
+
+def ground_palette(tail):
+    """a PEL record's bytes from +0x34 on with GU's own dust's lerp to the map's palette"""
+    t = bytearray(0x34) + tail
+    struct.pack_into('<HHf', t, 0x64, 7, 0, 0.5)
+    t[0x70], t[0x71], t[0x73] = 1, 3, 1
+    return bytes(t[0x34:])
+
+
+def dust(gu, step):
+    """{3U common effect: (GU path, scale of 3U's 1.0, tail)} as GU monster `gu` has it; step: the 3U monster's own size
+    of steps (0x1635a8), which stands for the size GU gives `gu`."""
+    import arcdiff, efl4u2gu
+    pel = {p: d for p, _, d in arcpack.read(efl4u2gu.gu_rom().read('/nativeNX/arc/enemy/%s.arc' % gu))[1]}[
+        'effect\\pel\\em\\%sc' % gu]
+    n, body = efl4u2gu.pel_lists(pel)[1]
+    recs = {struct.unpack_from('<H', r, 0x30)[0]: (p, struct.unpack_from('<f', r, 0x20)[0] / step, r[0x34:])
+            for p, _, r in arcdiff.pel_records(body, n)}
+    return {k: recs[i] for k, i in DUST.items()}
+
+
+def motion_effects(effects, frames, gu_of):
+    """A monster's motion effects as GU's: ({list: PSL}, its PEL list-1 records in id order from 1). effects: esq()'s;
+    frames: {motion list: [frame count of each slot, 0 = empty]}; gu_of(record): (GU's effect path, scale, the bytes
+    from +0x34 on), or None to leave the record out. 3U starts an effect once, at a frame: one PSL frame."""
+    import efl4u2gu
+    ids, recs, tracks = {}, [], {}
+    for lst, counts in frames.items():
+        rows = []
+        for i, n in enumerate(counts):
+            slots, on = [], [0] * n
+            for r in effects.get(100 * lst + i, ()) if n else ():
+                got = gu_of(r)
+                if not got or r['frame'] >= n: continue
+                path, scl, tail = got
+                key = path, tuple(scl), tail, r['joint'], tuple(r['pos']), tuple(r['rot'])
+                if key not in ids:
+                    ids[key] = len(ids) + 1
+                    recs.append(efl4u2gu.pel_record(path, dict(r, id=ids[key], scl=scl, gu=bytes(0x34) + tail)))
+                if ids[key] not in slots: slots.append(ids[key])
+                on[int(r['frame'])] |= 1 << slots.index(ids[key])
+            if len(slots) > 32: raise ValueError('motion %d: %d effects, GU has 32 slots' % (100 * lst + i, len(slots)))
+            runs = [(b, len(list(g))) for b, g in itertools.groupby(on)]
+            rows.append((i, n, slots + [0] * (32 - len(slots)), runs) if slots else None)
+        tracks[lst] = efl4u2gu.build_psl(rows, set(ids.values()))
+    return tracks, recs
 
 
 def selftest():
