@@ -1,0 +1,46 @@
+# Qurupeco's call, traced in MH3U and in GU
+
+(C) confirmed, (S) strong, (G) guess. 3U addresses are the EUR 3DS code's; the Wii U code is not compared yet. `this`
+is the monster, W its work ([this+0x1a48] in 3U, [this+0x1428] in GU). Both monsters share all of it.
+
+## What a player sees
+He can only call a monster that belongs to the quest: one alive in another area, or one the quest still holds back. No
+monster is made up. A quest without a second large monster has no large call.
+
+## Who can be called (3U)
+- (C) The AI script asks his class: op `6f 00 q` (interpreter 0x847c5c, handler 0x84bb4c) calls vtable +0x130,
+  0x69d6c0. Query 0 = the large monster to call, 1 = the small one, 2 = is the called one alive in his area now.
+- (C) Query 0 (0x69c7a0; 0 while this+0x1e85 is set) picks at random among
+  - the quest table's waiting entries (manager +0x1444, 128 of 84 bytes: +0 active, +2 em, +3 variant, +8 = 1 waiting,
+    +0xa area, +0x50 not 0) whose way to his area exists (0x85541c), and
+  - the live large monsters outside his area with a way to it (0x84dd38); one whose W+0xc is not 3 goes first.
+- (C) Only these em numbers (0xc50348): 1, 2, 12, 8, 16, 6, 7, 62, 64, 4, 52, 5, 53, 58, 54, 9, 55, 56, 19, 57, 59,
+  60, 41, 47, 46, 14, 45, 42, 43, 44, 71, 72.
+- (C) Query 1 picks at random among the small entries of his own area with one of these (0xc5038a): 10 (variant 1),
+  31, 17, 29, 11, 13, 21, 22, 76, 48.
+
+## The action
+- (C) The script starts category 1 with a number per monster (group 1 script 8; small: scripts 2 and 53). The notice
+  slot (vtable +0xd0, 0x69dc80) stores the em number in this+0x1e84 (large, with a cooldown of 1350 frames in +0x1e8c)
+  or +0x1e88 (small).
+- (C) Large calls run 0x6a19e4, small ones 0x6a18b8: motion 200, 202, then action 1/22 (small: 1/21).
+- (C) Each large call has a twin 1.5 times faster. 0x69c9fc swaps it in when he is enraged (0x82c4c8) or the quest
+  rank (manager +0x4044) is 2 or more.
+- (C) The cry is the called monster's own: sound call commands 0x15f / 0x161 play from the sound slot in this+0x1e68
+  (play function 0x2cee78, flag 4), which 0x8580e0 loads for that monster.
+
+## The arrival
+- (C) Action 1/22 (0x69e294): his stay in the area is at least 900 frames more, this+0x1e85 = 1, +0x1e86 counts the
+  calls. A waiting monster is spawned at its own place with the called mark (0x5bd0f0); a live one is marked by
+  0x82a5e8: W+0xaf8 bit 0, W+0xaf9 = his area.
+- (C) A marked monster's "where next" step (0x84e6dc) answers his area with reason 6; 0x82edec clears the mark on
+  arrival.
+- (C) A small call spawns up to 2 waiting small monsters of that kind in his area (action 1/21, 0x5bd0f0).
+
+## GU has the same engine
+- (C) 0xbe5ec(this, ID, area) is 3U's 0x82a5e8 step by step: same exclusions (states 11, 12, 14), reach test 0xb3120,
+  mark W+0x5dc4 bit 0, area W+0x5dc5. GU's Seltas Queen calls her Seltas with it. It compares the whole 16-bit ID, the
+  variant included, where 3U goes by em number.
+- (C) GU's shared "next area" function 0xb8568 reads the mark first, with the same reason 6 (this+0x73f5): every large
+  monster that uses it comes, no class needs a change.
+- Open: GU's spawn of a waiting monster, and playing another monster's sound bank from his own sound call.
