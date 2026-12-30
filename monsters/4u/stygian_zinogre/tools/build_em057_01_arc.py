@@ -639,7 +639,12 @@ def effects(S, gu_pel_u, gu_pel_c, code, notes):
                 lmts=[(P48 + 'mot\\em048_%d' % b, PSL % b) for b in BANKS], pel=PEL_U, soil=arena_soil(notes),
                 list2=list2, extra2=extra2,
                 roar=dict(gu='em057_00', banks={PSL % 3: 3}),
-                world=set(GROUND_JOINT), mef_rotation=True)   # issue #8: 3031 on the tail joint turned with the body
+                world=set(GROUND_JOINT), mef_rotation=True,   # issue #8: 3031 on the tail joint turned with the body
+                # issue #86: the charged front slam (7/89) had no bolts. 4U plays its 3001 (3000 uncharged) once and
+                # lets it play out; its event lasts one motion frame, and the follow tail's end mode 1 stopped the
+                # bolts there. Same for 10 / 25 (tail spins) and 3026; Capcom's 260 and 503 for 10 and 3026 (GU
+                # em057_00u, same motions) have end mode 0.
+                mef_once=True)
     log = []
     out = efl4u2gu.effect_set(spec, log)
     for f, (word, count) in BOLT_MASKS.items():

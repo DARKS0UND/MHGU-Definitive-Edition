@@ -282,8 +282,7 @@ C = read in code / data, S = strong, G = guess.
   in the same files stay (BOLT_MASKS). Other maps unchanged. Untested in game.
 - Not changed: his own em048 / em049 soil dust (14, 9 10 15 16 20 25, 18, 3000 3001 3008: still the Arena soil on every
   map; 18 = em048_021 and 3008 = em049_007), qe006_005 13 / 19 (no ground flag), his lightning and bolt records, models and materials.
-- Open (study-stygian-86): which move E1 is, E2 (4U shows the upward-sweep bolt only charged, C), A1 / A2 logs, G1 hull
-  tips, G2 material, A3-A5 hunger engine (design decision).
+- Open: G2 material. E2 is 4U's own (the upward-sweep bolt shows only charged, C); the rest: "third round" below.
 
 ## Issue #86, second round (1.0.16, 2026-12-14, not played)
 - G1 hull tips: 4U's hull 'XfBAN__IW_0__m00_effect_' is one mesh (443 vertices, one bone weight each, bones 1 / 2 /
@@ -307,6 +306,15 @@ C = read in code / data, S = strong, G = guess.
   GU's graph once. Log lines: "area4u: em 139 area A -> B: leg to step K: straight | GU path" and his position every
   60 frames on a leg ("step K straight at x y z"). Other ports unchanged (gate). Sync: GU's follower runs on the
   controlling machine and GU syncs the position (S).
+
+## Issue #86, third round (2026-12-30)
+- E1 charged front slam 7/89 without bolts: 4U plays record 3001 (3000 uncharged) once and lets it play out; ours ended
+  with its event, one motion frame long (dead by frame 5). efl4u2gu effect_set `mef_once`: end mode 0 for the list-1
+  records of slot mode 0 (also 10 / 25, the tail spins, and 3026). In game: 3001 lives 34 ticks, the bolts show.
+- E4 last howl (1/4: 3020-3022) and E5 charged back slam (7/112: 3008): posted and seen in the same run, nothing changed.
+- G3 dim glow at medium charge: no fault found. The aura changes at 4U's charge values (records 3250 / 3225 / 3200 at 37 /
+  62 / 90 in game), and Capcom's own aura of Zinogre has the same brightness in both games (0.67 -> 0.63, S).
+- A3-A5 hunger: not ported, he keeps GU's like GU's own monsters (design decision).
 
 ## Verified in game
 - No crash over several G-rank-forced and HR runs; charged actions, clear write "list index 1509 of 1520", quest shown

@@ -838,14 +838,14 @@ def mef_follows(r):
     return 'flags' in r and r['joint'] >= 0 and not r['flags'] & MEF_GROUND
 
 
-def pel_record(path, r, S=None, soil=M19A03_AREA_SOIL, motion=False, mef_rotation=False):
+def pel_record(path, r, S=None, soil=M19A03_AREA_SOIL, motion=False, mef_rotation=False, mef_once=False):
     """r: a MEF record dict; optional keys for code posts of other monsters (ids are per PEL, so they do not go
     through em089's id rules): follow (bool, else pel_follows(id, path)), world (bool: posted at a point with no target,
     PEL_TAIL_WORLD), colour (RGBA bytes, else CODE_COLOUR), once (bool: a follow record that plays once, +0x38 1,
     +0x3a 0 = GU em057_00u records 90 / 120, the charge change; PEL_TAIL_PREV's +0x3a 1 restarts the effect each time
     it ends until stopped: Stygian's discharge pulsed every 1-2 s, issue #8 test). motion: the record of a motion
     sequence list (PEL list 1): MEF records follow the 4U rule (mef_follows); mef_rotation: their rotation source
-    from MEF_BODY (see MEF_BODY)."""
+    from MEF_BODY (see MEF_BODY); mef_once: the ones 4U plays once (slot mode 0) play out (end mode 0)."""
     st = bytearray(160)
     struct.pack_into('<4f', st, 0x00, *r['pos'], 0.0)
     struct.pack_into('<4f', st, 0x10, *r['rot'], 0.0)
@@ -865,6 +865,8 @@ def pel_record(path, r, S=None, soil=M19A03_AREA_SOIL, motion=False, mef_rotatio
         st[0x34:] = PEL_TAIL_PREV if r.get('follow', pel_follows(r['id'], path)) else PEL_TAIL
     if r.get('once'):
         st[0x38], st[0x3a] = 1, 0
+    if motion and mef_once and r['slot'] == 0:
+        st[0x3a] = 0
     for o, v in PEL_COLOUR_OFF:
         st[o] = v
     col = pel_colour(path, r['id'], S, soil, r.get('colour'))
@@ -878,11 +880,11 @@ def pel_record(path, r, S=None, soil=M19A03_AREA_SOIL, motion=False, mef_rotatio
     return bytes([len(p)]) + p + b'\x01\x00' + bytes(st)
 
 
-def build_pel(recs, S=None, soil=M19A03_AREA_SOIL, list2=None, mef_rotation=False):
+def build_pel(recs, S=None, soil=M19A03_AREA_SOIL, list2=None, mef_rotation=False, mef_once=False):
     """recs: [(efl path, mef record)] -> PEL v15: list 0 empty, list 1 = all records (motion sequences, PSL kind 4),
     list 2 (code posts) = all records too, or list2 = (count, record bytes) of another PEL (pel_lists). Only list 1
     takes the MEF follow rule (mef_follows): 4U applies the MEF flags to motion-sequence posts (0x391b50)."""
-    body = b''.join(pel_record(p, r, S, soil, motion=True, mef_rotation=mef_rotation) for p, r in recs)
+    body = b''.join(pel_record(p, r, S, soil, True, mef_rotation, mef_once) for p, r in recs)
     n2, body2 = list2 if list2 is not None else (len(recs), b''.join(pel_record(p, r, S, soil) for p, r in recs))
     return b'PEL\0' + struct.pack('<II', 15, 0) + struct.pack('<I', len(recs)) + body + \
         struct.pack('<I', n2) + body2
@@ -1282,9 +1284,10 @@ def effect_set(spec, log):
     of its other materials, convert_effect_mod blend_fill), solid_templates {model path: template key}
     (convert_model), world (ids of the MEF / extra records the port's code posts at a point it computes itself: GU's
     world tail, no joint, offset or rotation), mef_rotation (list 1's joint records take their rotation source from
-    MEF_BODY) and roar (GU's roar air for 4U's rings, ROAR_4U): dict(gu = a GU monster's arc) + banks {GU PSL path of
-    lmts: that monster's bank} when it roars in the same motions (its PEL c, which must be the port's too, plays), or
-    + scale: its record at 4U's joint and offset of the ring pulses."""
+    MEF_BODY), mef_once (list 1's records that 4U plays once play out: slot mode 0) and roar (GU's roar air for 4U's
+    rings, ROAR_4U): dict(gu = a GU monster's arc) + banks {GU PSL path of lmts: that monster's bank} when it roars in
+    the same motions (its PEL c, which must be the port's too, plays), or + scale: its record at 4U's joint and offset
+    of the ring pulses."""
     S = sources(spec['arc'], spec['stage_unpacked'])
     world = spec.get('world', ())
 
@@ -1356,7 +1359,8 @@ def effect_set(spec, log):
     if extra2:
         n2, body2 = list2
         list2 = (n2 + len(extra2), body2 + b''.join(pel_record(p, r, S, spec['soil']) for p, r in extra2))
-    out[(spec['pel'], T['PEL'])] = build_pel(pel_recs, S, spec['soil'], list2, spec.get('mef_rotation', False))
+    out[(spec['pel'], T['PEL'])] = build_pel(pel_recs, S, spec['soil'], list2, spec.get('mef_rotation', False),
+                                             spec.get('mef_once', False))
     known = {r['id'] for _, r in pel_recs}
     for lmt, psl in spec['lmts']:
         air = gu_roar(roar['gu'], roar['banks'].get(psl))[1] if 'banks' in roar else None

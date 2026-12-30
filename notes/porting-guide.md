@@ -537,6 +537,11 @@ Stop it with `ryutest.sh stop` (matches the cmdline: the gui process's /proc exe
   (0x221) stood up. efl4u2gu effect_set mef_rotation applies the 4U rule (Stygian only so far). In the other ports
   the rule would change +0x38 of 4 to 21 records each (`tools/fxaudit.py --ports`, ROT: changed / checked; records
   with an axis mask, roars among them, are not judged).
+- **4U's "played once" needs GU's end mode 0:** a MEF record with slot mode 0 starts once and plays out in 4U, however
+  short its event is. GU stops it when the event's run ends if PEL record byte +0x3a is 1, which the follow tails
+  (PEL_TAIL_LOCAL / PREV) hold: on a one-frame event nothing shows (Stygian's charged front slam had no bolts, #86).
+  effect_set `mef_once` writes 0 there, as Capcom's own Zinogre records do. Stygian only so far; not checked in the
+  other ports.
 - **The roar looks like GU's** (design decision, 2026-12-29): effect_set `roar` puts GU's roar air (cm202_050) in place of
   4U's qe013_003 / _004: the GU monster's own record and frames where it roars in the same motion, else its record at
   4U's joint and offset with a chosen scale. A 4U condition bit of the old records must follow to the new one (Stygian).
