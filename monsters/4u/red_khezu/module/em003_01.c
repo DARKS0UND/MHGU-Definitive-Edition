@@ -75,7 +75,8 @@
  *    joint 2. GU's twin d229f8 still counts both timers down and starts them again, but plays nothing. Hook
  *    em003_01_crackle at d22fdc, where its hitzone rows end (`movw r0, #0xcac0; mov r5, r4`, r4 = this), plays 4U's for
  *    him and leaves GU's silent block out (MID_EXIT d23064). 231 / 232 / 211 are in GU's sound request, 215 is his own
- *    (tools/build_em003_01_arc.py sound_request). GU's Khezu stays as GU has it.
+ *    (tools/build_em003_01_arc.py sound_request). GU's Khezu stays as GU has it. The snore at the end of 4U's function
+ *    (137 / 138 in 10/100 and 11/18) is GU's shared update's (0xadb3c, vt slot 283 0x6c25c, C): not added.
  * 9. The ceiling moves out of the Sunken Hollow's caves, areas 2 and 3 (issue #88: he walked out on the ground; C
  *    unless marked). 4U's Khezu climbs onto the ceiling, walks over it (g2 s0 = 3/83, weakened 3/95) and drops before
  *    he leaves the caves (g1 s47), or stays on it into the other cave (g1 s67). GU kept both as area move types of

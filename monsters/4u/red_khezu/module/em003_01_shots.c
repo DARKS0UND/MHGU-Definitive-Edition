@@ -26,7 +26,7 @@
  *  - the field, uShell018 0 / 1 (632 B, init 0xc72504, frame 0xc7277c; C): effect (47, 11) = em036_011 (all elements)
  *    at its position with its x / y angles (every frame in 4U; it never moves, so posted once: RK_EFX_FIELD, a world
  *    record), hit record 0 (a 31, b 2) in the ball's hit group, life 180 (0) / 78 (1). Frame: owner gone -> 3; life
- *    out -> 2: 0x2fff74(mgr, 230, owner, -2) (= GU 0x4eff88: 230 on the owner's sound component, C) and the blast 33
+ *    out -> 2: 0x2fff74(mgr, 230, owner, -2) (= GU 0x4eff88: ends the owner's 230, C) and the blast 33
  *    (0) / 79 (1) at its position with its angles (0x663c58(.., &pos, &angles +0x110, area, 0xffff) at 0xc72940 /
  *    0xc72984); else previous = position, window 100, and sound 230 at its position each time its timer runs out (60
  *    frames first, then 75: table 0xc72da4). Kill: the effect is released.
@@ -122,8 +122,9 @@ typedef int (*at_frame_t)(void *self, float f);
 #define atFrame        FN(at_frame_t, 0xb0a30)        /* [4U 0x941dbc]; GU's own frame test of d1d2d4 / d1f054 */
 #define COL_MGR        (*(void **)MAIN(0x21270e0))
 /* 4U 0x2fff74(mgr, id, owner, -2) = GU 0x4eff88 (C, same body): the owner's sound component (4U 0x39d330(owner + 0xd90,
- * 0) / GU 0x4d5e14(owner + 0x111c, 0), the getter GU's 0x4eff24 = 4U 0x301074 uses) plays the owner's request id
- * (4U 0xbd81ec / GU 0xbf0e58: the same request block {3, 1, zeros}); both ignore r0 (own manager literal). GU hands
+ * 0) / GU 0x4d5e14(owner + 0x111c, 0), the getter GU's 0x4eff24 = 4U 0x301074 uses) ends the owner's request id
+ * (4U 0xbd81ec / GU 0xbf0e58: the same request block {3, 1, zeros}; command 3 is how GU's 0x4effe8 ends the sounds it
+ * keeps track of, plays are 1 / 6, C); both ignore r0 (own manager literal). GU hands
  * its 4th argument on where 4U passes the owner; 4U's callers pass -2 as GU's own callers do (S: the same parameter) */
 typedef void (*owner_snd_t)(void *unused, uint32_t id, void *owner, int32_t m2);
 #define ownerSnd       FN(owner_snd_t, 0x4eff88)
