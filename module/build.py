@@ -864,6 +864,18 @@ WORD_PATCHES = [
     # 0x20, so an Apex sees, hears and takes hits as any monster (GU never sets that bit: only frenzy.c's Apex)
     (0x7F29C, 0xE3A010FD, 0xE3A010DD),
 ]
+# The status screen's skill pages take tree 206 and skill 328 (GU's own counts) as "none" beside 0, and those are Arcana
+# and Enlightened Blade (gear4u.py arcana): the list ended at Arcana's row, so with Arcana sorted first it was empty
+# (player report, Kujula set + Arcane jewels). GU's code and tables never write either value, so 0 alone marks the end:
+# each `cmp #206` / `cmp #328` tests 0 instead. Not 0x6287dc / 0x628938: those rows hold items (0x194228), item 206
+WORD_PATCHES += [(s, w, w & ~0xFFF) for s, w in (
+    (0x631518, 0xE35300CE), (0x631534, 0x135500CE), (0x6315C8, 0xE35300CE), (0x6315E4, 0x135300CE),   # row counts
+    (0x6317B4, 0xE35300CE), (0x6317D0, 0x135300CE), (0x6326D0, 0xE35300CE), (0x6326EC, 0x135300CE),
+    (0x633184, 0xE35300CE), (0x6331A0, 0x135300CE),
+    (0x631A54, 0x135300CE), (0x631A7C, 0x135300CE), (0x631BB0, 0x135500CE), (0x631C38, 0x135300CE),   # the rows
+    (0x631C70, 0x135300CE), (0x631E6C, 0x13510F52), (0x631EA0, 0x13500F52), (0x631FC0, 0xE3500F52),
+    (0x632458, 0x13530F52), (0x632484, 0x13570F52))]                                    # the description's skills
+WORD_PATCHES.append((0x632274, 0xE35000CC, cmp_imm(0xE35000CC, 205)))    # the description: tree - 1 > 204 = none
 # The full Item Box everywhere (the maintainer's cheat, built in): the limited boxes (action point type 0xf, each
 # village's main area) open uUIItemBox in mode 1, five of the house box's nine rows (table 0x16502f4). The interact
 # handler 0x297f24's case 4 passes that mode to 0x55e854 from r1 (`str r1, [sp]`; its second argument is unused): 1 -> 0
