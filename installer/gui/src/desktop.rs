@@ -248,8 +248,12 @@ mod win {
             return;
         }
         com(|| {
-            let pins = folder(&FOLDERID_UserPinned).map(|d| d.join("TaskBar"));
-            for dir in [pins, folder(&FOLDERID_Desktop)].into_iter().flatten() {
+            let pins = folder(&FOLDERID_UserPinned).into_iter().flat_map(|d| {
+                // a folder per pin that matched no shortcut (Chromium's docs/windows_shortcut_and_taskbar_handling.md)
+                let implicit = std::fs::read_dir(d.join("ImplicitAppShortcuts")).into_iter().flatten().flatten();
+                [d.join("TaskBar")].into_iter().chain(implicit.map(|e| e.path()))
+            });
+            for dir in pins.chain(folder(&FOLDERID_Desktop)) {
                 repair(&dir, &exe);
             }
             let lnk = link_file()?;
@@ -290,7 +294,7 @@ mod win {
             };
             if same(&old, &exe.with_file_name(name))
                 && !old.exists()
-                && let Err(e) = save(&lnk, exe)
+                && let Err(e) = retarget(&lnk, &old, exe)
             {
                 eprintln!("shortcut: {}: {e}", lnk.display());
             }
@@ -346,14 +350,21 @@ mod win {
         }
     }
 
+    pub(super) fn load(lnk: &Path) -> windows::core::Result<IShellLinkW> {
+        unsafe {
+            let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
+            link.cast::<IPersistFile>()?.Load(PCWSTR(wide(lnk).as_ptr()), STGM_READ)?;
+            Ok(link)
+        }
+    }
+
     /// The file shortcut `lnk` starts.
     pub(super) fn target(lnk: &Path) -> Option<PathBuf> {
         if !lnk.is_file() {
             return None;
         }
+        let link = load(lnk).ok()?;
         unsafe {
-            let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER).ok()?;
-            link.cast::<IPersistFile>().ok()?.Load(PCWSTR(wide(lnk).as_ptr()), STGM_READ).ok()?;
             let mut buf = vec![0u16; 32768];
             // the path as written, environment variables not expanded
             link.GetPath(&mut buf, std::ptr::null_mut(), SLGP_RAWPATH.0 as u32).ok()?;
@@ -366,15 +377,36 @@ mod win {
         if let Some(dir) = lnk.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
+        let link: IShellLinkW = unsafe { CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)? };
         unsafe {
-            let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
             link.SetPath(PCWSTR(wide(exe).as_ptr()))?;
             if let Some(dir) = exe.parent() {
                 link.SetWorkingDirectory(PCWSTR(wide(dir).as_ptr()))?;
             }
             link.SetIconLocation(PCWSTR(wide(exe).as_ptr()), 0)?;
             link.SetDescription(PCWSTR(wide(COMMENT).as_ptr()))?;
-            let file = wide(lnk);
+        }
+        write(&link, lnk)
+    }
+
+    /// Shortcut `lnk` starts `exe` instead of `old`; the rest, an icon the player chose too, stays as it is.
+    fn retarget(lnk: &Path, old: &Path, exe: &Path) -> windows::core::Result<()> {
+        let link = load(lnk)?;
+        let new = wide(exe);
+        let (mut icon, mut index) = (vec![0u16; 32768], 0);
+        unsafe {
+            link.GetIconLocation(&mut icon, &mut index)?;
+            link.SetPath(PCWSTR(new.as_ptr()))?;
+            if from_wide(&icon).file_name() == old.file_name() {
+                link.SetIconLocation(PCWSTR(new.as_ptr()), index)?;
+            }
+        }
+        write(&link, lnk)
+    }
+
+    pub(super) fn write(link: &IShellLinkW, lnk: &Path) -> windows::core::Result<()> {
+        let file = wide(lnk);
+        unsafe {
             link.cast::<IPersistFile>()?.Save(PCWSTR(file.as_ptr()), true)?;
             // Windows 11's taskbar rereads a changed pin only when told (Chromium's base/win/shortcut.cc does the same)
             SHChangeNotify(SHCNE_UPDATEITEM, SHCNF_PATHW | SHCNF_FLUSH, Some(file.as_ptr().cast()), None);
@@ -558,6 +590,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn a_pin_left_on_a_replaced_exe_starts_the_new_one() {
+        use windows::core::w;
         let dir = std::env::temp_dir().join(format!("mhgu-de-installer-pins-{}", std::process::id()));
         let (pins, other) = (dir.join("TaskBar"), dir.join("other"));
         std::fs::create_dir_all(&pins).unwrap();
@@ -569,16 +602,32 @@ mod tests {
         // (the pin, the .exe it names, the one it names afterwards)
         let cases = [
             ("replaced", dir.join(name("9.0.0")), new.clone()),
+            ("customized", dir.join(name("9.0.0")), new.clone()),
             ("still there", dir.join(name("8.0.0")), dir.join(name("8.0.0"))),
             ("another folder", other.join(name("9.0.0")), other.join(name("9.0.0"))),
             ("another program", dir.join("game.exe"), dir.join("game.exe")),
         ];
         let lnk = |pin: &str| pins.join(format!("{pin}.lnk"));
+        let text = |b: &[u16]| String::from_utf16_lossy(b.split(|&c| c == 0).next().unwrap());
+        let (mut icons, mut arguments) = Default::default();
         let after = win::with_com(|| {
             for (pin, exe, _) in &cases {
                 win::save(&lnk(pin), exe).unwrap();
             }
+            // what the player changed on one of them
+            let link = win::load(&lnk("customized")).unwrap();
+            unsafe { link.SetIconLocation(w!("C:\\my.ico"), 2).unwrap() };
+            unsafe { link.SetArguments(w!("--version")).unwrap() };
+            win::write(&link, &lnk("customized")).unwrap();
             win::repair(&pins, &new);
+            icons = ["replaced", "customized"].map(|pin| {
+                let (link, mut icon, mut index) = (win::load(&lnk(pin)).unwrap(), [0; 1024], 0);
+                unsafe { link.GetIconLocation(&mut icon, &mut index).unwrap() };
+                (text(&icon), index)
+            });
+            let mut buf = [0; 1024];
+            unsafe { win::load(&lnk("customized")).unwrap().GetArguments(&mut buf).unwrap() };
+            arguments = text(&buf);
             Some(cases.each_ref().map(|(pin, ..)| win::target(&lnk(pin))))
         });
         let ok = after.clone().unwrap().iter().zip(&cases).all(|(a, (.., want))| {
@@ -586,5 +635,7 @@ mod tests {
         });
         let _ = std::fs::remove_dir_all(&dir);
         assert!(ok, "{after:?}, wanted {cases:?}");
+        assert!(icons[0].0.ends_with(&name("10.0.0")), "the .exe's own icon follows: {icons:?}");
+        assert_eq!((&icons[1], arguments.as_str()), (&("C:\\my.ico".into(), 2), "--version"), "the player's stay");
     }
 }
