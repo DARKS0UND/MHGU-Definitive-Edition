@@ -20,6 +20,9 @@ What a 3U port starts from. Every line is marked: (C) confirmed on the EUR ROM, 
 - (C) No `em_data.arc`: each monster's data is inside its own arc as separate files (EMS status, EMG, EML landing,
   EMM map positions, EMT turn positions, EAR area routes, HTD hit data, HTS hit sizes, BDD, ESQ).
 - (C) A monster arc holds no sound bank (4U's SNDB / SREQ); the sounds are under `arc/sound`.
+- (C) `tools/emdata3u.py` turns the attack table (HTD), hit sizes (HTS) and body volumes (BDD) into GU's, checked by
+  rebuilding GU's own files of 18 monsters (`selftest`). What an attack does to the hunter is numbered differently in
+  the two games: a copied number gives another reaction.
 - (C) Quests: `quest/eu/q_NNNNN.quest` (365 files and `quest.list`), magic `QTDS`; `tools/quest3u.py` reads them in the
   order of the game's loader (0x15bc4c). 353 end where the loader stops and have their small monsters in
   `quest/btl/q_NNNNN.quest_btl` (`QTDB`); the 12 arena challenges (60000..60011) hold them in the quest file, then five
