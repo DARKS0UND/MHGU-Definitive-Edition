@@ -339,8 +339,10 @@ static struct pick *cached(uint32_t en, uint32_t from, uint32_t to)
 #define AW_FLAGS      11          /* AR4W head byte: walk flags (tools/leave4u.py WALK_PASSES_4U) */
 #define AW_PASSES_4U  0x01u
 #define AW_STEP       20          /*       + count x {f32 x, y, z, f32 radius, u8 start flag, u8 tag, u8 kind-1
-                                   *         script (AW_KIND1), pad} */
+                                   *         script (AW_KIND1), u8 collision off (AW_NO_COLL)} */
 #define AW_KIND1      18
+#define AW_NO_COLL    19          /* 1 = 4U's step script walks this leg through the stage's walls (leave4u.py STEP_NO_COLL) */
+#define REC_NO_COLL   0x918       /* u8 1 = no stage collision this frame (0xa62d4 skips 0xa71ac): GU's twin of 4U W+0x978 */
 #define FN_FOLLOW     0x97130u    /* GU's route follower (enemy) -> 1 arrived at +0xb9e0 */
 #define FN_PLAN       0xb4b10u    /* (enemy, 1): the path to +0xb9e0 (the setup's call 0x8f0f4) */
 #define FN_RAY        0x182f70u   /* (col, from, to, area, pos out, normal out, info out, kind, mask, x) -> 1 = a hit */
@@ -1253,6 +1255,27 @@ int area4u_route_walk(uint32_t en)
     return p && p->e && (p->e[6] & AR_EXIT) && FIELD(float, p->e, 20) - FIELD(float, rec, REC_POS_X + 4) > ROUTE_UP;
 }
 
+/* en's AR4W walk while its move is in the walk phase of the hop it was picked for, else 0 */
+static struct step_walk *leg_walk(uint32_t en)
+{
+    struct step_walk *w = step_walk_of(en);
+    return w && FIELD(uint32_t, en, EN_RECORD) && FIELD(uint16_t, en, EN_ID) == w->id &&
+           FIELD(uint8_t, en, EN_MOVE_RUN) && !FIELD(uint8_t, en, EN_MOVE_PHASE) &&
+           FIELD(uint8_t, en, EN_AREA_NOW) == w->from && FIELD(uint8_t, en, EN_NEXT) == w->to &&
+           step_walks(FIELD(uint16_t, en, EN_MOVE_TYPE)) ? w : 0;
+}
+
+/* A leg 4U walks through the stage's walls (AW_NO_COLL): rec+0x918 = 1 every frame of a walk action, as 4U's 2/23 and
+ * 2/29 set W+0x978. From stage_walk_watch_c (0x9549c), which 0xa5198 calls each frame right after it cleared the byte
+ * (0xa52ec) and before the frame's collision (0xae1dc). Not from the follower: GU's AI, which calls that, runs only when
+ * an action ends (0x82538), so the byte held for one frame of each walk (test 1, 2026-12-30: still stuck at the wall) */
+void area4u_leg_frame(uint32_t en)
+{
+    struct step_walk *w = leg_walk(en);
+    if (w && w->started && w->k >= w->e && step_at(w, w->k)[AW_NO_COLL] && FIELD(uint8_t, en, EN_ACT_CAT) == 2)
+        FIELD(uint8_t, FIELD(uint32_t, en, EN_RECORD), REC_NO_COLL) = 1;
+}
+
 /* 4U's step script on the leg walked now (2026-12-18, Great Jaggi at the Steppe's hole; tools/leave4u.py STEP_KIND1):
  * 4U runs the step's group-2 script on the way to each step (0x9411a8 -> 0x93d584(this, 2, step +8)); GU's walk asks
  * kind 1 of the area_act_tbl record (0xb4e58(en, 1, 1)) for every pass. While en's move walks its AR4W steps (the walk
@@ -1261,14 +1284,10 @@ int area4u_route_walk(uint32_t en)
  * call picks the start step here, as the follower would. */
 uint32_t area4u_kind1(uint32_t en)
 {
-    struct step_walk *w = step_walk_of(en);
-    const uint8_t *rec = FIELD(const uint8_t *, en, EN_RECORD);
+    struct step_walk *w = leg_walk(en);
     uint32_t s;
-    if (!w || !rec || FIELD(uint16_t, en, EN_ID) != w->id || !FIELD(uint8_t, en, EN_MOVE_RUN) ||
-        FIELD(uint8_t, en, EN_MOVE_PHASE) || FIELD(uint8_t, en, EN_AREA_NOW) != w->from ||
-        FIELD(uint8_t, en, EN_NEXT) != w->to || !step_walks(FIELD(uint16_t, en, EN_MOVE_TYPE)))
-        return 0;
-    if (!w->started) step_start(en, w, rec);
+    if (!w) return 0;
+    if (!w->started) step_start(en, w, FIELD(const uint8_t *, en, EN_RECORD));
     if (w->k < w->e || !(s = step_at(w, w->k)[AW_KIND1])) return 0;
     if (w->k1_said != w->k + 1 && (w->k1_said = (uint8_t)(w->k + 1)) && log_ok())
         logf("area4u: em %x area %u -> %u: leg to step %u%s walks with 4U's step script (g1 s%u for GU's kind 1)",

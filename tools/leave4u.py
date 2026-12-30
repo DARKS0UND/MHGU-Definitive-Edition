@@ -135,6 +135,12 @@ JUMP_TYPES = (1, 5, 0, 6)  # GU move types with take-off kind scripts
 # 4U g2 script -> the group-1 script of the built table that runs it as kind 1 on such a leg (AR4W step byte 18,
 # module/area4u.c area4u_kind1; monsters/4u/great_jaggi/tools/build_em093_arc.py appends it and asserts the index)
 STEP_KIND1 = {'em015': {4: 85}}
+# 4U step scripts that walk with the stage collision off, where GU's kind 1 keeps it on (2026-12-30, player report:
+# Gendrome stuck leaving area 3 of the Sunken Hollow; C): 4U em013 walks his legs through a wall (stage 2: 3 -> 4 and
+# 3 -> 9 from own point 12 to 11, 4 -> 3, 9 -> 3) with g2 s0 = walk 2/23, 2/29 when weakened, both W+0x978 = 1 every
+# frame (above). His kind 1 (g1 s43: 2/20, 2/29, 2/33) runs into that wall. AR4W step byte 19; module/area4u.c
+# AW_NO_COLL. Not a STEP_KIND1 script: GU's weakened walk 2/29 keeps the collision on
+STEP_NO_COLL = {'em013': {0}}
 _DIABLOS = ({0, 1}, {0, 1})
 DIG_STEP_SCRIPTS = {'em099': _DIABLOS, 'em100': _DIABLOS, 'em101': _DIABLOS, 'em119': _DIABLOS,
                     'em102': _DIABLOS,      # White Monoblos: em102.arc ships em101_cmd (one table, C)
@@ -1327,7 +1333,7 @@ def section(recs):
 # u8 cond, u8 count, u8 exit step, u8 way, u8 pre, u8 walk flags, u32 mask} (16 B, the AR4U entry's own values; count =
 # route steps + pre, pre = own points walked before the route, the last pre steps, start flag PRE_POINT, walk_records;
 # walk flags: WALK_PASSES_4U or 0) + count x {f32 x, y, z (own point), f32 radius, u8 start flag (+0xa), u8 tag (+0xb),
-# 2 pad} (20 B). module/area4u.c area4u_follow.
+# u8 kind-1 script (STEP_KIND1), u8 1 = stage collision off (STEP_NO_COLL)} (20 B). module/area4u.c area4u_follow.
 TAG_WALK = 'AR4W'
 WALK_HEAD = struct.Struct('<HBBBBBBBBBBI')     # byte 10 = pre-points (round 2, W5): the last n steps of the record;
                                                # byte 11 = walk flags (was a pad byte, 0 in every record before)
@@ -1342,7 +1348,7 @@ WALK_HEAD = struct.Struct('<HBBBBBBBBBBI')     # byte 10 = pre-points (round 2, 
 # test); the other stage-13 records and every other map keep 0 (byte-identical sections).
 WALK_PASSES_4U = 1
 PASSES_4U_EMS = {0x10b}
-WALK_STEP = struct.Struct('<4fBBBx')          # byte 18: STEP_KIND1's script (0 = GU's kind 1)
+WALK_STEP = struct.Struct('<4fBBBB')          # byte 18: STEP_KIND1's script (0 = GU's kind 1); 19: STEP_NO_COLL
 WALK_HEAD_FIELDS = 12
 assert WALK_HEAD.size == 16 and WALK_STEP.size == 20
 
@@ -1566,8 +1572,8 @@ def walk_records(em, stage, recs, notes, variants=None):
             else:
                 e = 0
             if r['steps'][e][0] >= len(P.get(a, [])) or tuple(P[a][r['steps'][e][0]][:3]) != tuple(ex): continue
-            k1 = STEP_KIND1.get(em, {})
-            steps = [(P[a][pt][:3], rad) + F[a][i][j] + ((k1[r['g2'][j]],) if r['g2'][j] in k1 else ())
+            k1, nc = STEP_KIND1.get(em, {}), STEP_NO_COLL.get(em, ())
+            steps = [(P[a][pt][:3], rad) + F[a][i][j] + (k1.get(r['g2'][j], 0), r['g2'][j] in nc)
                      for j, (pt, rad) in enumerate(r['steps']) if pt < len(P.get(a, []))]
             if len(steps) != count: continue        # a step past the area's own points: 4U would read past its list
             found.append((e, tuple(steps)))
@@ -1711,7 +1717,7 @@ def walk_section(walks):
             head = head[:10] + (0,) + head[10:]
         b += WALK_HEAD.pack(*head)
         for st in steps:
-            b += WALK_STEP.pack(*st[0], *st[1:4], st[4] if len(st) > 4 else 0)
+            b += WALK_STEP.pack(*st[0], *st[1:4], *(st[4:] or (0, 0)))
     return b
 
 

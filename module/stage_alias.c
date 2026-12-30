@@ -621,6 +621,7 @@ int stage_walk_watch_c(uint32_t *regs)
     const uint8_t *rec;
     float dx, dz, d;
     if (en) area4u_fly_watch(en);                /* 4U's flight up: its net (area4u.c; returns at once without one) */
+    if (en) area4u_leg_frame(en);                /* 4U's walks through a wall (area4u.c) */
     if (!s_walk_n || !en) return 0;
     walk_run();                                 /* moves followed in another quest run: forgotten first */
     if (!s_walk_n) return 0;
