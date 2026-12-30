@@ -37,6 +37,9 @@ What a 3U port starts from. Every line is marked: (C) confirmed on the EUR ROM, 
   - Mesh groups that swap on a break or a cut (row `+0x90`, read by `0x852118`) have 4U's conditions: `part_rows()`.
   - Not carried over: where the slime shows on each part, 3U's hunter status bits in the target weights (GU numbers its
     own: translate them with the monster's class).
+- (C) Areas: the lists of 4U's emd (hops, areas it may be sent to, ledges, stay times) are in the species row, its own
+  points in the EMM file, its patrols in the EAR file. `tools/routes3u.py` returns them in the shapes of
+  `tools/routes4u.py` and `tools/patrol4u.py`, whose GU writers take them. EML (landings) has no reader in 3U.
 - (C) Quests: `quest/eu/q_NNNNN.quest` (365 files and `quest.list`), magic `QTDS`; `tools/quest3u.py` reads them in the
   order of the game's loader (0x15bc4c). 353 end where the loader stops and have their small monsters in
   `quest/btl/q_NNNNN.quest_btl` (`QTDB`); the 12 arena challenges (60000..60011) hold them in the quest file, then five
