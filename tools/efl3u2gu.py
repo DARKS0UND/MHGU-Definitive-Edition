@@ -12,13 +12,15 @@ sizes, the same values in the packed words, and 1,062 of 3,343 emitters and 458 
   * unit +0x18 bits 12-15 (Intensity) are dropped, as in every file Capcom took over: the factor is at +0x20 too
     (tools/efl4u2gu.py UNIT_INTENSITY). Bit 19, which 4U's files lack, is there already.
   * The textures are twice the 3DS's and the billboards' sizes half of them: textures, EAN and EFL go together.
+
+What a monster plays when is in its effect sequence (ESQ 0x20110217), which 4U and GU no longer have: esq() reads it.
 """
 import os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arcpack, paths                               # noqa: E402
 
-T_EFL, T_EAN = 0x6D5AE854, 0x4E397417
-EFL_WIIU, EFL_GU, EAN_VER = 0x30120306, 0x20120306, 0x20120224
+T_EFL, T_EAN, T_ESQ = 0x6D5AE854, 0x4E397417, 0x525BBF16
+EFL_WIIU, EFL_GU, EAN_VER, ESQ_VER = 0x30120306, 0x20120306, 0x20120224, 0x20110217
 HALVES, BYTES, NIBBLES, BITS = (16, 16), (8, 8, 8, 8), (4,) * 8, (1,) * 32
 UNIT = {0: BYTES, 0x14: HALVES, 0x18: (4, 4, 4, 4, 1, 1, 1, 1, 4, 8), 0x38: HALVES, 0x3C: HALVES, 0x40: (8, 8, 16),
         0x44: HALVES}
@@ -129,6 +131,38 @@ def ean(d):
     return words(d, fields)
 
 
+def esq(d, order='>'):
+    """The effects a monster's motions play (3DS 0x332e8c, the effect's side 0x334fcc / 0x335b60 / 0x333f48; order '<' =
+    the 3DS's file): ({motion: [record]}, {motion: [(frame, joint, kind)]}), frames counted in the motion's own.
+    Record: frame, ground (0 land, 1 water, 2 lava, None on all three), group (3 = the monster's own files, 36 = the
+    common ones numbered at 0x163904), file, joint (-1 the model), mode (0 the units live in the joint's space, 1
+    placed once, 2 follows the joint), part (of the joint: 0 position and rotation, 1 position, 2 rotation), flags (1 on
+    the ground or water, 2 the body's rotation, 4 without the joint's scale, 0x10 / 0x20 / 0x40 only the x / y / z
+    rotation, 0x80 ends with the motion), code (the class plays it itself, slot 39), pos, rot (degrees), scl, sound
+    (bank, request; bank 32 = none). The second list is the feet: kind 1 / 2 step, 3 slide, 0 landing, 4 fall, 5 wing
+    beat (0x16249c gives the common effects of a kind on each ground, 0x1635a8 their size on the monster)."""
+    if struct.unpack_from(order + '2I', d) != (0x515345, ESQ_VER): raise ValueError('not an ESQ 0x20110217')
+    at = struct.unpack_from(order + '7I', d, 8) + (len(d),)
+    if any((b - a) % n for a, b, n in zip(at, at[1:], (60, 60, 60, 12, 60, 16, 2))): raise ValueError('ESQ sections')
+    effects, feet = {}, {}
+    for motion, row in enumerate(struct.unpack_from(order + '%dH' % ((at[7] - at[6]) // 2), d, at[6])):
+        if row == 0xFFFF: continue
+        *first, a, b, c, steps, always = struct.unpack_from(order + '5H5B', d, at[5] + 16 * row)
+        for part, ground, n in ((0, 0, a), (1, 1, b), (2, 2, c), (4, None, always)):
+            for i in range(first[part], first[part] + n):
+                m, frame, group, file, joint, mode, bone, flags, code, *f = struct.unpack_from(
+                    order + 'If2Hh2B2H9f2H', d, at[part] + 60 * i)
+                if m != motion: raise ValueError('ESQ record of motion %d in the row of motion %d' % (m, motion))
+                effects.setdefault(motion, []).append(dict(
+                    frame=frame, ground=ground, group=group, file=file, joint=-1 if joint == 255 else joint, mode=mode,
+                    part=bone, flags=flags, code=code, pos=f[:3], rot=f[3:6], scl=f[6:9], sound=tuple(f[9:])))
+        for i in range(first[3], first[3] + steps):
+            m, frame, joint, kind = struct.unpack_from(order + 'IfhH', d, at[3] + 12 * i)
+            if m != motion: raise ValueError('ESQ step of motion %d in the row of motion %d' % (m, motion))
+            feet.setdefault(motion, []).append((frame, -1 if joint == 255 else joint, kind))
+    return effects, feet
+
+
 def selftest():
     """each file against the 3DS version's, where both have their blocks at the same places"""
     import collections
@@ -138,10 +172,13 @@ def selftest():
         two = []
         for root in roots:
             with open(os.path.join(root, 'arc', 'enemy', name), 'rb') as f:
-                two.append({(p, t): d for p, t, d in arcpack.read(f.read())[1] if t in (T_EFL, T_EAN)})
+                two.append({(p, t): d for p, t, d in arcpack.read(f.read())[1] if t in (T_EFL, T_EAN, T_ESQ)})
         for key in sorted(two[0].keys() & two[1].keys() - seen):
             a = two[0][key]
             seen.add(key)
+            if key[1] == T_ESQ:
+                count['sequences: ' + ('equal' if esq(a, '<') == esq(two[1][key]) else 'other')] += 1
+                continue
             try: b = {T_EFL: efl, T_EAN: ean}[key[1]](two[1][key])
             except ValueError as e:
                 print('%s: %s' % (key[0], e))

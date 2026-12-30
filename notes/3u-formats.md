@@ -74,7 +74,13 @@ What a 3U port starts from. Every line is marked: (C) confirmed on the EUR ROM, 
   0x20120224). `tools/efl3u2gu.py` reorders them; the 3DS's EFL is an older version with the same blocks and is only
   used to check it (`selftest`). The Wii U's effect textures are twice as large and its billboard sizes half of the
   3DS's, so all three come from the Wii U.
-- (C) ESQ (`effect\esq\em\emNNN`, 0x20110217): which effect a monster plays, when and where. 3U has no MEF file.
+- (C) MRL (3DS): 4U's layout and constants, other record numbers (3U's own shader package). `tools/mrl.py` picks the
+  package by the hash in the file: all 409 enemy files read with a blend state and a colour map in every material.
+- (C) ESQ (`effect\esq\em\emNNN`, 0x20110217; `tools/efl3u2gu.py` esq()): which effect a monster plays, when and where; the
+  same content in both versions. A row per motion names the records that always play, those of each ground (land, water,
+  lava) and the steps. 3U has no MEF file and no effect events in its LMTs. GU's own versions of 3U's monsters play other
+  effects at other times (Duramboros), so there is no converted file to compare with; for the common dust, GU has one
+  record (cm202) where 3U has one per ground.
 
 ## The Wii U version (`dump/3u/wiiu/`)
 - (C) MH3U Wii U EUR, decrypted folders (`code/ content/ meta/`, as dumpling writes them): the game in `base/`, the

@@ -1,5 +1,6 @@
 """mrl.py : MT Framework material lists (rMaterial, .mrl) for MH4U (v0x20, shader package MFX v52
 romfs/system/ltshader/LtShaderPackage.lfx) and MHGU (v0x22, MFX v53 nativeNX/system/app_shader/AppShaderPackage.mfx).
+MH3U's (3DS) are 4U's v0x20 with record numbers of their own shader package (LtUserShaderPackage.lfx).
 
   mrl.py dump FILE.mrl          materials with state/parameter record names and texture slots
 
@@ -15,7 +16,9 @@ import os, struct, sys, zlib
 
 ROOT = os.path.dirname(os.path.abspath(__file__)) + '/../dump/'
 PKG = {0x20: (ROOT + '4u/romfs/system/ltshader/LtShaderPackage.lfx', 0x20, 0x2C),
-       0x22: (ROOT + 'gu/AppShaderPackage.mfx', 0x10, 0x18)}
+       0x22: (ROOT + 'gu/AppShaderPackage.mfx', 0x10, 0x18),
+       # the package hash in 3U's MRLs
+       0x3810B2E2: (ROOT + '3u/3ds/romfs/LtUserShader/LtUserShaderPackage.lfx', 0x20, 0x2C)}
 _REC = {}
 
 
@@ -82,6 +85,7 @@ def cb_layout(ver, cbname):
 def read(d):
     magic, ver, nmat, ntex, pkg, toff, moff = struct.unpack_from('<4sIIIIII', d, 0)
     assert magic == b'MRL\0', magic
+    names = pkg if pkg in PKG else ver
     textures = []
     for i in range(ntex):
         e = d[toff + 76 * i: toff + 76 * (i + 1)]
@@ -96,7 +100,7 @@ def read(d):
         w = struct.unpack_from('<15I', d, moff + esize * m)
         pl, ps = w[13], w[2]
         block = d[pl:pl + ps]
-        states = [rec_name(ver, x) for x in w[3:13]] if ver == 0x20 else [rec_name(ver, x) for x in w[3:8]]
+        states = [rec_name(names, x) for x in w[3:13]] if ver == 0x20 else [rec_name(names, x) for x in w[3:8]]
         count = len(block) // 12
         if ver != 0x20:
             # walk until the first constant buffer starts
@@ -110,7 +114,7 @@ def read(d):
         for k in range(count):
             a, val, word = struct.unpack_from('<III', block, 12 * k)
             if ver == 0x20 and a == 0 and val == 0 and word == 0: break
-            params.append((rec_name(ver, word) or hex(word), a & 0xF, val))
+            params.append((rec_name(names, word) or hex(word), a & 0xF, val))
         mats.append(dict(cls=w[0], name=w[1], words=w, states=states, params=params, block=block,
                          anim=d[w[14]:w[14] + w[12]] if ver != 0x20 and w[12] else b''))
     return dict(version=ver, pkg=pkg, textures=textures, mats=mats, esize=esize)
