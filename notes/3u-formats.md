@@ -23,6 +23,20 @@ What a 3U port starts from. Every line is marked: (C) confirmed on the EUR ROM, 
 - (C) `tools/emdata3u.py` turns the attack table (HTD), hit sizes (HTS) and body volumes (BDD) into GU's, checked by
   rebuilding GU's own files of 18 monsters (`selftest`). What an attack does to the hunter is numbered differently in
   the two games: a copied number gives another reaction.
+- (C) The status file (EMS) and the species row in 3U's code (table `0xc1c008`, [em][variant]) are 4U's etd and emd in
+  an older form; `tune()` and `base()` in `tools/emdata3u.py` write GU's dttune and dtbase from them. 3U reads the file
+  as `status()` does (`0x29c744`, equal on all 85 files) and uses it through `0x84d3d0`; GU's twin is `0x71078`.
+  - Times are frames at 30 a second in 3U, 60 in GU: ailments, rage, traps. Stamina amounts and base HP stay the same.
+  - 3U has one sight angle and a row of its own for flash bombs; GU has four angles in each sight row (`0xc3144`): sight
+    across and up, flash across and up. An angle of 0 is a monster that is never blinded (Crimson Qurupeco).
+  - Limp and capture limits: Low, High, G in 3U; Low, High, High, G, G in GU.
+  - Not in 3U, so a choice for each port: the kinsect extract of each part, blast (GU set new numbers in place of
+    slime's), the mounting data, the collision spheres' height (0 in 3U), GU's flag bits.
+  - Part breaks (row `+0x88`), look and jaw joints (`+0x94`) and carve points (table `0xc21d98`) make GU's dtbparts:
+    `parts()`. 3U numbers what a break is to the rewards per monster, GU by kind (1 = head): each port maps it.
+  - Mesh groups that swap on a break or a cut (row `+0x90`, read by `0x852118`) have 4U's conditions: `part_rows()`.
+  - Not carried over: where the slime shows on each part, 3U's hunter status bits in the target weights (GU numbers its
+    own: translate them with the monster's class).
 - (C) Quests: `quest/eu/q_NNNNN.quest` (365 files and `quest.list`), magic `QTDS`; `tools/quest3u.py` reads them in the
   order of the game's loader (0x15bc4c). 353 end where the loader stops and have their small monsters in
   `quest/btl/q_NNNNN.quest_btl` (`QTDB`); the 12 arena challenges (60000..60011) hold them in the quest file, then five
