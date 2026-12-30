@@ -194,8 +194,8 @@ def tune(em, donor, extracts, blast):
     ranges = [r for r in (s['88'][:16], s['88'][16:]) if any(r)]
     weights = None
     if s.get('11c', WEIGHTS) != WEIGHTS:
-        w = struct.unpack('<7I', s['11c'])
-        weights = [([(None,), (None,), (struct.pack('<4IQ4I', *(x // 2 for x in w[:3]), 0, w[3], w[4] // 2, w[5],
+        w = struct.unpack('<3iIiIi', s['11c'])          # [3], [5]: hunter status bits
+        weights = [([(None,), (None,), (struct.pack('<4iQiIii', *(x // 2 for x in w[:3]), 0, w[3], w[4] // 2, w[5],
                                                     w[6] // 2, 0),)],), (None,), (None,)]
     limp = [s['b8'][i:i + 2] for i in (2, 4, 6)]            # Low, High, G
     focus = s['f8'][:4] + s['f8'][8:20] + bytes(20)

@@ -67,7 +67,10 @@ What a 3U port starts from. Every line is marked: (C) confirmed on the EUR ROM, 
 - (C) LMT 66 (3DS) and 67 (Wii U, 4U, GU) have the same structure; only the rotation keys of buffer types 11..13
   differ: 66 stores plain 14-bit values / 4095, 67 scales 14 bits by the track's bounds block. The Wii U lists
   are the source: `tools/lmt.py from_wiiu` (209 lists of 85 monster arcs; headers and event blocks as on the 3DS).
-- EFL and EMC need their own readers (not written yet).
+- (C) EMC (AI scripts): 4U's file and instruction numbers; 14 instructions are one argument shorter (the target slot,
+  0 in every script GU kept), one longer, three hold values GU renumbered. `tools/emc3u.py` turns them into GU's: 1,070
+  of the 1,099 scripts GU kept from 3U with the same instructions come out equal (`selftest`).
+- EFL needs its own reader (not written yet).
 
 ## The Wii U version (`dump/3u/wiiu/`)
 - (C) MH3U Wii U EUR, decrypted folders (`code/ content/ meta/`, as dumpling writes them): the game in `base/`, the
