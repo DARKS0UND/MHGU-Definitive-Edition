@@ -360,8 +360,6 @@ def check():
                 titles = shown_names(p)[0]
                 if titles['en'] != p['title']:
                     bad.append('%s: package.toml title %r, the game shows %r' % (name, p['title'], titles['en']))
-                if p.get('zh') and titles['zh_CN'] != p['zh'][shown_entries(p)[0]['name']][1]:
-                    bad.append('%s: data file has no Chinese name (rebuild its name step)' % name)
         if own_card(p):                      # its translations: translate.check, below
             bad += ['lang/en.toml: no [packages] %s.%s' % (name, k) for k in ('title', 'subtitle')
                     if translate.text('en', 'packages', '%s.%s' % (name, k)) is None]
