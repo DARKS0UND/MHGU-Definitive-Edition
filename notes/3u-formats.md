@@ -70,7 +70,11 @@ What a 3U port starts from. Every line is marked: (C) confirmed on the EUR ROM, 
 - (C) EMC (AI scripts): 4U's file and instruction numbers; 14 instructions are one argument shorter (the target slot,
   0 in every script GU kept), one longer, three hold values GU renumbered. `tools/emc3u.py` turns them into GU's: 1,070
   of the 1,099 scripts GU kept from 3U with the same instructions come out equal (`selftest`).
-- EFL needs its own reader (not written yet).
+- (C) EFL and EAN (effects): the Wii U's files have GU's layout, big-endian (EFL 0x30120306, GU 0x20120306; EAN the same
+  0x20120224). `tools/efl3u2gu.py` reorders them; the 3DS's EFL is an older version with the same blocks and is only
+  used to check it (`selftest`). The Wii U's effect textures are twice as large and its billboard sizes half of the
+  3DS's, so all three come from the Wii U.
+- (C) ESQ (`effect\esq\em\emNNN`, 0x20110217): which effect a monster plays, when and where. 3U has no MEF file.
 
 ## The Wii U version (`dump/3u/wiiu/`)
 - (C) MH3U Wii U EUR, decrypted folders (`code/ content/ meta/`, as dumpling writes them): the game in `base/`, the
