@@ -4,7 +4,8 @@ kind = "monster"
 title = "Berserk Tetsucabra"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Amphibian"        # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
-version = "0.3.17"      # 0.3.17 (2026-12-30, 6.2.0): 4U's Immenseness Ticket among 11159 / 11168's rewards (#126); 4U's
+version = "0.3.18"      # 0.3.18 (2026-12-30, 6.3.0): 4U's snore alone;
+                        # 0.3.17 (2026-12-30, 6.2.0): 4U's Immenseness Ticket among 11159 / 11168's rewards (#126); 4U's
                         # effect ID 0 plays;
                         # 0.3.16 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);
                         # 0.3.15 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); 4U's dust and

@@ -4,6 +4,25 @@ tools/release.py puts the section of the core version being packaged into the re
 groups, **New** (something added) and **Fixed** (what works now, not what was broken), one short plain line each,
 written for players; write the section before `release.py package`.
 
+## v6.3.0
+**New**
+- Korean: with the [Korean fan patch](https://github.com/ZellD-0371/MHGU-KoreanPatch), the mod's own text shows in
+  Korean, translated by DARKS0UND. The installer speaks it too.
+- Options > Game has a "Quest End Skip" row: On, No Banner (the skip without its countdown) or Off.
+
+**Fixed**
+- The Battlequarters' camp has no more gaps in its ground, walls and crates, and its stairs have real steps.
+- The skill list no longer goes empty with the Arcana skill.
+- Gendrome no longer gets stuck when he leaves area 3 of the Sunken Hollow.
+- A ported monster held at a wall on its way to another area gives up after 10 seconds.
+- On the Sunken Hollow, monsters that fly to another area take off as in MH4U, instead of vanishing.
+- On the Sunken Hollow, Khezu and Red Khezu leave the caves over the ceiling, and no longer cling to the webs.
+- Red Khezu's electric walk crackles and flashes as in MH4U, and his colours stay right while charged and once dead.
+- Red Khezu's electric balls and Apex Zinogre's orb deal thunder damage and can cause Thunderblight.
+- Stygian Zinogre: the lightning of his charged front slam shows, and the smoke on his back moves.
+- Berserk Tetsucabra, Stygian Zinogre and Great Jaggi no longer snore twice at once.
+- Windows: a taskbar pin or desktop shortcut of the installer still works after it updates itself.
+
 ## v6.2.0
 **New**
 - Key and urgent quests carry a badge on the village and hub boards, red until cleared.

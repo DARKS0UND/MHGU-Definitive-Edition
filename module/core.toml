@@ -3,7 +3,11 @@
 # version (tools/release.py). Bump on every published change of the module or of any data file.
 name = "core"
 title = "MHGU Definitive Edition core"
-version = "6.2.0"          # 6.2.0: key quest badges, the quest-end skip and its banner, a hub kept as itself in the
+version = "6.3.0"          # 6.3.0: the quest-end skip in GU's Options, the Korean text beside the Korean fan patch
+                           #        (#128), skill tree 206 and skill 328 in GU's skill pages, 4U's walks through a
+                           #        wall and a walk held at one given up, the Sunken Hollow's take-offs and ceiling
+                           #        moves, Red Khezu's crackle, one snore for three ports (#88);
+                           # 6.2.0: key quest badges, the quest-end skip and its banner, a hub kept as itself in the
                            #        save, GU's rocks out of the kill counts, Apex hunts on the base monster's page, a
                            #        weapon's own sharpness per data file, each boss species loaded once (#127),
                            #        Wystones refused while drowsy, one shot per Great Desert cannonball;

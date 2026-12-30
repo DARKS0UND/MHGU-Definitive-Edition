@@ -4,7 +4,9 @@ kind = "monster"
 title = "Red Khezu"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Flying Wyvern"    # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
-version = "0.1.10"      # 0.1.10 (2026-12-30, 6.2.0): 4U's Immenseness Ticket among 11172's rewards (#126); blade oils
+version = "0.1.11"      # 0.1.11 (2026-12-30, 6.3.0): his shots are thunder; 4U's crackle, flash and colours when
+                        # charged (#88);
+                        # 0.1.10 (2026-12-30, 6.2.0): 4U's Immenseness Ticket among 11172's rewards (#126); blade oils
                         # light its Sword & Shield;
                         # 0.1.9 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);
                         # 0.1.8 (2026-12-28, #100): 4U's frenzy look (tint, vein overlay, aura) for his intruder
@@ -35,7 +37,8 @@ version = "0.1.10"      # 0.1.10 (2026-12-30, 6.2.0): 4U's Immenseness Ticket am
                         # Sunken Hollow's climb rule (sunken_hollow 0.4.4 climb_species = [3], core
                         # 3.3.0): Khezu's class keeps every climb there, his log starts anew when a quest is played
                         # again)
-requires_core = "6.2.0"    # 6.2.0: the Immenseness Tickets (star_knight.bin);
+requires_core = "6.3.0"    # 6.3.0: his crackle and ceiling hooks (em003_01.c);
+                           # 6.2.0: the Immenseness Tickets (star_knight.bin);
                            # 6.1.0: the weapons' trees (module/gear.c tree_step); oldest core module (exefs) that runs this version
 requires = ["sunken_hollow"]   # m10511 / m10823 are on the Sunken Hollow (maps/4u/sunken_hollow)
 code = "em003_01"          # C prefix of its module code (hooks gated on GU variant 1)

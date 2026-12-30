@@ -12,6 +12,8 @@ name).
   ([PR #60](https://github.com/Scrimas/MHGU-Definitive-Edition/pull/60)), Red Khezu and Purple Gypceros
   ([PR #64](https://github.com/Scrimas/MHGU-Definitive-Edition/pull/64)), Pink Rathian and Azure Rathalos
   ([PR #65](https://github.com/Scrimas/MHGU-Definitive-Edition/pull/65)) ports
+- [@DARKS0UND](https://github.com/DARKS0UND), for the Korean translation
+  ([issue #128](https://github.com/Scrimas/MHGU-Definitive-Edition/issues/128))
 - [Jeremiah V10](https://fanonmonsterhunter.fandom.com/wiki/User:Jeremiah_V10), for the Crimson Fatalis icon
   ([Crimson Fatalis FourthGen Icon](https://fanonmonsterhunter.fandom.com/wiki/File:Crimson_Fatalis_FourthGen_Icon_by_Jeremiah_V10.png),
   Monster Hunter Fanon wiki)
