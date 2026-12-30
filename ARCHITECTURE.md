@@ -55,6 +55,7 @@ module/               Core C module (the shared engine of the port):
                           L + R + + ends the wait before the results
   melody_hud.c            a Hunting Horn's melodies on the quest HUD: GU's Start-menu list in a HUD slot, re-laid
   quest_banner.c          the quest-end wait's countdown and L + R + + hint on the quest HUD
+  options.c               "Quest End Skip" in GU's Options > Game list: On, No Banner, Off, saved per character
   key_badge.c             the badge on the quest boards' key and urgent quests
   bgm.c icons.c notes.c   music, UI icons, Hunter's Notes
   save.c                  the mod's save store and per-quest leases of the save slots (notes/save-store.md)

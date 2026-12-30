@@ -32,12 +32,14 @@
  * the quest manager's +0xd0: 60 s, 20 s after a capture or a failure); 0x6a1674 then shows the quest's outcome on the
  * same counter (15 s when cleared), and the results follow. The chord sets the counter to 0, so GU's own code goes on
  * as if the time were up: pressed once for the first wait (quest_banner.c shows it on the HUD), again for the second.
+ * The player can turn the banner, or both, off in GU's Options (options.c).
  * Each machine counts for itself, and the scene leaves the quest's network room with the call "Return from Subquest"
  * uses (0x3bf8c8), so a hunter who goes first leaves the others theirs (S, untested in multiplayer). */
 #include "game.h"
 #include "util.h"
 #include "wystone_ui.h"
 #include "quest_banner.h"
+#include "options.h"
 
 enum { R0, R1, R2, R3, R4, R5, R12, LR };
 
@@ -256,7 +258,8 @@ int quest_wait_c(uint32_t *regs)
     uint8_t *scene = (uint8_t *)(uintptr_t)regs[R0], *pad = *(uint8_t **)MAIN(PAD);
     int32_t left = FIELD(int32_t, scene, QUEST_LEFT);
     if (scene[QUEST_COUNT] != 1 || left <= 0) return 0;
-    if ((FIELD(uint32_t, pad, PAD_HELD) & CHORD) == CHORD && (FIELD(uint32_t, pad, PAD_TRIG) & CHORD)) {
+    if (quest_skip_option() != QUEST_SKIP_OFF &&
+        (FIELD(uint32_t, pad, PAD_HELD) & CHORD) == CHORD && (FIELD(uint32_t, pad, PAD_TRIG) & CHORD)) {
         FIELD(int32_t, scene, QUEST_LEFT) = 0;
         logf("mhgu-de: quest end: wait ended with %d frames left (step %u)", left, scene[QUEST_COUNT + 1]);
     } else if (scene[QUEST_COUNT + 1] == 0) {     /* GU hides the HUD for the outcome's own wait, step 1 */

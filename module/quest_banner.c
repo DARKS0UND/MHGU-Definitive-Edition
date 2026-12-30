@@ -18,6 +18,7 @@
 #include "wystone_ui.h"
 #include "melody_hud.h"
 #include "quest_banner.h"
+#include "options.h"
 
 #define UI_MGR      0x1899458u    /* GOT 0x1838bd8 */
 #define MGR_HUD     2             /* its unit 2 (+0x150): the quest HUD */
@@ -136,9 +137,10 @@ void quest_banner(int32_t left)
     if (!hud || !s_gui_ok) return;
     uint8_t *o = ui_obj(hud, SLOT);
     uint32_t sec = ((uint32_t)left + 59) / 60;
-    if (!o) o = banner_new(hud);
+    int on = quest_skip_option() == QUEST_SKIP_ON;     /* may change in the wait: the Start menu opens in it */
+    if (!o && on) o = banner_new(hud);
     if (!o) return;
-    if (((uint8_t *)ui_obj(hud, ARTS_SLOT))[SHOWN]) slot_show(hud, SLOT);
+    if (on && ((uint8_t *)ui_obj(hud, ARTS_SLOT))[SHOWN]) slot_show(hud, SLOT);
     else slot_hide(hud, SLOT);
     if (sec == s_sec) return;
     s_sec = sec;

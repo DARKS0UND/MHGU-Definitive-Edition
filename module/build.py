@@ -970,6 +970,8 @@ if 'CHEST_BOARD_OFF' not in os.environ.get('GOG_DEFINES', '').split():
 HOOKS += [('result_new', 0x3839E4),   # uUIResult's constructor's vptr store: a vtable copy whose update skips
           ('result_save', 0x6A2270),  # the result scene's save step before it opens "Save?": yes after a skip (MID_EXIT)
           ('quest_wait', 0x6A11C8)]   # the quest scene's wait before the results (entry): L + R + + ends it
+# "Quest End Skip", a row of GU's Options > Game list (options.c)
+HOOKS += [('options_new', 0x5E6F3C)]  # cUIOOptionWindowForGame's newInstance's vptr store: a vtable copy with our row
 HOOKS += [('saved_town', 0x5105DC)]   # the town the save opens in: a hub stays a hub, replaced (main.c)
 # a Hunting Horn's melodies on the quest HUD (melody_hud.c)
 HOOKS += [('hud_new', 0x6656D4)]      # uUIHud's in-place constructor's vptr store: a vtable copy whose setup adds GU's list
@@ -1849,7 +1851,7 @@ def main():
                                             'apex_tab.c', 'title.c', 'area4u.c', 'area_kinds.c', 'flyin4u.c',
                                             'spots4u.c', 'small_port.c', 'emc4u.c', 'patrol4u.c', 'route4u.c',
                                             'resultskip.c', 'melody_hud.c', 'key_badge.c', 'events.c',
-                                            'quest_banner.c')]
+                                            'quest_banner.c', 'options.c')]
     for d in mods:                                     # every registered monster's code, registry order
         srcs += sorted(glob.glob(os.path.join(d, '*.c')))
     srcs += [os.path.join(OUT, 'port_monsters.c'), os.path.join(OUT, 'tables.S')]
