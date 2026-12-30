@@ -11,6 +11,8 @@
 #            the quest's own number = GU's own rows (the quest itself is that plain quest, or 4U has none)
 #   rows_from  a GU quest of the same kind (single / multi), star and rank: its first boss's rows for each boss whose
 #            species GU has no record of at the star (the frenzy package's rows_from rule)
+#   rem_from   per boss, a GU quest of the rank class led by its species, whose reward row it gives instead of 4U's: a
+#            quest moved to another rank (the frenzy package's rem_from rule)
 #   owner    a quest with a ported boss: the allocations.toml entry whose quests hold it; built into that entry's
 #            monster package (build_quests4u.py --package, the package's build.py step `batch`), not this one
 
@@ -393,6 +395,7 @@ rank = 3
 ref = [1017]
 rows_from = 735            # two Iodromes; GU has no Iodrome at village ★7: the rows of its ★7 High two-boss hunt of
                            # the same tier (735 Yian Kut-Ku + Gypceros, 20/35/13), Iodrome's own record bytes
+rem_from = [10533, 10533]  # 4U's row is caravan ★10's: G-rank items, 65 % of it items GU lacks (95 % Deadly Poison Sac)
 
 [[quest]]   # Village ★7 High: Gypceros (the maintainer, 2026-12-19)
 quest = 1088

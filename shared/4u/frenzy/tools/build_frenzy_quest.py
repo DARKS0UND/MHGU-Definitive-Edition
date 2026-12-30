@@ -72,7 +72,7 @@ Rewards: 4U's rows A / B (and the subquest row when it differs from A) through q
   High Rank, whose 4U rows hold Low Rank materials: rows A / B = the row A of that boss's GU quest (GU's one High Rank
   row per species), as GU's two-boss quests (10704: A the first boss's, B the second's), and a one-boss quest that
   GU quest's rows A and B, as GU's own (914); slots 3 / 4 none, as GU's quests of those rows (710 / 804); rem_sub (GU
-  quest): its subquest row (the maintainer, 2026-12-04).
+  quest): its subquest row (the maintainer, 2026-12-04); none where 4U's subquest row is its row A: row A again.
 Supply box: 4U's own, with its deliveries (quest4u.box_4u), as every port's quests (issue #119: until 2026-12-29 a GU
   quest's of that star, which gave Cool Drinks on the night Dunes and High Rank drinks only with the first delivery).
 Small monsters: 4U's first set by species name (tour4u's rule), the ones GU lacks left out (logged).
@@ -698,8 +698,9 @@ def build(G, H, exe, nando, gu_item, em_gu, out, k, spec_q, hp_table=None, spec=
     if 'rem_from' in spec:
         rems = {}
         for i, rq in spec['rem_from'].items():
-            d, rf = G.qd[rq], G.arc(rq)
-            assert G.regular(rq) and d[0x13] == qd[0x13] and G.recs(d)[0][0] == bosses[i]['gid'], (
+            src = G if rq in G.qd else H        # a village quest may take a hub quest's rows
+            d, rf = src.qd[rq], src.arc(rq)
+            assert src.regular(rq) and d[0x13] == qd[0x13] and G.recs(d)[0][0] == bosses[i]['gid'], (
                 m4, rq, 'rem_from: a GU quest of that rank class whose first boss is boss %d' % i)
             rem[i] = link_names(rf, rq)[1][8]
             rems[rem[i]] = rf['quest\\rem\\' + rem[i]][1]
@@ -707,11 +708,15 @@ def build(G, H, exe, nando, gu_item, em_gu, out, k, spec_q, hp_table=None, spec=
                 rem[1] = link_names(rf, rq)[1][9]
                 rems[rem[1]] = rf['quest\\rem\\' + rem[1]][1]
         rem[2] = rem[3] = 'rem_000000'
-        sq = spec['rem_sub']
-        sf = G.arc(sq)
-        rem[4] = link_names(sf, sq)[1][12]
-        assert sub[0] and rem[4] != 'rem_000000', (m4, sq, 'rem_sub: a subquest and a GU subquest row')
-        rems[rem[4]] = sf['quest\\rem\\' + rem[4]][1]
+        if 'rem_sub' in spec:
+            sq = spec['rem_sub']
+            sf = G.arc(sq)
+            rem[4] = link_names(sf, sq)[1][12]
+            assert sub[0] and rem[4] != 'rem_000000', (m4, sq, 'rem_sub: a subquest and a GU subquest row')
+            rems[rem[4]] = sf['quest\\rem\\' + rem[4]][1]
+        else:
+            assert sub_name == 'rem_%sa' % m4, (m4, 'rem_from without rem_sub: 4U has a subquest row of its own')
+            rem[4] = rem[0]
     for r in sorted(set(rem)):
         res.append(('quest\\rem\\' + r, T_REM, rems[r] if r in rems else tpl['quest\\rem\\' + r][1]))
     res.append(('quest\\supp\\supp_' + sid, T_SUPP, supp))

@@ -68,7 +68,8 @@ package). Generated 2026-12-18 from the 4U quest files and GU's boards; numbers 
   Sanctuary starts at G4, with no Gore Magala there).
 - Moved by the maintainer after the first test (2026-12-19, same IDs): village ★5 -> ★3 m00612; ★10 -> ★7 m01017
   m01023 (m01017's two Iodromes: GU has no Iodrome on village ★7, so quests.toml rows_from q735, GU's ★7 High two-boss
-  hunt of that tier, 20/35/13). Board places (package.toml board_after): m00306 right after GU's key quest 339, before
+  hunt of that tier, 20/35/13; its rewards are GU's High Rank Iodrome row, rem_from q10533, since 2026-12-30: 4U's ★10
+  row holds G-rank items, and GU lacks 65 % of it, which made Deadly Poison Sac 95 % of every reward). Board places (package.toml board_after): m00306 right after GU's key quest 339, before
   340; m62212 just before GU's White Fatalis quest 11457, after 11456: 11457 is the last regular quest of GU's list, and
   a quest anchored on it waits behind GU's Prowler quests (IDs from 100000; module/quest.c tour_board_c skips IDs from
   20000).
