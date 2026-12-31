@@ -145,8 +145,9 @@ monster's work, [this+0x1a48].
   version, maps + 1, 0}; per map {u32 map, u32 offset, u32 areas + 1, 0}, closed by 0xff; per area {u32 area, u32
   ways, u32 offset, 0}; per way {u32 next area (252 = a walk inside this one), u32 offset of its steps, u8 own point
   it comes out at, u8 0, u16 facing there (65536 = one turn), 0}. Its steps, **the exit first**: 12 bytes {u32 own
-  point, f32 radius, u8 script of group 2, u8 1 = in water, u8 start flag, u8 branch}, closed by 0xffff. A flyer's
-  file is empty.
+  point, f32 radius, u8 script of group 2, u8 level of the ground there, u8 start flag, u8 branch}, closed by 0xffff.
+  A flyer's file is empty. The level is bits 8 to 14 of the ground's word 2 (the monster's W+0x142): 1 on the ledges of
+  map 1 areas 2 and 3 and map 12 area 9; the steps of another level than its own are not looked at (0x830184).
 - (C) Op `06 n mode` (0x84e788): n = the way, ff = the first one to the next area (0x84ffd0). It starts at the first
   step it can see without the start flag, else at the exit; a step is reached within its radius or after 10 tries. At
   the end (0x833390) the monster is in the next area at the way's own point. As 4U's 0x9459c4 / 0x930264.

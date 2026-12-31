@@ -40,9 +40,12 @@ ISLAND = {1: 1, 2: 3, 3: 2, 4: 7, 5: 5, 6: 9, 9: 6, 10: 8, 11: 4, 12: 10}
 DRAWN = {1: ISLAND, 2: {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 8, 7: 9, 8: 10, 9: 7, 10: 11, 11: 6},
          3: {0: 0, 1: 1, 3: 4, 5: 2, 6: 8, 7: 7, 8: 6, 9: 9, 10: 10},
          5: {0: 0, 1: 2, 2: 1, 3: 3, 4: 5, 5: 6, 6: 4, 7: 7, 8: 8, 9: 10, 10: 9}}
-# {data entry: (3U monster, {3U map: GU map})}
-PORTS = {'qurupeco': (3, {1: 6, 12: 4}), 'crimson_qurupeco': (51, {1: 6, 12: 4})}
-OWN_SCRIPTS = {em for em, _ in PORTS.values()}      # who runs 3U's scripts in GU
+# {data entry: (3U monster, {3U map: GU map})}: ports with 3U's areas on GU's own maps. Great Jaggi, a port of 4U's,
+# is held back for Qurupeco's call on the Deserted Island, which 4U has not
+PORTS = {'qurupeco': (3, {1: 6, 12: 4}), 'crimson_qurupeco': (51, {1: 6, 12: 4}), 'great_jaggi': (12, {1: 6})}
+OWN_SCRIPTS = {3, 51}                               # who runs 3U's scripts in GU
+# ... and where those with other scripts lie down (0) and eat (1): {data entry: {kind: (3U map, its area, own point)}}
+SPOTS = {'great_jaggi': {0: (1, 9, 4), 1: (1, 9, 18)}}                  # em012 g0 s5
 # scripts of a walking round that are not 3U's in the table a monster has in GU: {(3U monster, number in group 1)}.
 # Capcom gave both Deviljho other odds of looking around (16), Rathian too (35), who lands first if she flies (34); 4U's
 # Great Jaggi sets off with another motion (10)
@@ -131,9 +134,9 @@ def word7(em):
 
 
 def _routes(em, stage):
-    """{area: [(area it leads to, 252 = a walk inside this one; own point it comes out at; facing there; steps)]} of
-    em_gmv00 (EMG 0x20110227), 4U's word 19: the ways of op 0x06 (0x84ffd0 picks one, 0x833390 ends it). A step = (own
-    point, radius, script in group 2, start flag, branch), the last one to walk to first"""
+    """{area: [(area it leads to, 252 = a walk inside this one; own point it comes out at; facing there; steps; True =
+    over a ledge)]} of em_gmv00 (EMG 0x20110227), 4U's word 19: the ways of op 0x06 (0x84ffd0 picks one, 0x833390 ends
+    it). A step = (own point, radius, script in group 2, start flag, branch), the last one to walk to first"""
     d, out = emdata3u.load(em)['em_gmv00'][1], {}
     for i in range(struct.unpack_from('<I', d, 8)[0] - 1):
         number, areas, n = struct.unpack_from('<3I', d, 16 + 16 * i)
@@ -142,14 +145,13 @@ def _routes(em, stage):
             out[area] = []
             for r in range(count):
                 head, at, point, _, facing = struct.unpack_from('<2I2BH', d, first + 16 * r)
-                steps = []
+                steps, ledge = [], False
                 while struct.unpack_from('<I', d, at)[0] != 0xFFFF:
                     step = struct.unpack_from('<If4B', d, at)
-                    if step[3]: raise ValueError('monster %d, map %d area %d: route %d is under water' % (
-                        em, stage, area, r))
                     steps.append(step[:3] + step[4:])
+                    ledge |= step[3] != 0
                     at += 12
-                out[area].append((head, point, facing, steps))
+                out[area].append((head, point, facing, steps, ledge))
     return out
 
 
@@ -333,14 +335,14 @@ def _traced(em):
 
 def _walked(trace, routes, b):
     """the numbers of the routes a trace of leave4u's walks one after the other until it is in area b; None: it goes to
-    another area, or not by routes alone"""
+    another area, or not by routes alone, or jumps up a ledge, which no move of a walker does in GU"""
     out = []
     for event in trace:
         if event[0] == 'point' or event[0] == 'dest' and event[1] == 1 and event[2] not in (b, 0xFD): return None
         if event[0] != 'route': continue
         n = event[1]
         if n == 0xFF: n = next((i for i, r in enumerate(routes) if r[0] == b), None)
-        if n is None: return None
+        if n is None or routes[n][4]: return None
         out.append(n)
         if routes[n][0] < 250: return tuple(out) if routes[n][0] == b else None
     return None
@@ -397,9 +399,14 @@ def ways(name):
 
 
 def spots(name):
-    """tools/spots4u.py records of a 3U map: where its visitors lie down and eat (sleep_at, eat_at of package.toml)"""
+    """tools/spots4u.py records of SPOTS, or of a 3U map: where its visitors lie down and eat (sleep_at, eat_at of its
+    package.toml)"""
     import spots4u
     t, out = _map_toml(name), []
+    for kind, (stage, area, n) in SPOTS.get(name, {}).items():
+        em, places = PORTS[name]
+        out.append((alloc.monster(name)['em_id'], places[stage], _gu_areas(stage)[area], kind, 0, spots4u.KEEP_FACING)
+                   + emd_points(em, stage)[area][n][:3])
     if not t: return out
     number = {b: a for a, b in _gu_areas(t['stage_3u']).items()}
     for gu, who in {**t['behaviour'], **t['port_routes']}.items():

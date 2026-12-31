@@ -24,8 +24,8 @@ collision. C = read in code / data, S = strong, G = guess.
       extras (no manifest field, IDs after the fields'): bgm_stqr (tools/bgm_em093.py)
   donor (Great Maccao em085_00, registry index 70; 31 of his 34 bone IDs are Maccao's, C): renamed under em093_00
       paths: dtbparts (with his own break record, dtbparts()), actiontune (placeholder), area_link / eat / map_info /
-      select (Maccao's with GU maps 11 / 5 from his 4U data, area()), area_patrol (Maccao's + his 4U own points,
-      patrol_file()); its effect / sound chain under its original paths and file IDs (pts c / u, pel c). Field 36
+      select (Maccao's with GU maps 11 / 5 from his 4U data and 6 from his MH3U data, area()), area_patrol (Maccao's
+      + his own points of these maps, patrol_file()); its effect / sound chain under its original paths and file IDs (pts c / u, pel c). Field 36
       keeps the donor's -2.
   gen/AATO.sec: his own area-move kinds (area_kinds_section(), core module/area_kinds.c)
 """
@@ -70,9 +70,11 @@ GU_RS = DM.GU_RS
 # 17 -> 5, C in em001_00_cmdtbl; 254 / 250 are what the core's port_ai_stage gives on the Sunken Hollow / Everwood
 # aliases, allocations.toml ai_stage_maps). His four built quests run on GU's 11 and 5 (no alias).
 STAGE_CASE = {1: 11, 2: 254, 13: 250, 17: 5}
-# MH3U's Sandy Plains (maps/3u/sandy_plains, GU's number 244), a map 4U has not: where he eats there, the case of his
-# MH3U table (em012 g0 s18 `2a 01 02`): area 5, at his own point 5. The rest of his moves there is the map's data
-EAT_3U = bytes.fromhex('2a01f4 0700 070105 0100050805 1429 0702 07ff')
+# Maps he has in MH3U and not in 4U, the Sandy Plains (maps/3u/sandy_plains, GU's number 244) and the Deserted Island
+# (6): where he eats there, the cases of his MH3U table (em012 g0 s18 `2a 01 02`, `2a 01 01`): area 5 at his own point
+# 5; area 9, GU's 6, at 18. The rest of his moves is the map's data, for the island tools/routes3u.py PORTS
+EAT_3U = bytes.fromhex('2a01f4 0700 070105 0100050805 1429 0702 07ff 2a0106 0700 070106 0100050812 1429 0702 07ff')
+ISLAND = ({1: 9}, {1: 9})                           # MH3U's map 1: the areas he sleeps and eats in (0x6fd124)
 REACH_STAGES = [(1, 11), (2, 254), (17, 5)]    # his quests' maps: Ancestral Steppe, Sunken Hollow alias, Dunes
 GAP_4U = {}
 # dtbparts (field 34): u8 break record count at +8, the 4-byte records at +77 (GU loader 0x5575c, tools/gu_schema.py)
@@ -83,7 +85,7 @@ DONOR_BREAKS = bytes((0, 2, 2, 1, 2, 2, 3, 2))      # Great Maccao's: part 0 cou
 # uEm015 slot 66 0x71c098 (stage 1 sleep 9 / eat 9, stage 17 sleep 5 / eat 4, C; the same areas spots4u finds for 1/3
 # and 1/4, C). GU's move types are Great Maccao's (em085_00: the class that runs him until em093). Sunken Hollow (4U
 # stage 2): no quest of his there yet; its map package's [routes] has no Great Maccao entry to copy from (notes/plan.md)
-AREA_FIELDS = {40: 'area_link', 41: 'area_eat', 42: 'map_info', 43: 'area_select'}
+AREA_FIELDS = {40: 'area_link', 41: 'area_eat', 42: 'map_info', 43: 'area_select', 44: 'area_patrol'}
 NATIVE_MAPS = [(1, [9], [9]), (17, [5], [4])]
 
 
@@ -93,13 +95,16 @@ def routes_native_maps():
 
 
 def area(rom, S, files, notes):
-    """{kind: data} of fields 40..43: the donor's files with NATIVE_MAPS' records from 4U em015's data"""
-    import routes_native
+    """{kind: data} of fields 40..44: the donor's files with NATIVE_MAPS' records from 4U em015's data and the Deserted
+    Island's from MH3U's"""
+    import routes3u, routes_native
     out, blocked = routes_native.area_files(rom, 15, S[(P4 + 'data\\%s_cmd' % EM4, T['EMC'])], files, NATIVE_MAPS,
                                             DONOR, notes)
     notes.append('area files: GU maps %s from 4U em015; hops without GU points (left out, the user decides): %s' % (
         [routes_native.MAPS[s] for s, _, _ in NATIVE_MAPS], blocked))
-    return out
+    out['area_patrol'] = patrol_file(files['area_patrol'], notes)
+    notes.append('area files: GU map 6 from MH3U em012 (tools/routes3u.py)')
+    return routes3u.area_files(rom, *routes3u.PORTS['great_jaggi'], *ISLAND, out, notes)
 
 
 def model(S, rom, notes):
@@ -601,11 +606,8 @@ def main():
         assert new != path, path
         if k in AREA_FIELDS:
             own[k] = (new, typ); ext.append((new, typ, afiles[AREA_FIELDS[k]]))
-            notes.append('field %d: %s = donor %s\'s with GU maps %s from 4U em015 (tools/routes_native.py)' % (
+            notes.append('field %d: %s = donor %s\'s with GU maps %s from 4U em015, 6 from MH3U em012' % (
                 k, new, DONOR, [routes_native_maps()[s] for s, _, _ in NATIVE_MAPS]))
-            continue
-        if k == 44:
-            own[k] = (new, typ); ext.append((new, typ, patrol_file(D[(path, typ)], notes)))
             continue
         if k == DTBPARTS_FIELD:
             own[k] = (new, typ); ext.append((new, typ, dtbparts(D[(path, typ)], emd, notes)))

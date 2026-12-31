@@ -28,7 +28,10 @@ When one of them is ported:
    table (0xc384a0), not of GU's.
 3. Add its row to the monsters Qurupeco can call, `s_large` in `module/em094_song.c` (`s_small` for a small one): 3U's
    number, its two action numbers from the last table here, its GU ID. He plays its own roar.
-4. Update this file: take its line out of this table and its "not in GU" mark out of the quest tables.
+4. Give it 3U's ways on the map, or it stands in its start area and never comes: on a ported map a `[port_routes]` entry
+   in the map's `package.toml` (Pink Rathian's in `maps/3u/flooded_forest`), on GU's own maps a row in `PORTS` of
+   `tools/routes3u.py` (Great Jaggi's, a port of 4U's that Qurupeco calls on the Deserted Island).
+5. Update this file: take its line out of this table and its "not in GU" mark out of the quest tables.
 
 `port_guest_add` refuses a quest that has no other extra monster. Both quests keep two others, so it works for both.
 

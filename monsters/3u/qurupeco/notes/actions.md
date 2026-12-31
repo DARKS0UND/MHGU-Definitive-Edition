@@ -182,7 +182,7 @@ Instruction `6f 00 q` asks slot 76 (all C):
 | 1 | a small one can: its number |
 | 2 | the monster he called is here |
 | 3 | he has walked to his singing place (2/6) |
-| 4 | on the ground, in map 1 area 3 or map 12 area 9, and W+0x142 & 0x7f is 1 |
+| 4 | on the ground, on the ledge of map 1 area 3 or map 12 area 9 (the ground's level, W+0x142 & 0x7f, is 1) |
 | 5 | he may call: this+0x1e8c has run out, one can come, and his health is between 40 and 75 % or at most 30 % (Crimson 50 and 90 %, 40 %) |
 | 6 | 1 above 85 % health, 2 below 30 % (Crimson, or High Rank and up: 95 %, 45 %) |
 | 7 | his beak is broken: 3 breaks of part 6 (W+0x8e8) |
