@@ -407,10 +407,10 @@ with open(paths.GU_MAIN, 'rb') as f_:
 def scripts(em, gu, a, notes):
     """(his AI table, section AATO)"""
     lens = GU_IMG[emc.LEN_TABLE:emc.LEN_TABLE + emc.LEN_COUNT]
-    ver, before, groups, kinds = ai_em094.table(int(em[2:]), lens)
+    before, groups, kinds = ai_em094.table(int(em[2:]), lens)
     ai4u.check_reach(before, groups, lens, [(s, s) for s in ai_em094.MAPS.values()], sorted(set(kinds.values())),
                      GU_WALKS, notes, label=gu)
-    return emc.build(groups, ver), ai4u.aato_section(a['em_id'], kinds)
+    return emc.build(groups), ai4u.aato_section(a['em_id'], kinds)
 
 
 def areas(name, rom, donor, notes):

@@ -1,6 +1,7 @@
 /* em094.c: the class uEm094_00 of Qurupeco and Crimson Qurupeco, and the action framework (Great Jaggi's gj.c is the
- * pattern). 3U's dispatcher (0x82a6b8) runs category 1 -> 0x69aa58, 2 -> 0x6a4964, 3 -> 0x69f47c, 4 -> 0x69a364,
- * 7 -> 0x69b368, 10 -> 0x69b844, 11 -> 0x8326dc, 12 -> 0x69ef64; 5, 6, 8 and 9 are empty (C). */
+ * pattern). 3U's dispatcher (slot 50, 0x69c29c) runs category 0 -> 0x82a6b8, 1 -> 0x69aa58, 2 -> 0x6a4964,
+ * 3 -> 0x69f47c, 4 -> 0x69a364, 7 -> 0x69b368, 10 -> 0x69b844, 11 -> 0x8326dc, 12 -> 0x69ef64; 5, 6, 8 and 9 are empty
+ * (C). */
 #include "game.h"
 #include "util.h"
 #include "port.h"
@@ -111,6 +112,7 @@ static void act_run(void *self)
     int known = 0;
 
     switch (cat) {
+    case 0:  known = qp_cat0(self, num); break;
     case 1:  known = qp_cat1(self, num); break;
     case 2:  known = qp_cat2(self, num); break;
     case 3:  known = qp_cat3(self, num); break;

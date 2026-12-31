@@ -138,6 +138,7 @@ int  qp_is_hunter(void *pl);                     /* not a Prowler */
 int  qp_hunter_near(void *self, float d);        /* one of them in his area is nearer than d */
 void em094_register_class(void);
 
+int qp_cat0(void *self, uint32_t num);
 int qp_cat1(void *self, uint32_t num);
 int qp_cat2(void *self, uint32_t num);
 int qp_cat3(void *self, uint32_t num);

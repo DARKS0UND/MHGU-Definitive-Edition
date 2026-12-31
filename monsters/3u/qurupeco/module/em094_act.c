@@ -1,7 +1,26 @@
-/* em094_act.c: Qurupeco's category 1 (3U 0x69aa58): stands, songs, calls, eating and sleep. */
+/* em094_act.c: Qurupeco's category 0 (3U 0x82a6b8): waits, and 1 (0x69aa58): stands, songs, calls, eating and sleep. */
 #include "game.h"
 #include "util.h"
 #include "em094.h"
+
+/* every monster's waits; a motion that runs already goes on (0x82a878). 3U does nothing for 5 and from 7 */
+int qp_cat0(void *self, uint32_t num)
+{
+    static const uint8_t motion[7] = {1, 2, 17, 27, 1, 0, 27};
+    if (num > 6 || num == 5) return 0;
+    if (STEP(self) == 0) {
+        qp_begin(self);
+        if (num == 3) restApply(self, restValue(self));
+        else setTargetMode(self, num == 6 ? 3 : 0);
+        TIMER(self) = T30(150.0f);
+        if (curMotion(self) != MO(motion[num])) setMotion(self, MO(motion[num]), num < 2 || num == 4 ? 10.0f : 6.0f, 0.0f);
+    } else if (num == 0 || num == 4 ? qp_timer(self) : isMotionEnd(self)) {
+        if (num == 3) qp_end_hover(self);
+        else if (num == 6) qp_end_air(self);
+        else qp_end(self);
+    }
+    return 1;
+}
 
 /* 0x69ec38: he sings long: a large monster's call runs, or one of the flint songs 1/9 19 20 38, while no flint lunges
  * are left over (W+0xe1 at 1) */

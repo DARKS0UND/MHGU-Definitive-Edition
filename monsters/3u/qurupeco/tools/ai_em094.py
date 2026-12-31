@@ -69,8 +69,7 @@ def eating(toks, lens):
 
 
 def table(em, lens):
-    """(the file's version, 3U's groups in GU's form, his groups for GU, {kind: number of its script in group 1})"""
-    ver = emc.parse(emc3u.emdata3u.load(em)['em_cmd00'][1])[0]
+    """(3U's groups in GU's form, his groups for GU, {kind: number of its script in group 1})"""
     own = emc3u.lens()
     groups = [[emc.em_only(emc3u.convert(s, own, MAPS, SPAT_ON, routes3u.DRAWN), em, lens) for s in g]
               for g in emc3u.groups(em)]
@@ -88,12 +87,12 @@ def table(em, lens):
         kinds[kind] = len(groups[1])
         groups[1].append(script)
     groups += [[RIDDEN_CRIMSON if em == CRIMSON else RIDDEN], [], [], [], [], [], [], [ARRIVE]]
-    return ver, before, groups, kinds
+    return before, groups, kinds
 
 
 if __name__ == '__main__':
     em = int(sys.argv[1])
     with open(paths.GU_MAIN, 'rb') as f:
         lens = f.read()[emc.LEN_TABLE:emc.LEN_TABLE + emc.LEN_COUNT]
-    ver, before, groups, kinds = table(em, lens)
-    print(hex(ver), [len(g) for g in before], [len(g) for g in groups], kinds)
+    before, groups, kinds = table(em, lens)
+    print([len(g) for g in before], [len(g) for g in groups], kinds)
