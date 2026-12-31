@@ -32,6 +32,9 @@
  *     KIND_ARR = its arrive script, and then the next step through GU's own vt+0x400 (+0x73d2 = this step, idx + 1,
  *     wrap to 0, phase 0): the arrive script runs once per step as in 4U. As GU's own: +0xba44 bit 3 cleared.
  *     The same hook answers kind 1 on an area-move leg with 4U's step script (module/area4u.c area4u_kind1).
+ * On a map of 3U's a head also says when its round is walked: 3U's scripts name it by the area the monster came from
+ * (op 0x22: W+0xaea, GU's +0x73f7) and by chance (op 0x02), anew after each round, where GU's tables always ask for
+ * round 0 (chosen(); tools/routes3u.py picks).
  * Our route objects only; every other monster, map and call runs GU's code unchanged.
  * Multiplayer: op 0x96 / 0x97 run in the AI interpreter, on the controlling machine only (+0x7420, 4U W+0x1d9; the
  * same path as the other 4U lookups, area4u.c); the walk and the scripts' actions travel as GU's own (the target and
@@ -51,6 +54,7 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR, SP0 };
 #define EN_PHASE      0x73d4      /* u8 0 target, 1 walk, 2 arrived */
 #define EN_ROUTE      0x73d8      /* the route object */
 #define EN_ARRIVE     0xba2c      /* f32 the arrival distance */
+#define EN_LEFT       0x73f7      /* u8 the area it came from (op 0x22, 0x8e874) */
 #define EN_OWN_FILE   0x760c      /* its own area_patrol resource (0x8ab18; none -> random points at once) */
 #define EN_FLAGS44    0xba44
 #define EN_MAP_FN     0x9c        /* vt slot: the map number (0x8ab4c) */
@@ -61,7 +65,10 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR, SP0 };
 #define KIND_ARR      0x7e
 #define ARRIVE_4U     800.0f
 #define MARK          0xff
-#define HEAD_SIZE     8           /* '<HBBBB2x' */
+#define FN_RAND       0x496f0u    /* a random number, op 0x02's */
+#define HEAD_SIZE     8           /* '<HBBBBBB' */
+#define FROM          6           /* its byte: the area the monster came from, 0 = any that no other round names */
+#define CHANCE        7           /* its byte: percent; 0 = the round the think asks for */
 #define STEP_SIZE     20          /* '<4fBBBx' */
 #define MAX_STEPS     16
 #define SLOTS         8
@@ -121,6 +128,22 @@ static int place(uint32_t id, uint32_t where, uint32_t area, uint32_t index, con
             if (marked) return 1;
         }
     return marked;
+}
+
+static uint32_t chosen(uint32_t en, uint32_t id, uint32_t where, uint32_t area, uint32_t index)
+{
+    uint32_t left = FIELD(uint8_t, en, EN_LEFT), from = 0, roll = ((uint32_t (*)(void))MAIN(FN_RAND))() % 100;
+    const uint8_t *e;
+    int in_area;
+    for (uint32_t i = 0; place(id, where, area, i, &e, &in_area) && e; i++)
+        if (e[CHANCE] && e[FROM] == left) from = left;
+    for (uint32_t i = 0; place(id, where, area, i, &e, &in_area) && e; i++) {
+        if (!e[CHANCE] || e[FROM] != from) continue;
+        index = i;
+        if (roll < e[CHANCE]) break;
+        roll -= e[CHANCE];
+    }
+    return index;
 }
 
 static struct route *ours(uint32_t en)
@@ -185,7 +208,7 @@ int patrol4u_pick_c(uint32_t *regs)
     id = FIELD(uint16_t, en, EN_ID);
     where = area4u_where(en);
     area = FIELD(uint8_t, en, EN_AREA_NOW);
-    index = FIELD(uint8_t, en, EN_ARG);
+    index = chosen(en, id, where, area, FIELD(uint8_t, en, EN_ARG));
     if (!place(id, where, area, index, &e, &in_area)) return 0;
     if (!in_area) {                            /* core part 34: no 4U route in this area -> GU's patrol (header) */
         if (log_ok())
@@ -259,6 +282,12 @@ int patrol4u_kind_c(uint32_t *regs)
         if (log_ok())
             logf("patrol4u: em %x: step %u arrived (own point %u): arrive script %u, next step %u",
                  FIELD(uint16_t, en, EN_ID), idx, s[18], regs[R0], FIELD(uint8_t, en, EN_IDX));
+        s = r->steps - HEAD_SIZE;
+        if (s[CHANCE] && !FIELD(uint8_t, en, EN_IDX)) {
+            uint32_t id = FIELD(uint16_t, en, EN_ID), where = area4u_where(en);
+            int in_area;
+            if (place(id, where, s[3], chosen(en, id, where, s[3], s[4]), &s, &in_area) && s) fill(r, en, s);
+        }
     }
     return 1;
 }

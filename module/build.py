@@ -245,6 +245,7 @@ HOOKS = [
     ('patrol4u_dist', 0x8C494),     # op 0x97 before its distance compare: 4U's 800
     ('patrol4u_arrived', 0x8C4EC),  # op 0x97 past the 2D test: GU's arrival without dy / quest flag (MID_EXIT)
     ('patrol4u_kind', 0xB4E58),     # the kind's script (entry): our far / arrive kinds from the step
+    ('fish3u_list', 0x3B52DC),      # GU's fish of (area, bait, rank): a 3U map's own (module/fish3u.c, section FI3U)
     # 4U's route walk inside an area, op `06 a b` (PR 89 Nachtrag 10; module/route4u.c, tools/route4u.py section RT4U)
     ('route4u_op', 0x83788),        # the EMC dispatcher, every op (r3 = the op): an RT4U `06` -> its step script
                                     # (MID_EXIT)
@@ -1517,8 +1518,8 @@ def monsters_c(stub=False):
     out.append('const char *const port_data_names[] = {%s};' % ', '.join('"%s"' % n for n in names))
     out.append('const uint8_t port_data_order[] = {%s};' % ', '.join('%d' % names.index(e['name']) for e in data))
     out.append('const struct port_monster port_monsters[] = {')
-    owner_pkg = {qid: alloc.package(o) for o in MONSTERS + alloc.shared() for qid in o.get('quests', [])}   # quest ->
-    # owner's package (a [[shared]] one's too: the 4U quests' guests)
+    # quest -> owner's package (a [[shared]] one's too, the 4U quests' guests, and a map's tours')
+    owner_pkg = {qid: alloc.package(o) for o in MONSTERS + alloc.shared() + alloc.maps() for qid in o.get('quests', [])}
     for m in MONSTERS:
         q = (m.get('quests', []) + [0] * QUESTS_PER_ENTRY)[:QUESTS_PER_ENTRY]
         st = stage_alias(m)
@@ -1571,7 +1572,7 @@ def stage_alias_of(mp):
     st = paths.package_toml(mp).get('stage')
     if not st or not st.get('kinds'):
         sys.exit('maps/<game>/%s/package.toml: [stage] needs kinds' % mp)
-    assert all(48 <= k < 80 for k in st['kinds']) and all(0 <= a < 8 for a in st.get('hold_kobj_areas', [])), st
+    assert all(48 <= k < 80 for k in st['kinds']) and all(0 <= a < 16 for a in st.get('hold_kobj_areas', [])), st
     assert (49 in st['kinds']) == bool(st.get('maprec')) and len(st.get('maprec', [])) <= PORT_STAGE_AREAS, st
     assert (55 in st['kinds']) == bool(st.get('wholemap_k')), st
     nodes = st.get('wholemap_nodes', [])     # the whole-map icon point per area (port.h node_x / node_y, 4U px)
@@ -1616,10 +1617,10 @@ def map_routes(mp):
     """[(GU file ID, path hash, type, port, field, what)] of map mp's routes (package.toml [routes] = {GU monster arc
     name: [area file kinds]}, alloc.ROUTE_FIELDS): each a GU monster's area file of its registry manifest -> the map's
     own copy at alloc.route_path, in its map_com arc (module/port.c route_c), port -1. Then [port_routes] = {ported arc
-    name: {routes = a [routes] arc, monster_4u}}: the port's own file of each of that arc's kinds (its manifest field,
-    known only from its data file: port.c reads it at run time, file ID 0 here) -> the same copy, or with own = true
-    (its 4U data differ from that monster's) its own copy at alloc.route_path(port arc name, ...); its donor must be
-    that GU monster (its files hold the donor's records for the map, the ports' area-file rule)"""
+    name: {routes = a [routes] arc, monster_4u or monster_3u}}: the port's own file of each of that arc's kinds (its
+    manifest field, known only from its data file: port.c reads it at run time, file ID 0 here) -> the same copy, or
+    with own = true (its 4U data differ from that monster's) its own copy at alloc.route_path(port arc name, ...); its
+    donor must be that GU monster (its files hold the donor's records for the map, the ports' area-file rule)"""
     toml = paths.package_toml(mp)
     routes, ports = toml.get('routes', {}), toml.get('port_routes', {})
     if toml.get('stage_area3'):        # the fourth area's own tables ([stage_area3.routes] / .port_routes):
@@ -1643,11 +1644,12 @@ def map_routes(mp):
     port = {m['em_id']: k for k, m in enumerate(MONSTERS)}
     for em, spec in sorted(ports.items()):          # after the GU routes: a manifest field still the donor's (data
         gu = spec['routes']                         # file not read) matches the donor's own route first
+        own = {'routes', 'own', 'monster_3u' if 'monster_3u' in spec else 'monster_4u'}
         assert em_id(em) in port and gu in routes and (set(spec) == {'routes', 'monster_4u'} or (
-            spec.get('own') and {'routes', 'monster_4u', 'own'} <= set(spec) <= {'routes', 'monster_4u', 'own',
-                                                                                 'donor', 'sleep', 'eat', 'patrol'})), (
+            spec.get('own') and own <= set(spec) <= own | {'donor', 'sleep', 'eat', 'patrol', 'sleep_at', 'eat_at'})), (
             mp, em, spec)                           # own = true's opt-in keys: maps/4u/sunken_hollow build_sunken_hollow.py
-        m = MONSTERS[port[em_id(em)]]               # PORT_OWN_KEYS (donor = the GU arc its copies come from)
+        m = MONSTERS[port[em_id(em)]]               # PORT_OWN_KEYS, tools/routes3u.py (donor = the GU arc its copies
+                                                    # come from)
         assert m['donor_index'] == pairs[em_id(spec.get('donor', gu))], (mp, em, 'its donor is not',
                                                                          spec.get('donor', gu))
         for kind in routes[gu]:
@@ -1673,7 +1675,7 @@ def stage_alias(m):
     st = paths.package_toml(mp).get('stage')
     if not st or not st.get('kinds'):
         sys.exit('%s: stage_alias needs [stage] kinds in maps/<game>/%s/package.toml' % (m['name'], mp))
-    assert all(48 <= k < 80 for k in st['kinds']) and all(0 <= a < 8 for a in st.get('hold_kobj_areas', [])), st
+    assert all(48 <= k < 80 for k in st['kinds']) and all(0 <= a < 16 for a in st.get('hold_kobj_areas', [])), st
     assert (49 in st['kinds']) == bool(st.get('maprec')) and len(st.get('maprec', [])) <= PORT_STAGE_AREAS, st
     assert (55 in st['kinds']) == bool(st.get('wholemap_k')), st
     return st
@@ -1873,7 +1875,7 @@ def main():
                                             'wystone_ui.c', 'wystone_ot.c', 'se4u.c', 'itembox.c', 'equipbox.c',
                                             'apex_tab.c', 'title.c', 'area4u.c', 'area_kinds.c', 'flyin4u.c',
                                             'spots4u.c', 'small_port.c', 'emc4u.c', 'patrol4u.c', 'route4u.c',
-                                            'resultskip.c', 'melody_hud.c', 'key_badge.c', 'events.c',
+                                            'fish3u.c', 'resultskip.c', 'melody_hud.c', 'key_badge.c', 'events.c',
                                             'quest_banner.c', 'options.c', 'korean.c')]
     for d in mods:                                     # every registered monster's code, registry order
         srcs += sorted(glob.glob(os.path.join(d, '*.c')))

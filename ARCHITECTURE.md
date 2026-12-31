@@ -70,6 +70,7 @@ module/               Core C module (the shared engine of the port):
                           tools/patrol4u.py)
   route4u.c               4U's route walks inside an area, op 0x06 (the data files' RT4U sections,
                           tools/route4u.py)
+  fish3u.c                the fish of MH3U's maps by rank and bait (the maps' FI3U sections, tools/map3u.py)
   b0gate.c b0gate.h       4U's condition bit (MEF byte 0) of the ports' motion effects, by their per-port tables
   game.h util.c util.h    GU structures and helpers
   core.toml               core version and build config

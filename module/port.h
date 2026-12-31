@@ -38,7 +38,7 @@ struct port_stage {
     const char *name;                     /* the map package (logs) */
     uint8_t from, folder;                 /* package.toml gu_stage / folder: while one of its quests runs, GU stage
                                              `from` loads folder m<folder> */
-    uint8_t hold;                         /* [stage] hold_kobj_areas: area bit mask */
+    uint16_t hold;                        /* [stage] hold_kobj_areas: area bit mask */
     uint32_t kinds;                       /* [stage] kinds: arc path kinds redirected, bit kind - 48 */
     uint8_t map_n;                        /* [stage] maprec: area map records {4U k, x, y} per area */
     float map_k[PORT_STAGE_AREAS];

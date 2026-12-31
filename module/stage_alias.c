@@ -46,7 +46,7 @@ int stage_kobj_bcast_c(uint32_t *regs)
     static uint32_t s_n;
     uint8_t *k = (uint8_t *)(uintptr_t)regs[R0];
     const struct port_stage *s = port_running_stage();
-    if (!k || !s || k[KOBJ_AREA] >= 8 || !(s->hold >> k[KOBJ_AREA] & 1)) return 0;
+    if (!k || !s || k[KOBJ_AREA] >= 16 || !(s->hold >> k[KOBJ_AREA] & 1)) return 0;
     regs[R1] = 1;                     /* command 1: no case in 0x514f9c (returns) */
     if (++s_n <= 8) logf("port: %s stage: quest-start command 0 held for area-%u KowareObj %x (mId %u)",
                          s->name, k[KOBJ_AREA], (uint32_t)k, k[KOBJ_ID]);
