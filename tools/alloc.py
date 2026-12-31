@@ -326,8 +326,8 @@ def check(reg=None, gu_main=paths.GU_MAIN):
                         'companion_of / guest_in' % (m.get('name', k), m['em_id']))
         if m.get('em_id', 0) >> 8 == 0 and 'mapicon_class' not in m:   # a new em number has no GU size class
             errs.append('%s: missing mapicon_class' % m.get('name', k))
-        if ('ui_icon' in m) != ('icon_4u' in m):                        # a cell and its art (tools/ui_icons.py)
-            errs.append('%s: ui_icon and icon_4u go together' % m.get('name', k))
+        if ('ui_icon' in m) != ('icon_4u' in m or 'icon_3u' in m):      # a cell and its art (tools/ui_icons.py)
+            errs.append('%s: ui_icon and icon_4u (or icon_3u) go together' % m.get('name', k))
         if m.get('ui_icon', 0) >= ICON_OUTBREAK_APEX:
             errs.append('%s: ui_icon %d reaches the OUTBREAK cells' % (m.get('name', k), m['ui_icon']))
         if comp:

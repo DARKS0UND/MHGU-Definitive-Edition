@@ -14,9 +14,10 @@ v4" mod's 1024x1024 (144-pixel cells). Cell k: column k % 7, row k // 7 (0x56091
 
 Cells: 0 = 4U's "?" (quest boards of 4U quests whose icon is 0), then every allocations.toml entry with a ui_icon
 (196 + k): 4U eng core_common.arc `cmn_micon_BM_MQ_NOMIP`, 36-pixel art at its icon_4u index (indexes 0..97 = the left
-block, 7 columns; 98.. = the right block, 7 columns from x 256), nearest-neighbour scaled.
+block, 7 columns; 98.. = the right block, 7 columns from x 256), nearest-neighbour scaled. A 3U port has icon_3u
+instead: its cell in the Wii U's `td_icon_m_ID_eng` (1024x1024, 9 columns of 112 pixels, twice the 3DS's), resampled.
 """
-import os, sys
+import functools, os, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,6 +28,7 @@ import arcpack, tex
 import hdtex                      # HD_TEX: upscaled textures (hd-textures branch test)
 
 SRC_4U = os.path.join(paths.ROOT, 'dump/4u/romfs/eng/data/core_common.arc')
+SRC_3U = os.path.join(paths.DUMP_WIIU, 'base/content/nativeCafe/arc/ID/ID_cock_eng.arc')
 ATLASES = (('micon_sd.tex', 512, 72), ('micon_hd.tex', 1024, 144))   # module/icons.c s_atlas
 CELLS = 49                       # rows 0..6 (7 * 72 = 504 pixels of 512)
 # HUD status atlas (icons.c icons_hud_own): the size of GU's quest_eng.arc HD_hud_icon (256) / HD UI v4's (1024),
@@ -48,14 +50,20 @@ FILES = [n for n, _, _ in ATLASES + HUD_ATLASES + ITEM_ATLASES]
 
 
 def cells():
-    """{cell: 4U icon index}: cell 0 = '?', then the monsters' (ui_icon - ICON_PAGE2), the OUTBREAK icons at the end"""
-    out = {0: 0, alloc.ICON_OUTBREAK - alloc.ICON_PAGE2: 88, alloc.ICON_OUTBREAK_APEX - alloc.ICON_PAGE2: 122}
+    """{cell: (icon key, index)}: cell 0 = 4U's '?', then the monsters' (ui_icon - ICON_PAGE2), 4U's OUTBREAK icons at
+    the end"""
+    out = {k: ('icon_4u', i) for k, i in ((0, 0), (alloc.ICON_OUTBREAK - alloc.ICON_PAGE2, 88),
+                                          (alloc.ICON_OUTBREAK_APEX - alloc.ICON_PAGE2, 122))}
     for m in alloc.monsters():
         if 'ui_icon' not in m: continue
         k = m['ui_icon'] - alloc.ICON_PAGE2
         assert 0 < k < CELLS and k not in out, (m['name'], m['ui_icon'])
-        out[k] = m['icon_4u']
+        out[k] = icon_key(m)
     return out
+
+
+def icon_key(m):
+    return ('icon_3u', m['icon_3u']) if 'icon_3u' in m else ('icon_4u', m['icon_4u'])
 
 
 def icon_4u(img, i):
@@ -65,14 +73,30 @@ def icon_4u(img, i):
     return img[r * 36:r * 36 + 36, x0 + c * 36:x0 + c * 36 + 36]
 
 
+@functools.cache
+def sheet_3u():
+    with open(SRC_3U, 'rb') as f:
+        return tex.decode([d for p, _, d in arcpack.read(f.read())[1] if p.endswith('td_icon_m_ID_eng')][0])
+
+
+def icon_3u(i, size):
+    from PIL import Image
+    x, y = i % 9 * 112, i // 9 * 112
+    art = np.ascontiguousarray(sheet_3u()[y:y + 112, x:x + 112])
+    return np.asarray(Image.fromarray(art).resize((size, size), Image.LANCZOS))
+
+
 def build(out_dir):
     _, e = arcpack.read(open(SRC_4U, 'rb').read())
     src = tex.decode([d for p, _, d in e if p.endswith('cmn_micon_BM_MQ_NOMIP')][0])
     want = cells()
     for name, size, cell in ATLASES:
         img = np.zeros((size, size, 4), np.uint8)
-        for k, i in want.items():
+        for k, (key, i) in want.items():
             x, y = (k % 7) * cell, (k // 7) * cell
+            if key == 'icon_3u':
+                img[y:y + cell, x:x + cell] = icon_3u(i, cell)
+                continue
             art = icon_4u(src, i)
             img[y:y + cell, x:x + cell] = (hdtex.ui_art(art, 'ui\\micon\\%d' % i, cell // 36) if name == 'micon_hd.tex'
                                            else art.repeat(cell // 36, 0).repeat(cell // 36, 1))
@@ -105,7 +129,7 @@ def build(out_dir):
 def package_icons():
     """{package: 72 x 72 x 4 uint8}: its package.toml `icon` (a picture in the repo, for a monster without 4U art:
     the Crimson Fatalis), else the 4U art at 2x (nearest) of its `icon_4u` index (the Apex and frenzy packages: 4U's
-    OUTBREAK icons), else of its `main` entry, else of its first entry with a ui_icon"""
+    OUTBREAK icons), else its `main` entry's icon, else its first entry's with a ui_icon"""
     from PIL import Image
     _, e = arcpack.read(open(SRC_4U, 'rb').read())
     src = tex.decode([d for p, _, d in e if p.endswith('cmn_micon_BM_MQ_NOMIP')][0])
@@ -122,7 +146,9 @@ def package_icons():
         ms = sorted((m for m in alloc.monsters() if alloc.package(m) == p and 'ui_icon' in m),
                     key=lambda m: m['name'] != pt.get('main'))
         if ms:
-            out[p] = np.ascontiguousarray(icon_4u(src, ms[0]['icon_4u']).repeat(2, 0).repeat(2, 1))
+            key, i = icon_key(ms[0])
+            out[p] = icon_3u(i, 72) if key == 'icon_3u' else np.ascontiguousarray(
+                icon_4u(src, i).repeat(2, 0).repeat(2, 1))
     return out
 
 

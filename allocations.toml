@@ -2620,6 +2620,8 @@ file_ids = [0x111c0, 0x111ff]           # after Great Jaggi's 0x11180..0x111bf
 save = "lease"                          # no free save slot: it borrows one per quest (module/save.c)
 name_entry = 284
 notes_entry = 152                       # past the save map: no save bit (module/notes.c)
+ui_icon = 229
+icon_3u = 21                            # his cell in 3U's icon sheet (row 3, column 4; tools/ui_icons.py)
 items = [3228, 3240]                    # appended: 3U 482..494 (his scales, feathers, wings, beaks and flints; GU has
                                         # none of them; monsters/3u/qurupeco/tools/items_em094.py)
 
@@ -2639,6 +2641,8 @@ file_ids = [0x11200, 0x1123f]
 save = "lease"
 name_entry = 285
 notes_entry = 153
+ui_icon = 230
+icon_3u = 45                            # row 6, column 1
 items = [3241, 3246]                    # appended after Qurupeco's: 3U 495..500 (his scales, wings and voltstones)
 
 [monster.append]

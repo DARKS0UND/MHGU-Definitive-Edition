@@ -85,6 +85,8 @@ words 0x1839b38..). Not finished.
   icon_4u). 4U quest board icons = u16
   +0xE8 = icon index + 1 (Tigerstripe m10821: 102 = icon 101; icon 102 is Tidal Najarala, verified by its art); Dalamadur /
   Shah / Gogmazios quests: 0, shown here as '?'.
+  MH3U: the Wii U sheet `td_icon_m_ID_eng` (arc/ID/ID_cock_eng.arc, 1024x1024), 112-pixel cells, 9 per row, index i
+  at column i % 9, row i // 9 (allocations.toml icon_3u; tools/ui_icons.py sheet_3u).
 - Users: menus/results/Hunter's Notes/quest counter GUIs (14 .gui files name micon00/01), the target camera / enemy
   panel (0x657044 -> setter, IDs {2,7}); the map does not (map = shape atlas + size class, already relocated).
 
