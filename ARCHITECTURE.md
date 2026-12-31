@@ -82,6 +82,7 @@ tools/                ~60 Python scripts (shared by every port):
   4U -> GU            mod4u2gu stage4u2gu snd4u2gu wsnd4u2gu efl4u2gu (effects) lcm4u2gu (cameras) walk4u2gu
                       armor4u2gu weapon4u2gu palico4u2gu mapui4u2gu (each *4u2gu.py converts one asset kind)
                       sis.py (stage area info) mrl_build mrl_check mrl_anim (GU material lists from templates)
+                      mapstyle.py (GU's way of drawing map screens, for every ported map)
   sound               snd_bgm.py (BGM -> Opus + STQR) snd_area.py (area sounds)
   4U data readers     quest4u items4u weapons4u gear4u emdata4u notes4u extdata4u (DLC quests)
   3U                  readers quest3u items3u gear3u emdata3u emc3u (AI) routes3u (walks); converters snd3u2gu

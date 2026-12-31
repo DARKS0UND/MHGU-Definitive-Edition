@@ -5,12 +5,13 @@
       DIR/nativeNX/<lang>/arc/stage/map_com/m<folder>_<lang>.arc (the whole map, kind 55) for eng fre ger ita spa, and
       the English ones copied to chT / chS (default DIR = the package's romfs); --preview: the pictures as PNG
 
-The whole map is 3U's own picture, the Wii U's (3 x 3 pixels for each of the 3DS's). 3U has no picture of a single
-area, GU shows one: it is drawn here in the way Capcom drew the Misty Peaks' for GU (DEVIATION): the ground a hunter
-reaches (our collision), in the colours the whole map gives it, black edges that fade out at the exits, a line where the
-ground steps up, and GU's own arrows, numbers and camp icons, cut from its pictures of the Dunes. [stage] maprec in
-package.toml holds each area's scale and place on its picture; this tool works them out and stops when the file says
-something else.
+Both kinds of picture are drawn in GU's way (tools/mapstyle.py), as Capcom drew the Misty Peaks' for GU (DEVIATION):
+  whole map: 3U's own picture (the Wii U's, 160 pixels at 3 x 3), its areas at 0.8 with GU's thin black edge, brighter
+    colours, dotted ways and numbers. [stage] ways in package.toml holds the corners of the ways.
+  area: 3U has no picture of a single area. It is the ground a hunter reaches (our collision), in the colours the whole
+    map gives it, black edges that fade out at the exits, a line where the ground steps up, and GU's own arrows, numbers
+    and camp icons, cut from its pictures of the Dunes. [stage] maprec in package.toml holds each area's scale and place
+    on its picture; this tool works them out and stops when the file says something else.
 """
 import argparse, collections, os, struct, sys
 import numpy as np
@@ -20,6 +21,8 @@ sys.path.insert(0, HERE)
 import paths                                         # noqa: E402
 sys.path.insert(0, paths.GU_PY)
 import arcpack, hdtex, mapui4u2gu as mu, routes3u, sis, stage3u, stagenav, tex   # noqa: E402
+import mapstyle                                      # noqa: E402
+from mapstyle import N, TO, free_spot, glyph, pieces, put, spread    # noqa: E402
 from romfs import RomFS                              # noqa: E402
 
 T_SIS, T_SBC, T_TEX = 0x065375d5, 0x51fc779f, 0x241f5deb
@@ -27,60 +30,14 @@ WIIU_MAP = os.path.join(paths.DUMP_WIIU, 'base', 'content', 'nativeCafe', 'arc',
 ART = {2: 'ID_map_06', 3: 'ID_map_08'}               # 3U's whole map by day
 ART_PX, ART_X = 160, 3                               # its pixels over the map's width, and the size the Wii U draws one
 GU_WIDTH = 60000.0                                   # a GU whole map (0x505858): 256 pixels
-N, CELL = 128, 50.0                                  # an area picture's pixels (GU draws each 2 x 2); the ground's grid
+CELL = 50.0                                          # the ground's grid
 EDGE, FADE, REACH = 2, 7, 17                         # pixels: black edge, fade at an exit, room for an arrow
 GLOW = 34                                            # how much wider GU's highlights are than the areas (its Dunes)
 
-# GU's glyphs in its pictures of the Dunes: (area, x, y, width, height) in the 256-pixel picture. Arrows clockwise from
-# the east; the numbers of the exits (0 the camp) and, larger, of the area itself; the camp's tent and boxes by the kind
-# of SIS point (stage3u.SPOTS)
-ARROWS = ((11, 192, 116, 28, 36), (9, 168, 182, 26, 28), (0, 104, 196, 36, 28), (4, 32, 186, 26, 28),
-          (7, 0, 72, 28, 36), (1, 40, 80, 28, 28), (0, 114, 42, 34, 28), (6, 170, 54, 30, 26))
-TO = ((1, 132, 224, 24, 22), (0, 122, 14, 12, 24), (0, 112, 226, 20, 24), (1, 20, 58, 20, 24), (1, 120, 16, 20, 24),
-      (4, 32, 14, 20, 24), (2, 64, 218, 20, 24), (2, 18, 8, 20, 24), (5, 14, 170, 20, 24), (7, 6, 114, 20, 24),
-      (4, 16, 220, 32, 24), (10, 4, 84, 26, 24))
-OWN = (None, (1, 194, 70, 14, 30), (2, 176, 36, 26, 30), (3, 28, 46, 24, 30), (4, 178, 36, 24, 30),
-       (5, 196, 190, 24, 30),
-       (6, 52, 42, 24, 30), (7, 200, 58, 24, 30), (8, 48, 48, 24, 30), (9, 40, 42, 24, 30), (10, 186, 188, 38, 30),
-       (11, 44, 56, 28, 30))
+# the camp's tent and boxes by the kind of SIS point (stage3u.SPOTS), cut as mapstyle's glyphs
 CAMP = {0: TO[0], 1: (0, 148, 152, 22, 20), 2: (0, 108, 96, 22, 20)}
 
 _rom = RomFS(paths.GU_ROMFS)
-_dunes = {}
-
-
-def glyph(at):
-    area, x, y, w, h = at
-    if area not in _dunes:
-        ents = arcpack.read(_rom.read('/nativeNX/eng/arc/stage/mapUI/m05d/a%02d_ui_eng.arc' % area))[1]
-        _dunes[area] = tex.decode(next(d for p, t, d in ents if t == T_TEX and 'm05a%02d' % area in p))
-    return _dunes[area][y:y + h:2, x:x + w:2]
-
-
-def spread(mask, n=1):
-    """mask and what lies within n steps of it"""
-    for _ in range(n):
-        m = np.pad(mask, 1)
-        mask = m[1:-1, 1:-1] | m[:-2, 1:-1] | m[2:, 1:-1] | m[1:-1, :-2] | m[1:-1, 2:]
-    return mask
-
-
-def pieces(mask):
-    """the connected parts of a mask, as index arrays (rows, columns)"""
-    left, out = mask.copy(), []
-    for start in zip(*np.nonzero(mask)):
-        if not left[start]: continue
-        left[start] = False
-        todo, cells = collections.deque([start]), []
-        while todo:
-            j, i = todo.popleft()
-            cells.append((j, i))
-            for q in ((j + 1, i), (j - 1, i), (j, i + 1), (j, i - 1)):
-                if 0 <= q[0] < mask.shape[0] and 0 <= q[1] < mask.shape[1] and left[q]:
-                    left[q] = False
-                    todo.append(q)
-        out.append(tuple(np.array(cells).T))
-    return out
 
 
 class Area:
@@ -170,17 +127,87 @@ class Area:
 
 
 def art(m):
-    """3U's whole map, 512 x 512"""
+    """3U's whole map, 160 x 160 (its texture has each pixel 3 x 3)"""
     ents = arcpack.read(open(os.path.join(WIIU_MAP, ART[m] + '.arc'), 'rb').read())[1]
-    return tex.decode_wiiu(tex.parse_wiiu(next(d for _, t, d in ents if t == T_TEX)))
+    img = tex.decode_wiiu(tex.parse_wiiu(next(d for _, t, d in ents if t == T_TEX)))
+    return img[1:ART_PX * ART_X:ART_X, 1:ART_PX * ART_X:ART_X]
+
+
+def coloured(a):
+    """the areas' pixels of a whole map: lines, numbers and the camp's icon are grey"""
+    return (a[:, :, 3] > 128) & (np.ptp(a[:, :, :3].astype(int), 2) > 25)
+
+
+def bright(colours):
+    """3U's colours of an area as GU has them: a quarter brighter, but not its sand (the Misty Peaks in both games:
+    (57, 101, 24) and (82, 130, 24), (96, 142, 51) and (123, 178, 66), (74, 162, 165) and (99, 207, 214); the orange
+    (198, 134, 33) in both)"""
+    c = np.asarray(colours, float)
+    r, g, b = c[c.sum(1).argmax()]
+    sand = r > g > b and 25 < 60 * (g - b) / (r - b) < 50                       # its hue
+    return c if sand else c * min(1.28, 255 / c.max())
+
+
+def whole_map(a, ways, centres):
+    """3U's whole map (art()) as GU draws one, 128 pixels: the areas at 0.8, their patterns' pixels as they are, the
+    ways [from, to, [x, y] ..] through points of 3U's picture, GU's numbers. centres: the areas' on 3U's picture"""
+    out, zoom = np.zeros((N, N, 4)), ART_PX / N
+    parts = [p for p in pieces(coloured(a)) if len(p[0]) > 20]
+    areas = [min(parts, key=lambda p: np.hypot(p[1] - u, p[0] - v).min()) for u, v in centres]
+    at = [np.array(p[::-1]).T / zoom for p in areas]                            # (x, y) on GU's
+    links, paths = [frozenset(w[:2]) for w in ways], []
+    for f, t, *points in ways:
+        points = [np.array(q) / zoom for q in points]
+        ends = [at[k][np.argmin(np.hypot(*(at[k] - q).T))] for k, q in ((f, points[0]), (t, points[-1]))]
+        paths.append((f, t, mapstyle.draw_way(out, [tuple(int(c) for c in q) for q in (ends[0], *points, ends[1])],
+                                              links.count(frozenset((f, t))) == 2)))
+    for k, p in enumerate(areas):
+        flat, dotted, colours = np.full(a.shape[:2], -1), np.zeros(a.shape[:2], bool), []
+        for j, i in zip(*p):                                                    # like colours as one
+            c = a[j, i, :3].astype(int)
+            n = next((n for n, q in enumerate(colours) if np.abs(q - c).max() < 24), len(colours))
+            if n == len(colours): colours.append(c)
+            flat[j, i] = n
+        group, shape = flat.copy(), flat >= 0
+        rim = shape & mapstyle.around(~shape)
+        dark, edge = np.bincount(group[rim]).argmax(), spread(~shape, 3)
+        for j, i in zip(*p):                                                    # the pattern: unlike what is around it
+            near = group[max(j - 2, 0):j + 3, max(i - 2, 0):i + 3]
+            if not (group[j, i] == dark and edge[j, i]):
+                near = near[near >= 0]
+                flat[j, i] = np.bincount(near).argmax()
+                dotted[j, i] = flat[j, i] != group[j, i]
+        colours = bright(colours)
+        y, x = np.indices((N, N))
+        sy, sx = ((y + 0.5) * zoom).astype(int), ((x + 0.5) * zoom).astype(int)
+        on = shape[sy, sx]
+        c = np.array([p[0].mean(), p[1].mean()])
+        ty, tx = (np.clip(np.round(q + m - m / zoom).astype(int), 0, ART_PX - 1) for q, m in ((y, c[0]), (x, c[1])))
+        pat = on & dotted[ty, tx] & (flat[ty, tx] == flat[sy, sx])
+        out[mapstyle.around(on) & ~on] = (0, 0, 0, 255)
+        out[on, :3], out[on, 3] = colours[flat[sy, sx][on]], 255
+        out[pat, :3] = colours[group[ty, tx][pat]]
+        for f, t, path in paths:
+            if any(on[y, x] for x, y in path[3:-3]): sys.exit('[stage] ways: %d - %d runs behind area %d' % (f, t, k))
+    # 3U's numbers and camp icon: each belongs to the area it is nearest to
+    marks = pieces(mapstyle.around((a[:, :, 3] > 128) & (a[:, :, :3].min(2) > 215)))
+    far = sorted((np.hypot(p[0][:, None] - q[0], p[1][:, None] - q[1]).min(), n, k)
+                 for n, p in enumerate(marks) if len(p[0]) > 20 for k, q in enumerate(areas))
+    want = {}
+    for _, n, k in far:
+        if k not in want and n not in [m for m, _ in want.values()]:
+            want[k] = n, np.array([marks[n][1].mean(), marks[n][0].mean()]) / zoom
+    taken = out[:, :, 3] > 0
+    for k in sorted(want):
+        g = mapstyle.whole_glyph(k)
+        put(out, g, *free_spot(taken, g, want[k][1]), taken)
+    return mapstyle.colour_ways(out.round().astype(np.uint8))
 
 
 def shades(img, area, width, centre):
     """(colour, place) of the whole map's pixels inside an area, place in the area's units: like colours as one, without
     the area's darker rim"""
-    a = img[1:ART_PX * ART_X:ART_X, 1:ART_PX * ART_X:ART_X].astype(int)
-    lit = (a[:, :, 3] > 128) & (a[:, :, :3].max(2) - a[:, :, :3].min(2) > 25)   # lines and numbers are grey
-    unit = width / ART_PX
+    a, lit, unit = img.astype(int), coloured(img), width / ART_PX
     j, i = np.nonzero(area.on)
     u = ((i + 0.5) * CELL + area.x0 + centre[0] + width / 2) / unit
     v = ((j + 0.5) * CELL + area.z0 + centre[1] + width / 2) / unit
@@ -196,26 +223,8 @@ def shades(img, area, width, centre):
         near = [n for n, q in enumerate(colours) if np.abs(q - c).max() < 16]
         if not near: colours.append(c)
         group.append(near[0] if near else len(colours) - 1)
-    return np.array(colours), np.array(group), np.stack([(i + 0.5) * unit - width / 2 - centre[0],
+    return bright(colours), np.array(group), np.stack([(i + 0.5) * unit - width / 2 - centre[0],
                                                          (j + 0.5) * unit - width / 2 - centre[1]], 1), unit
-
-
-def put(img, g, x, y, taken):
-    h, w = g.shape[:2]
-    part, a = img[y:y + h, x:x + w], g[:, :, 3:4] / 255.0
-    part[:, :, :3] = g[:, :, :3] * a + part[:, :, :3] * (1 - a)
-    part[:, :, 3] = np.maximum(part[:, :, 3], g[:, :, 3])
-    taken[y:y + h, x:x + w] = True
-
-
-def free_spot(taken, g, want):
-    """the free place for a glyph whose middle is nearest to `want`"""
-    h, w = g.shape[:2]
-    s = np.pad(np.cumsum(np.cumsum(taken, 0), 1), ((1, 0), (1, 0)))
-    full = s[h:, w:] - s[:-h, w:] - s[h:, :-w] + s[:-h, :-w]
-    y, x = np.nonzero(full == 0)
-    n = np.argmin(np.hypot(x + w / 2 - want[0], y + h / 2 - want[1]))
-    return x[n], y[n]
 
 
 def picture(k, area, rec, img, width, centre):
@@ -255,31 +264,19 @@ def picture(k, area, rec, img, width, centre):
             g = glyph(CAMP[kind])
             u, v = place(p[[0, 2]]) - np.array(g.shape[1::-1]) / 2
             put(out, g, int(round(u)), int(round(v)), taken)
-    ends = area.ends()
-    for p, d, _ in ends:
-        g = glyph(ARROWS[round(np.arctan2(d[1], d[0]) / (np.pi / 4)) % 8]).copy()
-        for part in pieces(g[:, :, 3] > 40):
-            if len(part[0]) < 30: g[part] = 0                                   # what the cut has of a number beside it
-        u, v = place(p) + 8 * d - np.array(g.shape[1::-1]) / 2
-        put(out, g, *(int(np.clip(round(c), 0, N - s)) for c, s in ((u, g.shape[1]), (v, g.shape[0]))), taken)
-    for p, d, to in ends:
-        g = glyph(TO[to])
-        put(out, g, *free_spot(taken, g, place(p) + 20 * d), taken)
-    if k: put(out, glyph(OWN[k]), *free_spot(taken, glyph(OWN[k]), np.argwhere(on).mean(0)[::-1]), taken)
-    return out.round().astype(np.uint8)
+    return mapstyle.labelled(out, [(place(p), d, False, None, to) for p, d, to in area.ends()], k)[0]
 
 
 def highlights(img, tables, g, n, k_whole):
     """{GU's highlight of an area on the whole map: (position, size)}, in its 256 pixels"""
     out = {}
-    lit = (img[:, :, 3] > 128) & (np.ptp(img[:, :, :3].astype(int), 2) > 25)
-    parts = pieces(lit)
+    parts = pieces(coloured(img))
     info = tables['stage\\%sd\\%sd' % (g, g), 0x6ff78212]
     centres = {k: struct.unpack_from('<2i', info, 8 + 20 * k) for k in range(n)}
     for k, c in centres.items():
-        v, u = [c[i] * k_whole * 512 / GU_WIDTH + 256 for i in (1, 0)]
+        v, u = [c[i] * k_whole * 256 / GU_WIDTH + 128 for i in (1, 0)]
         rows, cols = min(parts, key=lambda q: np.hypot(q[0] - v, q[1] - u).min() if len(q[0]) > 60 else 1e9)
-        lo, hi = np.array([cols.min(), rows.min()]) / 2, np.array([cols.max() + 1, rows.max() + 1]) / 2
+        lo, hi = np.array([cols.min(), rows.min()]), np.array([cols.max() + 1, rows.max() + 1])
         out['area%02d' % k] = (lo + hi) / 2 - 128, hi - lo + GLOW
     return out
 
@@ -311,11 +308,14 @@ def main():
     areas = [Area(tables, g, k) for k in range(n)]
     want = [area.record() for area in areas]
     if want != st['maprec']: sys.exit('maps/3u/%s/package.toml: [stage] maprec should be %s' % (a.map, want))
-    whole = np.zeros((512, 512, 4), np.uint8)
-    side, off = ART_PX * ART_X, (512 - ART_PX * ART_X) // 2
-    whole[off:off + side, off:off + side] = img[:side, :side]
-    k_whole = side / 512 * GU_WIDTH / width
+    k_whole = GU_WIDTH / width
     if abs(st['wholemap_k'] - k_whole) > 1e-6: sys.exit('[stage] wholemap_k should be %.6f' % k_whole)
+    links = {(k, e[0]) for k, area in enumerate(areas) for e in area.exits}
+    drawn = {tuple(sorted(w[:2])) for w in st['ways']}
+    if drawn != {q for q in links if q[0] < q[1] and q[::-1] in links}:
+        sys.exit('[stage] ways: %s are not the ways out of the areas, %s' % (sorted(drawn), sorted(links)))
+    middle = [[(c + width / 2) / width * ART_PX for c in centres[file_of[k]]] for k in range(n)]
+    whole = whole_map(img, st['ways'], middle).repeat(2, 0).repeat(2, 1)
     pics = [picture(k, areas[k], want[k], img, width, centres[file_of[k]]) for k in range(n)]
     if a.preview:
         from PIL import Image

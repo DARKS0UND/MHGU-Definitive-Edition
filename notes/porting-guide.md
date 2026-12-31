@@ -253,7 +253,10 @@ pairs where possible (tools/dt_vote.py, dt_map.py, snd4u2gu.py selftest), then a
   host audit and the GU stage files that carry another stage's look: monsters/4u/dalamadur/notes/speartip-crag.md
   section 7).
 - Map UI: tools/mapui4u2gu.py (area maps + whole map, transforms in its docstring); maps/4u/speartip_crag/tools/
-  build_speartip_ui.py.
+  build_speartip_ui.py; tools/mapui3u.py for an MH3U map. The pictures are drawn in GU's way (tools/mapstyle.py: arrows,
+  numbers, camp icon, the ways' colours). Both games' pictures of the maps they share are the reference: 4U m03 / m04 /
+  m15 / m17 = GU 13 / 14 / 12 / 5, MH3U's Misty Peaks = GU 4. A whole map is 256 x 256: the corner map cuts it by its own
+  pixels.
 - Gathering: a map's item lists (rItemPopList IPL Low / High / G) name items by ID: convert them to GU IDs, never copy
   4U's (Heaven's Mount shipped 4U's IDs up to 1.0.0: wrong items). By English name, the earlier ports' substitutes,
   and the closest GU item for a 4U-only one (no item is added for a map; maps/4u/heavens_mount/tools/

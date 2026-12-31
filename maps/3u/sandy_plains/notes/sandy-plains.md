@@ -53,9 +53,15 @@ Echo: both games give an area the reverb preset of its number. Ours are GU's own
 wet 3U's is: the caves (5, 6, 7 and 11) and the camp's zone echo, the open areas hardly do.
 
 ## 5. Map screens
-- Whole map: 3U's own picture from the Wii U, 480 x 480 in GU's 512 x 512 (`wholemap_k`).
-- One area: 3U has no such picture. `mapui3u.py` draws it as Capcom drew the Misty Peaks': the ground that can be
-  walked, in the whole map's colours, with GU's arrows, numbers and camp icons.
+Drawn in GU's way (`tools/mapui3u.py`, `tools/mapstyle.py`), as Capcom drew MH3U's Misty Peaks for GU (DEVIATION:
+MH3U's have thin grey ways, darker colours and smaller numbers):
+- Whole map: MH3U's own picture from the Wii U at 0.8 (256 x 256, GU's size: the corner map cuts it by its own pixels, so
+  a larger picture shows the wrong part). Areas a quarter brighter except the sand, dotted ways in the areas' colours,
+  GU's numbers next to MH3U's places. The corners of the ways are in `package.toml` (`ways`); the drop 10 -> 11 and the
+  climb 11 -> 10 are two one-way lines, as in MH3U. No way runs behind an area, a number or the camp's icon (the tool
+  stops at one): 1 - 2 goes round the icon, which MH3U has on it.
+- One area: MH3U has no such picture. It is the ground that can be walked, in the whole map's colours, with GU's arrows,
+  numbers and camp icons.
 
 ## 6. Gathering and fishing
 - 3U has one set of points per rank, GU one for all with a list per rank. The points and pick counts are High Rank's
