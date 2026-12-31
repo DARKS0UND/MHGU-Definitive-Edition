@@ -1,14 +1,15 @@
 # Where he goes, traced in MH3U
 
-(C) confirmed, (S) strong, (G) guess. 3U addresses are the EUR 3DS code's; the Wii U code does the same. `this`
-is the monster, W its work ([this+0x1a48]). Crimson Qurupeco runs the same code; his files differ in one own point
-(Flooded Forest area 3, point 2).
+(C) confirmed, (S) strong, (G) guess. 3U addresses are the EUR 3DS code's; the Wii U code does the same. Area numbers
+are those of 3U's files; on the Sandy Plains and in the Flooded Forest the map it draws has others, which GU's areas
+take (`tools/routes3u.py DRAWN`). `this` is the monster, W its work ([this+0x1a48]). Crimson Qurupeco runs the same
+code; his files differ in one own point (Flooded Forest area 3, point 2).
 
 `python3 tools/routes3u.py 3 MAP` prints his areas, ways, stay times, own points and patrols (MAP = 1 Deserted Island,
 2 Sandy Plains, 3 Flooded Forest, 5 Volcano, 12 Misty Peaks; Crimson = 51).
 
 ## Sleeping and eating
-Areas from his class (vtable slot 67, 0x69ea2c), the map numbers above:
+Areas from his class (vtable slot 64, 0x69ea2c), the map numbers above:
 
 | | Deserted Island | Sandy Plains | Flooded Forest | Volcano | Misty Peaks |
 |---|---|---|---|---|---|
@@ -43,6 +44,12 @@ Island was reshaped:
 |---|---|---|---|---|---|---|---|---|---|---|
 | GU area | 1 | 3 | 2 | 7 | 5 | 9 | 6 | 8 | 4 | 10 |
 
-3U's areas 7 and 8, both under water, are gone. How he takes off, crosses and lands is GU's engine, and so is the
+3U's areas 7 and 8, both under water, are gone. The Sandy Plains take the numbers 3U draws:
+
+| 3U file area | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GU area | 0 | 1 | 2 | 3 | 4 | 5 | 8 | 9 | 10 | 7 | 11 | 6 |
+
+How he takes off, crosses and lands is GU's engine, and so is the
 choice to leave (0xb8568: limping, eating 0xb8034, another monster 0xb75f4, stay time). Beside a monster he called,
 `qp_call_frame` keeps the timers of the second and the third running (this+0x73fc, this+0x7400).

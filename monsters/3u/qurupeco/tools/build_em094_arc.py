@@ -16,7 +16,7 @@ import paths                                        # noqa: E402
 sys.path.insert(0, paths.GU_PY)
 sys.path.insert(0, os.path.join(ROOT, 'monsters', '4u', 'dalamadur', 'tools'))
 sys.path.insert(0, HERE)
-import ai4u, alloc, arcdiff, arcpack, efl3u2gu, efl4u2gu, emc, emc3u, emdata3u, emdata4u, lmt, mod4u2gu   # noqa: E402
+import ai4u, alloc, arcdiff, arcpack, efl3u2gu, efl4u2gu, emc, emdata3u, emdata4u, lmt, mod4u2gu   # noqa: E402
 import mod as modlib, mrl_build, portdata, quest3u, routes3u, snd3u2gu, tex, tour4u, xfs    # noqa: E402
 from snd4u2gu import TG                             # noqa: E402
 import ai_em094, build_dalamadur_arc as DA, hagi_em094      # noqa: E402  (DA: GU's file ID and monster file tables)
@@ -306,7 +306,7 @@ def effects(em, gu, rom, n3ds, wiiu, lists):
     for b, d in tracks.items(): files[('effect\\psl\\enemy\\%s\\%s\\mot\\%s_%d' % (gu[:5], gu, gu, b), T['PSL'])] = d
     theirs = {x.decode() for (_, t), d in files.items() if t == T['PEL'] for x in re.findall(rb'effect\\cm\\\w+', d)}
     roar = {efl4u2gu.ROAR_AIR} & theirs
-    for names, arc in ((roar, ROAR_OF), (theirs - roar, DUST_OF)): files.update(gu_files(rom, arc, names))
+    for names, arc in ((roar, ROAR_OF), (theirs - roar, DUST_OF)): files.update(gu_files(rom, arc, sorted(names)))
     missing = {x for (_, t), d in files.items() if t in (T['PEL'], T['EFL'], T['MRL']) for x in named(d)} - {
         p for p, _ in files}
     if missing: raise ValueError('%s: no file for the effects or textures %s' % (gu, sorted(missing)))
@@ -413,13 +413,10 @@ def scripts(em, gu, a, notes):
     return emc.build(groups, ver), ai4u.aato_section(a['em_id'], kinds)
 
 
-def areas(em, name, rom, donor, notes):
+def areas(name, rom, donor, notes):
     """{manifest field: data} of where he goes: his 3U scripts and points on GU's maps"""
-    lens, n = GU_IMG[emc.LEN_TABLE:emc.LEN_TABLE + emc.LEN_COUNT], int(em[2:])
-    own = [[emc.em_only(emc3u.convert(s, emc3u.lens(), {m: m for m in range(256)}, ai_em094.SPAT_ON), n, lens)
-            for s in g] for g in emc3u.groups(n)]
-    out = routes3u.area_files(rom, name, own, {'6f:08': 0}, SLEEP, EAT, {k: donor[f] for f, k in AREA_FILES.items()},
-                              notes)
+    donor = {k: donor[f] for f, k in AREA_FILES.items()}
+    out = routes3u.area_files(rom, *routes3u.PORTS[name], SLEEP, EAT, donor, notes)
     return {f: out[k] for f, k in AREA_FILES.items()}
 
 
@@ -447,7 +444,7 @@ def main(name):
         own[18 + b] = ('effect\\psl\\enemy\\%s\\%s\\mot\\%s_%d' % (gu[:5], gu, gu, b), T['PSL'])
     table, kinds = scripts(em, gu, a, notes)
     data = {3: mesh_states(donor[3], mod_), 11: donor[11], 37: table} | numbers(em, donor) | \
-        areas(em, name, rom, donor, notes) | hagi_em094.files(name)
+        areas(name, rom, donor, notes) | hagi_em094.files(name)
     for k, d in data.items():
         own[k] = (theirs[k][1].replace(DONOR, gu).replace(DONOR[:5], gu[:5]), theirs[k][2])
         ents.append(own[k] + (d,))

@@ -16,13 +16,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arcpack, paths                               # noqa: E402
 
 ROMFS = os.path.join(paths.DUMP_3U, '3ds', 'romfs')
-CODE, BASE = os.path.join(paths.DUMP_3U, '3ds', 'exefs', 'mem.bin'), 0x100000
+CODE, BASE, MEMORY = os.path.join(paths.DUMP_3U, '3ds', 'exefs', 'mem.bin'), 0x100000, 0xF00000
 CTORS, STACK = range(0xAFE2B8, 0xAFF5D0, 4), 0x8000000    # the constructors, each as its distance from the word
 EXTRA_LISTS, STARTS = 0xC27900, 0xC38348
 MAPS = {1: 'Deserted Island', 2: 'Sandy Plains', 3: 'Flooded Forest', 4: 'Tundra', 5: 'Volcano', 6: 'Great Desert',
         7: 'Ruins', 8: 'Land Arena', 9: 'Land Arena', 10: 'Water Arena', 11: 'Sacred Land', 12: 'Water Arena',
         13: 'Misty Peaks', 14: 'Tower', 15: 'Tainted Sea'}
-GU_EM = {1: 0x1, 7: 0x2b, 41: 0x39, 42: 0x3c, 46: 0x37, 59: 0x25, 71: 0x52b}    # 3U em -> GU's ID, those used so far
+GU_EM = {1: 0x1, 6: 0x7, 7: 0x2b, 41: 0x39, 42: 0x3c, 44: 0x3e, 46: 0x37, 59: 0x25, 71: 0x52b}     # 3U em -> GU's ID,
+                                                    # those used so far
 PORTS = {3: 'qurupeco', 12: 'great_jaggi', 51: 'crimson_qurupeco', 62: 'pink_rathian', 64: 'azure_rathalos',
          72: 'stygian_zinogre'}                     # 3U em -> the package that is it
 START_MAP = {13: 12, 25: 24}                        # the start table holds these maps under another number (0x631014)
@@ -100,12 +101,13 @@ def event_quests():
 
 @functools.cache
 def code():
-    """3U's exe (byte 0 = BASE) as its static constructors leave it: they write values that are zero in the file, such
-    as every start position and the offsets of the monsters' spheres. System calls are skipped, the tables need none"""
+    """3U's exe and the memory behind it (byte 0 = BASE) as its static constructors leave them: they write values that
+    are zero in the file, such as every start position and the offsets of the monsters' spheres. System calls are
+    skipped, the tables need none"""
     with open(CODE, 'rb') as f:
         m = f.read()
     uc = unicorn.Uc(unicorn.UC_ARCH_ARM, unicorn.UC_MODE_ARM)
-    uc.mem_map(BASE, 0xF00000)
+    uc.mem_map(BASE, MEMORY)
     uc.mem_write(BASE, m)
     uc.mem_map(STACK, 0x10000)
     uc.reg_write(arm_const.UC_ARM_REG_C1_C0_2, 0xF << 20)          # VFP on
@@ -116,7 +118,7 @@ def code():
         uc.reg_write(arm_const.UC_ARM_REG_LR, STACK)
         uc.emu_start(at + struct.unpack_from('<i', m, at - BASE)[0], STACK, count=2000000)
         if uc.reg_read(arm_const.UC_ARM_REG_PC) != STACK: raise ValueError('3U constructor %#x does not end' % at)
-    return bytes(uc.mem_read(BASE, len(m)))
+    return bytes(uc.mem_read(BASE, MEMORY))
 
 
 def extras(m, n):

@@ -72,7 +72,7 @@ def table(em, lens):
     """(the file's version, 3U's groups in GU's form, his groups for GU, {kind: number of its script in group 1})"""
     ver = emc.parse(emc3u.emdata3u.load(em)['em_cmd00'][1])[0]
     own = emc3u.lens()
-    groups = [[emc.em_only(emc3u.convert(s, own, MAPS, SPAT_ON, {1: routes3u.ISLAND}), em, lens) for s in g]
+    groups = [[emc.em_only(emc3u.convert(s, own, MAPS, SPAT_ON, routes3u.DRAWN), em, lens) for s in g]
               for g in emc3u.groups(em)]
     before = [list(g) for g in groups]
     root, roam = emc.tokens(groups[0][0], lens), emc.tokens(groups[0][4], lens)

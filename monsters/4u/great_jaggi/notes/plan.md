@@ -34,6 +34,9 @@ C = read in code / data, S = strong, G = guess.
   OTHER_HEAD_NONE: under his class condition `6f 00` = 1 (uEm015 slot 51 case 0: W+0x1c9 == 1, meaning not read, S: a
   move toward the sleep area) 4U's run script names the route to another area (Steppe: to 4, Dunes: to 5); that
   branch gives no target (GU's way for it).
+- Sandy Plains (MH3U's map; quest 353, tour 754): his MH3U self. Ways, rounds and points from 3U's data of its em012
+  (tools/routes3u.py), one MH3U case in his table (EAT_3U: he eats in area 5 at his own point there), no entrance scene,
+  sleeps in area 5. Not taken: MH3U's other points by area in g1 s7 / s51.
 - Steppe 3 -> 9 / 8 -> 9 (corrected 2026-12-15, side-session audit-missing-moves.md, C): not a 4U move. 4U's
   em015 selector never picks area 9 from 3 or 8 (its start branches set 2 / 8 / 4); the one-way hops of 4U's hop
   table (emd word 14) were over-read by the tools. Weakened he goes 3 -> 4 -> 9 / 8 -> 4 -> 9 (area 3 route 2,

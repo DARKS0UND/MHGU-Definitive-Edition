@@ -62,7 +62,9 @@ int em093_slot130(void *self)
 }
 
 /* his 4U stage from GU's (the AI-table numbers of build_em093_arc.py STAGE_CASE: 4U 1 -> 11, 2 -> 254 (Sunken Hollow
- * alias), 13 -> 250 (Everwood alias), 17 -> 5); 0 = none of his (4U 11, the Arena, has no GU stage in his table) */
+ * alias), 13 -> 250 (Everwood alias), 17 -> 5); 0 = none of his (4U 11, the Arena, has no GU stage in his table).
+ * 244 = MH3U's Sandy Plains (maps/3u/sandy_plains), which 4U has not: there he does what his MH3U class does */
+#define SANDY_PLAINS 244u
 uint32_t gj_stage4u(void *self)
 {
     switch (port_ai_stage(self, FIELD(uint8_t, self, EN_STAGE))) {
@@ -70,6 +72,7 @@ uint32_t gj_stage4u(void *self)
     case 254: return 2;
     case 250: return 13;
     case 5: return 17;
+    case SANDY_PLAINS: return SANDY_PLAINS;
     }
     return 0;
 }
@@ -132,14 +135,16 @@ static void place_91b278(void *self, uint32_t a, uint32_t b)
 /* ---- 4U slot 54 0x71c45c = GU 137 (self, u8 *cat, u8 *num) (C): 0x9167ec(this, 0) = setTargetMode(0), *cat = 12,
  * *num = 1; by the 4U stage W+0x14b and area W+0x14c: 1 / area 4 -> 0x91b278(2, 3); 2 / area 4 -> (19, 20); 13 -> (7,
  * 8); 11 / area 1 -> (0, 1); 17 / area 4 -> (3, 15); any other: position (0, 0, 0), the three angles 0,
- * 0x916bcc(this, 5, 2, 10, slot 0) = setTarget(5, 2, 10, 0). */
+ * 0x916bcc(this, 5, 2, 10, slot 0) = setTarget(5, 2, 10, 0). MH3U's class has no entrance (its slot 58 is the base's,
+ * 0x84fd04, as GU's 0x6bf44): he stands where the quest put him. */
 void em093_entry(void *self, uint8_t *cat, uint8_t *num)
 {
     static uint32_t s_n;
+    uint32_t st = gj_stage4u(self), area = FIELD(uint8_t, self, EN_AREA_B), a = 255, b = 0;
+    if (st == SANDY_PLAINS) return;
     setTargetMode(self, 0);
     *cat = 12;
     *num = 1;
-    uint32_t st = gj_stage4u(self), area = FIELD(uint8_t, self, EN_AREA_B), a = 255, b = 0;
     int pts = 1;
     if (st == 1 && area == 4) { a = 2; b = 3; }
     else if (st == 2 && area == 4) { a = 19; b = 20; }
@@ -172,7 +177,8 @@ int em093_slot144(void *self, uint32_t r1)
 }
 
 /* ---- 4U slot 66 0x71c098's mode byte (C for the writes, S for the GU moment): on his stages 1 / 2 / 13 / 17 it sets
- * up his moves; the weakened move to the sleep area (stage 1: 9, 2: 7, 17: 5; 13: a lookup 0x94c21c not traced) writes
+ * up his moves; the weakened move to the sleep area (stage 1: 9, 2: 7, 17: 5; 13: a lookup 0x94c21c not traced; MH3U's
+ * Sandy Plains: 5, 3U 0x6fd124) writes
  * W+0x1c9 = 1, every other move it sets up (the hunger move 0x942358 -> 0x71c274 included) W+0x1c9 = 0. GU's own move
  * setup (op 0x94 0x8f004) decides the move from the area files, so here, when GU's move starts (this+0x73f0 0 -> 1):
  * REC_MODE = 1 for reason 1 (weakened) toward that area, else 0; other stages: kept (slot 66 writes nothing there);
@@ -184,7 +190,7 @@ void em093_mode_frame(void *self)
     uint8_t on = FIELD(uint8_t, self, EN_MOVE_ON) != 0;
     if (on && !FIELD(uint8_t, self, GJ_F_MOVEON) && FIELD(uint8_t, self, EN_CONTROLLED) == 1) {
         uint32_t r = FIELD(uint8_t, self, EN_REASON), st = gj_stage4u(self), was = MODE(self);
-        uint32_t sleep = st == 1 ? 9 : st == 2 ? 7 : st == 17 ? 5 : 255;
+        uint32_t sleep = st == 1 ? 9 : st == 2 ? 7 : st == 17 || st == SANDY_PLAINS ? 5 : 255;
         if (st) MODE(self) = r == 1 && FIELD(uint8_t, self, EN_DEST) == sleep;
         if (++s_n <= 60)
             logf("gjport: %x area move starts: reason %u, area %u -> %u, 4U stage %u, mode %u -> %u (4U slot 66)",

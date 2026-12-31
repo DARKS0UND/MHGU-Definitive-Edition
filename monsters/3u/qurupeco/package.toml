@@ -6,6 +6,7 @@ game = "3u"                # the game it is ported from: "4u" or "3u"
 class = "Bird Wyvern"      # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 version = "0.1.0"
 requires_core = "6.4.0"    # the core it is built and checked on (module/core.toml)
+requires = ["sandy_plains"]    # 353, 11184 and 11185 are there (allocations.toml stage_alias)
 code = "em094"             # C prefix of his module code: em094_register_class(), g_em094_dti (his own class uEm094_00)
 
 [size]                     # quest-result size record (module/main.c size_data): 3U tables 0xbeb1e0 + 4 x em (f32 base cm),

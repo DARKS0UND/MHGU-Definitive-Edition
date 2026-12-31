@@ -134,8 +134,9 @@ static void spawn_setup(void *self, uint32_t later)
     uint32_t map = port_ai_stage(self, FIELD(uint8_t, self, EN_STAGE)), area = AREA(self);
     applyPartsState(self, 0);
     /* Which of his rounds he walks (AI op 0x63): 3U's start points say it (0xc38348, byte +12), 1 at the island's areas
-     * 10 and 5 (GU's 8 and 5) and at the Sandy Plains' 6. GU's quest files cannot: 0x3aadcc gives every monster 0 */
-    if (map == 6 ? area == 8 || area == 5 : map == 0xf4 && area == 6) FIELD(uint8_t, REC(self), 0x5cba) = 1;
+     * 10 and 5 (GU's 8 and 5) and at the Sandy Plains' 6 (8 on the map). GU's quest files cannot: 0x3aadcc gives every
+     * monster 0 */
+    if (map == 6 ? area == 8 || area == 5 : map == 0xf4 && area == 8) FIELD(uint8_t, REC(self), 0x5cba) = 1;
     eyelids(self, 2, 1, -1);
     qp_sway_setup(self);
     if (!later) return;

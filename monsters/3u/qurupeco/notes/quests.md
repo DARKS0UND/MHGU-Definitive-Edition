@@ -154,21 +154,24 @@ Lagiacrus (33 / 35), but he is not in the list, so it is never picked.
 | Wroggi | 48 | **no** | 96 |
 
 ## In GU
-Built by `tools/build_em094_quest.py`. A quest keeps its star and its rank class (High stays High, G stays G), and
-moves only when GU opens the map later: the Deserted Island is there from village 3, village 8 for High Rank, hub 2, hub
-5 for High Rank and G2.
+Built by `tools/build_em094_quest.py` (rules: the repo's `tools/quest3u2gu.py`). A quest keeps its star and its rank
+class (High stays High, G stays G), and moves only when GU opens the map later: the Deserted Island is there from
+village 3, village 8 for High Rank, hub 2, hub 5 for High Rank and G2.
 
 | 3U quest | GU quest | Board | Map | Stats like GU's |
 |---|---|---|---|---|
 | 01303 | 352 | village 3 | Deserted Island | 333 (Kut-Ku); Great Jaggi 327, Rathian 334 |
+| 01302 | 353 | village 3 | Sandy Plains | 333; Great Jaggi 327 |
 | 01614 | 851 | village 8 | Deserted Island | 936; Deviljho 622, Rathian 801 |
 | 01906 | 952 | village 9 | Deserted Island | Azure Rathalos 936; Deviljho 622, Qurupeco 921 |
 | 11105 | 10240 | hub 2 | Deserted Island | 10222; Rathian 10201, Arzuros 10217 |
 | 11305 | 10453 | hub 4 | Misty Peaks | 10409; Rathian and Nargacuga 10403, Arzuros 10430 |
 | 11309 | 10587 | hub 5 | Deserted Island | Rathian 10532; Deviljho 10524, Qurupeco 10507 |
 | 20202 | 10588 | hub 5 | Deserted Island | 10542, at 40 % size |
+| 11611 | 11184 | hub G1 | Sandy Plains | 11107; Deviljho 11107 |
 | 11640 | 11182 | hub G2 | Deserted Island | 11232; Deviljho 11210, Zinogre 11203, Savage Deviljho 11307 |
 | 11616 | 11183 | hub G2 | Deserted Island | Pink Rathian 11235; Zinogre and Qurupeco 11203 |
+| 20315 | 11185 | hub G2 | Sandy Plains | 11235; Savage Deviljho 11307 |
 
 - **Stats.** (C) A 3U quest names rows of one table of multipliers (0xc384a0, HP in %), and each of his one-target hunts
   has the usual rows of its star (village 3: 12 / 5 / 3, port 1: 20 / 15 / 14, port 3: 37 / 52 / 34, port 6: 53 / 87 /
@@ -189,8 +192,8 @@ moves only when GU opens the map later: the Deserted Island is there from villag
   draw finds it with a roll of 0 (0x38211c): its own when 3U lists it twice, else 1 % of the likeliest one's.
 - **"Other monsters"** on the quest's page does not exist in 3U: as GU does, one grazer and one hunter of the quest.
 - **The village quests open late.** By the mod's own rule (`tools/quest_gates.py`) a village quest waits until every GU
-  monster in it has been met: 352 for Great Maccao and Rathian (so village 4), 851 for Deviljho and Rathian, 952 for
-  Rathalos and Deviljho.
+  monster in it has been met: 353 for Great Maccao only, so it is the first of his quests a new save can play; 352 for
+  Great Maccao and Rathian (so village 4), 851 for Deviljho and Rathian, 952 for Rathalos and Deviljho.
 
 Differences from 3U:
 - In G Rank 3U gives nothing at the start, not even the maps. No GU box starts empty: the maps are there.

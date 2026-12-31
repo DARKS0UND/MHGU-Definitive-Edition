@@ -74,7 +74,8 @@ quests = [11491, 11492, 11493, 11494, 10790, 10791, 10792, 11495, 11496,   # che
           11290, 11291, 11292, 11293, 11294, 11295, 11161, 11164, 11169, 11178, 11179, 11180, 11181, 10350,
           10575, 10568, 10572, 10579, 11162, 11167, 11168, 11174, 11288, 11299, 11159, 11172, 11297, 11298,
           11156, 11170, 11171, 11175, 11289, 11296, 11158,
-          352, 851, 952, 10240, 10453, 10587, 10588, 11182, 11183]
+          352, 851, 952, 10240, 10453, 10587, 10588, 11182, 11183, 353, 11184, 11185,
+          240, 754, 10133, 10454, 11186]
                                         # entry; v1.0 RomFS); 107NN = Hub HR 7, 114NN = Hub G4 (the ID's digits decide
                                         # which hub loads it, the questData bytes the rank: plan.md Dalamadur 6.),
                                         # 10NN = village ★10 (Stygian Zinogre, 2026-10-28); 10780 / 11430 / 10781 /
@@ -2554,11 +2555,13 @@ quests = [235, 745, 10136, 10452, 236, 351, 845, 10137]   # 4U caravan m00208 "J
                                         # Not built: m00210 (its delivery item, Sulfur Crystal, is no GU item and the
                                         # Sunken Hollow drops it from its gathering points, C)
 quest_append = true                     # new quest list entries after GU's (module/quest.c)
-guest_in = [352]                        # Qurupeco's 3U 01303: he can call him
+guest_in = [352, 353, 754]              # Qurupeco's 3U 01303 and 01302: he can call him; the Sandy Plains' village 7*
+                                        # Harvest Tour: he intrudes
 stage_alias = [13, 31]                  # the Primal Forest (13) loads folder m31 = Sunken Hollow (maps/4u/sunken_hollow)
 stage_alias_quests = [236, 351]         # ... for his two Sunken Hollow quests; the others on GU's Steppe 11 / Dunes 5
-ai_stage_maps = ["sunken_hollow"]       # his 4U stage-2 cases (GU's 254, build_em093_arc.py STAGE_CASE) on the alias
-                                        # (module/stage_alias.c port_ai_stage; em093_slots.c gj_stage4u)
+ai_stage_maps = ["sunken_hollow", "sandy_plains"]   # his 4U stage-2 cases (GU's 254, build_em093_arc.py STAGE_CASE) and
+                                        # his MH3U map-2 ones (244, EAT_3U) on the aliases (module/stage_alias.c
+                                        # port_ai_stage; em093_slots.c gj_stage4u)
 items = [3218, 3223]                    # appended after Molten Tigrex's: 4U 329..334 (G.Jaggi Hide, Hide+, Claw, Claw+,
                                         # King's Frill, Great Jaggi Head: in his carve / break tables, C; GU has none)
                                         # (monsters/4u/great_jaggi/tools/items_em093.py); free in every worktree (C)
@@ -2624,9 +2627,13 @@ name_entry = 284
 notes_entry = 152                       # past the save map: no save bit (module/notes.c)
 ui_icon = 229
 icon_3u = 21                            # his cell in 3U's icon sheet (row 3, column 4; tools/ui_icons.py)
-quests = [352, 851, 952, 10240, 10453, 10587, 11182, 11183]
+quests = [352, 851, 952, 10240, 10453, 10587, 11182, 11183, 353, 11184, 11185]
                                         # 3U's 01303, 01614, 01906 (village), 11105, 11305, 11309, 11640, 11616 (port),
-                                        # each on the board of its own star (monsters/3u/qurupeco/notes/quests.md)
+                                        # 01302, 11611 and the event 20315 (Sandy Plains), each on the board of its own
+                                        # star (monsters/3u/qurupeco/notes/quests.md)
+stage_alias = [5, 38]                   # the Dunes (5) load folder m38 = the Sandy Plains (maps/3u/sandy_plains)
+stage_alias_quests = [353, 11184, 11185]
+ai_stage_maps = ["sandy_plains"]        # his 3U stage-2 cases (ai_em094.py: GU's 244) on the alias
 quest_append = true                     # new quest list entries after GU's (module/quest.c)
 board_after = [[952, 933], [11183, 11246]]  # with the quests of their targets, a Rathalos and a Rathian
 guest_in = [10588]                      # Crimson's quest with four of them (3U 20202)
@@ -2764,6 +2771,17 @@ bgm_ids = [0x911]                       # the Everwood's battle theme (4U bgm_st
 # tours) of `append_after`, like a map's tours (module/quest.c, tools/alloc.py pkg_quests); the order never changes.
 # One with [shared.append] items has a data file of its own (nativeNX/mhgu_de/<name>.bin, shipped in core like a
 # monster's): its items come right after those of `append_after` (tools/alloc.py data_entries).
+
+[[map]]
+name = "sandy_plains"                   # maps/3u/sandy_plains (3U m02; stage alias of GU's Dunes, stage 5, folder m38),
+                                        # for Qurupeco's quests
+quests = [240, 754, 10133, 10454, 11186]    # its Harvest Tours, on the boards GU has the Dunes' on: 3U 01201 ->
+                                        # village 2*, 01601 -> village 7*, 11103 -> hub 1*, 11303 -> hub 4*, 11603 -> G1
+append_after = "crimson_qurupeco"       # after the last monster entry: no shipped quest's list index moves
+append = {stage_name = 1}               # its own data file (maps/3u/sandy_plains/gen/sandy_plains.bin): the board name
+                                        # "Sandy Plains" (TXTA)
+bgm_ids = [0x914]                       # its own battle theme, 3U quest.stq request 81 (MQ_FIGHT02), for monsters
+                                        # without a theme of their own (module/bgm.c map_theme), as Qurupeco
 
 [[shared]]
 name = "frenzy"                         # shared/4u/frenzy: 4U's frenzy quests of GU-native monsters (notes/frenzy-apex.md

@@ -43,7 +43,8 @@ version = "0.4.11"         # 0.4.11 (2026-12-30, 6.3.0): 4U's snore alone;
                            # 4U battle theme (bgm 0x912). 0.1.0 (2026-12-14 night): IDs, package, data side on GU's
                            # Great Maccao class (notes/plan.md)
 requires_core = "6.1.0"    # 6.1.0: the weapons' trees (module/gear.c tree_step); the core it is built and checked on (module/core.toml)
-requires = ["sunken_hollow"]   # 236 / 351 are on the Sunken Hollow (maps/4u/sunken_hollow, allocations.toml stage_alias)
+requires = ["sunken_hollow", "sandy_plains"]   # 236 / 351 are on the Sunken Hollow (allocations.toml stage_alias); on
+                           # the Sandy Plains (maps/3u) Qurupeco calls him and he visits a Harvest Tour
 code = "em093"             # C prefix of his module code: em093_register_class(), g_em093_dti (his own class uEm093_00)
 
 [size]                     # quest-result size record (module/main.c size_data): 4U table 0xf32008 + 16 x em {f32 base

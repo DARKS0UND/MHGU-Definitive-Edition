@@ -70,6 +70,9 @@ GU_RS = DM.GU_RS
 # 17 -> 5, C in em001_00_cmdtbl; 254 / 250 are what the core's port_ai_stage gives on the Sunken Hollow / Everwood
 # aliases, allocations.toml ai_stage_maps). His four built quests run on GU's 11 and 5 (no alias).
 STAGE_CASE = {1: 11, 2: 254, 13: 250, 17: 5}
+# MH3U's Sandy Plains (maps/3u/sandy_plains, GU's number 244), a map 4U has not: where he eats there, the case of his
+# MH3U table (em012 g0 s18 `2a 01 02`): area 5, at his own point 5. The rest of his moves there is the map's data
+EAT_3U = bytes.fromhex('2a01f4 0700 070105 0100050805 1429 0702 07ff')
 REACH_STAGES = [(1, 11), (2, 254), (17, 5)]    # his quests' maps: Ancestral Steppe, Sunken Hollow alias, Dunes
 GAP_4U = {}
 # dtbparts (field 34): u8 break record count at +8, the 4-byte records at +77 (GU loader 0x5575c, tools/gu_schema.py)
@@ -439,6 +442,7 @@ def cmd_table(S, img, notes, kinds_out=None):
             assert len(b) == len(s)
             new.append(bytes(b))
         out_groups.append(new)
+    out_groups[0][18] = b''.join(EAT_3U + t if t == b'\x2a\x02' else t for t in emc.tokens(out_groups[0][18], lens))
     global _LENS
     _LENS = lens
     kinds = area_scripts(out_groups, lens)
