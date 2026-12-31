@@ -1051,6 +1051,9 @@ Formats and readers: `notes/3u-formats.md`. His own notes are the worked example
   (`ai_em094.py`). A new map gives its 3U number to those cases with `[stage] ai_stage` (0xf4 = the Sandy Plains).
 - **An area has two numbers in 3U**: its files' and the one the map draws (`routes3u.DRAWN`). GU uses the drawn one
   everywhere, 3U's tables the files'. Mixing them up puts monsters into the wrong area without any error.
+- **A 3U area is more than its model.** Its list of files (type 0x486b233a) also names the water's surface, and its
+  collision marks no steps, no edges to jump off and no breakable walls the way GU wants them (`notes/3u-formats.md`,
+  Maps). Check a built area against 3U's list and by a walk over its collision, not only against GU's own areas.
 - **A monster that waits for a call is GU's intruder.** GU's quests hold one of three back until a set minute; his name
   one that never comes, and the call sets it to now (`call.md`). It loads then, so it comes a moment later.
 - **3U's sound requests** name a wave by bank group and key, not by its number, and their curves have other numbers in

@@ -34,16 +34,22 @@ AREAS = {1: 13, 2: 12, 3: 11, 4: 10, 5: 11, 6: 3, 7: 4, 12: 10}
 # the Deserted Island (3U map 1, GU map 6) has other area numbers in GU; 3U's 7 and 8 are gone. From the ground both
 # games' collision files share, and the hop tables of the eight monsters both games have there (118 of 118 hops equal)
 ISLAND = {1: 1, 2: 3, 3: 2, 4: 7, 5: 5, 6: 9, 9: 6, 10: 8, 11: 4, 12: 10}
-# {3U map: {area number of its files: GU area}}. The other maps' files keep the numbers the game draws, but for these
-# two, whose GU areas take the drawn ones (3U's whole-map pictures), as Capcom's island does
+# {3U map: {area number of its files: GU area}}. The other maps' files keep the numbers the game draws, but for these,
+# whose GU areas take the drawn ones (3U's whole-map pictures), as Capcom's island does. The Flooded Forest (3) goes
+# without its files 2 and 4, areas 3 and 5 as drawn: they lie under water, where nobody goes in GU
 DRAWN = {1: ISLAND, 2: {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 8, 7: 9, 8: 10, 9: 7, 10: 11, 11: 6},
-         3: {0: 0, 1: 1, 2: 3, 3: 4, 4: 5, 5: 2, 6: 8, 7: 7, 8: 6, 9: 9, 10: 10}}
+         3: {0: 0, 1: 1, 3: 4, 5: 2, 6: 8, 7: 7, 8: 6, 9: 9, 10: 10},
+         5: {0: 0, 1: 2, 2: 1, 3: 3, 4: 5, 5: 6, 6: 4, 7: 7, 8: 8, 9: 10, 10: 9}}
 # {data entry: (3U monster, {3U map: GU map})}
 PORTS = {'qurupeco': (3, {1: 6, 12: 4}), 'crimson_qurupeco': (51, {1: 6, 12: 4})}
 OWN_SCRIPTS = {em for em, _ in PORTS.values()}      # who runs 3U's scripts in GU
 # scripts of a walking round that are not 3U's in the table a monster has in GU: {(3U monster, number in group 1)}.
-# Capcom gave both Deviljho other odds of looking around (16); 4U's Great Jaggi sets off with another motion (10)
-CHANGED = {(7, 16), (71, 16), (12, 10)}
+# Capcom gave both Deviljho other odds of looking around (16), Rathian too (35), who lands first if she flies (34); 4U's
+# Great Jaggi sets off with another motion (10)
+CHANGED = {(7, 16), (71, 16), (12, 10), (1, 34), (1, 35), (62, 34), (62, 35)}
+# ... and those whose number runs something else in GU: Rathian walks over to look at a spot (50, 10 and 80 % of the
+# time), else 35. Stygian Zinogre runs 4U's table: there the turn to the next stop is 86, the look around 87
+INSTEAD = {**{(em, n): 35 for em in (1, 62) for n in (69, 72, 73)}, (72, 23): 86, (72, 43): 87}
 # what a script asks about the start point (its kind, W+0x10) before it picks the next area, with the answer for every
 # start these monsters have on these maps: 0x63 the kind itself (Great Jaggi), Qurupeco's 6f 08 whether it is 2 or 3.
 # No class answers 6f 00 (0x84d8e0), which Great Jaggi's scripts ask before they limp into a hole
@@ -151,18 +157,27 @@ def _gu_areas(stage):
     return DRAWN.get(stage) or {a: a for a in range(AREAS[stage])}
 
 
+def _four(cases):
+    """GU's record of a choice holds four next areas. 3U's Crimson Qurupeco takes one of five from the Flooded Forest's
+    4, each as likely: split by where he came from, without turning straight back, they stay so. Come from elsewhere,
+    the script's last one is out"""
+    five = cases.get(None, ())
+    return {b: [c for c in five if c[1] != b] for _, b in five} | {None: five[:4]} if len(five) > 4 else cases
+
+
 def _plan(em, stage, gmap, scripts, sleep, eat):
     """one map in the shape the area-file writers of monsters/4u/desert_seltas/tools/routes_seltas.py take"""
     e, to = emd_stage(em, stage), _gu_areas(stage)
     where, route = routes4u.routing_scripts(scripts, stage, CONST, sorted(e['dist']))
     if not route:
         raise ValueError('em_cmd00 of monster %d chooses no next area on map %d' % (em, stage))
-    hops = {to[a]: {to[b]: n for b, n in enumerate(row) if n >= 0 and b in to} for a, row in e['dist'].items()}
+    hops = {to[a]: {to[b]: n for b, n in enumerate(row) if n >= 0 and b in to}
+            for a, row in e['dist'].items() if a in to}
     links = {a: [b for b, n in row.items() if n == 1] for a, row in hops.items()}
     came = lambda b: b if b in (None, 0xFF) else to[b]
     return dict(map=gmap, areas=sorted(hops), stay=sorted(to[a] for a in e['stay']), hops=hops, links=links, adj=links,
                 sleep=[to[sleep]], eat=[to[eat]], timers={to[a]: t for a, t in e['timers'].items()}, where=where,
-                route={to[a]: {came(b): [(w, to[z]) for w, z in nxt] for b, nxt in cases.items()}
+                route={to[a]: _four({came(b): [(w, to[z]) for w, z in nxt] for b, nxt in cases.items()})
                        for a, cases in route.items()})
 
 
@@ -174,6 +189,10 @@ def _scripts(em):
     same = {m: m for m in range(256)}
     return [[emc.em_only(emc3u.convert(s, emc3u.lens(), same, b'\x6f\0\x0c'), em, lens) for s in g]
             for g in emc3u.groups(em)]
+
+
+# whose record of a GU map a monster without one starts from, where routes_native's, Rathian, does not go
+DONORS = {12: ('/nativeNX/arc/enemy/em043_00.arc', 'em043_00', 'GU Deviljho\'s')}
 
 
 def area_files(rom, em, places, sleep, eat, files, notes, host=False):
@@ -188,7 +207,8 @@ def area_files(rom, em, places, sleep, eat, files, notes, host=False):
         if kind == 'map_info':
             out[kind] = write(files[kind], rom, [p | {'areas': p['stay']} for p in plans], notes)
         else:
-            out[kind] = write(files[kind], rom, plans, notes, routes_native.DONOR)
+            out[kind] = files[kind]
+            for p in plans: out[kind] = write(out[kind], rom, [p], notes, DONORS.get(p['map'], routes_native.DONOR))
     return out
 
 
@@ -236,9 +256,13 @@ def _visits(name):
     return [(_gu_id(gu), em, t['stage_3u'], t['folder']) for gu, (em, _, _, _) in map_monsters(name).items()]
 
 
+NEAR = 0xff                         # module/patrol4u.c: a round for a monster near a point, its last step
+
+
 def _rounds(em, stage):
     """{area: [(a round of word7, area it must have come from, chance in percent)]}: what its scripts ask for (op 0x36)
-    under `22` (0 = any the area's other rounds do not name) and `02`. 0, 0 for one that runs these scripts in GU"""
+    under `22` (0 = any the area's other rounds do not name) and `02`. 0, 0 for one that runs these scripts in GU.
+    (NEAR, p), n for one under `18`: walked while it is within n x 100 of its own point p"""
     routes, out = word7(em)[stage], {}
     if em in OWN_SCRIPTS: return {area: [(r, 0, 0) for r in rounds] for area, rounds in routes.items()}
 
@@ -255,12 +279,15 @@ def _rounds(em, stage):
                 if asks == 0x2a:
                     if n == stage: walk(inner, 0)
                 else:
-                    walk(inner, n if asks == 0x07 else area, n if asks == 0x22 else came, n if asks == 0x02 else chance)
+                    near = asks == 0x18 and n
+                    walk(inner, n if asks == 0x07 else area,
+                         (NEAR, it[1][0]) if near else n if asks == 0x22 else came,
+                         n if near or asks == 0x02 else chance)
     for group in _scripts(em):
         for script in group: walk(routes4u.tree(routes4u.tokens(script)))
     for area, rounds in out.items():
         for came in {c for _, c, _ in rounds}:
-            if sum(n for _, c, n in rounds if c == came) != 100:
+            if not isinstance(came, tuple) and sum(n for _, c, n in rounds if c == came) != 100:
                 raise ValueError('monster %d, map %d area %d: its rounds\' chances are not 100 %%' % (em, stage, area))
     return out
 
@@ -275,18 +302,21 @@ def patrols(name):
         theirs = own if em in OWN_SCRIPTS else patrol4u.built_groups(em_id)[1]
         out.append(((em_id, where, 0xFF, 0), [], 'mark'))
         for area, rounds in sorted(_rounds(em, stage).items()):
-            for i, (route, _, _) in enumerate(rounds):
+            for i, (route, came, _) in enumerate(rounds):
                 for n in {n for step in route for n in step[1:]}:
-                    if own[n] != theirs[n] and (em, n) not in CHANGED:
+                    if own[n] != theirs[n] and (em, n) not in CHANGED and (em, n) not in INSTEAD:
                         raise ValueError('monster %d on %s: GU has another script %d in its rounds' % (em, name, n))
+                route = [(p, *(INSTEAD.get((em, n), n) for n in scripts)) for p, *scripts in route]
                 steps = [points[area][p] + (far, near, p) for p, far, near in route]
+                if isinstance(came, tuple): steps.append(points[area][came[1]] + (0, 0, came[1]))
                 out.append(((em_id, where, _gu_areas(stage)[area], i), steps, 'its own scripts'))
     return out
 
 
 def picks(name):
-    """{head of a patrols() record: (GU area it must have come from, chance)}, for module/patrol4u.c chosen()"""
-    return {(em_id, where, _gu_areas(stage)[area], i): (came and _gu_areas(stage)[came], chance)
+    """{head of a patrols() record: (GU area it must have come from or NEAR, chance)}, for module/patrol4u.c chosen()"""
+    return {(em_id, where, _gu_areas(stage)[area], i):
+            (NEAR if isinstance(came, tuple) else came and _gu_areas(stage)[came], chance)
             for em_id, em, stage, where in _visits(name) for area, rounds in _rounds(em, stage).items()
             for i, (_, came, chance) in enumerate(rounds)}
 

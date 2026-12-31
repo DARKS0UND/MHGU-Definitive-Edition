@@ -83,6 +83,7 @@ struct port_stage {
      * area * 4 + k - 1, a file area the host never asks (>= its area count; stage_alias.c stage_kobj_more_c) */
     uint8_t kobj_n;
     uint8_t kobj_area[PORT_STAGE_KOBJ], kobj_file[PORT_STAGE_KOBJ];
+    uint8_t from_3u;                      /* the package's game is MH3U: no tight places (stage_alias.c stage_tight_c) */
 };
 extern const struct port_stage port_stages[];       /* out/port_monsters.c */
 

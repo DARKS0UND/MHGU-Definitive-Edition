@@ -266,6 +266,7 @@ HOOKS = [
                                     # target put back first (area4u.c)
     ('stage_direct', 0xB317C),      # (enemy, area, next) "no direct exit" by the host map's table -> the map's links
     ('stage_ai_case', 0x857F8),     # EMC op 0x2a's stage: Red Khezu / Purple Gypceros read 4U 2's number on their alias
+    ('stage_tight', 0x504B38),      # (stage manager, area, floor) "a tight place", for EMC op 0x87: none on MH3U's maps
     ('stage_bit26', 0xA6FBC),       # wall contact search a6d28, before its vt slot 184 call: 4U's bit-26 rule on a
                                     # [stage] wall_bit26_4u map (MID_EXIT, stage_alias.c)
     ('stage_noclimb_wall', 0xA6FA4),  # the same search, a contact that shares a bit with the search's: a map's climb
@@ -1462,7 +1463,7 @@ def monsters_c(stub=False):
         kd = [[a, fa * 4 + fk - 1] for a, fa, fk in kx] + [[0, 0]] * (PORT_STAGE_KOBJ - len(kx))
         out.append('    {"%s", %d, %d, 0x%x, 0x%x, %d, {%s}, {%s}, {%s}, %sf, %d, 0x%x, %d, %d, {%s}, %d, routes_%d, '
                    '%d, 0x%x, 0x%x, %d, %d, {0x%x, 0x%x, 0x%x, 0x%x}, 0x%x, 0x%x, %d, %d, %d, {%s}, {%s}, '
-                   '%d, {%s}, {%s}},'
+                   '%d, {%s}, {%s}, %d},'
                    % (mp, t['gu_stage'], t['folder'], sum(1 << a for a in st.get('hold_kobj_areas', [])),
                       sum(1 << (kk - 48) for kk in st.get('kinds', [])), len(recs),
                       ', '.join('%rf' % float(r[0]) for r in mr), ', '.join('%d' % r[1] for r in mr),
@@ -1475,7 +1476,8 @@ def monsters_c(stub=False):
                       int(bool(st.get('wall_bit26_4u'))), *climb, sum(1 << a for a in st.get('walk_areas', [])),
                       (area3[mp] or {}).get('areas', 0), (area3[mp] or {}).get('maprec_from', 0),
                       len(nodes), ', '.join('%d' % n[0] for n in nd), ', '.join('%d' % n[1] for n in nd),
-                      len(kx), ', '.join('%d' % v[0] for v in kd), ', '.join('%d' % v[1] for v in kd)))
+                      len(kx), ', '.join('%d' % v[0] for v in kd), ', '.join('%d' % v[1] for v in kd),
+                      int(t['game'] == '3u')))
     out.append('    {0}' if not stages else '')
     out.append('};')
     out.append('const struct port_tour port_tours[] = {')

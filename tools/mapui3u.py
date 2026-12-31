@@ -27,11 +27,12 @@ from romfs import RomFS                              # noqa: E402
 
 T_SIS, T_SBC, T_TEX = 0x065375d5, 0x51fc779f, 0x241f5deb
 WIIU_MAP = os.path.join(paths.DUMP_WIIU, 'base', 'content', 'nativeCafe', 'arc', 'ID', 'map')
-ART = {2: 'ID_map_06', 3: 'ID_map_08'}               # 3U's whole map by day
+ART = {2: 'ID_map_06', 3: 'ID_map_08', 5: 'ID_map_11'}   # 3U's whole map by day
 ART_PX, ART_X = 160, 3                               # its pixels over the map's width, and the size the Wii U draws one
 GU_WIDTH = 60000.0                                   # a GU whole map (0x505858): 256 pixels
 CELL = 50.0                                          # the ground's grid
-EDGE, FADE, REACH = 2, 7, 17                         # pixels: black edge, fade at an exit, room for an arrow
+EDGE, FADE = 2, 7                                    # pixels: black edge, fade at an exit
+REACH, DOTS = 17, 15                                 # and the room for an arrow, for the dots before a drop's
 
 # the camp's tent and boxes by the kind of SIS point (stage3u.SPOTS), cut as mapstyle's glyphs
 CAMP = {0: TO[0], 1: (0, 148, 152, 22, 20), 2: (0, 108, 96, 22, 20)}
@@ -59,10 +60,10 @@ class Area:
         x, z = (np.arange(shape[1]) + 0.5) * CELL + self.x0, (np.arange(shape[0]) + 0.5) * CELL + self.z0
         shut = np.isinf(self.height)
         self.gates = []                                                         # the exits one walks into
-        for _, (ex, ey, ez), r, h in self.exits:
+        for to, (ex, ey, ez), r, h in self.exits:
             # not the ground above one (a drop: Sandy Plains 10 -> 11)
             in_it = ((x[None] - ex) ** 2 + (z[:, None] - ez) ** 2 < r * r) & (np.abs(self.height - ey) < h / 2)
-            if in_it.any(): self.gates.append((ex, ez, r))
+            if in_it.any(): self.gates.append((to, ex, ez, r))
             shut |= in_it
         w = stagenav._samples(wall[0][np.abs(self.up(wall[0])) < 0.5], CELL)
         j, i = self.cell(w[:, 0], w[:, 2])
@@ -107,20 +108,24 @@ class Area:
         j, i = np.nonzero(self.on)
         x, z = (i + 0.5) * CELL + self.x0, (j + 0.5) * CELL + self.z0
         out = []
-        for to, (ex, _, ez), _, _ in self.exits:
+        for to, (ex, _, ez), r, _ in self.exits:
+            walked = [g for g in self.gates if g[0] == to]
+            if walked and (to, ex, ez, r) not in walked: continue   # that of a hidden place one starts in (Volcano 9)
             n = np.argmin(np.hypot(x - ex, z - ez))
             p, d = np.array([x[n], z[n]]), np.array([ex - x[n], ez - z[n]])
             if not any(to == b and np.linalg.norm(p - q) < 2000 for q, _, b in out):
                 out.append((p, d / np.linalg.norm(d), to))
         return out
 
-    def record(self):
-        """GU's (scale, x, y) of the area's picture, the largest that leaves room for the arrows and numbers"""
+    def record(self, drops):
+        """GU's (scale, x, y) of the area's picture, the largest that leaves room for the arrows and numbers; drops: the
+        areas one only falls into"""
         j, i = np.nonzero(self.on)
         ground = np.array([(i.min(), j.min()), (i.max() + 1, j.max() + 1)]) * CELL + (self.x0, self.z0)
         for k in range(80, 0, -1):
             px = k * 0.05 * 64 / 10000                                          # pixels per unit (0x61c5e0)
-            box = np.array([*(ground * px)] + [p * px + REACH * d for p, d, _ in self.ends()])
+            ends = [p * px + (REACH + DOTS * (to in drops)) * d for p, d, to in self.ends()]
+            box = np.array([*(ground * px)] + ends)
             lo, hi = box.min(0), box.max(0)
             if (hi - lo).max() <= N - 6: return [round(k * 0.05, 2), *(int(v) for v in np.round(-(lo + hi) / 2))]
 
@@ -133,8 +138,9 @@ def art(m):
 
 
 def coloured(a):
-    """the areas' pixels of a whole map: lines, numbers and the camp's icon are grey"""
-    return (a[:, :, 3] > 128) & (np.ptp(a[:, :, :3].astype(int), 2) > 25)
+    """the areas' pixels of a whole map: lines, numbers and the camp's icon are grey (channels 6 apart at most), dark"""
+    rgb = a[:, :, :3].astype(int)
+    return (a[:, :, 3] > 128) & (np.ptp(rgb, 2) > 6) & (rgb.max(2) > 66)
 
 
 def bright(colours):
@@ -147,20 +153,30 @@ def bright(colours):
     return c if sand else c * min(1.28, 255 / c.max())
 
 
-def whole_map(a, ways, centres):
+def piece(lit, area, width, centre):
+    """the pixels (rows, columns) 3U's picture draws an area with, those with the most of its ground under them; lit =
+    coloured() of the picture"""
+    j, i = np.nonzero(area.on)
+    u = ((i + 0.5) * CELL + area.x0 + centre[0] + width / 2) / width * ART_PX
+    v = ((j + 0.5) * CELL + area.z0 + centre[1] + width / 2) / width * ART_PX
+    under = np.zeros_like(lit)
+    under[v.astype(int), u.astype(int)] = True
+    return max(pieces(lit), key=lambda part: under[part].sum())
+
+
+def whole_map(a, ways, areas, drops):
     """3U's whole map (art()) as GU draws one, 128 pixels: the areas at 0.8, their patterns' pixels as they are, the
-    ways [from, to, [x, y] ..] through points of 3U's picture, GU's numbers. centres: the areas' on 3U's picture"""
+    ways [from, to, [x, y] ..] through points of 3U's picture, GU's numbers. areas: {area: piece()}, without those that
+    are closed; drops: the (from, to) without a way back"""
     out, zoom = np.zeros((N, N, 4)), ART_PX / N
-    parts = [p for p in pieces(coloured(a)) if len(p[0]) > 20]
-    areas = [min(parts, key=lambda p: np.hypot(p[1] - u, p[0] - v).min()) for u, v in centres]
-    at = [np.array(p[::-1]).T / zoom for p in areas]                            # (x, y) on GU's
+    at = {k: np.array(p[::-1]).T / zoom for k, p in areas.items()}              # (x, y) on GU's
     links, paths = [frozenset(w[:2]) for w in ways], []
     for f, t, *points in ways:
         points = [np.array(q) / zoom for q in points]
         ends = [at[k][np.argmin(np.hypot(*(at[k] - q).T))] for k, q in ((f, points[0]), (t, points[-1]))]
         paths.append((f, t, mapstyle.draw_way(out, [tuple(int(c) for c in q) for q in (ends[0], *points, ends[1])],
-                                              links.count(frozenset((f, t))) == 2)))
-    for k, p in enumerate(areas):
+                                              links.count(frozenset((f, t))) == 2 or (f, t) in drops)))
+    for k, p in areas.items():
         flat, dotted, colours = np.full(a.shape[:2], -1), np.zeros(a.shape[:2], bool), []
         for j, i in zip(*p):                                                    # like colours as one
             c = a[j, i, :3].astype(int)
@@ -191,7 +207,7 @@ def whole_map(a, ways, centres):
     # 3U's numbers and camp icon: each belongs to the area it is nearest to
     marks = pieces(mapstyle.around((a[:, :, 3] > 128) & (a[:, :, :3].min(2) > 215)))
     far = sorted((np.hypot(p[0][:, None] - q[0], p[1][:, None] - q[1]).min(), n, k)
-                 for n, p in enumerate(marks) if len(p[0]) > 20 for k, q in enumerate(areas))
+                 for n, p in enumerate(marks) if len(p[0]) > 20 for k, q in areas.items())
     want = {}
     for _, n, k in far:
         if k not in want and n not in [m for m, _ in want.values()]:
@@ -205,14 +221,9 @@ def whole_map(a, ways, centres):
 
 def shades(img, area, width, centre):
     """(colour, place) of the whole map's pixels inside an area, place in the area's units: like colours as one, without
-    the area's darker rim"""
+    the area's darker rim and the marks of its pattern"""
     a, lit, unit = img.astype(int), coloured(img), width / ART_PX
-    j, i = np.nonzero(area.on)
-    u = ((i + 0.5) * CELL + area.x0 + centre[0] + width / 2) / unit
-    v = ((j + 0.5) * CELL + area.z0 + centre[1] + width / 2) / unit
-    under = np.zeros_like(lit)
-    under[v.astype(int), u.astype(int)] = True
-    j, i = max(pieces(lit), key=lambda part: under[part].sum())
+    j, i = piece(lit, area, width, centre)
     mine = np.zeros_like(lit)
     mine[j, i] = True
     core = mine & ~spread(~mine)
@@ -222,11 +233,18 @@ def shades(img, area, width, centre):
         near = [n for n, q in enumerate(colours) if np.abs(q - c).max() < 16]
         if not near: colours.append(c)
         group.append(near[0] if near else len(colours) - 1)
-    return bright(colours), np.array(group), np.stack([(i + 0.5) * unit - width / 2 - centre[0],
-                                                         (j + 0.5) * unit - width / 2 - centre[1]], 1), unit
+    flat = np.full(lit.shape, -1)
+    flat[j, i] = group
+    for part in [p for n in range(len(colours)) for p in pieces(flat == n) if len(p[0]) < 8]:
+        mark = np.zeros_like(lit)
+        mark[part] = True
+        near = np.unique(flat[mapstyle.around(mark) & ~mark])
+        if len(near) == 1: flat[part] = near[0]                                 # in the middle of another colour
+    return bright(colours), flat[j, i], np.stack([(i + 0.5) * unit - width / 2 - centre[0],
+                                                  (j + 0.5) * unit - width / 2 - centre[1]], 1), unit
 
 
-def picture(k, area, rec, img, width, centre):
+def picture(k, area, rec, img, width, centre, drops):       # drops: the areas one only falls into
     px = rec[0] * 64 / 10000
     place = lambda p: np.asarray(p) * px + 64 + np.array(rec[1:])
     axis = (np.arange(N) + 0.5 - 64)
@@ -254,8 +272,8 @@ def picture(k, area, rec, img, width, centre):
     soft = spread(on, EDGE + 1) & ~on & ~edge
     out[edge | soft, :3] = 0
     out[:, :, 3] = 255 * on + 255 * edge + 110 * soft
-    for ex, ez, r in area.gates:
-        out[:, :, 3] *= np.clip((np.hypot(x - ex, z - ez) - r) * px / FADE, 0, 1)
+    for to, ex, ez, r in area.gates:
+        if to not in drops: out[:, :, 3] *= np.clip((np.hypot(x - ex, z - ez) - r) * px / FADE, 0, 1)
 
     taken = spread(on, EDGE + 2)
     for kind, p in area.points:
@@ -263,16 +281,16 @@ def picture(k, area, rec, img, width, centre):
             g = glyph(CAMP[kind])
             u, v = place(p[[0, 2]]) - np.array(g.shape[1::-1]) / 2
             put(out, g, int(round(u)), int(round(v)), taken)
-    return mapstyle.labelled(out, [(place(p), d, False, None, to) for p, d, to in area.ends()], k)[0]
+    return mapstyle.labelled(out, [(place(p), d, to in drops, None, to) for p, d, to in area.ends()], k)[0]
 
 
-def highlights(img, tables, g, n, k_whole):
+def highlights(img, tables, g, areas, k_whole):
     """{GU's highlight of an area on the whole map: (position, size)}, in its 256 pixels"""
     out = {}
     img = img[::2, ::2]
     parts = [p for p in pieces(coloured(img)) if len(p[0]) > 15]
     info = tables['stage\\%sd\\%sd' % (g, g), 0x6ff78212]
-    centres = {k: struct.unpack_from('<2i', info, 8 + 20 * k) for k in range(n)}
+    centres = {k: struct.unpack_from('<2i', info, 8 + 20 * k) for k in areas}
     for k, c in centres.items():
         v, u = [c[i] * k_whole * N / GU_WIDTH + N / 2 for i in (1, 0)]
         ground = np.zeros((N, N), bool)
@@ -302,33 +320,36 @@ def main():
     g, m, folder, st = 'm%02d' % pkg['gu_stage'], pkg['stage_3u'], pkg['folder'], pkg['stage']
     width, centres = stage3u.whole_map(m)
     file_of = {gu: f for f, gu in routes3u.DRAWN[m].items()}
-    n, img = len(file_of), art(m)
+    img = art(m)
     tables = {(p, t): d for p, t, d in arcpack.read(open(os.path.join(
         out, 'nativeNX', 'loc', 'arc', 'stage', 'map_com', 'm%02d.arc' % folder), 'rb').read())[1]}
-    areas = [Area(tables, g, k) for k in range(n)]
-    want = [area.record() for area in areas]
+    areas = {k: Area(tables, g, k) for k in sorted(file_of)}                    # GU's numbers without the closed areas'
+    links = {(k, e[0]) for k, area in areas.items() for e in area.exits}
+    drops = {q for q in links if q[::-1] not in links}      # 3U's picture leaves one out: the Sandy Plains' 0 -> 7
+    falls = {k: [b for a, b in drops if a == k] for k in areas}
+    want = [areas[k].record(falls[k]) if k in areas else [1.0, 0, 0] for k in range(max(areas) + 1)]
     if want != st['maprec']: sys.exit('maps/3u/%s/package.toml: [stage] maprec should be %s' % (a.map, want))
     k_whole = GU_WIDTH / width
     if abs(st['wholemap_k'] - k_whole) > 1e-6: sys.exit('[stage] wholemap_k should be %.6f' % k_whole)
-    links = {(k, e[0]) for k, area in enumerate(areas) for e in area.exits}
-    drawn = {tuple(sorted(w[:2])) for w in st['ways']}
-    if drawn != {q for q in links if q[0] < q[1] and q[::-1] in links}:
+    drawn = {tuple(sorted(w[:2])) for w in st['ways'] if tuple(w[:2]) not in drops}
+    if drawn != {q for q in links - drops if q[0] < q[1]}:
         sys.exit('[stage] ways: %s are not the ways out of the areas, %s' % (sorted(drawn), sorted(links)))
-    middle = [[(c + width / 2) / width * ART_PX for c in centres[file_of[k]]] for k in range(n)]
-    whole = whole_map(img, st['ways'], middle).repeat(2, 0).repeat(2, 1)
-    pics = [picture(k, areas[k], want[k], img, width, centres[file_of[k]]) for k in range(n)]
+    parts = {k: piece(coloured(img), area, width, centres[file_of[k]]) for k, area in areas.items()}
+    if len({(p[0][0], p[1][0]) for p in parts.values()}) < len(parts): sys.exit('two areas on one place of the picture')
+    whole = whole_map(img, st['ways'], parts, drops).repeat(2, 0).repeat(2, 1)
+    pics = {k: picture(k, area, want[k], img, width, centres[file_of[k]], falls[k]) for k, area in areas.items()}
     if a.preview:
         from PIL import Image
         os.makedirs(a.preview, exist_ok=True)
-        for k, p in enumerate(pics):
+        for k, p in pics.items():
             Image.fromarray(p.repeat(2, 0).repeat(2, 1)).save(os.path.join(a.preview, 'a%02d.png' % k))
         Image.fromarray(whole).save(os.path.join(a.preview, 'whole.png'))
-    data = [tex.encode_gu(hdtex.get(p.repeat(2, 0).repeat(2, 1), 'ui\\map\\m%02da%02d' % (folder, k), 'ui', scale=2),
-                          'bc3', mips=1) for k, p in enumerate(pics)]
-    whole_tex, glow = tex.encode_gu(whole, 'bc3', mips=1), highlights(whole, tables, g, n, k_whole)
+    data = {k: tex.encode_gu(hdtex.get(p.repeat(2, 0).repeat(2, 1), 'ui\\map\\m%02da%02d' % (folder, k), 'ui', scale=2),
+                             'bc3', mips=1) for k, p in pics.items()}
+    whole_tex, glow = tex.encode_gu(whole, 'bc3', mips=1), highlights(whole, tables, g, areas, k_whole)
 
     for lang in mu.LANGS:
-        for k in range(n):
+        for k in areas:
             def area_file(base, t, d):
                 if base == 'HD_%sa%02ddn_BM_NOMIP' % (g, k): return data[k]
                 if t != mu.TYPE_GUI: return d
@@ -350,7 +371,7 @@ def main():
         if swap(lang, 'map_com', 'map_com/m%02d' % folder, g, out, whole_file) != 2:
             sys.exit('GU %s_%s: no whole map' % (g, lang))
     mu.zh_copies(out, folder)
-    print('%d area pictures and the whole map in %s' % (n, ' '.join(mu.LANGS)))
+    print('%d area pictures and the whole map in %s' % (len(areas), ' '.join(mu.LANGS)))
 
 
 if __name__ == '__main__':

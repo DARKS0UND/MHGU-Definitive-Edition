@@ -117,7 +117,8 @@ What a 3U port starts from. Every line is marked: (C) confirmed on the EUR ROM, 
 - (C) Textures: format 11 = BC1, 12 = BC2 (the 3DS's ETC1 / ETC1A4 numbers; ETC1A4's 4-bit alpha stays 4-bit), no mip
   offset table, GX2-tiled. `tools/tex.py` untiles them and `wiiu_to_gu` moves the BC blocks to GU's layout, the colours
   unchanged (83 textures of em001, em003, em012 and em051; their shared mips match the 3DS ones) and BC2's alpha as
-  BC3's: GU has no BC2 texture.
+  BC3's: GU has no BC2 texture. Format 3 = RGBA8, not compressed: the maps' mist, smoke and light shafts, named
+  `.._GSM_HQ` where the 3DS has `.._BM`.
 - (C) Sounds (`arc/sound/se/em/<family>/snd_<em>.arc`): GU's own types, big-endian. Waves are DSPW (mono Nintendo
   DSP-ADPCM, 48 kHz; the 3DS's MADP are 8..22 kHz and shorter), banks SBKR version 2 (GU 4), requests SRQR version 5
   (GU's), sound calls MSS 0x20110404. `tools/snd3u2gu.py` converts them; its header has the field widths, the
@@ -162,14 +163,49 @@ monster's work, [this+0x1a48].
 says what came of the first. All in the code: the stage structs (word at 0x5aebf4 + 12 x (map - 1)) with each area's
 place on the whole map, hunters' start, ground colour (+0x20), heat (+0x2c: 1 hot, 2 cold, 3 very hot, 4 very cold),
 exits and breakables.
-- (C) The files number the areas of maps 1, 2 and 3 otherwise than the map the game draws (`routes3u.DRAWN`).
+- (C) The files number the areas of maps 1, 2, 3 and 5 otherwise than the map the game draws (`routes3u.DRAWN`).
 - (C) `mNN_000` is the list of the breakables' dust, not of the map's own effects; `mNN_100` the sun's.
 - (C) No map has a night version, on neither console.
+- (C) An area's list of files is `stage\mNNd\mNNaXXd\mNNaXXd` of type 0x486b233a in its arc (XFS,
+  `mStageResourcePath`): the area's model, the model of its water surface (`..-suimen`, map 2 `.._suimen`, or empty),
+  the ground's and the walls' collision, the filter, then the schedulers. GU has no such list: Capcom made the water
+  a part of the area's own model (m04a05d, m06a02d).
+- (C) Collision: one part a file and no mark for steps or for edges one jumps off, which GU needs
+  (`stage3u.mark_edges` finds them by shape). Group word 3, bits 8.. = the number of the area's breakable the group
+  belongs to; 0x644e4c drops the group when it breaks. GU drops a whole part instead (0x4ffdc4), 2n - 1 while
+  breakable n stands: `stage3u.split_parts`.
+- (C) Walls 40000491 / 40000451 (the two faces) follow the edge where the deep water begins: who walks stops there,
+  who swims does not (masks at 0x8b24a0).
+- (C) Word 0 of a collision group, its low bits, says who passes: 0 the camera, 1 hunters, 2 monsters, 5 companions,
+  10 projectiles (GU's bit 6), for walls and floors: some floors are the monsters' only, over the hunters'. 40000411 is
+  the invisible wall around the ground one walks on; Capcom never marked one as a step.
+- (C) Word 1 of a ground group is its kind, GU's is word 2 (`stage3u.ground_words`):
+
+  | 3U | GU | |
+  |---|---|---|
+  | 0 | 1 | dry |
+  | 1 | 0x2000 | the bed of deep water |
+  | 2 / 4 | 2 / 4 | the bed / the surface of shallow water (the ground search 0x95a468) |
+  | 0x10 | 0x10 | the roof over a flyer (the same) |
+  | 0x80 | 0x40 | lava that splashes (0x69cedc; GU 0xc09908) |
+  | 0x200 | 0x100 | lava that burns a hunter (0x8f7d68, 0xa39a04) |
+  | 0x2000 | 0x1000 | the height of the lava (0x95a468) |
+  | 0x4000 | 0x2000 | the floor far below a cliff: nobody stands on it |
+- (C) Materials: word 7 bit 20 = cut out by the texture's alpha, bits 8 to 15 the reference, 16 to 19 the depth bias, 24
+  to 27 the pass. 4U has the cut-out in bit 24, with the reference in the same place.
+- (C) An area's own effects are schedulers `mNNaXXd_000` of the class uStageEffect (0x6e8b3bd3): list, place, turn
+  (radians), scale, colour, and the limits of a random wait before each new start. mSpecialFlag (+0x22c) 3, the
+  Volcano's eruption, also shakes the camera and plays request 15 of the area's bank 85 frames after a start (0x2c3f80).
+- (C) The 3DS's arcs of the Volcano's files 4 to 7 hold effects no list names; the Wii U's lack them.
+- (C) Some scenery is in no map file: 0x6420e0(_, map, file) makes it in code, from the model paths at 0xb00d94. In the
+  Flooded Forest rain before the camera (0x160460, `m03d-s00`; files 0 to 5 and 7 to 10, off under some roofs), schools
+  of fish (0x15ff48, `m03d-s01`; 2, 3, 4, 6, 8) and macaws (0x160ac4, `m03d-s02`; 2, 3), in the Volcano lightning on the
+  horizon (0x16014c, `m05-s00`; 0, 1, 3, 6). For the Sandy Plains it calls two empty functions. Not ported.
 - (C) Fish: 0x1e2230 puts five in the water, each drawn from the spot's list for the rank (pointers 0xc4bfdc + 12 x
   spot + 4 x rank), 0x1dfc50 draws anew by the bait. A list is {u32 chance, u32 item, 0 = none} closed by 255. Spots:
   0 = map 1 area 0, 1 = map 1 area 12, 2 = map 2 area 9, 3 and 4 = map 3 areas 0 and 3, 5 = map 4 area 0, 6 = map 5
   area 6, 7 and 8 = map 12 areas 6 and 7.
-- (C) A Harvest Tour is a quest whose goal is (2, 1028, 1), the Paw Pass Ticket. Maps 2 and 3 have five each.
+- (C) A Harvest Tour is a quest whose goal is (2, 1028, 1), the Paw Pass Ticket. Maps 2, 3 and 5 have five each.
 - (C) An area's sounds are outside its arc, numbered as the files: the placed ones in `sound/call/map/NN/mNN_aAAd.mse`,
   their bank in `arc/sound/se/map/NN`, the echo presets and footsteps of the map in `arc/sound/se/map/map_NN.arc`. The
   Wii U has more of them than the 3DS; those it replaced are still listed, switched off. The code plays the breakables'

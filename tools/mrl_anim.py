@@ -99,7 +99,7 @@ def material_anims(d, tail=b''):
     for i in range(nmat):
         w = struct.unpack_from('<15I', d, moff + 60 * i)
         if w[12]:
-            out[w[1]] = parse(d[w[14]:w[14] + w[12] + len(tail)])
+            out[w[1]] = parse(d[w[14]:])         # not w[12] bytes: the last key of 3U's m03a09d-suimen lies past them
     return ver, out
 
 

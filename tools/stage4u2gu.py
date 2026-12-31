@@ -1000,6 +1000,8 @@ def pick_template(blend, rs, lit, name4, at=False, pool=None):
 
 GU_STATES = {a for a, _ in mrllib.records(0x22).values()}
 W7_KEEP_4U = 0xFFF00                         # w7 bits 8-15 alpha-test ref, 16-19 depth bias (mrl_build.W7_*)
+W7_CUT_3U = 1 << 20                          # 3U's flag of a cut-out, in whatever pass (bits 24-27) it is drawn: 61 of
+                                             # 998 on four maps are not in pass 5. Capcom's Misty Peaks cuts them out too
 
 
 def gu_state(name):
@@ -1034,11 +1036,12 @@ def build_mrl(mats, mrl4_by_src, two_sided=False, sheet=None):
         # w7 top byte 0x82 = 4U's sky-layer pass (m05 / m08 / m19: only sky domes, distant views, distant forests;
         # all unlit but m05a02d-sky00's tree00 mist-forest cards, a ring ~40 km out): unlit too, as GU's sky (S; lit,
         # they came out as pale flat slabs, issue 7)
-        lit = bool(w4[6] >> 31) and w4[7] >> 24 != 0x82
-        at = st[0] == 'BSSolid' and bool(w4[7] & mrl_build.W7_ALPHATEST)
+        u3 = r4['pkg'] in mrllib.PKG
+        lit = bool(w4[6] >> 31) and (u3 or w4[7] >> 24 != 0x82)
+        at = st[0] == 'BSSolid' and bool(w4[7] & (W7_CUT_3U if u3 else mrl_build.W7_ALPHATEST))
         albedo = [p[2] for p in m4['params'] if p[0] == 'tAlbedoMap']
         tpath = r4['textures'][albedo[0] - 1][1] if albedo and albedo[0] else None
-        flat = constant_3u(m4) if r4['pkg'] in mrllib.PKG else None
+        flat = constant_3u(m4) if u3 else None
         t = pick_template(st[0], st[2], lit and not flat, old, at, constant_templates() if flat else None)
         if tpath and tpath not in textures: textures.append(tpath)
         tidx = textures.index(tpath) + 1 if tpath else 0

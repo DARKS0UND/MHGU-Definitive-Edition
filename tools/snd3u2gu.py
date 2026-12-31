@@ -320,18 +320,23 @@ def area_entries(arc, mse, broken, folder, area):
     GU's m02 areas 8 and 12"""
     own, placed = 'sound\\se\\map\\%s\\%s\\' % (folder, area), placed_parse(mse)
     path = {1: own + 'snd_' + area, 3: 'sound\\se\\map\\%s\\snd_%s' % (folder, folder)}
-    used = {**{r[0]: (PLACED, LEVEL_DB) for r in placed if r[2] == 1}, **{r: (BROKEN, BROKEN_DB) for r in broken}}
     F = {(p, t): d for p, t, d in arcpack.read(arc)[1]}
     b, r = (f(next(d for (_, t), d in F.items() if t == T3[k])) for f, k in ((bank_parse, 'BANK'), (req_parse, 'REQ')))
     asked = {struct.unpack_from('>H', e, 0)[0]: e for e in r['ents']}
+    key = lambda i: (struct.unpack_from('>H', asked[i], 30)[0], asked[i][2])
+    waved = {(gid, a[71]) for gid, f, start, _ in b['recs'] for _, a in b['ents'][start:start + (f & 0x7FF) // 2]}
+    for p in [p for p in placed if p[2] == 1 and p[0] in asked and key(p[0]) not in waved]:     # the Volcano's area 3
+        print('%s: placed sound %d has no wave in MH3U either: left out' % (area, p[0]))
+        placed.remove(p)
+    used = {**{r[0]: (PLACED, LEVEL_DB) for r in placed if r[2] == 1}, **{r: (BROKEN, BROKEN_DB) for r in broken}}
     if set(used) - set(asked): raise SystemExit('%s: no request %s' % (area, sorted(set(used) - set(asked))))
-    keys = {(struct.unpack_from('>H', asked[i], 30)[0], asked[i][2]) for i in used}
+    keys = {key(i) for i in used}
     recs, ents, gain = [], [], {}
     for gid, f, start, v in b['recs']:
         group = b['ents'][start:start + (f & 0x7FF) // 2]
         mine = [(p, a) for p, a in group if (gid, a[71]) in keys]
         if not mine: continue
-        assert len(mine) == len(group) or not v & 0xFFFFFF, 'a drawn group with several keys'
+        if v & 0xFFFFFF: mine = group           # it draws one of its waves, by weights that add up to this word
         recs.append((gid, f & 0x800 | 2 * len(mine), len(ents), v & 0xFFFFFF))
         for p, a in mine:       # the loudest wave of a key at full volume as GU's, the rest of the level in the request
             top = max(x[5] for _, x in mine if x[71] == a[71])

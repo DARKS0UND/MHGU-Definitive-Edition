@@ -774,6 +774,18 @@ int stage_ai_case_c(uint32_t *regs)
     return 0;
 }
 
+/* Tight places: EMC op 0x87 opens a script with "does the target stand in one?" (0x8a088), and the ones that ask (the
+ * Raths, Diablos, Zinogre, Great Jaggi) then draw from a short list of attacks. 0x504b38 answers by the host's number:
+ * the Dunes' areas 7 and 10 on floor 1 and 5 on floor 5, the Primal Forest's 1, the Volcanic Hollow's 9. MH3U's AI has
+ * no such question, so on its maps the answer is no. */
+int stage_tight_c(uint32_t *regs)
+{
+    const struct port_stage *s = port_running_alias();
+    if (!s || !s->from_3u) return 0;
+    regs[R0] = 0;
+    return 1;
+}
+
 /* Stage name on the boards / quest info (allocations.toml [monster.append] stage_name, its TXTA string: the stage's
  * board_name, for the quests of every monster using that stage and for its map's tours). GU's only
  * readers of the stage-name table 0x1634f74 (questMessage index per stage, 24 -> 116 "Ruined Pinnacle"; word

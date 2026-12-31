@@ -16,7 +16,7 @@ board_name = {eng = "S. Plains", fre = "Plaine", ger = "Sandebene", ita = "Piane
 kinds = [49, 54, 55, 56, 58]   # arc paths -> m38: mapUI, map_com, language map_com, stage, area
 hold_kobj_areas = [1, 4, 7, 8]   # every area with breakables: MH3U starts with them whole, GU's quest start (command 0)
                            # would break them
-maprec = [[4.0, 37, 13], [1.8, 6, -13], [1.65, 13, 14], [1.55, -20, 17], [1.4, 8, -11], [1.65, 0, -9], [1.85, -6, 1],
+maprec = [[4.0, 37, 10], [1.8, 6, -13], [1.65, 13, 14], [1.55, -20, 17], [1.4, 8, -11], [1.65, 0, -9], [1.85, -6, 1],
           [1.7, -4, 0], [1.2, 0, 4], [0.9, -2, -9], [0.95, 1, 12], [1.6, 5, 0]]
 wholemap_k = 0.923077      # whole map: 60000 / 65000 (GU's width / MH3U's; tools/mapui3u.py, checked there)
 # the ways between the areas on the whole map: [from, to, [x, y] ..], corners read off MH3U's picture (160 pixels wide);

@@ -17,9 +17,9 @@ import routes3u                                      # noqa: E402
 
 CFG = types.SimpleNamespace(
     name='sandy_plains', m=2, areas=routes3u.DRAWN[2],
-    ledges={9: {0x40000001}},      # the rock steps of the water cave (3U's file area 9), its only way up to area 11
     water={9: 0.0},                # its pool, where one fishes: the height of the water's surface in 3U's collision
-    slots={7: 3})                  # GU's code keeps breakables 1 and 2 of area 7 for the Dunes' caving floor (0x512b20)
+    slots={7: 3},                  # GU's code keeps breakables 1 and 2 of area 7 for the Dunes' caving floor (0x512b20)
+    shore={}, moved={})            # no deep water
 
 
 if __name__ == '__main__':

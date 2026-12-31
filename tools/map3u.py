@@ -17,6 +17,7 @@ import itertools
 import json
 import math
 import os
+import random
 import re
 import struct
 import sys
@@ -58,6 +59,8 @@ T_MOD, T_MRL, T_TEX, T_SDL, T_SBC, T_SIS = s4.T_MOD, s4.T_MRL, s4.T_TEX, s4.T_SD
 T_STQR, T_REL, T_REVERB = s4.T_STQR, s4.T_REL, stage3u.T_REVERB
 T_AREA_INFO = 0x2a8800ee                            # the moving sand of GU's Dunes
 T_FOOTSTEPS = 0x58072136
+T_AREA_FILES = 0x486b233a                           # 3U's list of an area's models, collision and schedulers
+T_GEYSERS = 0x5812ac77                              # where lava bursts out of the ground in GU's volcanoes
 # The filter every area takes: GU's own of Misty Peaks area 1, which Capcom converted from a 3U area (m12a01)
 FILTER = 'arc/stage/m04d/a01.arc', 'stage\\m04d\\m04a01d\\sdl\\m04a01d-f'
 # GU light: (3U light, its strength in GU, GU's direction kept). Strengths = GU's / 3U's values on the 18 areas Capcom
@@ -66,9 +69,14 @@ FILTER = 'arc/stage/m04d/a01.arc', 'stage\\m04d\\m04a01d\\sdl\\m04a01d-f'
 LIGHTS = {'EM01-InfiniteLight': ('MainLight', 1.7 / 0.75), 'EM02-InfiniteLight': ('SubLight', 0.6 / 0.25),
           'PL01-InfiniteLight': ('MainLight', 2.0 / 0.75), 'PL02-InfiniteLight': ('SubLight', 0.8 / 0.25),
           's2-InfiniteLight': ('MainLight', 2.0 / 0.75)}
+# The most a hunter's side gets from both of its lights together, in 191 of GU's 192 areas (C): GU's second light shines
+# from opposite the first. 3U's stands anywhere, and past this GU's bloom burns hunters white. Monsters get up to 4.0
+# from one light in GU's own volcano
+HUNTER_LIGHT = 2.0
 SKY = {'EM03-HemiSphereLight': 0.25 / 0.15, 'PL03-HemiSphereLight': 0.3 / 0.15}
 # 3U's groups of the gathering model -> the groups GU's icons draw (stage3u.ICONS)
 ITEM_GROUPS = {1: 5, 2: 6, 3: 7, 4: 8, 5: 1, 6: 2, 7: 11, 8: 12, 9: 3, 10: 4, 15: 9, 16: 10}
+OWN_ORE = {5: {19: 9}}                              # map 5's, in the place of the hive it does not have
 
 
 def setup(cfg):
@@ -95,6 +103,9 @@ TRACKS = {U_MODEL: PLACE | {'mAngle', 'mTransparency'}, U_CARD: PLACE | {'mTrans
 # The passes a mesh is drawn in: 0x104 it takes shadows, 0x208 it casts them. 3U's meshes have every pass; GU's, by what
 # they are. (A sky or a ground that casts puts everything under it in the shade.)
 SCENERY, GROUND, STANDING = 0xE4C1, 0xE5C5, 0xE7CD
+# a standing model's mDrawMode by light group: 1 drawn + 4 takes shadows + 8 casts them; Capcom's goes with the meshes'
+# passes (1 E4C1, 5 E5C5, 13 E7CD)
+DRAW_MODE = {4: 13, 8: 5}
 NEAR = 200.0      # a mesh this near to where one stands takes shadows: Capcom's choice for 80 % of the 1,360 meshes of
 #                   the two maps' areas, with more of the walls, as in 3U
 
@@ -105,6 +116,13 @@ def card_tracks():
     sets = {p: d for p, t, d in arcpack.read(hm.gu_file(FILTER[0]))[1] if t == T_SDL}
     d = sets['stage\\m04d\\m04a01d\\sdl\\m04a01d-a00']
     return [tr for _, _, c, tr in sdl.objects(sdl.parse(d)) if c == U_CARD][0]
+
+
+def light_group(model):
+    """GU's group of the stage's lights for the few placed models light reaches in 3U. The others keep 3U's 8, which no
+    light of GU's is in (a light reaches the models whose groups it shares, 0xbd25bc): GU's would blacken their far
+    side. Capcom's Volcanic Hollow has such a one too (m12a03d-k01)"""
+    return 4 if all(s4.constant_3u(m) is None for m in mrl.read(src(model, T_MRL))['mats']) else 8
 
 
 def scenery(d3, sheets):
@@ -121,8 +139,9 @@ def scenery(d3, sheets):
                                   drop_ctrl=s4.sdl_drop_ctrl, drop_keyless=True))
     for (_, _, _, tr3), (i, _, c, tr) in reversed(list(zip(objects, sdl.objects(ns), strict=True))):
         ns['ents'][i]['parent'] = 9                  # the category of every one in GU's maps (3U's: 0)
-        if 'mLightGroup' in tr: sdl.set_values(ns, tr['mLightGroup'], [4])       # GU's group of the stage (3U's: 8)
-        add = dict(mVFCullLevel=2, mCacheMode=1, mDrawMode=13 if 'mCameraCheck' in tr else 1)
+        group = light_group(sdl.values(s, tr3['mpModel'])[0]) if 'mLightGroup' in tr else 0
+        if group: sdl.set_values(ns, tr['mLightGroup'], [group])
+        add = dict(mVFCullLevel=2, mCacheMode=1, mDrawMode=DRAW_MODE[group] if 'mCameraCheck' in tr else 1)
         if c == U_CARD:
             tilt = sdl.values(s, tr3['mAngle'])[0] if 'mAngle' in tr3 else (0.0, 0.0, 0.0)
             add.update(RotX=math.degrees(tilt[0]) % 360, RotZ=math.degrees(tilt[2]) % 360, mDist=0.0, Type=0)
@@ -146,10 +165,11 @@ def materials(gmrl):
     return {m['name']: m['words'] for m in mrl.read(gmrl)['mats']}
 
 
-def prop_passes(gmod, gmrl):
-    """a prop's meshes take and cast shadows but for the blended ones (w7 class 0x8f)"""
-    mats = materials(gmrl)
-    return set_passes(gmod, lambda x, name: SCENERY if mats[mrl.name_hash(name)][7] >> 24 == 0x8F else STANDING)
+def prop_passes(model, gmod, gmrl):
+    """a prop's meshes take shadows but for the blended ones (w7 class 0x8f). Only a lit prop casts one, as Capcom's do:
+    an unlit one's own shadow would blacken its far side. 3U draws every prop in the ground's passes (0xefdf)"""
+    mats, solid = materials(gmrl), STANDING if light_group(model) == 4 else GROUND
+    return set_passes(gmod, lambda x, name: SCENERY if mats[mrl.name_hash(name)][7] >> 24 == 0x8F else solid)
 
 
 def stage_passes(cfg, k, gmod, gmrl):
@@ -173,7 +193,10 @@ def collision(cfg, k, kind):
     """GU's collision of area k from 3U's: kind g00 / w00 (ground, walls) or the same for projectiles, g00-shell .."""
     f, wall = cfg.files[k], kind.startswith('w')
     d = src('stage\\%sd\\%sa%02dd\\collision\\%sa%02dd-a-%s00' % (cfg.s3, cfg.s3, f, cfg.s3, f, kind[0]), T_SBC)
-    return sbc.convert_4u(d, groups=lambda b: stage3u.groups_gu(b, wall, cfg.ledges.get(f, ())))
+    gu = sbc.convert_4u(d, groups=lambda b: stage3u.groups_gu(b, wall))
+    if f in cfg.shore: gu = stage3u.close_water(gu, sbc.parse(d)['groups'], wall, cfg.shore[f])
+    if wall: gu = stage3u.mark_edges(gu, collision(cfg, k, 'g00'), stage3u.ways(cfg.m, cfg.areas, cfg.moved)[f])
+    return stage3u.split_parts(gu, cfg.slots.get(k, 1))
 
 
 def repeated(s, n):
@@ -225,6 +248,13 @@ def area_sets(cfg, a3, sheets, posts):
     return out, names
 
 
+def brightest(way1, colour1, way2, colour2):
+    """the most a surface gets from two lights in any of the three colours, whatever side it turns to them"""
+    turn = sum(a * b for a, b in zip(way1, way2))
+    return max((a * a + b * b + 2 * a * b * turn) ** 0.5 if a + b * turn > 0 and b + a * turn > 0 else max(a, b)
+               for a, b in zip(colour1, colour2))
+
+
 def filter_3u(d3, posts):
     """GU's filter (FILTER) with the lights, the fog and the haze of a 3U area's: 3U has the same nine objects in every
     area. What 3U has no counterpart for is off; GU's bloom stays (3U's threshold 0 is not one of GU's). posts:
@@ -247,11 +277,17 @@ def filter_3u(d3, posts):
     def scaled(name, track, k):
         return tuple(k * c for c in src3[name, track][:3]) + (0.0,)
 
+    def way(light):                                      # towards the light, as GU's mDir
+        v = src3[light, 'mPos'][:3]
+        n = sum(x * x for x in v) ** 0.5
+        return tuple(x / n for x in v)
+
+    (main, k1), (sub, k2) = LIGHTS['PL01-InfiniteLight'], LIGHTS['PL02-InfiniteLight']
+    most = brightest(way(main), scaled(main, 'mColor', k1)[:3], way(sub), scaled(sub, 'mColor', k2)[:3])
     for name, (light, k) in LIGHTS.items():
+        if name[:2] == 'PL': k *= min(1.0, HUNTER_LIGHT / most)
         put(name, 'mColor', scaled(light, 'mColor', k))
-        x, y, z = src3[light, 'mPos'][:3]                # towards the light, as GU's mDir
-        n = (x * x + y * y + z * z) ** 0.5
-        put(name, 'mDir', (x / n, y / n, z / n, 0.0))
+        put(name, 'mDir', way(light) + (0.0,))
     for name, k in SKY.items():
         put(name, 'mColor', scaled('HemiSphereLight', 'mColor', k))
         put(name, 'mRevColor', scaled('HemiSphereLight', 'mRevColor', k))
@@ -295,10 +331,13 @@ def build_area(cfg, k, rep):
     g, a3 = '%sa%02dd' % (cfg.g, k), '%sa%02dd' % (cfg.s3, cfg.files[k])
     _, ents = arcpack.read(hm.gu_file('arc/stage/%sd/a%02d.arc' % (cfg.g, k)))
     main3, gmain = 'stage\\%sd\\%s\\%s' % (cfg.s3, a3, a3), 'stage\\%sd\\%s\\%s' % (cfg.g, g, g)
-    d3, mrl3 = src(main3, T_MOD), src(main3, T_MRL)
-    gmod, mats = s4.convert_models([(d3, '')], solid_alpha=s4.alpha_tested_4u(mrl3))
-    s4.check_model(gmod, [d3])
-    gmrl, texs, _ = s4.build_mrl(mats, {0: mrl3})
+    # the ground and, where the area's list of files names one, the model of the water's surface: Capcom's areas have
+    # both in one model (m04a07d, m06a02d)
+    parts = [main3] + [w.decode() for w in re.findall(rb'stage[^\0]+suimen', src(main3, T_AREA_FILES))]
+    d3, mrl3 = [src(p, T_MOD) for p in parts], [src(p, T_MRL) for p in parts]
+    gmod, mats = s4.convert_models([(d, '_w' * i) for i, d in enumerate(d3)], solid_alpha=s4.alpha_tested_4u(mrl3[0]))
+    s4.check_model(gmod, d3)
+    gmrl, texs, _ = s4.build_mrl(mats, dict(enumerate(mrl3)))
     models, tail, drop = [(gmain, gmrl, stage_passes(cfg, k, gmod, gmrl), texs)], [], {gmain}
     r = rep['a%02d' % k] = dict(source=main3, meshes=len(mats))
     for p, t, d in ents:
@@ -316,7 +355,7 @@ def build_area(cfg, k, rep):
         standing = {sdl.values(ns, tr['mpModel'])[0] for _, _, _, tr in sdl.objects(ns) if 'mCameraCheck' in tr}
         for path, pr, pm, pt in ms:
             if path in sheets: pm, pr, pt, _ = s4.convert_prop(path, solid_alpha=True, sheet=sheets[path])
-            pm = prop_passes(pm, pr) if path in standing else set_passes(pm, lambda x, name: SCENERY)
+            pm = prop_passes(path, pm, pr) if path in standing else set_passes(pm, lambda x, name: SCENERY)
             if path not in seen: models.append((path, pr, pm, pt))
             seen.add(path)
         tail.append(('stage\\%sd\\%s\\sdl\\%s-a%02d' % (cfg.g, g, g, i), T_SDL, sdl.build(ns)))
@@ -364,13 +403,29 @@ def keep_alpha(ents):
 # filter's scheduler plays once, a set's loops (0x5009e4, 0x966164): the first takes the effects that go on, the others
 # the ones 3U starts anew after a time.
 STAGE_EFFECT, U_POST = 0x6e8b3bd3, 0x7d914bd3
+RUMBLE = 3                    # an eruption: 85 frames after each start 3U also plays request 15 of
+                              # the area's bank and shakes the camera (0x2C3F80)
 EFFECT_LIKE = 'arc/stage/m27d/a01.arc', 'stage\\m27d\\m27a01d\\sdl\\m27a01d-f'
 ONCE = 2 << 24                                      # key mode: set as its frame passes
 PEL_POS, PEL_SCALE, PEL_KEY, PEL_SIZE = 2, 34, 50, 162
 
 
-def post_scheduler(pel, key, loop):
-    """a scheduler with one object, which posts the record `key` of the effect list `pel`"""
+def restarts(n, low, high):
+    """[frames] between the starts of effect n, which 3U starts anew after a time between low and high: a round of
+    sixteen for the random ones, each time and its mirror image, so that all of one range last as long"""
+    low, high = round(low), round(high)
+    if low == high: return [low]
+    draw, out = random.Random(n), []
+    for _ in range(8):
+        d = draw.randint(0, high - low)
+        out += [low + d, high - d]
+    draw.shuffle(out)
+    return out
+
+
+def post_scheduler(pel, key, waits):
+    """a scheduler with one object, which posts the record `key` of the effect list `pel` at the start of each of
+    `waits`"""
     s = sdl.parse([d for p, t, d in arcpack.read(hm.gu_file(EFFECT_LIKE[0]))[1]
                    if (p, t) == (EFFECT_LIKE[1], T_SDL)][0])
     sdl.remove_objects(s, lambda c, name: c != U_POST)
@@ -378,7 +433,9 @@ def post_scheduler(pel, key, loop):
     sdl.set_values(s, tr['ProofEffectList'], [sdl.add_string(
         s, struct.pack('<I', hm.T_PEL) + pel.encode('ascii') + b'\0')], [0])
     sdl.set_values(s, tr['EffectUniqueID'], [key], [0])
-    sdl.set_values(s, tr['EffectCreateFlag'], [0, 1, 0], [0, ONCE | 1, ONCE | 3])
+    *starts, loop = itertools.accumulate(waits, initial=0)
+    sdl.set_values(s, tr['EffectCreateFlag'], [0] + [1, 0] * len(starts),
+                   [0] + [ONCE | t + d for t in starts for d in (1, 3)])
     s['frames'] = loop
     return s
 
@@ -391,17 +448,19 @@ def area_effects(cfg, k, rep):
     records, files, on, again = [], {}, [], []
     for n, (_, name, cls, tr) in enumerate(sdl.objects(s), 1):
         track = {x: sdl.values(s, t)[0] for x, t in tr.items()}
-        more = set(track) - {'mpEffectList', 'mPos', 'mLoopFrame', 'mIsOnlinePause', 'mLimitMinTime', 'mLimitMaxTime',
-                             'mForceRestart'}
-        period = track.get('mLimitMinTime', 0)
-        if cls != STAGE_EFFECT or more or period != track.get('mLimitMaxTime', 0):
+        more = set(track) - {'mpEffectList', 'mPos', 'mAngle', 'mScale', 'mLoopFrame', 'mIsOnlinePause',
+                             'mLimitMinTime', 'mLimitMaxTime', 'mForceRestart', 'mSpecialFlag'}
+        if cls != STAGE_EFFECT or more or track.get('mSpecialFlag', 0) not in (0, RUMBLE):
             raise ValueError('%s_000: %s, class %08x: %s' % (a3, name, cls, track))
-        path = track['mpEffectList']
-        records.append(efl4u2gu.pel_record(path, dict(id=n, joint=-1, pos=track['mPos'][:3], rot=(0.0,) * 3,
-                                                      scl=(1.0,) * 3, gu=bytes(0x34) + efl4u2gu.PEL_TAIL_WORLD)))
-        (again if period else on).append(post_scheduler(pel, n, round(period) or 100))
-        rep.setdefault('effects', []).append('%s at %s%s' % (path, [round(x) for x in track['mPos'][:3]],
-                                                             ', every %d frames' % period if period else ''))
+        path, period = track['mpEffectList'], [track.get(x, 0) for x in ('mLimitMinTime', 'mLimitMaxTime')]
+        turn = tuple(math.degrees(x) for x in track.get('mAngle', (0.0,) * 3)[:3])
+        records.append(efl4u2gu.pel_record(path, dict(
+            id=n, joint=-1, pos=track['mPos'][:3], rot=turn, scl=track.get('mScale', (1.0,) * 3)[:3],
+            gu=bytes(0x34) + efl4u2gu.PEL_TAIL_WORLD)))
+        (again if period[1] else on).append(post_scheduler(pel, n, restarts(n, *period) if period[1] else [100]))
+        rep.setdefault('effects', []).append('%s at %s%s' % (
+            path, [round(x) for x in track['mPos'][:3]], ', every %d to %d frames' % (*period,) if period[1] else '')
+            + ' without its rumble' * ('mSpecialFlag' in track))
         files[path, efl3u2gu.T_EFL] = efl = efl3u2gu.efl(src(path, efl3u2gu.T_EFL))
         for name in sorted(set(re.findall(rb'effect\\tex[\w\\]+', efl))):           # its pictures and their cuts
             p = name.decode('ascii')
@@ -415,10 +474,11 @@ def sun_list(cfg, gu_list, rep):
     """GU's sun of the host (a flare and a disc: keys area x 100 and + 1, uLensFlareCtrl 0x517218, where the filter's
     fourth object is: 0x501f24), in the areas 3U has one in: those with a flare file (effect\\lfp)"""
     count, d = efl4u2gu.pel_lists(gu_list)[2]
-    step, records = 1 + d[0] + PEL_SIZE, []
+    records = []
     for k, f in sorted(cfg.files.items()):
         if not os.path.isdir(os.path.join(s4.U4, '%sa%02d' % (cfg.s3, f), 'effect', 'lfp')): continue
         rep.setdefault('sun', []).append(k)
+        step = 1 + d[0] + PEL_SIZE
         for n in (0, 1):
             r = bytearray(d[n * step:(n + 1) * step])
             struct.pack_into('<3f', r, step - PEL_SIZE + PEL_SCALE, 1.0, 1.0, 1.0)
@@ -518,6 +578,8 @@ def koware_set(cfg, k, slot, d3, record, request):
         tr['mpModel']['values'], tr['mpModel']['times'] = struct.pack('<I', ref), [0]
         tr['mpNext']['values'] = struct.pack('<I', at + size + 1 if n + 1 < len(models) else 0)
         sdl.set_values(s, tr['mCameraCheck'], [0])
+        sdl.set_values(s, tr['mLightGroup'], [light_group(model)])
+        sdl.set_values(s, tr['mDrawMode'], [DRAW_MODE[light_group(model)]])
     head += tail
     vital, at, scale, shapes = record
     capsule, radius, p0, p1 = one_shape(shapes)
@@ -571,12 +633,14 @@ def build_stage_arc(cfg, streams, rep):
                        stage3u.BREAK_SOUND[cfg.m, f][k])
         ms, cols = hm.props_of(sdl.parse(d), r)
         if cols: raise ValueError('%s breakable %d has collision: %s' % (a3, k, cols))
-        models += [(path, pr, prop_passes(pm, pr), pt) for path, pr, pm, pt in ms if path not in {x[0] for x in models}]
+        models += [(path, pr, prop_passes(path, pm, pr), pt) for path, pr, pm, pt in ms
+                   if path not in {x[0] for x in models}]
         sets.append(('stage\\%sd\\%s\\sdl\\%s-k%02d' % (g, a, a, slot), T_SDL, d))
         r.setdefault('breakables', []).append('%s-k%02d -> area %d slot %d' % (a3, k, area, slot))
     pm, pr, pt, _ = s4.convert_prop('stage\\%sd\\%s-item\\%s-item' % ((cfg.s3,) * 3), solid_alpha=True)
-    models.append((item, pr, set_passes(s4.regroup_model(pm, ITEM_GROUPS), lambda x, name: SCENERY), pt))
-    colours = {cfg.areas[f]: c for f, c in stage3u.ground_colours(cfg.m).items()}
+    pm = s4.regroup_model(pm, ITEM_GROUPS | OWN_ORE.get(cfg.m, {}))
+    models.append((item, pr, set_passes(pm, lambda x, name: SCENERY), pt))
+    colours = {cfg.areas[f]: c for f, c in stage3u.ground_colours(cfg.m).items() if f in cfg.areas}
     ents = [(p, t, streams if t == T_STQR else echoes(cfg) if t == T_REVERB else footsteps(cfg) if t == T_FOOTSTEPS else
              efl4u2gu.soil_palette(d, colours) if t == efl4u2gu.T_PEC else d) for p, t, d in ents]
     out, r['dropped_textures'] = hm.ordered(ents, drop, hm.models_textures(models), models, sets)
@@ -630,14 +694,15 @@ def build_streams(cfg, out, rep):
         return rows[path]
 
     own = 'sound\\bgm\\map\\m%02dd\\wav\\m%02d' % (cfg.folder, cfg.folder)
-    play = {cfg.areas[f]: (stream(mca, own + os.path.basename(mca)[3:-4]), db) for f, (mca, db) in areas.items()}
+    play = {cfg.areas[f]: (stream(mca, own + os.path.basename(mca)[3:-4]), db) for f, (mca, db) in areas.items()
+            if f in cfg.areas}
     play[0x32] = stream(jingle[0], own + 'cmpd'), jingle[1]
     base, = [d for p, t, d in arcpack.read(hm.gu_file('arc/stage/%sd/%sd.arc' % (cfg.g, cfg.g)))[1] if t == T_STQR]
     s = snd_bgm.stqr_parse(base)
     s['streams'] = list(rows.values())
     for i, q in enumerate(s['seqs']):
         number, index = struct.unpack_from('<I', q)[0], struct.unpack_from('<I', q, 92)[0]
-        if index == 0xffffffff: continue
+        if index == 0xffffffff or number not in play: continue
         q, (row, db) = bytearray(q), play[number]
         struct.pack_into('<f', q, 36, db + level)
         struct.pack_into('<I', q, 92, s['streams'].index(row))
@@ -656,7 +721,7 @@ def build_streams(cfg, out, rep):
 # 3U items found on its maps -> GU's: the first four are the same item under GU's name, the others the item of the same
 # kind, look and nearest rarity for one GU lacks
 ITEMS = {'Killer Beetle': 'Shiny Beetle', 'Cactus Flower': 'Gloamgrass Root', 'Hrd Armor Sphere': 'Hard Armor Sphere',
-         'Hvy Armor Sphere': 'Heavy Armor Sphere', 'Bughopper': 'Stinkhopper',
+         'Hvy Armor Sphere': 'Heavy Armor Sphere', 'Tru Armor Sphere': 'True Armor Sphere', 'Bughopper': 'Stinkhopper',
          'Airweed': 'Antidote Herb', 'Pelagicite Ore': 'Bealite Ore', 'Bathycite Ore': 'Fucium Ore',
          'Bone': 'Mystery Bone', 'Golden Bone': 'Auristone Piece'}
 
@@ -664,7 +729,7 @@ ITEMS = {'Killer Beetle': 'Shiny Beetle', 'Cactus Flower': 'Gloamgrass Root', 'H
 def gathering(cfg, gu_ipl, rep):
     """(GU's gathering points, {rank name: its item lists}) from 3U's"""
     ids, names = tour4u.gu_item_ids(RomFS(paths.GU_ROMFS)), items3u.text_3u('eng')['Item00']
-    ips, lists = stage3u.gathering(cfg.m, cfg.areas, host_areas(cfg))
+    ips, lists = stage3u.gathering(cfg.m, cfg.areas, host_areas(cfg), cfg.shore)
     gu = {}
     for i in sorted({i for part in lists for row in part for rank in row for _, i in rank}):
         name = names[i].strip()
@@ -721,7 +786,7 @@ def build_map_com(cfg, rep):
     _, ents = arcpack.read(hm.gu_file('loc/arc/stage/map_com/%s.arc' % g))
     host = {(p, t): d for p, t, d in ents}
     table = 'stage\\%sd\\%sd' % (g, g)
-    info = stage3u.sis_files(cfg.m, cfg.areas, cfg.water)
+    info = stage3u.sis_files(cfg.m, cfg.areas, cfg.water, cfg.moved)
     ips, ipl = gathering(cfg, host[table + '_low', hm.T_IPL], r)
     links = {a: sorted({x[17] for x in sis.parse(d)['sec'][1]} & {x[17] for x in sis.parse(d)['sec'][2]} - {0})
              for a, d in info.items()}
@@ -734,12 +799,14 @@ def build_map_com(cfg, rep):
         name = p.split('\\')[-1]
         m = re.match(r'%sa(\d\d)' % g, name)
         k = int(m.group(1)) if m else None
-        if t == T_SBC and name.endswith('-cam'): d = under
+        if k is not None and k not in cfg.files: pass           # a closed area keeps the host's files
+        elif t == T_SBC and name.endswith('-cam'): d = under
         elif t == T_SBC:
             d = collision(cfg, k, name.split('-a-')[1])
             if name.endswith('-g00'): ground[k] = d
         elif t == T_SIS: d = info[k]
         elif t == hm.T_IPS: d = ips
+        elif t == hm.T_IPL and '_clct' in name: continue        # only GU's delivery quests ask for them (0x3A8CCC)
         elif t == hm.T_IPL: d = ipl[name.split('_')[1]]
         elif t == hm.T_KOD: d = build_kod(cfg, d)
         elif t == hm.T_PEL and name == g + '_000': d = dust_list(cfg, d)
@@ -748,6 +815,7 @@ def build_map_com(cfg, rep):
             cfg.stage, g), t]
         elif t == hm.T_WP: d = host['stage\\_way_point\\map%02d\\%sa00' % (cfg.stage, g), t]
         elif t == hm.T_PATROL: d, r['patrols_removed'] = hm.empty_xfs_array(d)
+        elif t == T_GEYSERS: d = d[:4] + bytes(4)               # none in 3U; GU 0x50362C accepts a count of 0
         elif t in (hm.T_CAMX, T_REL, T_AREA_INFO): continue
         out.append((p, t, d))
     form = [d for p, t, d in ents if t == T_REL][0]
@@ -773,7 +841,8 @@ def check_moves(cfg, ents):
     for gu, (em, _, _, source) in routes3u.map_monsters(cfg.name).items():
         mine = [w for w in own if w[0] == int(gu[2:5]) | int(gu[6:8]) << 8]
         for f, row in routes3u.emd_stage(em, cfg.m)['dist'].items():
-            for a, b in [(cfg.areas[f], cfg.areas[g]) for g, n in enumerate(row) if n == 1 and g in cfg.areas]:
+            for a, b in [(cfg.areas[f], cfg.areas[g]) for g, n in enumerate(row)
+                         if n == 1 and {f, g} <= set(cfg.areas)]:
                 kinds = routes_native.move_types(rom, cfg.stage, source, a, b, links)
                 group = routes_hm.gu_move(source)[1]
                 if not all(routes_native.need(t, named, a, b, group) for t in kinds) and not routes_native.covered(
@@ -793,8 +862,9 @@ def whole_map(cfg, d):
 
 def build(cfg, out):
     """builds the map into the RomFS folder out. cfg: name (its package), m (3U's map), areas {3U's file area: GU's},
-    ledges {file area: 3U's wall words a hunter climbs}, water {file area: its height where one fishes}, slots
-    (breakables)"""
+    water {file area: its height where one fishes}, slots (breakables), shore {file area with deep water: more of 3U's
+    wall words that close it, stage3u.close_water}, moved (its ways that are closed or arrive elsewhere,
+    stage3u.sis_files)"""
     setup(cfg)
     rep, folder = {}, 'm%02d' % cfg.folder
 

@@ -20,7 +20,7 @@ import numpy as np
 
 FMT_GU = {0x13: 'bc1', 0x14: 'bc1', 0x17: 'bc3', 0x19: 'bc4', 0x1F: 'bc5', 0x07: 'rgba8'}
 GU_FMT = {'bc1': 0x13, 'bc3': 0x17, 'bc4': 0x19, 'bc5': 0x1F, 'rgba8': 0x07}
-BLOCK_BYTES = {'bc1': 8, 'bc4': 8, 'bc2': 16, 'bc3': 16, 'bc5': 16}
+BLOCK_BYTES = {'bc1': 8, 'bc4': 8, 'bc2': 16, 'bc3': 16, 'bc5': 16, 'rgba8': 4}      # rgba8: a pixel
 
 
 def parse(t):
@@ -380,11 +380,12 @@ def decode_gu(h, mip=0):
     return img[:H, :W]
 
 
-# ---------------------------------------------------------------- Wii U (GX2: BC blocks in 2D or 1D tiles)
+# ---------------------------------------------------------------- Wii U (GX2: BC blocks or pixels in 2D or 1D tiles)
 
 # The 3DS version's ETC1 / ETC1A4 numbers, and the latter's 4-bit alpha: BC2. On 413 gear textures of the same name the
 # alpha is off by 5.7 of 255 from the 3DS version's; read as BC3 by 23.8, and no texture is nearer that way.
-FMT_WIIU = {0x0B: 'bc1', 0x0C: 'bc2'}
+# 0x03 (mist, smoke, light: "_GSM_HQ") is not compressed.
+FMT_WIIU = {0x03: 'rgba8', 0x0B: 'bc1', 0x0C: 'bc2'}
 
 
 def parse_wiiu(t):
@@ -403,9 +404,9 @@ def parse_wiiu(t):
 def wiiu_layout(width, height, mips, fmt_name):
     """per mip (blocks wide, blocks high, 2D-tiled, offset, size). GX2 pads the top level to 32 x 16-block macro tiles
     (2D_TILED_THIN1); a smaller level that no longer fills one uses 8 x 8-block tiles. parse_wiiu checks the sizes."""
-    out, off = [], 0
+    out, off, px = [], 0, 1 if fmt_name == 'rgba8' else 4
     for m in range(mips):
-        w, h = div_up(max(1, width >> m), 4), div_up(max(1, height >> m), 4)
+        w, h = div_up(max(1, width >> m), px), div_up(max(1, height >> m), px)
         big = m == 0 or (w >= 32 and h >= 16)
         aw, ah = (div_up(w, 32) * 32, div_up(h, 16) * 16) if big else (div_up(w, 8) * 8, div_up(h, 8) * 8)
         size = aw * ah * BLOCK_BYTES[fmt_name]
@@ -414,14 +415,15 @@ def wiiu_layout(width, height, mips, fmt_name):
 
 
 def wiiu_blocks(h, mip):
-    """one mip's BC blocks in rows: (blocks high, blocks wide, block bytes) uint8. The address formula is the GX2 address
+    """one mip's blocks in rows: (blocks high, blocks wide, block bytes) uint8. The address formula is the GX2 address
     library's for 2 pipes, 4 banks, 256-byte pipe interleave, no swizzle."""
     w, hh, big, off, _ = wiiu_layout(h['width'], h['height'], h['mips'], FMT_WIIU[h['fmt']])[mip]
     n = BLOCK_BYTES[FMT_WIIU[h['fmt']]]
     y, x = np.mgrid[0:hh, 0:w]
     bit = lambda v, k: (v >> k) & 1
-    lead = [bit(y, 0), bit(x, 0)] if n == 16 else [bit(x, 0), bit(y, 0)]
-    order = lead + [bit(x, 1), bit(x, 2), bit(y, 1), bit(y, 2)]
+    lead = {4: [bit(x, 0), bit(x, 1), bit(y, 0)], 8: [bit(x, 0), bit(y, 0), bit(x, 1)],
+            16: [bit(y, 0), bit(x, 0), bit(x, 1)]}[n]
+    order = lead + [bit(x, 2), bit(y, 1), bit(y, 2)]
     elem = sum(v << i for i, v in enumerate(order)) * n
     if big:
         pipe = ((y >> 3) ^ (x >> 3)) & 1
@@ -435,13 +437,13 @@ def wiiu_blocks(h, mip):
 
 
 def decode_wiiu(h, mip=0):
-    b = wiiu_blocks(h, mip)
-    img = from_blocks(bc_decode(b.reshape(-1, b.shape[-1]), FMT_WIIU[h['fmt']]), b.shape[0], b.shape[1])
+    b, fmt = wiiu_blocks(h, mip), FMT_WIIU[h['fmt']]
+    img = b if fmt == 'rgba8' else from_blocks(bc_decode(b.reshape(-1, b.shape[-1]), fmt), b.shape[0], b.shape[1])
     return img[:max(1, h['height'] >> mip), :max(1, h['width'] >> mip)]
 
 
 def wiiu_to_gu(t):
-    """a Wii U TEX -> MHGU TEX, its BC blocks moved to GU's layout, the colours not re-encoded. GU has no BC2 texture:
+    """a Wii U TEX -> MHGU TEX, its blocks moved to GU's layout, the colours not re-encoded. GU has no BC2 texture:
     BC2's alpha becomes BC3's."""
     h = parse(t)
     fmt = FMT_WIIU[h['fmt']].replace('bc2', 'bc3')

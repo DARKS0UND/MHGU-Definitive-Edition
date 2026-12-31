@@ -108,11 +108,21 @@ def strip_tris(V):
 
 # ------------------------------------------------------------------ GU SBC
 
-def bvh_one(bbox):
-    """BVHC with one node: leaf slot 0 = part 0 (mask byte 0x10 x 4, idx 0), the part box in all 4 SoA slots"""
-    mn = struct.unpack_from('<3f', bbox, 0); mx = struct.unpack_from('<3f', bbox, 16)
-    node = b'\x10' * 4 + struct.pack('<4HI', 0, 0, 0, 0, 0) + struct.pack('<24f', *[c for c in mn + mx for _ in range(4)])
-    return dict(raw=b'BVHC' + struct.pack('<3I', BVH_HASH, 1, 0) + bbox + struct.pack('<I12x', 1) + node, nodes=1)
+def bvh(bbox, boxes):
+    """BVHC over a file's parts with these boxes (32 bytes each, as bbox). A node has four slots: a leaf (mask bit
+    4 + slot) names a part, bit slot another node, an empty slot has index 0 and slot 0's box. Past four parts the last
+    slot is a second node: room for seven"""
+    box = np.frombuffer(b''.join(boxes), '<f4').reshape(-1, 2, 4)[:, :, :3]         # part, min / max, axis
+    rows, raw = [[(0x10, i, b) for i, b in enumerate(box)]], b''
+    if len(box) > 4:
+        rows = [rows[0][:3] + [(1, 1, np.array([box[3:, 0].min(0), box[3:, 1].max(0)]))], rows[0][3:]]
+    for row in rows:
+        mask = sum(bit << slot for slot, (bit, _, _) in enumerate(row))
+        row += [(0, 0, row[0][2])] * (4 - len(row))
+        raw += bytes([mask] * 4) + struct.pack('<4HI', *(i for _, i, _ in row), 0)
+        raw += np.stack([b for *_, b in row], 2).tobytes()
+    return dict(raw=b'BVHC' + struct.pack('<3I', BVH_HASH, 1, 0) + bbox + struct.pack('<I12x', len(rows)) + raw,
+                nodes=len(rows))
 
 
 def edge_bytes(V, T, N, G):
@@ -155,7 +165,7 @@ def build(V, T, G, groups, N=None, flags=None, polys=None):
     bbox = struct.pack('<8f', *mn.tolist(), 0.0, *mx.tolist(), 0.0)
     nA = len(polys) // 10
     s = dict(ver='gu', nG=len(groups) // 32, nA=nA, nB=len(T), nC=len(V), bbox=bbox, tris=tris, verts=verts,
-             groups=groups, polys=polys, bvh=bvh_one(bbox),
+             groups=groups, polys=polys, bvh=bvh(bbox, [bbox]),
              parts=[dict(bbox=bbox, pairs=(0, nA, 0, len(T), 0, len(V)), id=0)])
     s['aabb'] = sbc.build_aabbs(s)
     s['grids'] = [sbc.build_grid(s, 0, *sbc.grid_dims(bbox, CELL))]

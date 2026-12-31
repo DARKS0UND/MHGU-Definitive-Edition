@@ -23,17 +23,41 @@ the map; also for later 3U maps), `tools/mapui3u.py` (map screens), `tools/route
 
 ## 2. Looks
 - Models and light come from the 3DS files (the Wii U has the same meshes, big-endian), textures and effects from the
-  Wii U, 2 or 4 times larger (its blocks move over without loss). Cube maps are the 3DS's.
+  Wii U, 2 or 4 times larger (its blocks move over without loss; mist and light shafts are not compressed there at
+  all). Cube maps are the 3DS's.
+- The water of 6 and 7 is a model of its own in 3U (`..d_suimen`). Here it is part of the area's model, as in Capcom's
+  areas.
 - 3U draws its ground unlit, from textures and vertex colours. Capcom's Misty Peaks do the same in GU with the shader
-  functions `FConstantColor` / `FConstantOutputLite`: so do we, no light of ours touches the ground.
+  functions `FConstantColor` / `FConstantOutputLite`: so do we, no light of ours touches the ground. The same goes for
+  what stands on it, but for a few models 3U lights: only those are in the light group of GU's stage
+  (`map3u.light_group`), whose light blackened the far side of the others. The others cast no shadow either: it would
+  fall on that far side too, and 3U draws them in the same passes as the ground. GU has two switches for it, the
+  meshes' passes and the object's `mDrawMode`, which go together in Capcom's maps (`map3u.DRAW_MODE`).
 - Monsters and hunters are lit by 3U's lights with the strengths Capcom gave them on the 18 areas of 3U it converted
-  (`map3u.filter_3u`, on the Misty Peaks' m04a01 filter).
+  (`map3u.filter_3u`, on the Misty Peaks' m04a01 filter). GU's second light on hunters shines from opposite the first,
+  3U's from anywhere, so both can add up. Where they come to more than 2.0, the most a hunter's side gets in 191 of
+  GU's 192 areas (C), both are dimmed alike: past it GU's bloom burnt hunters white (area 9, 2.9).
+- A shadow leaves 0.3 of the ground's colour (on dark ground it looks black): 3U's own value, and the one Capcom kept
+  on the Misty Peaks.
 - Which surface casts and takes shadows, and the drifting or fading scenery: by the rules of the Misty Peaks and the
   Deserted Island. Every moving piece keeps its own loop length (five schedulers a map area, `area_sets`).
 - Insects (3, 5) and the four sand falls (11) are data: GU's class `uFestActorModel` posts the effects of a
   `ProofEffectList`, which Capcom used once (m27d/a01). Dust on the ground takes 3U's own colour of the area.
 
-## 3. Breakables
+## 3. Collision and breakables
+3U's collision has no marks for the steps hunters climb and the cliffs they jump off; GU needs them.
+`stage3u.mark_edges` finds both by shape:
+- A step is a wall 60 to 400 high between two floors: Capcom's choice in 138 of the 186 places on the two maps both
+  games have. Here in areas 7 and 10.
+- A cliff to jump off is a low lip with nothing behind it, above an exit that lies deeper: 55 of Capcom's 64. Here the
+  drop from 10 to 11.
+
+The slope of 10 has two floors, one for hunters and one for monsters (word 0 of the group says who falls through), and
+lies behind an invisible wall for hunters, in 3U as here.
+
+The walls and floors of the breakables are parts of their own, which GU takes away with the rock
+(`stage3u.split_parts`).
+
 Nine rocks and pillars in GU's own system (`table\stage\kowareObjData`): 3U's shapes, strength and falling motion.
 Areas 1 (k01), 4 (k01 to k03), 7 (k03) and 8 (k01 to k04).
 - Area 7 uses slot 3: GU's code keeps 1 and 2 of area 7 for the Dunes' caving floor (0x512b20, 0x513260).
@@ -65,7 +89,7 @@ MH3U's have thin grey ways, darker colours and smaller numbers):
   10 -> 11 and the climb 11 -> 10 are two one-way lines, as in MH3U. No way runs behind an area, a number or the camp's
   icon (the tool stops at one): 1 - 2 goes round the icon, which MH3U has on it.
 - One area: MH3U has no such picture. It is the ground that can be walked, in the whole map's colours, with GU's arrows,
-  numbers and camp icons.
+  numbers and camp icons. A way one cannot come back by (0 -> 7) has GU's dotted arrow.
 
 ## 6. Gathering and fishing
 - 3U has one set of points per rank, GU one for all with a list per rank. The points and pick counts are High Rank's
@@ -93,6 +117,9 @@ eating spots with the facing, walking rounds, and ways out of each area:
 - A round can be chosen by the area a monster came from and by chance (Volvidon, Great Jaggi) or walked backwards half
   the time (Diablos): section PT4U, `module/patrol4u.c chosen()`.
 - The build stops when a visitor would have no way out of an area (`map3u.check_moves`).
+- GU's Diablos and Great Jaggi draw from a short list of attacks when the target stands in a tight place, which GU
+  knows by the host's number (7, 10 and a ledge of 5 on the Dunes). 3U has no such rule, so there is no such place on
+  its maps (`module/stage_alias.c stage_tight_c`).
 - Great Jaggi is MH4U's. His MH4U table has no case for this map, so it got the one of his MH3U table that matters, the
   meal in area 5 (`build_em093_arc.py EAT_3U`), and he enters without an entrance, as in MH3U.
 
