@@ -20,7 +20,7 @@ import numpy as np
 
 FMT_GU = {0x13: 'bc1', 0x14: 'bc1', 0x17: 'bc3', 0x19: 'bc4', 0x1F: 'bc5', 0x07: 'rgba8'}
 GU_FMT = {'bc1': 0x13, 'bc3': 0x17, 'bc4': 0x19, 'bc5': 0x1F, 'rgba8': 0x07}
-BLOCK_BYTES = {'bc1': 8, 'bc4': 8, 'bc3': 16, 'bc5': 16}
+BLOCK_BYTES = {'bc1': 8, 'bc4': 8, 'bc2': 16, 'bc3': 16, 'bc5': 16}
 
 
 def parse(t):
@@ -346,8 +346,15 @@ def bc_encode(img, fmt):
     raise ValueError(fmt)
 
 
+def bc2_alpha(blk):
+    """the 4-bit alphas of BC2 blocks: (n, 16) -> (n,4,4) uint8"""
+    return (np.stack([blk[:, :8] & 15, blk[:, :8] >> 4], -1) * 17).reshape(-1, 4, 4)
+
+
 def bc_decode(blk, fmt):
     if fmt == 'bc1': return bc1_decode(blk)
+    if fmt == 'bc2':
+        c = bc1_decode(blk[:, 8:], punchthrough=False); c[..., 3] = bc2_alpha(blk); return c
     if fmt == 'bc3':
         c = bc1_decode(blk[:, 8:], punchthrough=False); c[..., 3] = bc4_decode(blk[:, :8]); return c
     if fmt == 'bc4':
@@ -375,7 +382,9 @@ def decode_gu(h, mip=0):
 
 # ---------------------------------------------------------------- Wii U (GX2: BC blocks in 2D or 1D tiles)
 
-FMT_WIIU = {0x0B: 'bc1', 0x0C: 'bc3'}                       # the 3DS version's ETC1 / ETC1A4 numbers
+# The 3DS version's ETC1 / ETC1A4 numbers, and the latter's 4-bit alpha: BC2. On 413 gear textures of the same name the
+# alpha is off by 5.7 of 255 from the 3DS version's; read as BC3 by 23.8, and no texture is nearer that way.
+FMT_WIIU = {0x0B: 'bc1', 0x0C: 'bc2'}
 
 
 def parse_wiiu(t):
@@ -432,14 +441,16 @@ def decode_wiiu(h, mip=0):
 
 
 def wiiu_to_gu(t):
-    """a Wii U TEX -> MHGU TEX, its BC blocks moved to GU's layout, not re-encoded."""
+    """a Wii U TEX -> MHGU TEX, its BC blocks moved to GU's layout, the colours not re-encoded. GU has no BC2 texture:
+    BC2's alpha becomes BC3's."""
     h = parse(t)
-    fmt = FMT_WIIU[h['fmt']]
+    fmt = FMT_WIIU[h['fmt']].replace('bc2', 'bc3')
     lay = gu_layout(h['width'], h['height'], h['mips'], fmt)
     data = bytearray()
     for m, (w, hh, bpp, bh, off, size) in enumerate(lay):
         b = wiiu_blocks(h, m)
         assert b.shape == (hh, w, bpp) and len(data) == off
+        if fmt == 'bc3': b[..., :8] = bc4_encode(bc2_alpha(b.reshape(-1, bpp))).reshape(hh, w, 8)
         data += swizzle(b, bpp, bh)
     return gu_header(h['width'], h['height'], h['mips'], GU_FMT[fmt], [l[4] for l in lay], len(data)) + bytes(data)
 

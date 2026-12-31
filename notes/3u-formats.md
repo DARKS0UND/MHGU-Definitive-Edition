@@ -114,9 +114,10 @@ What a 3U port starts from. Every line is marked: (C) confirmed on the EUR ROM, 
   (TEX: `\0XET`, its header words the 3DS bit fields in big-endian order). MOD is version 230 and LMT 67 there
   (4U's LMT version); EAN, EFL, EMC and the other versions sit at another offset and are not compared yet.
 - (C) ARC: the size field is size << 3 | flags (3DS: size | flags << 29); `tools/arcpack.py` reads both.
-- (C) Textures: format 11 = BC1, 12 = BC3 (the 3DS's ETC1 / ETC1A4 numbers), no mip offset table, GX2-tiled.
-  `tools/tex.py` untiles them and `wiiu_to_gu` moves the BC blocks to GU's layout unchanged (83 textures of em001,
-  em003, em012 and em051; their shared mips match the 3DS ones).
+- (C) Textures: format 11 = BC1, 12 = BC2 (the 3DS's ETC1 / ETC1A4 numbers; ETC1A4's 4-bit alpha stays 4-bit), no mip
+  offset table, GX2-tiled. `tools/tex.py` untiles them and `wiiu_to_gu` moves the BC blocks to GU's layout, the colours
+  unchanged (83 textures of em001, em003, em012 and em051; their shared mips match the 3DS ones) and BC2's alpha as
+  BC3's: GU has no BC2 texture.
 - (C) Sounds (`arc/sound/se/em/<family>/snd_<em>.arc`): GU's own types, big-endian. Waves are DSPW (mono Nintendo
   DSP-ADPCM, 48 kHz; the 3DS's MADP are 8..22 kHz and shorter), banks SBKR version 2 (GU 4), requests SRQR version 5
   (GU's), sound calls MSS 0x20110404. `tools/snd3u2gu.py` converts them; its header has the field widths, the
