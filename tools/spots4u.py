@@ -38,7 +38,7 @@ import math, os, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import paths, leave4u          # noqa: E402
+import paths, leave4u, routes3u          # noqa: E402
 
 TAG = 'SP4U'
 ENTRY = struct.Struct('<HBBBBH3fI')
@@ -469,8 +469,8 @@ def used_prog(em, stage):
 
 def records(name, notes=None):
     """[(em_id, where, area, kind, variant, yaw, x, y, z)] of data entry `name`: used_prog()'s spots, prog 0's where
-    that prog gives the same spot (2026-12-08)"""
-    out = []
+    that prog gives the same spot (2026-12-08); a 3U map's: tools/routes3u.py"""
+    out = routes3u.spots(name)
     for em_id, where, e4, stage in leave4u.places(name):
         if stage == leave4u.STAGE13:             # the Everwood (spots13, Nachtrag 5): one spot per kind and chain
             for s in spots13(e4, where, notes if notes is not None else []):

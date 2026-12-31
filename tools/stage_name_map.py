@@ -9,7 +9,8 @@ lang/zh_*.toml [text] "questMessage.<index>" (tools/portdata.py pack).
   stage_name_map.py MAP show     print it only
 
 Text = 4U's own board name, mapName[package.toml stage_4u] of core_common (eng "S. Hollow", "Battlequarters": the form
-4U shows; C), as Stygian's Heaven's Mount (monsters/4u/stygian_zinogre/tools/stage_name_em057_01.py).
+4U shows; C), as Stygian's Heaven's Mount (monsters/4u/stygian_zinogre/tools/stage_name_em057_01.py). A 3U map has it in
+its package.toml, board_name: 3U's board has room for six letters in German and Spanish ("SEbene", "LlaAre").
 """
 import os, sys
 
@@ -20,12 +21,18 @@ from items4u import LANGS, msg4u, gu_text           # noqa: E402
 GU_QUEST_MESSAGE = 120                              # module/build.py: GU's questMessage strings
 
 
+def board_names(pkg):
+    """{language: the board name of a map's package.toml}"""
+    if 'board_name' in pkg: return pkg['board_name']
+    return {lang: gu_text(msg4u(lang)['mapName'][pkg['stage_4u']]) for lang in LANGS}
+
+
 def main():
     name = sys.argv[1]
-    stage_4u = paths.package_toml(name)['stage_4u']
+    names = board_names(paths.package_toml(name))
     assert alloc.map_entry(name).get('append', {}).get('stage_name') == 1, 'allocations.toml [map.append] stage_name = 1'
     base = GU_QUEST_MESSAGE + alloc.offset(name, 'stage_name')
-    sec = portdata.txta([('questMessage', base, [[gu_text(msg4u(lang)['mapName'][stage_4u])] for lang in LANGS])])
+    sec = portdata.txta([('questMessage', base, [[names[lang]] for lang in LANGS])])
     if sys.argv[2:] == ['show']:
         print(sec.tag, portdata.decode(sec.tag, sec.bytes()))
         return

@@ -232,14 +232,15 @@ def _groups_gu(g):
     return bytes(b)
 
 
-def convert_4u(d, rebuild=True):
+def convert_4u(d, rebuild=True, groups=None):
     """4U SBC bytes -> GU SBC bytes. Geometry, attributes, part ids and BVH topology kept; polygon AABBs and grids
-    rebuilt with the game tools' rules (identical to the 4U ones: asserted)."""
+    rebuilt with the game tools' rules (identical to the 4U ones: asserted). `groups`: writes the group records instead
+    of _groups_gu (3U's files, the same but for the group words: stage3u.groups_gu)."""
     s = parse(d)
     assert s['ver'] == '4u'
     s = dict(s)
     s['bvh'] = dict(s['bvh'], raw=_zero_bvh_pad(s['bvh']['raw']))
-    s['groups'] = _groups_gu(s['groups'])
+    s['groups'] = (groups or _groups_gu)(s['groups'])
     if s.get('nogrid'):                 # the grid-less 4U variant (parse): AABBs by the game tools' rule, 1 x 1 grids
         s['aabb'] = build_aabbs(s)
         s['grids'] = [build_grid(s, pi, 1, 1) for pi in range(len(s['parts']))]

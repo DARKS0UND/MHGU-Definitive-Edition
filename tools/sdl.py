@@ -247,7 +247,7 @@ def resource_paths(s):
 def convert_4u(d, drop=None, drop_ctrl=None, drop_obj=None, drop_keyless=False):
     """4U scheduler bytes -> GU scheduler bytes: entries widened (e1 = e2 = 0, as in 703 of 709 GU files), track
     kinds renumbered, data re-laid out; values, names, resource references unchanged.
-    drop(class_hash, track_name) -> True removes that track (properties the GU class does not have);
+    drop(class_hash, name) -> True removes that track or array (properties the GU class does not have);
     drop_ctrl(class_hash, name) -> True removes a kind-3 controller section (kind-4 root + controller + its tracks),
     e.g. 4U "Effect"/"MhEffect" 0x5a17f498, a class no GU scheduler uses.
     drop_obj(class_hash, category, name) -> True removes an object with its tracks; classrefs to it become 0.
@@ -265,8 +265,7 @@ def convert_4u(d, drop=None, drop_ctrl=None, drop_obj=None, drop_keyless=False):
         if e['kind'] == 2: owner_cls[i] = e['x']
         elif e['kind'] in (1, 3, 4): owner_cls[i] = e['x'] if e['kind'] == 3 else None
         else: owner_cls[i] = owner_cls.get(e['parent'])
-        is_track = e['kind'] not in (1, 2, 3, 4, 5)
-        k = not (drop and is_track and drop(owner_cls[i], e['name']))
+        k = not (drop and e['kind'] not in (1, 2, 3, 4) and drop(owner_cls[i], e['name']))
         if drop_keyless and e['kind'] in VSIZE[0x15] and e['nk'] == 0: k = False
         if e['kind'] == 3 and drop_ctrl and drop_ctrl(e['x'], e['name']): k = False
         if e['kind'] == 2 and drop_obj and drop_obj(e['x'], e['parent'], e['name']): k = False

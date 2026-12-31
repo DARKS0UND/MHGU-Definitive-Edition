@@ -127,9 +127,30 @@ def alpha_tested_4u(mrl4):
     GU's alpha-tested stage template cuts by texture alpha x VERTEX alpha (S: 77 of the 78 alpha-tested GU stage
     meshes of m18 / m26 keep vertex alpha >= 128, opaque ones often go to 0), while 4U's vertex alpha on these cards
     is not a cut-out: m05a02d-tuta's underside (mesh 2, 18 % of its vertices at alpha 0, in bands along the vine
-    trails) shows solid in 4U (user, issue 7) and had holes from below in GU. convert_models(solid_alpha=) -> 255."""
-    return {m['name'] for m in mrllib.read(mrl4)['mats']
+    trails) shows solid in 4U (user, issue 7) and had holes from below in GU. convert_models(solid_alpha=) -> 255.
+    3U's stage shader has a switch for the vertex alpha instead: the materials that leave it off."""
+    r = mrllib.read(mrl4)
+    if r['pkg'] in mrllib.PKG:
+        return {m['name'] for m in r['mats'] if constant_3u(m) and not constant_3u(m)[2]}
+    return {m['name'] for m in r['mats']
             if [s for s in m['states'] if s][0] == 'BSSolid' and m['words'][7] & mrl_build.W7_ALPHATEST}
+
+
+def constant_3u(m):
+    """(base colour, shadow scale, vertex alpha used) of a 3U material no light reaches, None for a lit one. 3U's
+    terrain has its own shader (CBMaterialStage: texture x vertex colour x base, x fMaterialStageShadow in a shadow; no
+    lookup texture of its lights), its flat cards CBMaterialConstant. GU's counterpart is FConstantOutputLite: Capcom's
+    Misty Peaks (3U m12 -> GU m04) use it with fConstantColor = base and fShadowScale = shadow, both 3U's own 1.0 and
+    0.3, and with 3U's vertex colours unchanged (C)."""
+    for name, _, off in m['params']:
+        if name == 'CBMaterialStage':
+            v = struct.unpack_from('<8fI', m['block'], off)
+            return v[:4], v[4], v[8]
+        if name == 'CBMaterialConstant':
+            return struct.unpack_from('<4f', m['block'], off), 1.0, 1
+        if name == 'CBMaterialStd' and not any(struct.unpack_from('<3f', m['block'], off + 16)):
+            return struct.unpack_from('<4f', m['block'], off), 1.0, 1          # no diffuse colour: only its own light
+    return None
 
 
 def strip_triangles(idx):
@@ -918,6 +939,26 @@ def check_model(dg, sources, drop_groups=()):
 _TPL = None
 
 
+def templates_of(d, gm, n):
+    """the materials of GU MRL d (its model gm, parsed; n = its name) as templates"""
+    out = []
+    names = {mrllib.name_hash(x): x for x in gm['material_names']}
+    # only materials whose meshes are all IANonSkinBC (the shader input layout must match our vertices)
+    fmts = {}
+    for x in gm['mesh_list']:
+        fmts.setdefault(gm['material_names'][x['material']], set()).add(x['fmt'])
+    moff = struct.unpack_from('<I', d, 24)[0]
+    for i, mt in enumerate(mrllib.read(d)['mats']):
+        if fmts.get(names.get(mt['name'])) != {GU_FMT}: continue
+        w = list(struct.unpack_from('<15I', d, moff + 60 * i))
+        lit = any(p[0] == 'FLighting' for p in mt['params'])
+        st = [s for s in mt['states'] if s]
+        out.append(dict(blend=st[0], rs=st[2], lit=lit, w=w, block=d[w[13]:w[13] + w[2]],
+                        anim=d[w[14]:w[14] + w[12]] if w[12] else b'', name=names.get(w[1], ''),
+                        src='%s#%d' % (n, i)))
+    return out
+
+
 def gu_templates():
     """[(key, entry words, block, anim, name)] from the Fortress area-2 / area-1 MRLs."""
     global _TPL
@@ -925,33 +966,30 @@ def gu_templates():
         _TPL = []
         for a, n in (('a02', 'm26a02d'), ('a01', 'm26a01d')):
             base = os.path.join(GUU, a, 'stage', 'm26d', n, n)
-            d = open(base + '.2749c8a8', 'rb').read()
-            gm = modlib.parse(open(base + '.58a15856', 'rb').read())
-            names = {mrllib.name_hash(x): x for x in gm['material_names']}
-            # only materials whose meshes are all IANonSkinBC (the shader input layout must match our vertices)
-            fmts = {}
-            for x in gm['mesh_list']:
-                fmts.setdefault(gm['material_names'][x['material']], set()).add(x['fmt'])
-            moff = struct.unpack_from('<I', d, 24)[0]
-            for i, mt in enumerate(mrllib.read(d)['mats']):
-                if fmts.get(names.get(mt['name'])) != {GU_FMT}: continue
-                w = list(struct.unpack_from('<15I', d, moff + 60 * i))
-                lit = any(p[0] == 'FLighting' for p in mt['params'])
-                st = [s for s in mt['states'] if s]
-                _TPL.append(dict(blend=st[0], rs=st[2], lit=lit, w=w, block=d[w[13]:w[13] + w[2]],
-                                 anim=d[w[14]:w[14] + w[12]] if w[12] else b'', name=names.get(w[1], ''),
-                                 src='%s#%d' % (n, i)))
+            _TPL += templates_of(open(base + '.2749c8a8', 'rb').read(),
+                                 modlib.parse(open(base + '.58a15856', 'rb').read()), n)
     return _TPL
 
 
-def pick_template(blend, rs, lit, name4, at=False):
+@functools.lru_cache(None)
+def constant_templates():
+    """the unlit materials of GU's Misty Peaks camp, Capcom's own conversion of a 3U area (constant_3u)"""
+    sys.path.insert(0, paths.GU_PY)
+    from romfs import RomFS
+    ents = arcpack.read(RomFS(paths.GU_ROMFS).read('/nativeNX/arc/stage/m04d/a00.arc'))[1]
+    by = {(p, t): d for p, t, d in ents}
+    return [x for p, t in by if t == T_MRL and (p, T_MOD) in by
+            for x in templates_of(by[p, t], modlib.parse(by[p, T_MOD]), p.split('\\')[-1]) if not x['lit']]
+
+
+def pick_template(blend, rs, lit, name4, at=False, pool=None):
     """Fortress template closest to a 4U material. Every Fortress IANonSkinBC template selects the same UV features
     (FUVTransformPrimary = FUVTransformOffset, ...: checked on all of them), so animated templates qualify too (their
     anim block is replaced). The opaque / blended class decides (w7 top bits = draw pass: GU 0x8c opaque, 0x8d
     alpha-tested, 0x8f / 0x91 blended); the states themselves are set from the 4U material in build_mrl."""
     pre = name4.split('__')[0][:5]           # 'XfB_W' / 'XfBAW'
     best = None
-    for t in gu_templates():
+    for t in pool or gu_templates():
         t_at = t['blend'] == 'BSSolid' and bool(t['w'][7] & mrl_build.W7_ALPHATEST)
         s = (4 * ((t['blend'] == 'BSSolid') == (blend == 'BSSolid')) + 2 * (t['lit'] == lit) + 1.5 * (t_at == at) +
              1 * (t['blend'] == blend) + 0.5 * (t['rs'] == rs) + 0.25 * (t['name'][:5] == pre) -
@@ -973,13 +1011,14 @@ def gu_state(name):
     return None
 
 
-def build_mrl(mats, mrl4_by_src, two_sided=False):
+def build_mrl(mats, mrl4_by_src, two_sided=False, sheet=None):
     """mats: [(new name, src index, 4U name)]; mrl4_by_src[src] = 4U MRL bytes.
     Returns (GU MRL bytes, [4U texture paths used], report rows).
     Per material: a Fortress template entry + block (pick_template), tAlbedoMap repointed, then the 4U material's own
     blend / depth / raster states, its w7 alpha test (BSSolid bit 24, ref 128 on the 4U 'XfBAW_1/3' cards: grass,
     leaves, ropes, torch stands) and depth-bias nibble, and its animations converted (mrl_anim.gu_entries: UV scroll /
-    flipbook of the torch fire, water, sky and clouds; 4U loop + autoplay flags kept)."""
+    flipbook of the torch fire, water, sky and clouds; 4U loop + autoplay flags kept). sheet: a 3U model's picture
+    sheet (mrl_anim.flip_book), which its placed object holds."""
     textures = []; entries = []; blocks = []; anims = []; rows = []
     parsed = {s: mrllib.read(b) for s, b in mrl4_by_src.items()}
     anims4 = {s: mrl_anim.material_anims(b)[1] for s, b in mrl4_by_src.items()}
@@ -999,7 +1038,8 @@ def build_mrl(mats, mrl4_by_src, two_sided=False):
         at = st[0] == 'BSSolid' and bool(w4[7] & mrl_build.W7_ALPHATEST)
         albedo = [p[2] for p in m4['params'] if p[0] == 'tAlbedoMap']
         tpath = r4['textures'][albedo[0] - 1][1] if albedo and albedo[0] else None
-        t = pick_template(st[0], st[2], lit, old, at)
+        flat = constant_3u(m4) if r4['pkg'] in mrllib.PKG else None
+        t = pick_template(st[0], st[2], lit and not flat, old, at, constant_templates() if flat else None)
         if tpath and tpath not in textures: textures.append(tpath)
         tidx = textures.index(tpath) + 1 if tpath else 0
         block = bytearray(t['block']); w = list(t['w'])
@@ -1017,15 +1057,20 @@ def build_mrl(mats, mrl4_by_src, two_sided=False):
             if two_sided and g == 'RSMesh': g = 'RSMeshCN'
             if g:
                 mrl_build.set_state(w, g); set_st.append(g)
+        if flat:                             # bit 31 there = bit 29 here: 78 of 78 materials of Misty Peaks (C)
+            w[6] = w[6] & ~(1 << 29) | (w4[6] >> 31) << 29
+            mrl_build.set_constant(w, block, '$Globals', 'fConstantColor', flat[0])
+            mrl_build.set_constant(w, block, '$Globals', 'fShadowScale', (flat[1],))
         w[7] = (w[7] & ~W7_KEEP_4U) | (w4[7] & W7_KEEP_4U)
         if t['blend'] == 'BSSolid':          # bit 24 = alpha test only on BSSolid (GU blended templates set it)
             w[7] = (w[7] | mrl_build.W7_ALPHATEST) if at else (w[7] & ~mrl_build.W7_ALPHATEST)
         anim = b''
         e4 = anims4[si].get(m4['name'], [])
         if e4:
-            ge = mrl_anim.gu_entries(e4, cb_words)
+            ge = mrl_anim.gu_entries(e4, cb_words, ver=r4['pkg'] if r4['pkg'] in mrllib.PKG else 0x20)
             for g, e in zip(ge, e4): g['flags'] |= e['flags'] & mrl_anim.FLAG_AUTOPLAY
             anim = mrl_anim.build(ge)
+        if sheet: anim = mrl_anim.build([mrl_anim.flip_book(cb_words, *sheet)])
         w[1] = mrllib.name_hash(new)
         entries.append(w); blocks.append(bytes(block)); anims.append(anim)
         rows.append((new, st[0], st[2], 'lit' if lit else 'unlit', t['src'], t['name'], tpath,
@@ -1079,6 +1124,7 @@ def convert_texture(path4):
     src = open(tex4_index()[path4], 'rb').read()
     key = os.path.join(CACHE, hashlib.sha256(_tex_salt() + src).hexdigest()[:32] + '.tex')
     if os.path.exists(key) and not hd: return open(key, 'rb').read()
+    if src[:4] == b'\0XET': return texlib.wiiu_to_gu(src)      # MH3U's Wii U texture (stage3u.unpack): blocks moved
     h = texlib.parse(src)
     img = hdtex.get(texlib.decode_3ds(h, 0), path4, scale=2)   # HD: 2x, as Monkbreh's gear (GU's stages he left as they are)
     fmt = 'bc3' if h['fmt'] == 0x0C else 'bc1'
@@ -1488,14 +1534,14 @@ def soil_4u(area4):
     return bytes(round(255 * x) for x in v[0][0][:3])
 
 
-def convert_prop(path4, solid_alpha=False):
+def convert_prop(path4, solid_alpha=False, sheet=None):
     """one static 4U model -> (GU MOD, GU MRL, [4U texture paths], material report rows); solid_alpha: the
-    alpha-tested materials' vertex alpha -> 255 (alpha_tested_4u)."""
+    alpha-tested materials' vertex alpha -> 255 (alpha_tested_4u); sheet: build_mrl."""
     d = u4_find(path4, T_MOD)
     mrl4 = u4_find(path4, T_MRL)
     gmod, mats = convert_models([(d, '')], solid_alpha=alpha_tested_4u(mrl4) if solid_alpha else ())
     check_model(gmod, [d])
-    gmrl, texs, rows = build_mrl(mats, {0: mrl4})
+    gmrl, texs, rows = build_mrl(mats, {0: mrl4}, sheet=sheet)
     return gmod, gmrl, texs, rows
 
 

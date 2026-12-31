@@ -12,8 +12,8 @@ same by a number, with these differences (C: the handlers, and 1,099 scripts of 
   * 0x4b (the target's state): kind 0x0d is GU's 0x12. GU answers no to the kinds under 7: 0 = in water, 1..5 = one
     blight each. Kind 0x0c = a lowered resistance (hunter status 0x3007c00, built at 3U 0x8fa48c; 0xc00 in GU's word,
     0x29edf4) is another test in GU: the port replaces it (STATE).
-  * 0x2a (which map): GU's own tables name 3U's maps by MAPS. Under a map whose areas GU numbers anew (the Deserted
-    Island, routes3u.ISLAND), the areas 0x07 and 0x56 ask about change with it.
+  * 0x2a (which map): GU's own tables name 3U's maps by MAPS. Under a map whose areas GU numbers anew
+    (routes3u.DRAWN), the areas 0x07 and 0x56 ask about change with it.
 Then the scripts are 4U's: what GU lacks of those (0x03 area moves, 0x36 / 0x4d patrols, 0x46 em number) goes through
 the 4U ports' tools (emc.em_only, ai4u).
 """

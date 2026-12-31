@@ -41,7 +41,8 @@ its own table (`a6 ff`) cannot be bound without changing GU's own monster: that 
 the proof), GU's patrol stays there and the core logs it.
 
 Section PT4U: u32 n, n x {u16 em ID, u8 where (as leave4u.places), u8 GU area (leave4u.gu_area; 0xff = the place
-mark), u8 4U route index, u8 steps, 2 pad} + steps x {f32 x, y, z, radius, u8 far script, u8 arrive script, u8 4U own
+mark), u8 4U route index, u8 steps, u8 area it came from, u8 chance (both 0 but on a 3U map: tools/routes3u.py picks)}
++ steps x {f32 x, y, z, radius, u8 far script, u8 arrive script, u8 4U own
 point, u8 0} (8 B + 20 B each). Each place of the entry has one mark (area 0xff, 0 steps): there every op 0x96 takes
 4U's routes only, and a (area, index) without one is 4U's "no route" (0x36 found none: 0x97 does nothing), never GU's
 lookup, in an area where word 7 has a route. In an area where it has none, the core runs GU's patrol (core 5.1.0 part
@@ -57,7 +58,7 @@ sys.path.insert(0, paths.GU_PY)
 import emc, emdata4u, leave4u, routes4u, spots4u          # noqa: E402
 
 TAG = 'PT4U'
-HEAD = struct.Struct('<HBBBB2x')
+HEAD = struct.Struct('<HBBBBBB')
 STEP = struct.Struct('<4fBBBx')
 MARK = 0xff                        # area byte of a place mark
 W7 = 7                             # emd word 7: the patrol routes
@@ -227,14 +228,15 @@ def records(name, notes=None):
 
 def section(name):
     """bytes of section PT4U of data entry `name`; b'' when it carries none"""
-    recs = records(name)
+    import routes3u
+    recs, picks = records(name), routes3u.picks(name)
     if not recs: return b''
     keys = [h for h, _, _ in recs]
     assert len(keys) == len(set(keys)), (name, 'two routes for one (em, where, area, index)')
     b = struct.pack('<I', len(recs))
     for h, steps, _ in recs:
         assert len(steps) <= 0x10, (name, h, 'more steps than the core holds (patrol4u.c MAX_STEPS)')
-        b += HEAD.pack(*h, len(steps)) + b''.join(STEP.pack(*s) for s in steps)
+        b += HEAD.pack(*h, len(steps), *picks.get(h, (0, 0))) + b''.join(STEP.pack(*s) for s in steps)
     return b
 
 

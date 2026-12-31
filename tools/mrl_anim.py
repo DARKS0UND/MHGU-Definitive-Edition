@@ -24,6 +24,9 @@ Layout (same in both games, decoded on 4U em089.mrl and GU em049_00 / em080_00):
   kind 3  u32 texture slot state word (tAlbedoMap, tExtendMap), u8 3, u8 nkeys, u16 0, nkeys x {u32 frame,
           u32 texture index}: no variable word (both games: 4U em019 / em078 / em093, GU em013_01 nkeys 4 =
           frames 0, 29, 30, 60, each track ends where the next starts; C). Parsed with var 0.
+  kind 4  3U only (its maps' water, sand and clouds): 4 slots of 80 B, one per texture layer, {u32 period << 8 | on,
+          f32 du, dv, 17 more that never change}, a steady scroll by (du, dv) per period; the entry's length is a
+          common multiple of the periods. Parsed as the kind-6 track of slot 0, the layer GU's material keeps (S).
   An entry without tracks on a constant buffer has cb list offset 0 (4U Rajang em019's texture-swap entries):
   ntracks comes from the flags.
           loop bit: 4U Solid/Liquid/Gas 0x11, transitions 0x10, Small/Large 5, SmalltoLarge 4; GU 8/9
@@ -33,7 +36,7 @@ import struct, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mrl
 
-KIND_FLOATS = {0: 1, 1: 4, 6: 5}           # kind 3 (texture swap) has its own key layout (above)
+KIND_FLOATS = {0: 1, 1: 4, 6: 5}           # kinds 3 (texture swap) and 4 (3U's scroll) have their own layouts (above)
 
 
 def parse(blk):
@@ -48,6 +51,13 @@ def parse(blk):
         tracks = []
         for t in toffs:
             cbw, kind, nk, pad = struct.unpack_from('<IBBH', blk, t)
+            if kind & 0xF == 4:
+                on, du, dv = struct.unpack_from('<I2f', blk, t + 12)
+                if on & 1: frames = on >> 8
+                keys = [(0, 0.0, 0.0, 1.0, 1.0, 0.0)] + [(frames, du, dv, 1.0, 1.0, 0.0)] * (on & 1)
+                tracks.append(dict(cb=cbw, kind=kind & 0xF0 | 6, pad=pad, var=struct.unpack_from('<I', blk, t + 8)[0],
+                                   keys=keys, size=12 + 80 * nk, off=t))
+                continue
             if kind & 0xF == 3:
                 var, head, fmt = 0, 8, '<II'
             else:
@@ -196,18 +206,18 @@ def solid_constants(entry, alpha=1.0):
     return out
 
 
-def gu_entries(entries4, cb_words, autoplay=(), alpha=1.0, extra=None):
+def gu_entries(entries4, cb_words, autoplay=(), alpha=1.0, extra=None, ver=0x20):
     """4U entries -> GU entries (same order, names, frames, keys). cb_words = {GU cb name: the material's state word
     of that constant buffer (its descriptor word)}; autoplay = names given the autoplay flag; alpha = scale of the
     4U diffuse w (material alpha), see TRACK_MAP; extra = more mappings in TRACK_MAP's form for this call only
-    (CONSTANT_MAP)."""
+    (CONSTANT_MAP); ver = the source's shader package (mrl.PKG: 4U's, or 3U's)."""
     tmap = dict(TRACK_MAP)
     tmap.update(extra or {})
     out = []
     for e in entries4:
         tracks = []
         for t in e['tracks']:
-            cb, var = var_name(0x20, t['cb'], t['var'])
+            cb, var = var_name(ver, t['cb'], t['var'])
             for (gcb, gvar), f, kind in tmap.get((cb, var), ()):
                 keys = [(key[0],) + tuple(f(key[1:], alpha)) for key in t['keys']]
                 tracks.append(dict(cb=cb_words[gcb], kind=t['kind'] if kind is None else (t['kind'] & 0xF0) | kind,
@@ -216,6 +226,15 @@ def gu_entries(entries4, cb_words, autoplay=(), alpha=1.0, extra=None):
             (FLAG_AUTOPLAY if HASHNAME.get(e['name']) in autoplay else 0)
         out.append(dict(name=e['name'], frames=e['frames'], flags=flags, tracks=tracks))
     return out
+
+
+def flip_book(cb_words, across, down, pictures, speed):
+    """GU's form of a 3U picture sheet (uStage mGridU, mGridV, mMaxPat, mPatSpeed), as Capcom converted the birds of the
+    Misty Peaks (C: m12a07d-a17 -> GU m04a07d-a17): a stepped UV offset, one picture every 1 / speed frames, looped"""
+    cb, var = 'CBMaterial', 'fUVTransform'
+    return dict(name=0xF05CF980, frames=round(pictures / speed), flags=1 << 2 | FLAG_LOOP | FLAG_AUTOPLAY, tracks=[dict(
+        cb=cb_words[cb], kind=6, var=gu_var_word(cb, var, cb_words[cb]),
+        keys=[(round(n / speed), n % across / across, n // across / down, 1.0, 1.0, 0.0) for n in range(pictures)])])
 
 
 def build(entries):

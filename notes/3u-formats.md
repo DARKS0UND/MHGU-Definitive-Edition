@@ -136,6 +136,44 @@ What a 3U port starts from. Every line is marked: (C) confirmed on the EUR ROM, 
   as bad data, so a function using them is cut there. Trace a behaviour in the 3DS code first; use the Wii U code to
   confirm it on the version the assets come from.
 
+## Where monsters walk
+The readers are `tools/routes3u.py` (areas, rounds, ways) and `tools/quest3u.py start_point` (starts). W = the
+monster's work, [this+0x1a48].
+- (C) `em_gmv00` (EMG 0x20110227) = 4U's emd word 19, the ways out of an area that AI op 0x06 walks. Header {magic,
+  version, maps + 1, 0}; per map {u32 map, u32 offset, u32 areas + 1, 0}, closed by 0xff; per area {u32 area, u32
+  ways, u32 offset, 0}; per way {u32 next area (252 = a walk inside this one), u32 offset of its steps, u8 own point
+  it comes out at, u8 0, u16 facing there (65536 = one turn), 0}. Its steps, **the exit first**: 12 bytes {u32 own
+  point, f32 radius, u8 script of group 2, u8 1 = in water, u8 start flag, u8 branch}, closed by 0xffff. A flyer's
+  file is empty.
+- (C) Op `06 n mode` (0x84e788): n = the way, ff = the first one to the next area (0x84ffd0). It starts at the first
+  step it can see without the start flag, else at the exit; a step is reached within its radius or after 10 tries. At
+  the end (0x833390) the monster is in the next area at the way's own point. As 4U's 0x9459c4 / 0x930264.
+- (C) Op `36 n flags` (0x849eec, 0x845298): walks round n of the area. Flag 1 = backwards, 2 = backwards when W+0xe6
+  bit 0 is set, 4 = from the nearest point.
+- (C) Op `01 a b c d` (0x842a7c), the target, b = 5: c 8 = own point d; 0x0a = 500 ahead, d / 256 of a turn from where
+  it looks; 0x0b = the same as a direction of the map; 0x0c / 0x0d = d x 100 away.
+- (C) Op 0x03 (0x841a4c): `03 01 Z` goes to area Z, `03 02 Z` stops at the first area on the way it may stay in. 4U's
+  kind 6 does not exist yet. Class condition `6f 00` is always 0 (0x84d8e0 has no such case).
+- (C) Which area it sleeps and eats in is in the class's code, vtable slot 64.
+
+## Maps
+`tools/stage3u.py` reads them, `tools/map3u.py` builds a GU map of one, `maps/3u/sandy_plains/notes/sandy-plains.md`
+says what came of the first. All in the code: the stage structs (word at 0x5aebf4 + 12 x (map - 1)) with each area's
+place on the whole map, hunters' start, ground colour (+0x20), heat (+0x2c: 1 hot, 2 cold, 3 very hot, 4 very cold),
+exits and breakables.
+- (C) The files number the areas of maps 1, 2 and 3 otherwise than the map the game draws (`routes3u.DRAWN`).
+- (C) `mNN_000` is the list of the breakables' dust, not of the map's own effects; `mNN_100` the sun's.
+- (C) No map has a night version, on neither console.
+- (C) Fish: 0x1e2230 puts five in the water, each drawn from the spot's list for the rank (pointers 0xc4bfdc + 12 x
+  spot + 4 x rank), 0x1dfc50 draws anew by the bait. A list is {u32 chance, u32 item, 0 = none} closed by 255. Spots:
+  0 = map 1 area 0, 1 = map 1 area 12, 2 = map 2 area 9, 3 and 4 = map 3 areas 0 and 3, 5 = map 4 area 0, 6 = map 5
+  area 6, 7 and 8 = map 12 areas 6 and 7.
+- (C) A Harvest Tour is a quest whose goal is (2, 1028, 1), the Paw Pass Ticket. Maps 2 and 3 have five each.
+- (C) An area's sounds are outside its arc, numbered as the files: the placed ones in `sound/call/map/NN/mNN_aAAd.mse`,
+  their bank in `arc/sound/se/map/NN`, the echo presets and footsteps of the map in `arc/sound/se/map/map_NN.arc`. The
+  Wii U has more of them than the 3DS; those it replaced are still listed, switched off. The code plays the breakables'
+  (0x2d3894, by map, area and breakable) and picks the echo (0xbeb900: the preset of the drawn area number).
+
 ## Event (DLC) quests
 - (C) A 3U save (`system`, `user1`, `user2`) is plain and holds no quest file: downloaded quests live in extdata.
 - (C) The server copies (github.com/GrenderG/goshawk, `files/3ds/mh3gu_eu/`) use 4U's DLC scheme (download handler

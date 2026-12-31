@@ -56,8 +56,9 @@ def _resident(rom, gmap):
     return _RES[gmap]
 
 
-def _points(rom, gmap):
-    pts = {p: d for p, t, d in arcpack.read(rom.read('/nativeNX/loc/arc/stage/map_com/m%02d.arc' % gmap))[1]}
+def _points(rom, gmap, ents=None):
+    """ents: a ported map's own table entries (tools/map3u.py)"""
+    pts = {p: d for p, t, d in ents or arcpack.read(rom.read('/nativeNX/loc/arc/stage/map_com/m%02d.arc' % gmap))[1]}
     out = {}
     for a in range(16):
         d = pts.get('stage' + B + '_point_pos' + B + 'map%02d' % gmap + B + 'm%02da%02d' % (gmap, a))

@@ -12,7 +12,8 @@
       f32 radius}. A script gives a point's number (0x84fd14), a patrol step the place in the named list (0x8425d8).
   em_arearoute00 (EAR 0x20110415) = word 7, its patrols: 3-byte steps {named point, script when it is 800 away or more,
       script when it is nearer} (0x845298, 0x84aa58)
-em_landing00 is loaded (0x82d6a0) and never read. The sleeping and eating areas are in the class's code (vtable slot 67:
+  em_gmv00 (EMG 0x20110227) = word 19, the ways it walks out of an area by (_routes())
+em_landing00 is loaded (0x82d6a0) and never read. The sleeping and eating areas are in the class's code (vtable slot 64:
 0x852450 the limp move, 0x854b10 the hungry one with its chances, GU's area_eat).
 
 GU's own files agree on Misty Peaks (3U map 12, GU map 4): Zinogre's map_info has 3U's areas and times, Duramboros'
@@ -20,10 +21,12 @@ area_link 3U's hops.
 
 For a port (PORTS): area_files() = its GU area files, patrols() = its routes for section PT4U. The coordinates go over
 as they are: every ground point of Qurupeco's lies on GU's ground too, the reshaped island included.
+For a map of 3U's (maps/3u): map_files() and patrols() = the same for the monsters that come to it, GU's own and ports;
+picks() = when each round is chosen, ways() = how they leave each area, spots() = where they sleep and eat.
 """
 import copy, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import alloc, emdata3u, routes4u, xfs               # noqa: E402
+import alloc, arcpack, emc, emc3u, emdata3u, paths, routes4u, xfs      # noqa: E402
 from routes4u import RADIUS_NONE                    # noqa: E402
 
 # areas of each map, 0 included: the length of every monster's hop rows there
@@ -31,8 +34,22 @@ AREAS = {1: 13, 2: 12, 3: 11, 4: 10, 5: 11, 6: 3, 7: 4, 12: 10}
 # the Deserted Island (3U map 1, GU map 6) has other area numbers in GU; 3U's 7 and 8 are gone. From the ground both
 # games' collision files share, and the hop tables of the eight monsters both games have there (118 of 118 hops equal)
 ISLAND = {1: 1, 2: 3, 3: 2, 4: 7, 5: 5, 6: 9, 9: 6, 10: 8, 11: 4, 12: 10}
+# {3U map: {area number of its files: GU area}}. The other maps' files keep the numbers the game draws, but for these
+# two, whose GU areas take the drawn ones (3U's whole-map pictures), as Capcom's island does
+DRAWN = {1: ISLAND, 2: {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 8, 7: 9, 8: 10, 9: 7, 10: 11, 11: 6},
+         3: {0: 0, 1: 1, 2: 3, 3: 4, 4: 5, 5: 2, 6: 8, 7: 7, 8: 6, 9: 9, 10: 10}}
 # {data entry: (3U monster, {3U map: GU map})}
 PORTS = {'qurupeco': (3, {1: 6, 12: 4}), 'crimson_qurupeco': (51, {1: 6, 12: 4})}
+OWN_SCRIPTS = {em for em, _ in PORTS.values()}      # who runs 3U's scripts in GU
+# scripts of a walking round that are not 3U's in the table a monster has in GU: {(3U monster, number in group 1)}.
+# Capcom gave both Deviljho other odds of looking around (16); 4U's Great Jaggi sets off with another motion (10)
+CHANGED = {(7, 16), (71, 16), (12, 10)}
+# what a script asks about the start point (its kind, W+0x10) before it picks the next area, with the answer for every
+# start these monsters have on these maps: 0x63 the kind itself (Great Jaggi), Qurupeco's 6f 08 whether it is 2 or 3.
+# No class answers 6f 00 (0x84d8e0), which Great Jaggi's scripts ask before they limp into a hole
+CONST = {'6f:00': 0, '6f:08': 0, '63': 0}
+# scripts of a route's step (group 2) that dig in, the way goes on under the ground: Diablos, both Deviljho
+DIGS = {6: {0}, 7: {1}, 71: {1}}
 OWN_POINTS = 127                                # the area_patrol record `01 00 05 08 n` takes point n of (GU 0x69e664)
 
 
@@ -107,14 +124,37 @@ def word7(em):
     return out
 
 
+def _routes(em, stage):
+    """{area: [(area it leads to, 252 = a walk inside this one; own point it comes out at; facing there; steps)]} of
+    em_gmv00 (EMG 0x20110227), 4U's word 19: the ways of op 0x06 (0x84ffd0 picks one, 0x833390 ends it). A step = (own
+    point, radius, script in group 2, start flag, branch), the last one to walk to first"""
+    d, out = emdata3u.load(em)['em_gmv00'][1], {}
+    for i in range(struct.unpack_from('<I', d, 8)[0] - 1):
+        number, areas, n = struct.unpack_from('<3I', d, 16 + 16 * i)
+        for k in range(n - 1 if number == stage else 0):
+            area, count, first = struct.unpack_from('<3I', d, areas + 16 * k)
+            out[area] = []
+            for r in range(count):
+                head, at, point, _, facing = struct.unpack_from('<2I2BH', d, first + 16 * r)
+                steps = []
+                while struct.unpack_from('<I', d, at)[0] != 0xFFFF:
+                    step = struct.unpack_from('<If4B', d, at)
+                    if step[3]: raise ValueError('monster %d, map %d area %d: route %d is under water' % (
+                        em, stage, area, r))
+                    steps.append(step[:3] + step[4:])
+                    at += 12
+                out[area].append((head, point, facing, steps))
+    return out
+
+
 def _gu_areas(stage):
-    return ISLAND if stage == 1 else {a: a for a in range(AREAS[stage])}
+    return DRAWN.get(stage) or {a: a for a in range(AREAS[stage])}
 
 
-def _plan(em, stage, gmap, scripts, const, sleep, eat):
+def _plan(em, stage, gmap, scripts, sleep, eat):
     """one map in the shape the area-file writers of monsters/4u/desert_seltas/tools/routes_seltas.py take"""
     e, to = emd_stage(em, stage), _gu_areas(stage)
-    where, route = routes4u.routing_scripts(scripts, stage, const, sorted(e['dist']))
+    where, route = routes4u.routing_scripts(scripts, stage, CONST, sorted(e['dist']))
     if not route:
         raise ValueError('em_cmd00 of monster %d chooses no next area on map %d' % (em, stage))
     hops = {to[a]: {to[b]: n for b, n in enumerate(row) if n >= 0 and b in to} for a, row in e['dist'].items()}
@@ -126,14 +166,24 @@ def _plan(em, stage, gmap, scripts, const, sleep, eat):
                        for a, cases in route.items()})
 
 
-def area_files(rom, name, scripts, const, sleep, eat, files, notes):
-    """{kind: GU's area file} of a port. files = {kind: its GU donor's file}, whose records of other maps stay;
-    scripts = its em_cmd00 in GU's instructions with 3U's map and area numbers, const = the questions a script puts to
-    the class whose answer is fixed (routes4u.resolve); sleep, eat = {3U map: area}, from the class's code"""
+def _scripts(em):
+    """its em_cmd00 in GU's instructions, with 3U's map and area numbers"""
+    with open(paths.GU_MAIN, 'rb') as f:
+        f.seek(emc.LEN_TABLE)
+        lens = f.read(emc.LEN_COUNT)
+    same = {m: m for m in range(256)}
+    return [[emc.em_only(emc3u.convert(s, emc3u.lens(), same, b'\x6f\0\x0c'), em, lens) for s in g]
+            for g in emc3u.groups(em)]
+
+
+def area_files(rom, em, places, sleep, eat, files, notes, host=False):
+    """{kind: GU's area file} of a 3U monster on places = {3U map: GU map}. files = {kind: a GU monster's file}, whose
+    records of other maps stay; sleep, eat = {3U map: area}, from the class's code (vtable entry 64); host: a 3U map
+    runs in the place of the GU map, whose own walking points go"""
     import routes_native
-    em, places = PORTS[name]
-    plans = [_plan(em, stage, gmap, scripts, const, sleep[stage], eat[stage]) for stage, gmap in places.items()]
-    out = {'area_patrol': _own_points(em, places, files['area_patrol'])}
+    scripts = _scripts(em)
+    plans = [_plan(em, stage, gmap, scripts, sleep[stage], eat[stage]) for stage, gmap in places.items()]
+    out = {'area_patrol': _own_points(em, places, files['area_patrol'], host)}
     for kind, write in routes_native.FILES.items():
         if kind == 'map_info':
             out[kind] = write(files[kind], rom, [p | {'areas': p['stay']} for p in plans], notes)
@@ -142,14 +192,19 @@ def area_files(rom, name, scripts, const, sleep, eat, files, notes):
     return out
 
 
-def _own_points(em, places, donor):
-    """GU's area_patrol: the donor's records and the monster's own points"""
+def _own_points(em, places, donor, host):
+    """GU's area_patrol: the donor's records (host: but for these maps) and the monster's own points. One without any
+    record (Diablos) stays so: no script of its GU table asks for a point"""
     bits = lambda v: struct.unpack('<I', struct.pack('<f', v))[0]
     root = xfs.parse(donor)
-    records = root['RouteFindDataResource']['mpArray']
+    table = root['RouteFindDataResource']
+    theirs = table['mpArray']
+    if not theirs: return donor
+    if not isinstance(theirs, list): theirs = [theirs]                  # tools/xfs.py gives one record bare
+    records = table['mpArray'] = [r for r in theirs if not host or r['mMapNo'] not in places.values()]
     for stage, gmap in places.items():
         for area, points in emd_points(em, stage).items():
-            record = copy.deepcopy(records[0])
+            record = copy.deepcopy(theirs[0])
             record.update(mMapNo=gmap, mAreaNo=_gu_areas(stage)[area], mIndex=OWN_POINTS)
             shape = record['mAreaDataArray']['mpArray']
             shape = shape[0] if isinstance(shape, list) else shape
@@ -160,19 +215,196 @@ def _own_points(em, places, donor):
     return xfs.build(donor, root)
 
 
+def _map_toml(name):
+    """the package.toml of a data entry that is a 3U map, or None"""
+    t = paths.package_toml(name) if name in paths.maps() else {}
+    return t if 'stage_3u' in t else None
+
+
+def _gu_id(gu):
+    return int(gu[2:5]) | int(gu[6:8]) << 8
+
+
+def _visits(name):
+    """[(ID in GU, number in 3U, 3U map, GU map or a ported map's folder)] of a data entry: a port on GU's maps, or all
+    who come to a 3U map; [] for any other"""
+    if name in PORTS:
+        em, places = PORTS[name]
+        return [(alloc.monster(name)['em_id'], em, stage, where) for stage, where in places.items()]
+    t = _map_toml(name)
+    if not t: return []
+    return [(_gu_id(gu), em, t['stage_3u'], t['folder']) for gu, (em, _, _, _) in map_monsters(name).items()]
+
+
+def _rounds(em, stage):
+    """{area: [(a round of word7, area it must have come from, chance in percent)]}: what its scripts ask for (op 0x36)
+    under `22` (0 = any the area's other rounds do not name) and `02`. 0, 0 for one that runs these scripts in GU"""
+    routes, out = word7(em)[stage], {}
+    if em in OWN_SCRIPTS: return {area: [(r, 0, 0) for r in rounds] for area, rounds in routes.items()}
+
+    def walk(items, area=None, came=0, chance=100):
+        for op, *it in items:
+            if op == 0x36 and area is not None:
+                n, backwards = it[0][:2]                        # its flags, 0x845298
+                if backwards > 1: raise ValueError('monster %d asks for a round on map %d with flags %d' % (
+                    em, stage, backwards))
+                row = routes[area][n][::-1] if backwards else routes[area][n], came, chance
+                if row not in out.setdefault(area, []): out[area].append(row)
+            for label, inner in it[2] if op == 'BLOCK' else ():
+                asks, n = it[0], int(label[5:]) if label[:4] == 'CASE' else 0
+                if asks == 0x2a:
+                    if n == stage: walk(inner, 0)
+                else:
+                    walk(inner, n if asks == 0x07 else area, n if asks == 0x22 else came, n if asks == 0x02 else chance)
+    for group in _scripts(em):
+        for script in group: walk(routes4u.tree(routes4u.tokens(script)))
+    for area, rounds in out.items():
+        for came in {c for _, c, _ in rounds}:
+            if sum(n for _, c, n in rounds if c == came) != 100:
+                raise ValueError('monster %d, map %d area %d: its rounds\' chances are not 100 %%' % (em, stage, area))
+    return out
+
+
 def patrols(name):
-    """tools/patrol4u.py records of a port ([] for any other entry): per map a mark, then its routes. The steps run its
-    own scripts of group 1, whose numbers GU's table keeps; both engines call one 800 before the point (0x84aa58)"""
-    if name not in PORTS: return []
-    em, places = PORTS[name]
-    em_id, out = alloc.monster(name)['em_id'], []
-    for stage, gmap in places.items():
-        points = emd_points(em, stage)
-        out.append(((em_id, gmap, 0xFF, 0), [], 'mark'))
-        for area, routes in sorted(word7(em)[stage].items()):
-            for i, route in enumerate(routes):
+    """tools/patrol4u.py records of a data entry's walking rounds: per monster and map a mark, then its rounds. Both
+    engines call a step's script 800 before the point (0x84aa58), one of group 1, whose numbers GU's tables keep"""
+    import patrol4u
+    out = []
+    for em_id, em, stage, where in _visits(name):
+        points, own = emd_points(em, stage), _scripts(em)[1]
+        theirs = own if em in OWN_SCRIPTS else patrol4u.built_groups(em_id)[1]
+        out.append(((em_id, where, 0xFF, 0), [], 'mark'))
+        for area, rounds in sorted(_rounds(em, stage).items()):
+            for i, (route, _, _) in enumerate(rounds):
+                for n in {n for step in route for n in step[1:]}:
+                    if own[n] != theirs[n] and (em, n) not in CHANGED:
+                        raise ValueError('monster %d on %s: GU has another script %d in its rounds' % (em, name, n))
                 steps = [points[area][p] + (far, near, p) for p, far, near in route]
-                out.append(((em_id, gmap, _gu_areas(stage)[area], i), steps, 'its own scripts'))
+                out.append(((em_id, where, _gu_areas(stage)[area], i), steps, 'its own scripts'))
+    return out
+
+
+def picks(name):
+    """{head of a patrols() record: (GU area it must have come from, chance)}, for module/patrol4u.c chosen()"""
+    return {(em_id, where, _gu_areas(stage)[area], i): (came and _gu_areas(stage)[came], chance)
+            for em_id, em, stage, where in _visits(name) for area, rounds in _rounds(em, stage).items()
+            for i, (_, came, chance) in enumerate(rounds)}
+
+
+def _traced(em):
+    """the name tools/leave4u.py's script tracer knows 3U monster em by, its scripts handed over"""
+    import leave4u
+    key = '3u%03d' % em
+    if key not in leave4u._G:
+        leave4u._G[key] = [[routes4u.tree(routes4u.tokens(s)) for s in g] for g in _scripts(em)]
+        leave4u.CLASS_CONST[key] = CONST
+    return key
+
+
+def _walked(trace, routes, b):
+    """the numbers of the routes a trace of leave4u's walks one after the other until it is in area b; None: it goes to
+    another area, or not by routes alone"""
+    out = []
+    for event in trace:
+        if event[0] == 'point' or event[0] == 'dest' and event[1] == 1 and event[2] not in (b, 0xFD): return None
+        if event[0] != 'route': continue
+        n = event[1]
+        if n == 0xFF: n = next((i for i, r in enumerate(routes) if r[0] == b), None)
+        if n is None: return None
+        out.append(n)
+        if routes[n][0] < 250: return tuple(out) if routes[n][0] == b else None
+    return None
+
+
+def ways(name):
+    """(AR4U entries, AR4W records, AR4S records) of tools/leave4u.py for a data entry: the routes its 3U monsters leave
+    each area by, for every reason to go and when they only pass, and the moves that end in the first area on the way
+    (`03 02`, 0x841a4c). Its tracer runs 3U's scripts: the instructions it follows mean the same there"""
+    import leave4u
+    hole = {12: leave4u.STEP_KIND1['em015']}                    # Great Jaggi's walk through a hole is 4U's
+    recs, walks, stops = [], [], []
+    for em_id, em, stage, where in _visits(name):
+        key, to = _traced(em), _gu_areas(stage)
+        traces = lambda a, b, reason, phase: leave4u._traces(
+            key, dict(stage=stage, area=a, next=b, reason=reason, phase=phase, posture=0))
+        # one without `61` (a move runs) in its first script starts the wanted move anew in each area (Volvidon)
+        run = 'run' if leave4u._gates(key, 'run')[id(leave4u._G[key][0][0])][0] else 'start'
+        e, points, routes = emd_stage(em, stage), emd_points(em, stage), _routes(em, stage)
+        hops = {a: [b for b, n in enumerate(row) if n == 1 and b in to] for a, row in sorted(e['dist'].items())}
+        for a, b in [(a, b) for a in hops for b in hops[a]] if routes else ():
+            found = {}
+            for state, reason in ((1, 0), (2, 1), (leave4u.STATE_HUNGER, 3)):
+                passing, = {_walked(t, routes[a], b) for t in traces(a, b, reason, run)} - {None}
+                start = {_walked(t, routes[a], b) for t in traces(a, b, reason, 'start')} - {None}
+                # no script starts there for this reason: as when it passes
+                way, = start or {passing}
+                found[way] = found.get(way, 0) | state
+                found[passing] = found.get(passing, 0) | state << 2
+            for way, states in found.items():
+                last = routes[a][way[-1]]
+                digs = any(step[2] in DIGS.get(em, ()) for step in last[3])
+                walk = [(points[a][p][:3], radius, flag if n == way[0] else 1, branch,
+                         hole.get(em, {}).get(script, 0), 0)
+                        for n in reversed(way[:-1] if digs else way)
+                        for p, radius, script, flag, branch in routes[a][n][3]]
+                how = leave4u.WAY_GU if not digs else leave4u.WAY_DIG_AT if walk else leave4u.WAY_DIG_START
+                head = (em_id, where, to[a], to[b], states)
+                recs.append(head + (
+                    leave4u.KIND_ROUTE | leave4u.FLAG_ENTRY, len(walk or last[3]), leave4u.NO_COND, 0,
+                    walk[0][0] if walk else points[a][last[3][0][0]][:3], points[b][last[1]][:3], how, last[2]))
+                if walk: walks.append((head + (leave4u.NO_COND, len(walk), 0, how, 0, 0), walk))
+        for reason in leave4u.STOP_REASONS:
+            # how each area's scripts set where to: `03 02` or `03 01` with an area next to it end there
+            sets = {a: {tuple(d[1:]) for t in traces(a, hops[a][0], reason, 'start')
+                        for d in [x for x in t if x[0] == 'dest'][-1:]} for a in hops}
+            early = {a: {kind == 2 or b in hops[a] for kind, b in v} for a, v in sets.items()}
+            if not any(kind == 2 for v in sets.values() for kind, _ in v): continue
+            if any(len(v) > 1 for v in early.values()):
+                raise ValueError('monster %d on map %d: a condition ends its moves early (%s)' % (em, stage, sets))
+            stops.append((em_id, where, reason, sorted(to[a] for a in early if early[a] == {True}), leave4u.NO_COND, 0,
+                          sorted(to[a] for a in e['stay'])))
+    return recs, walks, stops
+
+
+def spots(name):
+    """tools/spots4u.py records of a 3U map: where its visitors lie down and eat (sleep_at, eat_at of package.toml)"""
+    import spots4u
+    t, out = _map_toml(name), []
+    if not t: return out
+    number = {b: a for a, b in _gu_areas(t['stage_3u']).items()}
+    for gu, who in {**t['behaviour'], **t['port_routes']}.items():
+        points = emd_points(map_monsters(name)[gu][0], t['stage_3u'])
+        for kind, word in spots4u.KINDS.items():
+            if word + '_at' not in who: continue
+            area, = who[word]
+            at, *other = (points[number[area]][n][:3] for n in who[word + '_at'])
+            yaw = spots4u.yaw_of(at, other[0]) if other else who.get(word + '_toward', 0) << 8 or spots4u.KEEP_FACING
+            out.append((_gu_id(gu), t['folder'], area, kind, 0, yaw) + at)
+    return out
+
+
+def map_monsters(name):
+    """{GU arc: (its number in 3U, [area it sleeps in], [area it eats in], the GU arc its files start from)}: who comes
+    to a 3U map (its package.toml): GU's own monsters ([routes]) and ported ones ([port_routes])"""
+    t = paths.package_toml(name)
+    out = {em: (t['monsters_3u'][em], b['sleep'], b['eat'], em) for em, b in t['behaviour'].items()}
+    out.update({em: (p['monster_3u'], p['sleep'], p['eat'], p['donor']) for em, p in t['port_routes'].items()})
+    return out
+
+
+def map_files(rom, name, notes):
+    """[(path, type, data)] for a 3U map's table arc: the area files of its monsters, 3U's data in the place of the host
+    map's (module/port.c route_c hands them out while a quest on the map runs)"""
+    t, out = paths.package_toml(name), []
+    stage, gmap = t['stage_3u'], t['gu_stage']
+    number = {b: a for a, b in _gu_areas(stage).items()}
+    for gu, (em, sleep, eat, source) in map_monsters(name).items():
+        kinds = t['routes'][gu if gu in t['routes'] else t['port_routes'][gu]['routes']]
+        ents = {p: (typ, d) for p, typ, d in arcpack.read(rom.read('/nativeNX/arc/enemy/%s.arc' % source))[1]}
+        theirs = {k: ents['enemy\\%s\\%s' % (k, source)] for k in alloc.ROUTE_FIELDS}
+        files = {k: d for k, (_, d) in theirs.items()}
+        new = area_files(rom, em, {stage: gmap}, {stage: number[sleep[0]]}, {stage: number[eat[0]]}, files, notes, True)
+        out += [(alloc.route_path(gu, k, t['folder']), theirs[k][0], new[k]) for k in kinds]
     return out
 
 

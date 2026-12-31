@@ -2054,14 +2054,15 @@ def places(name):
 
 def write_for(name):
     """gen AR4U.sec of data entry `name` (portdata.pack calls it first); None when it carries none"""
-    import portdata
+    import portdata, routes3u
     pl = places(name) or FRENZY_MOVES.get(name, [])
-    if not pl:                             # none (a map without its switch): no section file of an earlier build stays
+    recs, walks, cuts = routes3u.ways(name)     # a port of 3U's or a 3U map: 3U's own
+    if not pl and not cuts:                # none (a map without its switch): no section file of an earlier build stays
         for tag in MOVE_TAGS:
             stale = os.path.join(portdata.sec_dir(name), tag + '.sec')
             if os.path.exists(stale): os.remove(stale)
         return None
-    notes, recs, cuts, dl, walks, kinds, zs, pvs = [], [], [], [], [], [], [], []
+    notes, dl, kinds, zs, pvs = [], [], [], [], []
     for em_id, where, e4, stage in pl:
         if stage == STAGE13:                    # the Everwood: global piece tables, not the emd (records13)
             r, w, c = records13(em_id, where, e4, notes)

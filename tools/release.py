@@ -162,10 +162,11 @@ def entry_names(e):
 
 
 def map_titles(p):
-    """{installer language: the map's quest-board name}: 4U's mapName[stage_4u] in its five languages, the Chinese
-    from lang/zh_*.toml [maps] board (English without one)"""
-    from items4u import msg4u, gu_text
-    out = {code: gu_text(msg4u(lang)['mapName'][p['stage_4u']]) for code, lang in SHOWN if lang in portdata.LANGS}
+    """{installer language: the map's quest-board name}: 4U's or 3U's in five languages (stage_name_map.board_names),
+    the Chinese from lang/zh_*.toml [maps] board (English without one)"""
+    from stage_name_map import board_names
+    names = board_names(p)
+    out = {code: names[lang] for code, lang in SHOWN if lang in portdata.LANGS}
     for code in translate.GAME:
         b = translate.load(code).get('maps', {}).get(p['name'], {}).get('board')
         out[code] = b or out['en']

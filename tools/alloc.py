@@ -36,7 +36,7 @@ the core takes the slot out of the intruder roll, module/main.c port_intruder_st
 stand-in / parent ID is a real monster of that quest too: there it is named by ID, a large GU monster absent from the
 quest with GU quests on its map, swapped as the stand-in: module/port.c port_guest_standin, PORT_UPGRADES' parent;
 Red Khezu by Giadrome in the quests package's 846). guest_in, guest_no_standin, guest_add and upgrade_in may name a
-[[shared]] package's quest (the core swaps in any mod quest),
+[[shared]] package's quest or a map's tour (the core swaps in any mod quest),
 `quest_maps = [[quest, map], ...]` (one of its quests on another map package than its stage_alias', a map its
 package requires: module/port.c port_quest_stage; Apex Tigrex's 11394 on Sunken Hollow),
 `ai_stage_maps = [map, ...]` (maps its package requires whose alias makes its 4U stage cases run: while a quest on one
@@ -94,10 +94,11 @@ ICON_PAGE2 = 196            # UI index of our atlas' cell 0 = 4U's '?' (tools/ui
 ICON_OUTBREAK = ICON_PAGE2 + 48
 ICON_OUTBREAK_APEX = ICON_PAGE2 + 47
 BOARD_FIRST = 200           # quest board icon byte of that cell (module/icons.c BOARD_FIRST)
-DATA_POOL = 1568 * 1024     # the module's memory for every monster's data file (module/port.c POOL_SIZE; checked by
+DATA_POOL = 1696 * 1024     # the module's memory for every monster's data file (module/port.c POOL_SIZE; checked by
                             # module/build.py). 256 KB until Monoblos, which left 864 bytes of it free; 512 KB until core
                             # 3.2.0 (98 % used with the frenzy and Apex packages); 1 MB until Dah'ren Mohran and the
-                            # three subspecies with it (850,720 B used before them, 2026-12-09; they need ~200-280 KB)
+                            # three subspecies with it (850,720 B used before them, 2026-12-09; they need ~200-280 KB);
+                            # 1568 KB until the two Qurupeco (8.5 KB free before their maps, gear and Notes, ~100 KB)
 KOREAN_POOL = 128 * 1024    # more of it for a Korean game: Korean is longer than the English it replaces (tools/korean.py)
 
 
@@ -302,7 +303,7 @@ def check(reg=None, gu_main=paths.GU_MAIN):
         errs.append('quest %d is the appended quests\' placeholder (module/quest.c)' % QUEST_PLACEHOLDER)
     seen = {}
     by_name = {m.get('name'): m for m in ms}
-    owners_of = lambda q: [o for o in ms + shared(reg) if q in o.get('quests', [])]   # a [[shared]] package's too
+    owners_of = lambda q: [o for o in ms + shared(reg) + maps(reg) if q in o.get('quests', [])]     # tours too
     companions = {m.get('name') for m in ms if 'companion_of' in m}
     order = {'registry_index': 0, 'notes_entry': 0}     # next position of each ORDERED key
     late = []                   # Notes entries given after the next ones shipped (Delex): past them all, no gap
@@ -612,10 +613,13 @@ def check_maps(reg, seen):
         if sorted(listed) != sorted(mp.get('quests', [])):
             errs.append('map %s: quests %s, its package.toml tours name %s' % (name, mp.get('quests'), listed))
         for t in ts:
-            extra = set(t) - {'quest', 'from_4u', 'template', 'drinks_4u', 'standin', 'box_4u'}   # tools/tour4u.py
+            src = 'from_3u' if 'from_3u' in t else 'from_4u'    # tools/quest3u2gu.py, tools/tour4u.py
+            extra = set(t) - {'quest', src, 'template'} - (
+                {'drinks_4u', 'standin', 'box_4u'} if src == 'from_4u' else set())
             if extra: errs.append('map %s: tour %s: unknown keys %s' % (name, t.get('quest'), sorted(extra)))
-            for key in ('from_4u', 'template'):
-                if not isinstance(t.get(key), int): errs.append('map %s: tour %s: no %s' % (name, t.get('quest'), key))
+            for key in (src, 'template'):
+                if not isinstance(t.get(key), str if key == 'from_3u' else int):
+                    errs.append('map %s: tour %s: no %s' % (name, t.get('quest'), key))
     if len(maps(reg)) > len({mp.get('name') for mp in maps(reg)}):
         errs.append('a map has two [[map]] entries')
     return errs

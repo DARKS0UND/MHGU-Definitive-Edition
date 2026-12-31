@@ -74,6 +74,10 @@ BGM_M28_JSON = os.path.join(ROOT, 'dump/converted/bgm_m28.json')
 # loudness anchors: the same monster's theme in both games (4U bgm_bat.stq stream, GU bgm_bt.stqr stream)
 ANCHORS = [('bgm_em031', 'bgm_em024_Daola'), ('bgm_em032', 'bgm_em027_Teo'), ('bgm_em033', 'bgm_em033_Akantor'),
            ('bgm_em028', 'bgm_em071_Gore'), ('bgm_em029', 'bgm_em072_Shagal'), ('bgm_em088', 'bgm_em077_Sellegios')]
+# 3U quest.stq -> GU: the same recordings, their loops are equally long (to 0.002 s)
+ANCHORS_3U = [('MQ_FIGHTTI', 'bgm_em043_Eviljho'), ('MQ_FIGHTMB', 'bgm_em063_Bracchidios'),
+              ('MQ_FIGHT10', 'bgm_em057_Zinogre'), ('MQ_FIGHT19', 'bgm_em037_Nargacuga'),
+              ('MQ_FIGHT13', 'bgm_map17_bt'), ('MQ_FIGHTKR', 'bgm_em050_Albatorion')]
 
 GU_OPUS_DATE = bytes.fromhex('e10708020b393300')
 GU_OPUS_C20, GU_OPUS_C24 = 0x02C17700, 4
@@ -84,11 +88,20 @@ RATE, FRAME, PACKET, PRESKIP = 48000, 960, 240, 120
 # ------------------------------------------------------------------ 4U MCA (stereo MADP)
 
 def mca_parse(d):
-    assert d[:4] == b'MADP' and struct.unpack_from('<I', d, 4)[0] == 5
+    """4U's streams are version 5; 3U's, version 4, have no data offset and count their seek entries in 16 bits"""
+    ver = struct.unpack_from('<I', d, 4)[0]
+    assert d[:4] == b'MADP' and ver in (4, 5)
     ch = d[8]
     ns, rate, ls, le, x1c, dsz = struct.unpack_from('<6I', d, 0x0C)
-    nseek, doff = struct.unpack_from('<II', d, 0x28)
-    cb = 0x30 + 20 * nseek
+    if ver == 5:
+        nseek, doff = struct.unpack_from('<II', d, 0x28)
+        cb = 0x30 + 20 * nseek
+    else:
+        cb = 0x2C + 20 * struct.unpack_from('<H', d, 0x28)[0]
+        doff = cb + 0x30 * ch
+        assert doff + dsz == len(d), 'MADP v4: %d bytes, not %d' % (len(d), doff + dsz)
+        ns = max(ns, le)                             # m02_a05d, a07d loop 38 samples past their count, the data goes on
+        assert ns <= dsz // ch // 8 * 14, 'MADP v4: data cut short'
     coefs = [struct.unpack_from('<16h', d, cb + 0x30 * c) for c in range(ch)]
     assert cb + 0x30 * ch <= doff
     return dict(ch=ch, ns=ns, rate=rate, ls=ls, le=le, coefs=coefs, data=d[doff:doff + dsz], loop=le > ls)
@@ -300,21 +313,35 @@ def convert_track(mca, log):
 
 
 def levels(log):
-    """median of (GU dB + GU rms) - (4U dB + 4U rms) over the anchor themes. Kept in WORK/levels.json under a hash of
-    its inputs, this file and the libopus version (the GU rms is decoded by it): every map's stage and each battle
+    """(what takes 4U's level to GU's in dB, {4U theme: its dB}): _levels"""
+    mcas = extract(['sound/bgm/battle/wav/%s.mca' % a for a, _ in ANCHORS])
+    return _levels(log, '4U', 'levels.json', ANCHORS, extract(['sound/bgm/battle/bgm_bat.stq'])[
+        'sound/bgm/battle/bgm_bat.stq'], {a: mcas['sound/bgm/battle/wav/%s.mca' % a] for a, _ in ANCHORS})
+
+
+def levels_3u(log):
+    """levels for 3U's 3DS files"""
+    quest, mcas = os.path.join(paths.DUMP_3DS, 'romfs', 'sound', 'bgm', 'quest'), {}
+    for a, _ in ANCHORS_3U:
+        with open(os.path.join(quest, 'wav', a + '.mca'), 'rb') as f: mcas[a] = f.read()
+    with open(os.path.join(quest, 'quest.stq'), 'rb') as f:
+        return _levels(log, '3U', 'levels3u.json', ANCHORS_3U, f.read(), mcas)
+
+
+def _levels(log, game, cache, anchors, bat, mcas):
+    """median of (GU dB + GU rms) - (source dB + source rms) over the anchor themes. Kept in WORK/<cache> under a hash
+    of its inputs, this file and the libopus version (the GU rms is decoded by it): every map's stage and each battle
     theme asks, and decoding the anchors is the slow part of those steps."""
     import hashlib, json
     from romfs import RomFS
     rom = RomFS(GU_ROMFS)
     gbt = rom.read(GU_BT)
-    bat = extract(['sound/bgm/battle/bgm_bat.stq'])['sound/bgm/battle/bgm_bat.stq']
-    mcas = extract(['sound/bgm/battle/wav/%s.mca' % a for a, _ in ANCHORS])
-    gops = {g: rom.read('/nativeNX/sound/bgm/battle/wav/%s.opus' % g) for _, g in ANCHORS}
+    gops = {g: rom.read('/nativeNX/sound/bgm/battle/wav/%s.opus' % g) for _, g in anchors}
     L = lib(); L.opus_get_version_string.restype = ctypes.c_char_p
     key = hashlib.sha256(b''.join([open(__file__, 'rb').read(), L.opus_get_version_string(), gbt, bat] +
                                   [mcas[k] for k in sorted(mcas)] +
-                                  [gops[g] for _, g in ANCHORS])).hexdigest()
-    cache = os.path.join(WORK, 'levels.json')
+                                  [gops[g] for _, g in anchors])).hexdigest()
+    cache = os.path.join(WORK, cache)
     if os.path.exists(cache):
         c = json.load(open(cache, encoding='utf-8'))
         if c['key'] == key:
@@ -332,18 +359,18 @@ def levels(log):
               (struct.unpack_from('<I', bat, 0x18 + 36 * i)[0] for i in range(ns4))]
     db4 = {}
     for i in range(nq4):
-        q = bat[0x3C0 + 100 * i:0x3C0 + 100 * (i + 1)]
+        q = bat[0x18 + 36 * ns4 + 100 * i:][:100]
         si = struct.unpack_from('<I', q, 92)[0]
         if si < ns4: db4.setdefault(names4[si], struct.unpack_from('<f', q, 36)[0])
     deltas = []
-    for a, g in ANCHORS:
-        r4 = rms_db(mca_decode(mca_parse(mcas['sound/bgm/battle/wav/%s.mca' % a])))
+    for a, g in anchors:
+        r4 = rms_db(mca_decode(mca_parse(mcas[a])))
         go = gu_opus_parse(gops[g])
         rg = rms_db(opus_decode(go['packets']))
         d = (gdb[g] + rg) - (db4[a] + r4)
         deltas.append(d)
-        log.append('  anchor %-10s 4U %+.1f dB rms %.1f | GU %-22s %+.1f dB rms %.1f | delta %+.2f' % (
-            a, db4[a], r4, g, gdb[g], rg, d))
+        log.append('  anchor %-10s %s %+.1f dB rms %.1f | GU %-22s %+.1f dB rms %.1f | delta %+.2f' % (
+            a, game, db4[a], r4, g, gdb[g], rg, d))
     deltas.sort()
     med = deltas[len(deltas) // 2] if len(deltas) % 2 else (deltas[len(deltas) // 2 - 1] + deltas[len(deltas) // 2]) / 2
     log.append('  median delta %+.2f dB' % med)
