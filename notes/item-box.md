@@ -197,8 +197,9 @@ the house's full box. C unless marked:
 ## Gear in a lobby (#132)
 
 Partners see what a player's own screen shows, from the moment it shows it (itembox.c, off with `GEAR_REFRESH_OFF`). C
-unless marked; first test in game 2026-12-31 (laptop + Steam Deck, both with the mod): all fine but the flash above,
-fixed since, **untested**. The logic is checked with the built code under unicorn on a fake lobby.
+unless marked; first test in game 2026-12-31 (laptop + Steam Deck, both with the mod): all fine but the flash below,
+gone in the second (40 changes of armor and weapon sent, 40 received, 33 rebuilds, none left hidden). Not tested:
+Palicoes, Prowlers, a partner without the mod. The logic is checked with the built code under unicorn on a fake lobby.
 
 What GU does:
 - 0x22e474 only sets net+0x1625a: the data (0x227d68: hunter, then Palico) goes out again. The receivers (0x202894,
@@ -222,7 +223,8 @@ Built:
 - Sending: the net manager's vtable copy (slot 7) takes the flag before GU's update sees it, waits until this player's
   hunter and Palico have loaded the change, in any menu, then sends state 2, the data and state 1 if the look changed
   since the last send (part models, colours, weapon type, gender), the data alone if not. The two states carry the flag
-  0x44450000 (S: it survives the network, a u32 property), on which partners with the mod leave them out.
+  0x44450000 (a u32 property, it survives the network), on which partners with the mod leave them out (C: 21 pairs
+  of 21 in the second test).
 - Added gear (piece, look or jewel, `ms_entry_added`): the data alone, as before #132. A partner without the mod can crash
   on it (#42); the lookups on GU's way to a new hunter check for unknown IDs, so where it does is not known.
 - Receiving: another look (a piece's type, ID, look ID or kinsect, weapon type, body): 0x27697c makes the hunter again,
