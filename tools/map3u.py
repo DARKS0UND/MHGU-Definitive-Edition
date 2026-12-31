@@ -69,10 +69,11 @@ FILTER = 'arc/stage/m04d/a01.arc', 'stage\\m04d\\m04a01d\\sdl\\m04a01d-f'
 LIGHTS = {'EM01-InfiniteLight': ('MainLight', 1.7 / 0.75), 'EM02-InfiniteLight': ('SubLight', 0.6 / 0.25),
           'PL01-InfiniteLight': ('MainLight', 2.0 / 0.75), 'PL02-InfiniteLight': ('SubLight', 0.8 / 0.25),
           's2-InfiniteLight': ('MainLight', 2.0 / 0.75)}
-# The most a hunter's side gets from both of its lights together, in 191 of GU's 192 areas (C): GU's second light shines
-# from opposite the first. 3U's stands anywhere, and past this GU's bloom burns hunters white. Monsters get up to 4.0
-# from one light in GU's own volcano
-HUNTER_LIGHT = 2.0
+# The most a body's side gets from both of its lights together (C): GU's second light shines from opposite the first,
+# 3U's stands anywhere, and past this GU's bloom burns hunters and bright monsters white. Hunters: 191 of GU's 192
+# areas. Monsters: 117 of the 120 areas with two lights like 3U's, 2.7 at most (the others have a spot light, which
+# fades with the distance)
+BODY_LIGHT = 2.0
 SKY = {'EM03-HemiSphereLight': 0.25 / 0.15, 'PL03-HemiSphereLight': 0.3 / 0.15}
 # 3U's groups of the gathering model -> the groups GU's icons draw (stage3u.ICONS)
 ITEM_GROUPS = {1: 5, 2: 6, 3: 7, 4: 8, 5: 1, 6: 2, 7: 11, 8: 12, 9: 3, 10: 4, 15: 9, 16: 10}
@@ -282,11 +283,14 @@ def filter_3u(d3, posts):
         n = sum(x * x for x in v) ** 0.5
         return tuple(x / n for x in v)
 
-    (main, k1), (sub, k2) = LIGHTS['PL01-InfiniteLight'], LIGHTS['PL02-InfiniteLight']
-    most = brightest(way(main), scaled(main, 'mColor', k1)[:3], way(sub), scaled(sub, 'mColor', k2)[:3])
+    def cap(who):
+        (main, k1), (sub, k2) = LIGHTS[who + '01-InfiniteLight'], LIGHTS[who + '02-InfiniteLight']
+        return min(1.0, BODY_LIGHT / brightest(way(main), scaled(main, 'mColor', k1)[:3],
+                                               way(sub), scaled(sub, 'mColor', k2)[:3]))
+
+    caps = {who: cap(who) for who in ('EM', 'PL')}
     for name, (light, k) in LIGHTS.items():
-        if name[:2] == 'PL': k *= min(1.0, HUNTER_LIGHT / most)
-        put(name, 'mColor', scaled(light, 'mColor', k))
+        put(name, 'mColor', scaled(light, 'mColor', k * caps.get(name[:2], 1.0)))
         put(name, 'mDir', way(light) + (0.0,))
     for name, k in SKY.items():
         put(name, 'mColor', scaled('HemiSphereLight', 'mColor', k))

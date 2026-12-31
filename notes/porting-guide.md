@@ -1031,6 +1031,10 @@ Formats and readers: `notes/3u-formats.md`. His own notes are the worked example
 - **Model from the 3DS files, textures and sounds from the Wii U.** Both versions have the same bones and triangles, and
   `tools/mod4u2gu.py` reads the 3DS's vertices; the Wii U's textures are 2 to 4 times larger. Wii U texture format 12 is
   BC2, not BC3: read as BC3 the colours look right and only the transparency is wrong, so look at a feather or a fringe.
+- **Turn a bright monster down.** GU lights monsters with 1.8 where 3U has about 1, so 3U's colours can burn out to
+  white. Capcom kept the colour maps and lowered `fDiffuseColor` on its brightest 3U monsters. Compare the port's
+  colour map x `fDiffuseColor`, averaged over the model's surface, with theirs (`looks.md`, Materials), and look at the
+  monster lying down in full light: its wings and back face up then.
 - **The monsters both games have are the answer key.** Every 3U reader's selftest rebuilds GU's own files from 3U's for
   them. What differs on one monster is Capcom's retuning; what differs on all of them is a mistake in the reader.
 - **Read 3U's tables from `quest3u.code()`.** Its static constructors write part of them at startup (start positions,
@@ -1047,12 +1051,12 @@ Formats and readers: `notes/3u-formats.md`. His own notes are the worked example
 - **Never copy 3U's reaction numbers as they are.** The reactions sit at other numbers in GU, and an action that never
   ends freezes the AI: `actions.md`, Reactions, has the table. The same goes for a think that ends with nothing in GU's
   AI language: an AI script needs a last line that starts something.
+- **An action's parameter is record +0x5ccb in GU** (3U W+0xe1): AI op 0x60 sets it for the next action, and it travels
+  online with it. Use it where 3U's code reads W+0xe1; the scripts cannot reach a copy in the class's own fields.
 - **AI scripts name maps by 3U's numbers.** `tools/emc3u.py` converts the language; the map cases are the port's work
   (`ai_em094.py`). A new map gives its 3U number to those cases with `[stage] ai_stage` (0xf4 = the Sandy Plains).
 - **An area has two numbers in 3U**: its files' and the one the map draws (`routes3u.DRAWN`). GU uses the drawn one
   everywhere, 3U's tables the files'. Mixing them up puts monsters into the wrong area without any error.
-- **An action's parameter is record +0x5ccb in GU** (3U W+0xe1): AI op 0x60 sets it for the next action, and it travels
-  online with it. Use it where 3U's code reads W+0xe1; the scripts cannot reach a copy in the class's own fields.
 - **A 3U area is more than its model.** Its list of files (type 0x486b233a) also names the water's surface, and its
   collision marks no steps, no edges to jump off and no breakable walls the way GU wants them (`notes/3u-formats.md`,
   Maps). Check a built area against 3U's list and by a walk over its collision, not only against GU's own areas.

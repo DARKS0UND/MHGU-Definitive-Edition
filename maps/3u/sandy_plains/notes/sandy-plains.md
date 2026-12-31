@@ -34,9 +34,10 @@ the map; also for later 3U maps), `tools/mapui3u.py` (map screens), `tools/route
   fall on that far side too, and 3U draws them in the same passes as the ground. GU has two switches for it, the
   meshes' passes and the object's `mDrawMode`, which go together in Capcom's maps (`map3u.DRAW_MODE`).
 - Monsters and hunters are lit by 3U's lights with the strengths Capcom gave them on the 18 areas of 3U it converted
-  (`map3u.filter_3u`, on the Misty Peaks' m04a01 filter). GU's second light on hunters shines from opposite the first,
-  3U's from anywhere, so both can add up. Where they come to more than 2.0, the most a hunter's side gets in 191 of
-  GU's 192 areas (C), both are dimmed alike: past it GU's bloom burnt hunters white (area 9, 2.9).
+  (`map3u.filter_3u`, on the Misty Peaks' m04a01 filter). GU's second light shines from opposite the first, 3U's from
+  anywhere, so both can add up. Where they come to more than 2.0, both are dimmed alike: past it GU's bloom burnt
+  hunters (area 9, 2.9) and Crimson Qurupeco's wings white. 2.0 is the most a hunter's side gets in 191 of GU's 192
+  areas, and a monster's in 117 of the 120 areas with two such lights (C; the others have a spot light on monsters).
 - A shadow leaves 0.3 of the ground's colour (on dark ground it looks black): 3U's own value, and the one Capcom kept
   on the Misty Peaks.
 - Which surface casts and takes shadows, and the drifting or fading scenery: by the rules of the Misty Peaks and the

@@ -36,9 +36,13 @@ mrl_build.TEMPLATES.update({
     '3u_throat': ('/nativeNX/arc/enemy/em003_00.arc', 'enemy\\em003\\em003_00\\mod\\em003_00', 1)})
 MATERIALS = {'XfB__m00_eye': '3u_eye', 'XfB_N__E_m00_body': 'solid_nm', 'XfB_N__E_m02_bust': '3u_throat',
              'XfB_N__E_m03_tail_red': 'solid_nm', 'XfB__m04_tail_moyou': '3u_ray', 'XfBAN__E0__m00__tail': '3u_wing'}
-# the body's own (solid_nm), for the two materials that lie on it in the same plane
-AS_BODY = {('$Globals', 'fSpecularColor'): (0.4, 0.4, 0.4), ('$Globals', 'fShininess'): (16.0,),
-           ('CBMaterial', 'fReflectiveColor'): (0.2, 0.2, 0.2)}
+# His four lit materials: the shine of Rathian's body, so that the two that lie on it in the same plane match it, and
+# his colours at 0.8. GU's light on a monster is 1.8, 3U's about 1, and Capcom turns the brightest of its 3U monsters
+# down with this constant: Lagombi 0.8, Barioth 0.8 and 0.9, Lagiacrus 0.85. In full light the skins of these three
+# reflect 0.23..0.24 of white, both Qurupecos 0.24 with 0.8 and 0.30 without, more than all of GU's but Kirin and
+# Blangonga (C)
+LIT = {('$Globals', 'fSpecularColor'): (0.4, 0.4, 0.4), ('$Globals', 'fShininess'): (16.0,),
+       ('CBMaterial', 'fReflectiveColor'): (0.2, 0.2, 0.2), ('CBMaterial', 'fDiffuseColor'): (0.8, 0.8, 0.8)}
 T_ESQ, T_PTS = 0x525BBF16, 0x4541367C
 DUST_OF = 'em008_00'            # Yian Kut-Ku, GU's bird wyvern of about his size: the ground dust is his
 ROAR_OF = 'em007_00'            # Diablos: a roar's blur on the head's joint, as his
@@ -117,7 +121,7 @@ def model(em, gu, rom, n3ds, wiiu):
         if key == '3u_throat': extra['bias'] = THROAT_BIAS
         if key == '3u_wing': extra['alpha_ref'] = 0x80      # 3U's (word 7)
         mats.append((name, key, slots, ['RSMeshBias%d' % THROAT_BIAS] if key == '3u_throat' else [],
-                     AS_BODY if key in ('3u_throat', '3u_wing') else {}, extra))
+                     {} if key in ('3u_eye', '3u_ray') else LIT, extra))
     paths_ = [dst + x for x in texs]
     return [(p, T['TEX'], t) for p, t in zip(paths_, texs.values())] + [
         (dst, T['MRL'], mrl_build.build(rom, mats, paths_)), (dst, T['MOD'], mod4u2gu.convert(mod3))]

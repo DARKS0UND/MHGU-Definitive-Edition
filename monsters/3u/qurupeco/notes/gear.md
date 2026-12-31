@@ -25,6 +25,8 @@ G Rank weapons that both games have under one name, `gear3u.on_gu`).
 
 ## Looks and sounds
 - Models from the 3DS version, textures (128x128 on both) and recordings from the Wii U version.
+- The colours stay at full brightness, unlike the monsters' own (`looks.md`, Materials): in the hunters' light 78 of the
+  80 armor files and all weapons reflect less than the brightest 3 % of GU's do (C, 235 and 225 of GU's measured).
 - Model numbers: MH3U's where GU has them free, else others (`build.py` ARMOR, WEAPONS). They are no MH4U numbers, so
   the lists of the MH4U converters that go by number do not hold them: the swords' oil layer comes from `--oil-from`.
 - Helms: which hair and face parts stay visible is GU's per-helm file (XFS), taken from a GU helm. The men's helms and

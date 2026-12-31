@@ -32,9 +32,9 @@ Found and built as on the Sandy Plains (its section 3):
 
 ## 4. Looks and sound
 - The pool of area 4 is a model of its own in 3U, part of the area's here. One fishes in it (3U's list, spot 6).
-- The light of 5 to 10 is strong and red. Monsters get it in full, as in GU's own volcano, hunters dimmed by the rule
-  of every 3U map (`map3u.HUNTER_LIGHT`), the most in 7, to 0.55. In 9 it comes from below, from the lava (C, its
-  direction in the area's filter).
+- The light of 5 to 10 is strong and red, dimmed by the rule of every 3U map (`map3u.BODY_LIGHT`): on hunters the most
+  in 7, to 0.55, on monsters in 8, to 0.66. In 9 it comes from below, from the lava (C, its direction in the area's
+  filter).
 - Four effects in the camp, two in 3, five in 9, four in 10: the glow, the smoke and the eruptions far off. Those that
   3U starts anew after a random time come in a fixed round of sixteen different waits (`map3u.restarts`).
 - The ore only this map has (3U's look 18, `m05i-t-kouseki4`) stands at one spot of 10 and on the hidden ledge, in the

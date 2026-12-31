@@ -38,8 +38,22 @@ Each has a GU material that Capcom made of a 3U one with the same settings (C).
 | `tail` (group 10) | Rathian's wing: alpha test at 0x80 |
 | `eye` | Volvidon's eye |
 
-Groups 5 and 10 lie in the same plane as the body and the fan, so they have the body's specular values. Opaque materials
-get a colour map without alpha: GU draws its transparent texels black, and the fan's lie under the scales' gaps.
+The four lit ones (the first, second and fourth row) share the shine of Rathian's body, as groups 5 and 10 lie in the
+same plane as the body and the fan, and show his colours at 0.8 (`fDiffuseColor`; a deviation in number, not in looks).
+GU's light on a monster is 1.8 where 3U's is about 1, and Capcom turned its brightest 3U monsters down the same way:
+Lagombi 0.8, Barioth 0.8 and 0.9, Lagiacrus 0.85. At 1.0 Crimson's wings burnt out to white. In full light, measured
+over the surface of the models (C):
+
+| | Light reflected | Surface with a colour burnt out |
+|---|---|---|
+| Kirin, Blangonga | 0.85, 0.45 | 51, 17 % |
+| GU's other large monsters | up to 0.29 | up to 13 % |
+| Lagombi, Lagiacrus, Barioth | 0.23, 0.24, 0.24 | 0, 7, 4 % |
+| Qurupeco at 1.0 / at 0.8 | 0.30 / 0.24 | 10 / 4 % |
+| Crimson at 1.0 / at 0.8 | 0.31 / 0.25 | 28 / 16 % |
+
+Opaque materials get a colour map without alpha: GU draws its transparent texels black, and the fan's lie under the
+scales' gaps.
 
 ## Colours his class changes
 Slot 55 (0x69d584, values from 0x6a4598), once per frame of 3U, 1/30 s (C). `qp_frame` counts these frames out of GU's
