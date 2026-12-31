@@ -29,8 +29,9 @@
 #define QP_SONG     0xcac9   /* u8 [this+0x1e78] flint song asked for, 0..5 */
 #define QP_SONGRUN  0xcaca   /* u8 [3U W+0xde] flint song that runs, 1..6; every action start clears it */
 #define QP_CALLED   0xcacb   /* u8 [this+0x1e85] he has called */
+#define QP_JAGGI    0xcacc   /* u8 [this+0x1e89] he has called Jaggis */
 #define QP_WALKED   0xcacd   /* u8 [this+0x1e87] he has walked to his singing place (2/6) */
-#define QP_CALLING  0xcacf   /* u8 the monster he called has not been told to come yet */
+#define QP_CALLING  0xcace   /* u16 the monster he called that has not been told to come yet, 0 = none */
 #define QP_CALL_AREA 0xcafe  /* u8 where he called it to */
 #define QP_YAW0     0xcad0   /* u32 [this+0x1e70] yaw when an action began */
 #define QP_COLOURS  0xcad4   /* u8 x 8 [this+0x1e7c] fan colour (3), +6 pattern, +7 throat */
@@ -69,6 +70,9 @@
 #define STOPDIST(self) FIELD(float, REC(self), 0x1f0)              /* W+0x2a8 way left to go */
 #define PITCHES(self) FIELD(uint8_t, REC(self), 0x342)             /* W+0x7c9: he may pitch this tick */
 #define REC_ALERT    0x2c0                                         /* u8 W+0x381, 1 = he has noticed a hunter; read only */
+#define REC_NO_CEIL  0x991                                         /* u8 W+0x259, no ceiling this tick (0xbf2e0) */
+#define REC_OFF      0x3b4                                         /* u16 W+0x8b6, the body volumes that are off */
+#define EN_LEAVING   0x73f0                                        /* u8 W+0xf4, on his way he is still in the old area */
 
 /* ---- GU functions game.h does not have [3U address] ---- */
 #define curveAt        FN(float (*)(float, const float *), 0x232e64)                         /* [0x58493c] */
@@ -147,6 +151,7 @@ void qp_tough_reset(void);
 void qp_call_frame(void *self);
 void qp_action_start(void *self, uint32_t cat, uint32_t num);
 void qp_action_remap(void *self, uint8_t *cat, uint8_t *num);
+void qp_area_change(void *self);                 /* slot 138 */
 
 /* ---- em094_shell.c ---- */
 /* the same names in tools/build_em094_arc.py: the shell family's file ID in each arc, the first of its new files, and

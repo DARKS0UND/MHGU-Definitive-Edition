@@ -169,12 +169,14 @@ static void looks(void *self)
 {
     static const uint8_t fan[3][3] = { { 255, 255, 255 }, { 255, 89, 89 }, { 102, 127, 255 } };
     uint8_t *c = &FIELD(uint8_t, self, QP_COLOURS);
+    uint16_t *off = &FIELD(uint16_t, REC(self), REC_OFF);
     const uint8_t *goal = fan[isEnraged(self) ? 1 : isExhausted(self) ? 2 : 0];
     int beak = partBreaks(self, 6) >= 3, left = partBreaks(self, 1) >= 1, right = partBreaks(self, 2) >= 1;
 
     for (uint32_t i = 0; i < 3; i++) c[i] = towards(c[i], goal[i], 0x10 / 2);
     c[6] = towards(c[6], qp_tough(self) ? 255 : 0, 0x20 / 2);
     c[7] = towards(c[7], throat(self), 0x40 / 2);
+    *off = c[7] < 128 ? *off | 0x8000 : *off & 0x7fff;       /* 0x69d584: the sphere of his swollen throat */
     tint(self, 3, (float)c[0] / 255.0f, (float)c[1] / 255.0f, (float)c[2] / 255.0f, 1.0f);
     tint(self, 4, 1.0f, 1.0f, 1.0f, (float)c[6] / 255.0f);
     tint(self, 2, 1.0f, 1.0f, 1.0f, (float)c[7] / 255.0f);

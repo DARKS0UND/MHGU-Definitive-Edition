@@ -181,6 +181,7 @@ static void *ctor(void *self)
     FIELD(uint32_t, self, EN_WORK) = FIELD(uint32_t, self, EN_RECORD) + 96;
     for (uint32_t o = SIZE_uFestaEnemy + 4; o < QP_SIZE; o++) FIELD(uint8_t, self, o) = 0;
     FIELD(uint8_t, self, QP_LEFT) = 1;           /* 3U 0x829a50 */
+    for (uint32_t i = 0; i < 3; i++) FIELD(uint8_t, self, QP_COLOURS + i) = 255;             /* his fan [0x69c580] */
     return self;
 }
 
@@ -224,6 +225,7 @@ void em094_register_class(void)
     s_vt[2 + 127] = (uint32_t)&qp_action_remap;
     s_vt[2 + SLOT_SPAWN_SETUP] = (uint32_t)&spawn_setup;
     s_vt[2 + 137] = (uint32_t)&entry;
+    s_vt[2 + 138] = (uint32_t)&qp_area_change;
     s_vt[2 + 143] = (uint32_t)&breaks_off;
     s_vt[2 + 145] = (uint32_t)&on_ground;
     s_vt[2 + 198] = (uint32_t)&turns_away;

@@ -179,7 +179,7 @@ int qp_cat1(void *self, uint32_t num)
     case 4: qp_6a14c0(self, 0); return 1;
     case 5: swallow(self); return 1;
     case 6: qp_6a162c(self); return 1;
-    case 7: case 23: case 31: case 32: case 91: case 92: case 93: case 94: case 95: case 96: case 103:
+    case 7: case 23: case 31: case 32: case 91: case 92: case 93: case 94: case 95: case 96:
         qp_6a18b8(self);
         return 1;
     case 9: qp_6a1bb8(self, 0); return 1;

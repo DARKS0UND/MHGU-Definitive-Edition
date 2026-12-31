@@ -529,6 +529,8 @@ HOOKS = [
                                     # Seltas while she fights (seltas.c, 0.1.16)
     ('quru_tough_row', 0xBAB74),    # a part's hitzone row (r0 monster, r1 part): lower after Qurupeco's song of defence
                                     # (monsters/3u/qurupeco/module/em094_song.c)
+    ('quru_calm', 0x655D4),         # in 0x65548 (a pack runs from a large monster, r6): not from a Qurupeco who called
+                                    # these Jaggis (MID_EXIT; the same file)
     # the pair (seltas_pair.c): the Queen's call of a Seltas by its full ID (0xbe5ec; her calls at lr 0xf8c17c /
     # 0xf962dc: ID 0x14c for a Desert Queen), uEm076_00 slot 152 (stay with the Queen: hers found by em number) and
     # his 6/3 jump out of the sand at her call (0xfd4594: her frame, not his own, as 4U's)
@@ -773,6 +775,7 @@ MID_EXIT = {
     'frenzy_gate_7': 0xFDDE04, 'frenzy_gate_8': 0xFE1164, 'frenzy_gate_9': 0xFEBCD8,
     'apex_gravios_s123': 0xD317E8, 'apex_gravios_s124': 0xD31818,   # apex_alias.c: Gravios' (ID 5) tail call
     'bgm_select_a': 0x4DE1C0, 'bgm_select_b': 0x4E4528, 'bgm_select_c': 0x4E5680, 'bgm_select_d': 0x4E5B04,
+    'quru_calm': 0x65630,        # add r4, r4, #1: 0x65548's next large monster
 }
 # GU code that third-party Forge plugins check against v1.4 before hooking it (each plugin's table of main address +
 # v1.4 bytes, read with tools/plugin_sigs.py); a plugin whose check fails installs nothing. main() refuses a hook

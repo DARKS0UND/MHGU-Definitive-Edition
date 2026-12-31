@@ -3,6 +3,7 @@
 #include "game.h"
 #include "util.h"
 #include "em094.h"
+#include "frenzy.h"          /* HI_ENTRY */
 
 #define EM_MGR     (*(uint8_t **)MAIN(0x1851fe0))
 #define enemyAt    FN(uint8_t *(*)(void *, uint32_t), 0x5ceb4)               /* live monster i, 0..9 */
@@ -16,6 +17,7 @@ typedef uint32_t (*em_spawn_t)(void *, uint32_t, uint32_t, uint32_t, uint32_t, u
 #define exhaustAdd FN(int32_t (*)(float, void *), 0xc995c)                   /* ticks of his exhaustion */
 #define sleepOn    FN(void (*)(void *), 0xa28bc)                             /* [0x82ce50] */
 #define reactTo    FN(void (*)(void *), 0x9a828)                             /* [0x84f2c0] by the kind in rec+0x3ae */
+#define pantShown  FN(void (*)(void *), 0xc2660)      /* [0x84e1b4] the scripts ask no more for his first pant */
 #define rand16     FN(uint32_t (*)(void), 0x496f0)
 #define targetHunter FN(const uint8_t *(*)(void *, uint32_t, uint32_t), 0xc2eb4)   /* as `4b` kind 9 asks for it */
 #define EN_STAY    0x7400                                                    /* float [W+0x3ac] ticks he stays here */
@@ -52,12 +54,14 @@ static const struct call { uint8_t em3u, act, fast; uint16_t id; } s_large[] = {
     { 72, 106, 107, STYGIAN_ZINOGRE_EM_ID },
 };
 
-/* the small ones (3U 0xc5038a); GU lacks 13 Baggi 92 and 48 Wroggi 96 */
+/* the small ones (3U 0xc5038a); GU lacks 13 Baggi 92 and 48 Wroggi 96. Of the Jaggis only those the quest marks with a 1
+ * wait for him, Great Jaggi's do not; 1/103, Rhenoplos' call that brings nobody, is started by no script */
 static const struct { uint8_t em3u, act; uint16_t id; } s_small[] = {
     { 10, 7, 0x1022 }, { 11, 91, 0x1023 }, { 17, 31, 0x1027 }, { 21, 93, 0x1028 },     /* Jaggi Jaggia Ludroth Uroktor */
     { 22, 94, DELEX_EM_ID }, { 29, 32, 0x1019 }, { 31, 23, 0x1008 }, { 76, 95, 0x100d },   /* Rhenoplos Melynx Bullfango */
 };
 
+#define JAGGI    0x1022
 #define COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
 static const struct call *call_of(uint32_t id)
@@ -107,6 +111,7 @@ static uint32_t small_to_call(void *self)
         for (uint32_t i = 0; i < 64; i++) {
             const uint8_t *e = EM_MGR + 0x1210 + 0x4c * i;
             if (!e[8] || e[0xb] != 1 || e[0xd] != AREA(self) || *(const uint16_t *)(e + 4) != s_small[k].id) continue;
+            if (s_small[k].id == JAGGI && e[0xa] != 1) continue;
             if (rand16() % ++n == 0) found = s_small[k].em3u;
             break;
         }
@@ -264,15 +269,40 @@ static void called(void *self)
     if (!id) return;
     if (held_back() == id) release();
     FIELD(uint8_t, self, QP_CALL_AREA) = (uint8_t)AREA(self);
-    FIELD(uint8_t, self, QP_CALLING) = 1;
+    FIELD(uint16_t, self, QP_CALLING) = (uint16_t)id;
     logf("quru: %x calls %x to area %u (%s)", (uint32_t)self, id, AREA(self), held_back() == id ? "held back" : "alive");
 }
 
 void qp_call_frame(void *self)
 {
-    if (!FIELD(uint8_t, self, QP_CALLING)) return;
-    if (callTo(self, FIELD(uint16_t, self, QP_CALL_EM), FIELD(uint8_t, self, QP_CALL_AREA)))
-        FIELD(uint8_t, self, QP_CALLING) = 0;
+    uint32_t id = FIELD(uint16_t, self, QP_CALLING);
+    if (id && callTo(self, id, FIELD(uint8_t, self, QP_CALL_AREA))) FIELD(uint16_t, self, QP_CALLING) = 0;
+}
+
+/* 1/21: up to two of the small ones that wait in his area (flag 8: only those with the given mark) */
+static void small_call(void *self)
+{
+    uint32_t id = FIELD(uint16_t, self, QP_CALL_SM), jaggi = id == JAGGI;
+    if (!id) return;
+    if (FIELD(uint8_t, self, EN_CONTROLLED) == 1)
+        emSpawn(EM_MGR, FIELD(uint16_t, REC(self), 0x1b6), id, jaggi, AREA(self), 255, 2, 255, jaggi ? 9 : 1, 255, 0, 0);
+    if (jaggi) FIELD(uint8_t, self, QP_JAGGI) = 1;
+}
+
+/* 0x655d4, in GU's rule that a pack runs from a large monster in its area (0x65548; r6 = that monster, r10 = the pack's
+ * kind, whose first byte is 9 when it has a leader): Jaggis he called stay with him [3U 0x5c13f8, 0x69d558] */
+HI_ENTRY(quru_calm)
+{
+    (void)regs;
+    return *(const uint8_t *)hi[4] == 9 && FIELD(uint16_t, hi[0], EN_ID) == EM094_ID && FIELD(uint8_t, hi[0], QP_JAGGI);
+}
+
+/* slot 138 [3U slot 59, 0x69cf88]: in another area he may call again */
+void qp_area_change(void *self)
+{
+    FIELD(uint16_t, self, QP_CALL_EM) = 0;
+    FIELD(uint8_t, self, QP_CALLED) = FIELD(uint8_t, self, QP_WALKED) = FIELD(uint8_t, self, QP_JAGGI) = 0;
+    FIELD(float, self, QP_T_CALL) = T30(1350.0f);
 }
 
 void qp_action_start(void *self, uint32_t cat, uint32_t num)
@@ -297,11 +327,12 @@ void qp_action_start(void *self, uint32_t cat, uint32_t num)
             song_on_hunters(self, H_SLEEP);
             FIELD(float, self, QP_T_A0) = T30(3600.0f);
         }
-    } else if (num == 21 && FIELD(uint16_t, self, QP_CALL_SM) && FIELD(uint8_t, self, EN_CONTROLLED) == 1) {
-        emSpawn(EM_MGR, FIELD(uint16_t, REC(self), 0x1b6), FIELD(uint16_t, self, QP_CALL_SM), 0, AREA(self), 255, 2, 255,
-                1, 255, 0, 0);
+    } else if (num == 21) {
+        small_call(self);
     } else if (num == 22) {
         called(self);
+    } else if (num == 37) {
+        pantShown(self);
     } else if (qp_large_call(self)) {
         FIELD(float, self, QP_T_CALL) = T30(1350.0f);
         for (uint32_t i = 0; i < COUNT(s_large); i++)

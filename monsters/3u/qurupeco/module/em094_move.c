@@ -365,13 +365,14 @@ static void qp_69f22c(void *self, int leave)
     uint8_t *step2 = &FIELD(uint8_t, REC(self), REC_STEP1), *step3 = &FIELD(uint8_t, REC(self), REC_STEP2);
 
     sleepFlagA(self);
+    if (!leave) FIELD(uint8_t, REC(self), REC_NO_CEIL) = 1;
     if (STEP(self) == 0) {
         qp_begin(self);
         *step2 = *step3 = 0;
         flyStart(self, &s_fly);
         setStopDist(self, 0x19, 0, 0.0f);
     } else if (STEP(self) == 1) {
-        if (leave && *step2 == 0) {
+        if (leave && *step2 == 0 && !FIELD(uint8_t, self, EN_LEAVING)) {
             *step2 = 1;
             *step3 = FIELD(uint8_t, REC(self), REC_ALERT) == 1 && qp_hunter_near(self, 1e6f);
         } else if (leave && *step3 && FIELD(uint8_t, self, EN_CONTROLLED) == 1 &&

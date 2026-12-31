@@ -270,6 +270,13 @@ calls them):
 - **Flash bombs** use the angle of his status file: Crimson's is 0, he is never blinded.
 - **Start point's kind** (AI op 0x63): 3U's table names it per point, a GU quest has no place for it. `spawn_setup` sets
   1 in the areas whose point has it.
+- **His swollen throat** has a sphere of its own (body record 1: part 5, radius 105). It is there only while the throat
+  shows at least half red: bit 0x8000 of W+0x8b6 (0x69d584) = GU rec+0x3b4.
+- **Jaggis he called** do not run from him (3U 0x5c13f8 asks 0x69d558, Crimson's do): `quru_calm`, in GU's rule for a
+  pack with a leader (0x65548). The quests mark the Jaggis that wait for his call with a 1 (3U 0xc5038a); Great Jaggi's
+  own have a 0.
+- **His first pant** (1/37) clears the bit that asks for it (3U 0x84e1b4 = GU 0xc2660).
+- **Flying out** (3/9): 3U's W+0xf6 = 1 is GU's this+0x73f2, which nothing in GU reads.
 - **Mounting** is newer than 3U. He takes GU's reactions in his own motions, picked the way GU's Barioth uses its own;
   while ridden he bucks with actions 1/110 and 1/111. A Kinsect gets Yian Kut-Ku's extracts from the same parts, and
   blastblight works on him as on GU's other monsters from 3U.
@@ -280,5 +287,6 @@ Differences from 3U:
   sphere (0x9843bc) stops blades too.
 - The wind of his leap back starts 38 over the floor he stands on. 3U's starts at height 38 of the map, where its
   floors are.
-- 3/4 (hovers, leaning into his turns) is not there: no script of either monster starts it.
+- 3/4 (hovers, leaning into his turns) and 1/103 (Rhenoplos' call, but nobody comes) are not there: no script of either
+  monster starts them.
 - He leaves an area in the middle of a fight one action later than in 3U: GU asks between two actions.
