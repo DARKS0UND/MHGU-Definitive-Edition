@@ -172,7 +172,7 @@ village 3, village 8 for High Rank, hub 2, hub 5 for High Rank and G2.
 | 11640 | 11182 | hub G2 | Deserted Island | 11232; Deviljho 11210, Zinogre 11203, Savage Deviljho 11307 |
 | 11616 | 11183 | hub G2 | Deserted Island | Pink Rathian 11235; Zinogre and Qurupeco 11203 |
 | 20315 | 11185 | hub G2 | Sandy Plains | 11235; Savage Deviljho 11307 |
-| 11805 | 11300 | hub G3 | GU's Arena | 11348 (one of two targets), both |
+| 11805 | 11187 | hub G3 | GU's Arena | 11348 (one of two targets), both |
 
 - **Stats.** (C) A 3U quest names rows of one table of multipliers (0xc384a0, HP in %), and each of his one-target hunts
   has the usual rows of its star (village 3: 12 / 5 / 3, port 1: 20 / 15 / 14, port 3: 37 / 52 / 34, port 6: 53 / 87 /

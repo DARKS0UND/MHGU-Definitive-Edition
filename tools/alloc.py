@@ -299,6 +299,8 @@ def is_small(em_id):
 def check(reg=None, gu_main=paths.GU_MAIN):
     reg = reg or load()
     pools, ms, errs = reg['pools'], reg['monster'], []
+    if any(q % 100 == 0 for q in pools['quests']):      # GU's loader skips them (0x3b8148)
+        errs.append('[pools] quests: a number ending in 00 never loads')
     if QUEST_PLACEHOLDER in pools['quests']:
         errs.append('quest %d is the appended quests\' placeholder (module/quest.c)' % QUEST_PLACEHOLDER)
     seen = {}

@@ -6537,6 +6537,13 @@ sandy_plains = { board = "沙原", full = "沙原" }   # official: Monster Hunte
 "11186.other" = { text = "硬甲龙\r\n狗龙", en = "cb79015a" }
 "11186.sub" = { text = "无", en = "6eef6648" }
 "11186.title" = { text = "沙原的采集之旅", en = "39c2265c" }
+"11187.client" = { text = "负责解说的柜台小姐", en = "678b19eb" }
+"11187.desc" = { text = "真是大饱眼福！\r\n两个捣蛋鬼要联手\r\n献上美妙的二重奏了！\r\n这支可怕的探戈\r\n会召唤新的怪物，还是强化自己？\r\n或者会唱起摇篮曲，\r\n让你就此……长眠不醒？舞会开始！", en = "2646bcfa" }
+"11187.fail" = { text = "报酬金额为零\r\n时间耗尽", en = "2cfc371e" }
+"11187.obj" = { text = "狩猎1头彩鸟\r\n和1头红彩鸟", en = "cd2f2add" }
+"11187.other" = { text = "无", en = "6eef6648" }
+"11187.sub" = { text = "无", en = "6eef6648" }
+"11187.title" = { text = "彩鸟双人舞", en = "868c6921" }
 "11251.client" = { text = "勇敢的补给员", en = "10b28fbb" }
 "11251.desc" = { text = "森林里的那些猴子\r\n鼻子可灵了――\r\n看它们那身臭味\r\n还真看不出来！\r\n我一走进森林，\r\n它们就把我的食物全抢走了。\r\n帮我报仇吧！", en = "fb091ecc" }
 "11251.fail" = { text = "报酬金额为零\r\n时间耗尽", en = "2cfc371e" }
@@ -6817,13 +6824,6 @@ sandy_plains = { board = "沙原", full = "沙原" }   # official: Monster Hunte
 "11299.other" = { text = "无", en = "6eef6648" }
 "11299.sub" = { text = "无", en = "6eef6648" }
 "11299.title" = { text = "剧毒危机", en = "dce2aa39" }
-"11300.client" = { text = "负责解说的柜台小姐", en = "678b19eb" }
-"11300.desc" = { text = "真是大饱眼福！\r\n两个捣蛋鬼要联手\r\n献上美妙的二重奏了！\r\n这支可怕的探戈\r\n会召唤新的怪物，还是强化自己？\r\n或者会唱起摇篮曲，\r\n让你就此……长眠不醒？舞会开始！", en = "2646bcfa" }
-"11300.fail" = { text = "报酬金额为零\r\n时间耗尽", en = "2cfc371e" }
-"11300.obj" = { text = "狩猎1头彩鸟\r\n和1头红彩鸟", en = "cd2f2add" }
-"11300.other" = { text = "无", en = "6eef6648" }
-"11300.sub" = { text = "无", en = "6eef6648" }
-"11300.title" = { text = "彩鸟双人舞", en = "868c6921" }
 "11315.client" = { text = "地底洞窟讨伐队", en = "7fca2801" }
 "11315.desc" = { text = "我们前往地底洞窟，\r\n讨伐在那里被目击的\r\n蛙与蜘蛛。\r\n将两头分开后，\r\n胜利似乎就在眼前，\r\n它们却陷入了狂龙化。\r\n请派援军过来！", en = "ca5f851f" }
 "11315.fail" = { text = "报酬金额为零\r\n时间耗尽", en = "2cfc371e" }

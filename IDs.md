@@ -405,6 +405,7 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 11184 | Playing with Fire | Qurupeco |
 | 11185 | An Ominous Cry | Qurupeco |
 | 11186 | Harvest Tour: Sandy Plains | Sandy Plains |
+| 11187 | Qurupeco Two-step | Crimson Qurupeco |
 | 11251 | Hunger Games | MH4U Quests |
 | 11252 | Death and Taxidermy | MH4U Quests |
 | 11253 | Royal Assassination | MH4U Quests |
@@ -454,7 +455,6 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 11297 | Sacred Wind | Oroshi Kirin |
 | 11298 | Super Smash Monsters | Tidal Najarala |
 | 11299 | Poison Pinch | Purple Gypceros |
-| 11300 | Qurupeco Two-step | Crimson Qurupeco |
 | 11315 | Advanced: Hollow Hysterics | Frenzy |
 | 11368 | Serpent Serenade | Tidal Najarala |
 | 11369 | Seer of Swords | MH4U Quests |

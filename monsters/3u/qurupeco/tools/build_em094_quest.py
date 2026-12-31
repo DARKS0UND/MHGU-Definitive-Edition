@@ -31,7 +31,7 @@ QUESTS = {
     },
     'crimson_qurupeco': {
         '20202': dict(id=10588, tpl=10542, rows={3: (10542, 0), 51: (10542, 0)}),
-        '11805': dict(id=11300, tpl=11365, rows={3: (11348, 1), 51: (11348, 1)}, starts={3: (639, 0), 51: (639, 1)}),
+        '11805': dict(id=11187, tpl=11365, rows={3: (11348, 1), 51: (11348, 1)}, starts={3: (639, 0), 51: (639, 1)}),
     },
 }
 SETS = 40                           # setEmMain numbers b_mSSemNNN_VV: 40 + 2 * quest, + 1 for a second one of a species

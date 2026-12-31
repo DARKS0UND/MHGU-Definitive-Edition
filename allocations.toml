@@ -74,7 +74,7 @@ quests = [11491, 11492, 11493, 11494, 10790, 10791, 10792, 11495, 11496,   # che
           11290, 11291, 11292, 11293, 11294, 11295, 11161, 11164, 11169, 11178, 11179, 11180, 11181, 10350,
           10575, 10568, 10572, 10579, 11162, 11167, 11168, 11174, 11288, 11299, 11159, 11172, 11297, 11298,
           11156, 11170, 11171, 11175, 11289, 11296, 11158,
-          352, 851, 952, 10240, 10453, 10587, 10588, 11182, 11183, 353, 11184, 11185, 11300,
+          352, 851, 952, 10240, 10453, 10587, 10588, 11182, 11183, 353, 11184, 11185, 11187,
           240, 754, 10133, 10454, 11186]
                                         # entry; v1.0 RomFS); 107NN = Hub HR 7, 114NN = Hub G4 (the ID's digits decide
                                         # which hub loads it, the questData bytes the rank: plan.md Dalamadur 6.),
@@ -2636,8 +2636,8 @@ stage_alias_quests = [353, 11184, 11185]
 ai_stage_maps = ["sandy_plains"]        # his 3U stage-2 cases (ai_em094.py: GU's 244) on the alias
 quest_append = true                     # new quest list entries after GU's (module/quest.c)
 board_after = [[952, 933], [11183, 11246]]  # with the quests of their targets, a Rathalos and a Rathian
-guest_in = [10588, 11300]               # Crimson's quests with both (3U 20202, 11805)
-alt_in = [[10588, 0x4f], [11300, 0x4f]] # ... where Yian Kut-Ku stands for Crimson, so Malfestio does for him
+guest_in = [10588, 11187]               # Crimson's quests with both (3U 20202, 11805)
+alt_in = [[10588, 0x4f], [11187, 0x4f]] # ... where Yian Kut-Ku stands for Crimson, so Malfestio does for him
 items = [3228, 3240]                    # appended: 3U 482..494 (his scales, feathers, wings, beaks and flints; GU has
                                         # none of them; monsters/3u/qurupeco/tools/items_em094.py)
 armor_models = [570, 571, 572, 573, 567, 569, 25, 26]   # 3U's 177 178 (U), 92 93 (X), 157 158 (Z), 25 26 (his first two
@@ -2699,7 +2699,7 @@ name_entry = 285
 notes_entry = 153
 ui_icon = 230
 icon_3u = 45                            # row 6, column 1
-quests = [10588, 11300]                 # 3U's event quest 20202, 11805 (monsters/3u/qurupeco/notes/quests.md)
+quests = [10588, 11187]                 # 3U's event quest 20202, 11805 (monsters/3u/qurupeco/notes/quests.md)
 quest_append = true
 items = [3241, 3246]                    # appended after Qurupeco's: 3U 495..500 (his scales, wings and voltstones)
 
