@@ -176,27 +176,62 @@ Instruction `6f 00 q` asks slot 76 (all C):
 | 10, 11 | the timers this+0x1e9c, +0x1ea0 have run out |
 
 ## Reactions
-0x69b844 has tables for 33 numbers (23..30 35 93 120 122 123 124 126 127 132 141 142 159 160 168 169 175 182..188 191
-193), 0x8326dc for death; every other number of category 10 ends the action. The player is 3U 0x8326e0 = 4U 0x9197c0 =
-GU 0xa134c, the format 4U's (monsters/4u/delex/tools/react_delex.py).
+0x69b844 has tables for 33 numbers, 0x8326dc for death; every other number of category 10 ends the action. The player is
+3U 0x8326e0 = 4U 0x9197c0 = GU 0xa134c, the table format 4U's (monsters/4u/delex/tools/react_delex.py).
 
-GU numbers reactions differently. The map comes from the tables of 12 monsters both games have (S; a motion counts as
-the same when its frames and loop are):
+Both games choose a reaction by the same list of kinds, 3U 0x84f2c0 on W+0x8ac and GU 0x9a828 on rec+0x3ae, but start
+other numbers (all C unless marked):
 
-| 3U | GU | |
-|---|---|---|
-| 23, 88 | 7, 27, 82, 148; 20 | flinches |
-| 24..27, 30 | 189, 190 | short flinches |
-| 28, 29, 93 | 210 | falls on his side |
-| 35, 169 | 8, 83, 90, 150 | shot down from the air |
-| 120, 168, 175 | 27, 82, 89 | |
-| 122, 123, 124 | 29, 30, 31 | asleep, and its end |
-| 126, 127 | 32 | |
-| 132 | 37 | |
-| 141, 142, 193 | 42, 43, 112, 169, 197 | |
-| 159, 160 | 68, 69, 188 | |
-| 182..188 | 96..102 | |
-| 191 | 110 | |
-| death: 5; 14; 15, 28; 26; the rest | 1; 6; 7, 18; 16; 0 | |
+| Kind | 3U number | GU number | Qurupeco (motions of 3U) |
+|---|---|---|---|
+| 3 flinch, ordinary | 23 + part; in the air 35 | 7; 8, 9 | parts 0 1 2 7: 101; 3, 4 legs: falls, 102 104 106 or 103 105 107; 5 throat: falls longer; 6 beak: 100; air: falls, 112 113 105 107 |
+| 3, strong (3U slot 63, GU 143) | 88 + part | 20; 21, 22 | throat only (93): 205, his song breaks off |
+| 4 | 122, held 185 | 29, held 99 | 116, then 24 while it lasts (123 -> 30, 186 -> 100) |
+| 5 | 124, held 187 | 31, held 101 | 115 |
+| 7 | 126, 127 by side; held 188 | 32; held 102 | falls on that side |
+| 4, 5, 7 in the air | 132 | 37 | the air fall |
+| 8 | 120 | 27 | 101 |
+| 9 | 159, 160; held 183 | 68, 69; held 97 | 25 124 |
+| 10 | 168; in the air 169 | 82; 83 | 108; the air fall |
+| 11 | 175 | 89 | 117 14 |
+| 12, and getting out | 182, 184 | 96, 98 | 127; 68 27 46 65, flying out |
+| 13 | 191 | 110 | 108 115 |
+| what follows 5, 7 and 13 (S) | 141, 142, 193 | 42, 43, 112 | 131 124; 124 |
+| 6, death | default; 5 air; 15 held; 26; 28 held | 0; 1; 7; 16; 18 | 125; 112 113 114; 130; 116 24; 130 |
 
-GU also asks for 155, 161, 167, 171, 173 and 187 (mounting and what follows), which no 3U table has.
+GU's part numbers sit in rec+0x3b2, so his tables of the ordinary flinch are picked by the part inside number 7.
+
+**What changes in the tables** (C, 13 monsters both games have): blend and start frame become floats; the wait of op 3
+doubles (30 to 60 per second); a launch {velocity, acceleration} becomes a / 4 and v / 2 - a / 4 (GU adds the
+acceleration before it moves), as Capcom's own Great Jaggi shows (38, -5 to 20.25, -1.25); all else stays.
+
+**Numbers only GU has** (mounting and topples). What Capcom gave its own 3U monsters in GU, for ours to follow (S):
+
+| GU | Table |
+|---|---|
+| 148 | the ordinary flinch |
+| 150 | the air fall |
+| 155 | a struggle that repeats while he is mounted |
+| 161 | op 0x2e, then a shake |
+| 167 | falls on his side, op 3, struggles, gets up |
+| 169, 197 | getting back on his feet (124) |
+| 171, 173 | op 0xa, then a short motion |
+| 187, 188 | op 0x24, op 3, struggle, op 0x25; then gets up |
+| 189, 190 | op 3, op 6, trapped struggle |
+
+## Shells
+Four of 3U's shared shell classes, each with a kind number (all C, read and run; records from `arc/shell/shell.arc`,
+`shell\<class>\shl_hitdata` and `shl_hitsize`). A shell moves like a monster, speed x dt x 0.5. The time window of a
+record is in 1/60 s, as in GU (0x985eb4 counts it with the frame time).
+
+| Shell | Posted by | Record | What |
+|---|---|---|---|
+| spit | 0x63e724, class 5 kind 7 | 5/7: power 40, sphere 90 | from joint 4, speed 70 along the angles of the action plus his own |
+| falling spit | the same, kind 0x23 | 5/0x23: the same | speed 70, and 2.0 down per 1/30 s |
+| splash | the spit, 0x63e4ac, class 1 kind 0xe | 1/0xe: frames 4..28, power 20, sphere 205 | where a spit lands; same hit group as the spit, so it never hits twice |
+| flint blast | 0x63ce98, class 10 kind 0, Crimson 1 | 10/0: frames 4..14, power 50, sphere 190; 10/1: capsule 260 | a point in front of him, given by the action |
+| wind | 0x63e180, class 3 kind 7 | 3/7: frames 0..10, power 0, capsule 500 | from 150 to 500 ahead x his size, 38 up; blows hunters away |
+
+- **Spit, start** (0x9d1ce8): own effect 003 (kind 0x23: 023) follows it, sound 0x1a. It hits for as long as it flies.
+- **Spit, end** (0x9c9a58): on a hunter effect 001, on a wall 001 and the splash, on the ground 000 and the splash; on
+  water 005; Crimson on lava 025. Sound 0x1b.
