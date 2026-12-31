@@ -44,8 +44,8 @@ list: `quests.md` has every quest, its extra monsters and the ones GU lacks.
   variant included, where 3U goes by em number.
 - (C) GU's shared "next area" function 0xb8568 reads the mark first, with the same reason 6 (this+0x73f5): every large
   monster that uses it comes, no class needs a change.
-- (C) The monster a quest holds back is GU's intruder. GU picks one of up to three when the quest starts (0x3ab588, kept
-  in quest object +0x165d) and brings it at the minute in +0x165f, once fewer than two large monsters live (0x3a08e8). His
-  quests name a minute that never comes, and his call sets it to now (`em094_song.c` `release`).
+- (C) The monster a quest holds back is GU's intruder. GU picks one of up to three when the quest starts (0x3ab588,
+  kept in quest object +0x165d) and brings it at the minute in +0x165f, once fewer than two large monsters live
+  (0x3a08e8). His quests name a minute that never comes, and his call sets it to now (`em094_song.c` `release`).
 - Difference from 3U: GU loads that monster only then, so it arrives some seconds after the call.
 - Its voice: looks.md, Sounds.

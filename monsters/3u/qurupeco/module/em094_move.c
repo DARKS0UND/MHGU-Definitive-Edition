@@ -378,6 +378,7 @@ static void qp_69f22c(void *self, int leave)
         } else if (leave && *step3 && FIELD(uint8_t, self, EN_CONTROLLED) == 1 &&
                    qp_dist_xz(POS(self), TARGET(self)) < 4000.0f) {
             qp_chain(self, 3, 8);                /* a hunter saw him: he speeds up for the last stretch */
+            FN(void (*)(void *, uint32_t, uint32_t), 0x82d8c)(self, 0, 0);  /* [0x84c1ac] his script starts over */
             return;
         }
         if (inRange(self, 0, 0)) {

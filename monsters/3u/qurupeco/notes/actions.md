@@ -264,6 +264,7 @@ calls them):
 - **Songs** use GU's functions for each effect: health 0x2a4804, attack 0x301e90, defence 0x301f2c, stamina 0x2a70d0,
   sleep as a hit gives it (0x2f3eac), rage 0xbcc04. Song 2 has none: `quru_tough_row_c` takes the 15 off the hitzone
   row GU reads (0xbab74).
+  GU's companions are the Palicoes: any sleep in their gauge ([this+0x3328]+0x660) lays them down (0x112b610).
 - **The spit's state on a hunter** is still in GU, both strengths (hunter +0x3244 the 30, +0x3242 the 10, 0x2f38f8),
   with its icon. GU's hits only give the weaker one, so his shells set them.
 - **Left to GU's engine:** the breath of his rage and the drool of his exhaustion (0xa4274), broken part effects, dust.
@@ -282,6 +283,7 @@ calls them):
   blastblight works on him as on GU's other monsters from 3U.
 
 Differences from 3U:
+- Songs 5 and 6 put a Palico to sleep for GU's own 11 s (0x1157814). Cha-Cha and Kayamba slept 8 to 18 s.
 - On a monster toughened by song 2 a hit that lands on a soft part still stops the blade for a moment (3U 0x9840c0).
 - Crimson's open tail fan turns away shots (GU counts volumes with flag 0x8000 for that, slot 198). In 3U the same
   sphere (0x9843bc) stops blades too.

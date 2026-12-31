@@ -43,4 +43,6 @@ Island was reshaped:
 |---|---|---|---|---|---|---|---|---|---|---|
 | GU area | 1 | 3 | 2 | 7 | 5 | 9 | 6 | 8 | 4 | 10 |
 
-3U's areas 7 and 8, both under water, are gone. How he takes off, crosses and lands is GU's engine.
+3U's areas 7 and 8, both under water, are gone. How he takes off, crosses and lands is GU's engine, and so is the
+choice to leave (0xb8568: limping, eating 0xb8034, another monster 0xb75f4, stay time). Beside a monster he called,
+`qp_call_frame` keeps the timers of the second and the third running (this+0x73fc, this+0x7400).

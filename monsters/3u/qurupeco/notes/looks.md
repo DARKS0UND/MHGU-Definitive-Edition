@@ -66,8 +66,8 @@ time, for the colours and for the sway below.
 
 ## What sways
 Two of his joints run after a point on a spring (joint kind 2, species row +0x94; C): the crest of his back (130,
-carried by the chest 2) and the tip of his beak (137, by the head 3). 0x5a24d8 per 3U frame, for a joint at A with the up axis Y
-of the joint that carries it:
+carried by the chest 2) and the soft end of his beak (137, by the head 3). 0x5a24d8 per 3U frame, for a joint at A
+with the up axis Y of the joint that carries it:
 
     tip += velocity;   goal = A + Y * 30 * size;   tip no farther than 50 * size from goal
     tip = A + 30 * direction(tip - A);   velocity = (velocity + (goal - tip) * pull) * keep
@@ -104,11 +104,12 @@ GU's (0x4e60d4) for every monster number outside 12..88 (C).
 ## Sounds
 - Both have the Wii U's waves (48 kHz). Crimson's bank holds everything he uses, his thunder and flash sounds included.
 - 14 requests have no wave in 3U either, or only one of the Wii U's subwoofer, and are left out; 18 for Crimson.
-- **He calls with the called monster's own voice** (motion 200 a small one, 202 a large one). 3U plays requests 201..204,
-  in a long song 206..209, from that monster's bank (0x8580e0, 0x88db98), which 3U made for him: the waves of the small
-  ones are named `peri_mane`, "Peco imitation". In GU that monster is not there yet when he cries, so his own bank holds
-  these waves for the monsters of his quests (`CALLED` in `tools/build_em094_arc.py`). A port that adds one of the
-  monsters of `quests.md` adds it there too; any other gets the cry 3U keeps for a voice that is not loaded.
+- **He calls with the called monster's own voice** (motion 200 a small one, 202 a large one). 3U plays requests
+  201..204, in a long song 206..209, from that monster's bank (0x8580e0, 0x88db98), which 3U made for him: the waves
+  of the small ones are named `peri_mane`, "Peco imitation". In GU that monster is not there yet when he cries, so
+  his own bank holds these waves for the monsters of his quests (`CALLED` in `tools/build_em094_arc.py`). A port that
+  adds one of the monsters of `quests.md` adds it there too; any other gets the cry 3U keeps for a voice that is not
+  loaded.
 - Sounds that go with one of his effects (slot 38, 0x69c410, asked for effects of the sequence file only) are in his PTS
   list: 25, 28 and GU's nearest common sounds for 3U's bank 7 (012, 013, 014, 016 and Crimson's 027).
 

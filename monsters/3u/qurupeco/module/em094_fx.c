@@ -277,6 +277,8 @@ void qp_frame(void *self)
         sway_step(self, 0);
         sway_step(self, 1);
     }
+    /* 0x69c064: the end of motion 205, his throat's flinch in a song, is held (GU's this+0x13a0 = 3U's this+0xc68) */
+    if (isMotionEnd(self) && curMotion(self) == MO(205)) FN(void (*)(void *), 0xc0644)(self);
     qp_call_frame(self);
     fish(self);
     own_effects(self);

@@ -235,6 +235,21 @@ static void song_on_hunters(void *self, uint32_t kind)
     }
 }
 
+/* Songs 5 and 6 put the hunters' companions to sleep too: Cha-Cha and Kayamba in 3U (0x65c668 kind 11), Palicoes in GU
+ * (0x258ffc, there at all: 0x1122598). Any sleep in their work's gauge does it, their next think lies down (0x112b610
+ * action 0xdb); the two exceptions are those of a hit (0x115b2d8) */
+static void palicoes_sleep(void *self)
+{
+    for (uint32_t i = 0; i < 4; i++) {
+        uint8_t *ot = FN(uint8_t *(*)(void *, uint32_t), 0x258ffc)(*(void **)MAIN(0x1885468), i);
+        if (!ot || AREA(ot) != AREA(self) || FN(int (*)(void *), 0x1122598)(ot) != 1) continue;
+        if ((*(int (***)(void *, uint32_t))ot)[130](ot, 0x1000000) ||
+            FN(int (*)(void *, uint32_t), 0x2864e0)(ot, 0x20)) continue;
+        *(int16_t *)(FIELD(uint8_t *, ot, 0x3328) + 0x660) = 1;
+        logf("quru: palico %u sleeps", i);
+    }
+}
+
 /* ---- slot 51 (GU 127): nearly dead, or from High Rank on, he calls faster; nearly dead he limps ---- */
 #define hpLow      FN(int (*)(void *), 0x817a4)                              /* [0x82c4c8] at the share he limps from */
 void qp_action_remap(void *self, uint8_t *cat, uint8_t *num)
@@ -277,6 +292,12 @@ void qp_call_frame(void *self)
 {
     uint32_t id = FIELD(uint16_t, self, QP_CALLING);
     if (id && callTo(self, id, FIELD(uint8_t, self, QP_CALL_AREA))) FIELD(uint16_t, self, QP_CALLING) = 0;
+
+    /* 0x69ea2c: beside the monster he called he goes neither to eat (GU 0xb8034, once its timer this+0x73fc is out) nor
+     * because of another monster (0xb75f4, EN_STAY), unless a dung bomb drives him off (0xc09ec [0x82f7d4]) */
+    if (!qp_cond(self, 2)) return;
+    if (FIELD(float, self, 0x73fc) < 60.0f) FIELD(float, self, 0x73fc) = 60.0f;
+    if (!FN(int (*)(void *), 0xc09ec)(self)) stay_at_least(self, 60.0f);
 }
 
 /* 1/21: up to two of the small ones that wait in his area (flag 8: only those with the given mark) */
@@ -325,6 +346,7 @@ void qp_action_start(void *self, uint32_t cat, uint32_t num)
         song_on_monsters(self, s_done[song - 1]);
         if (song >= 5) {
             song_on_hunters(self, H_SLEEP);
+            palicoes_sleep(self);
             FIELD(float, self, QP_T_A0) = T30(3600.0f);
         }
     } else if (num == 21) {
