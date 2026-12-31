@@ -2649,6 +2649,7 @@ item_categories = 3                     # his own material category, Crimson's t
 armor_series = 10                       # Qurupeco, S, U, X, Z (Blademaster + Gunner each; U and Z are Crimson's)
 armor_create = 5                        # rows per part table
 armor_process = 40                      # the templates' level rows (GU Kut-Ku 9, S 11, X 6, Lagiacrus S 9, X 5)
+notes_text = 1                          # Hunter's Notes description (tools/notes_em094.py)
 
 [monster.append.weapons]                # BaseData / MsgData / LevelData rows per class (tools/gear_weapons_em094.py)
 w01 = 5
@@ -2704,6 +2705,7 @@ items = [3241, 3246]                    # appended after Qurupeco's: 3U 495..500
 
 [monster.append]
 items = 6
+notes_text = 1                          # as Qurupeco's
 
 # ---- maps (maps/<game>/<name>): the IDs a map package owns, never a registry index ---------------------------------------
 # A map's Harvest Tours (maps/<game>/<map>/package.toml [[tour]]) ship in its package: a monster requiring the map brings them,

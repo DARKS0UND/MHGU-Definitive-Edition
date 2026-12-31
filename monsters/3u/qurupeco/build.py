@@ -66,6 +66,7 @@ STEPS = [
     ('sounds', 'weapon sound arcs', sounds),
     ('gear', 'armor records (5 series pairs)', lambda: [py(os.path.join(T, 'gear_em094.py'))]),
     ('gearw', 'weapon table records (11 lines, 45 weapons)', lambda: [py(os.path.join(T, 'gear_weapons_em094.py'))]),
+    ('notes', "Hunter's Notes entry 152", lambda: [py(os.path.join(T, 'notes_em094.py'), NAME)]),
     ('quest', 'quests 352 / 851 / 952 / 10240 / 10453 / 10587 / 11182 / 11183 + QGAT',
      lambda: [py(os.path.join(T, 'build_em094_quest.py'), NAME)]),
     ('pack', 'gen/*.sec -> gen/qurupeco.bin', lambda: [py('tools/portdata.py', 'pack', NAME)]),

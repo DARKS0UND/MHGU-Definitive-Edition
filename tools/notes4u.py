@@ -44,10 +44,11 @@ def gu_record(entry):
 
 
 def sections(name, kind, threat, after, quest, desc, tips=None, large=3, capturable=0, sizes=0, check_after=None,
-             unlock=UNLOCK_QUEST):
+             unlock=UNLOCK_QUEST, msg=msg4u):
     """[NOTE, TXTA] of monster `name`: list type `kind`, `threat` stars, listed after GU entry `after` (check_after =
     its expected (name entry, em ID)), unlocked by clearing `quest` (unlock UNLOCK_WITH_ENTRY: `quest` is the Notes
-    entry it opens with); desc / tips(msg4u dict) -> 4U text, tips None = no tips page (0xffff)."""
+    entry it opens with); desc / tips(msg4u dict) -> 4U text, tips None = no tips page (0xffff); msg: the source game's
+    texts of a language, if not 4U's."""
     a = alloc.monster(name)
     M = bytes(gu.MEM)
     order = list(struct.unpack_from('<%dI' % N, M, ORDER))
@@ -63,7 +64,7 @@ def sections(name, kind, threat, after, quest, desc, tips=None, large=3, captura
                          t0 + 1 if tips is not None else 0xFFFF, large, capturable, sizes, 0))
     note.raw(struct.pack('<IB3x', quest, unlock))
     note.u32(after)
-    strs = [[gu_text(desc(msg4u(lang)))] + ([gu_text(tips(msg4u(lang)))] if tips is not None else [])
+    strs = [[gu_text(desc(msg(lang)))] + ([gu_text(tips(msg(lang)))] if tips is not None else [])
             for lang in LANGS]
     return [note, portdata.txta([('HN_MonsterListMsg', t0, strs)])]
 

@@ -19,6 +19,7 @@ STEPS = [
      lambda: [py(os.path.join(T, 'build_em094_arc.py'), NAME)]),
     ('name', 'TXTA monsterName (3U names, 5 languages)', lambda: [py(os.path.join(T, 'name_em094.py'), NAME)]),
     ('items', 'TBLA + TXTA (6 materials) + BUI2 / BUI4', lambda: [py(os.path.join(T, 'items_em094.py'), NAME)]),
+    ('notes', "Hunter's Notes entry 153", lambda: [py(os.path.join(T, 'notes_em094.py'), NAME)]),
     ('quest', 'quest 10588', lambda: [py(os.path.join(T, 'build_em094_quest.py'), NAME)]),
     ('pack', 'gen/*.sec -> gen/crimson_qurupeco.bin', lambda: [py('tools/portdata.py', 'pack', NAME)]),
 ]
