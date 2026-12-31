@@ -7,7 +7,7 @@ Shared by the monsters' item tools (monsters/<game>/<name>/tools/items_*.py), wh
   m.gu_item(k)                      GU item ID of 4U item k (None: no GU item)
   m.item_section(exe, text)         ITEM section (text = {lang: text_4u(lang)})
   m.append_sections(exe, text)      TBLA + TXTA sections of items APPENDED past GU's 2991 (notes/items-append.md)
-  items4u.category_sections(m, em4u, exe)   TBLA + TXTA of an original monster's own material categories
+  items4u.category_sections(m, names, exe)  TBLA + TXTA of an original monster's own material categories
   items4u.breaks(exe, table, ptr, conds, gu_item) / bui_section(breaks)     break rewards -> BUI
   items4u.breaks_em(exe, em, groups, rank, gu_item) / bui_section(breaks, rank)   per 4U em and rank -> BUI<r>
 
@@ -63,7 +63,8 @@ BASE_CATEGORY = {'tigerstripe_zamtrios': ('Zamtrios',), 'stygian_zinogre': ('Zin
                  'rusted_kushala_daora': ('Kushala',), 'oroshi_kirin': ('Kirin',), 'white_monoblos': ('Diablos',),
                  'brute_tigrex': ('Tigrex',), 'molten_tigrex': ('Tigrex',), 'great_jaggi': ('Jaggi', 'Bird Wyvern')}
 OWN_CATEGORY = {'gogmazios': 'gogmazios', 'dalamadur': 'dalamadur', 'shah_dalamadur': 'dalamadur',   # -> owner
-                'dahren_mohran': 'dahren_mohran'}      # no GU Mohran: its own, as the two (issue #82, 2026-12-15)
+                'dahren_mohran': 'dahren_mohran',      # no GU Mohran: its own, as the two (issue #82, 2026-12-15)
+                'qurupeco': 'qurupeco', 'crimson_qurupeco': 'qurupeco'}      # GU has no Qurupeco
 
 
 _CATS = {}
@@ -106,17 +107,17 @@ def category_types(entry, rank, scrap):
     return out + [0] * (8 - len(out))
 
 
-def category_sections(m, em4u, exe):
+def category_sections(m, names, exe):
     """TBLA + TXTA of the own categories of m's entry (OWN_CATEGORY): Low / High / G records as GU gives each
     monster (the Low one unused, as Gravios'), icon and colour the most common pair of m's materials (204 of GU's 337
-    categories show one of their items'), names 4U's emName[em4u] (GU's are the bare monster names; chT / chS
-    '<name>素材' from lang/)"""
+    categories show one of their items'), names: the monster's in LANGS order, or its 4U em number for emName's (GU's
+    are the bare monster names; chT / chS '<name>素材' from lang/)"""
     base = GU_CATEGORIES + alloc.offset(m.name, 'item_categories')
     assert alloc.data_entry(m.name)['append'].get('item_categories') == 3, 'allocations.toml item_categories != 3'
-    icon, col = collections.Counter(item_4u(exe, k)[1:3] for k, _ in m.items).most_common(1)[0][0]
+    icon, col = collections.Counter(m.record(exe, k)[1:3] for k, _ in m.items).most_common(1)[0][0]
     tbla = portdata.tbla([dict(path='table\\itemCategoryTypeData', cls=CLS_ITEM_CATEGORY, rec_bytes=7, base=base,
                                records=b''.join(struct.pack('<IBBB', base + r, icon, col, r) for r in range(3)))])
-    names = [msg4u(lang)['emName'][em4u] for lang in LANGS]
+    if isinstance(names, int): names = [msg4u(lang)['emName'][names] for lang in LANGS]
     return tbla, portdata.txta([('itemCategoryTypeData', base, [[n] * 3 for n in names])])
 
 
@@ -180,7 +181,9 @@ def gu_text(s):
 class Materials:
     """A monster's materials in its allocations.toml item range (items = [(4U id, GU category)], in GU id order),
     its decorations ([(4U id, GU id)]), and the other 4U items of its tables (other = {4U id: GU id}; no_gu = 4U ids
-    GU has no item for)."""
+    GU has no item for). MH3U's materials: items3u.Materials."""
+    game, record, rank = '4U', staticmethod(item_4u), staticmethod(material_rank)
+
     def __init__(self, name, items, decos=(), other=None, no_gu=()):
         a = alloc.data_entry(name)
         self.name = name
@@ -241,7 +244,7 @@ class Materials:
         recs = bytearray()
         for i, (k, cat) in enumerate(self.items):
             gu = self.gu_first + i
-            rare, icon, col, sell, buy = item_4u(exe, k, 0)
+            rare, icon, col, sell, buy = self.record(exe, k, 0)
             src = (template or {}).get(k)
             r = bytearray(tpl if src is None else d[8 + ITEM_FILE_REC * src:8 + ITEM_FILE_REC * (src + 1)])
             struct.pack_into('<I', r, 0, gu)
@@ -251,10 +254,10 @@ class Materials:
             r[0x10], r[0x11] = icon, col
             struct.pack_into('<II', r, 0x13, sell, buy)
             r[0x1b] = cat
-            types = category_types(self.name, material_rank(r[5]), False)
+            types = category_types(self.name, self.rank(r[5]), False)
             if types: struct.pack_into('<8H', r, 0x1c, *types)
             recs += r
-            log('item %d (appended) <- 4U %d %s' % (gu, k, text['eng'][0][k]))
+            log('item %d (appended) <- %s %d %s' % (gu, self.game, k, text['eng'][0][k]))
         tbla = portdata.tbla([dict(path='table\\itemData', cls=CLS_ITEM_DATA, rec_bytes=ITEM_FILE_REC,
                                    base=self.gu_first, records=bytes(recs))])
         strs = [[gu_str(s) for k, _ in self.items for s in (text[lang][0][k], text[lang][1][k])] for lang in LANGS]

@@ -217,8 +217,9 @@ def place_routes(em_id, where, e4, stage, notes):
 
 
 def records(name, notes=None):
+    import routes3u
     notes = [] if notes is None else notes
-    out = []
+    out = routes3u.patrols(name)
     for em_id, where, e4, stage in leave4u.places(name):
         out += place_routes(em_id, where, e4, stage, notes)
     return out

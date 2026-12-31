@@ -527,6 +527,8 @@ HOOKS = [
                                     # (seltas.c, 0.1.15)
     ('seltas_mark', 0x4E4B18),      # sSoundControl's scan, its clear of a unit's announce mark: kept for her Desert
                                     # Seltas while she fights (seltas.c, 0.1.16)
+    ('quru_tough_row', 0xBAB74),    # a part's hitzone row (r0 monster, r1 part): lower after Qurupeco's song of defence
+                                    # (monsters/3u/qurupeco/module/em094_song.c)
     # the pair (seltas_pair.c): the Queen's call of a Seltas by its full ID (0xbe5ec; her calls at lr 0xf8c17c /
     # 0xf962dc: ID 0x14c for a Desert Queen), uEm076_00 slot 152 (stay with the Queen: hers found by em number) and
     # his 6/3 jump out of the sand at her call (0xfd4594: her frame, not his own, as 4U's)

@@ -4,9 +4,9 @@ the Wii U ones hold the same data, big-endian. 4U's twin is tools/emdata4u.py.
   emdata3u.py selftest      rebuild GU's own files of the monsters both games have, and count what is equal
 
   bodydata / cambodydata (em_body00 / em_cambody00, BDD 0x20110219): the same file in both games. The flags at +10 mean
-      the same (hit, push and camera passes: 3U 0x983604, 0x9873c8, 0x986fb4; GU 0x16c0c0, 0x17cf40, 0x17f750), but GU
-      has no test for 0x400, a volume that is only there while a timer of the monster runs (Qurupeco's alone in 3U): it
-      gets 0xc0, which every pass of GU skips, and keeps its number. The 0x200 GU adds has no reader in GU (S).
+      the same (hit, push and camera passes: 3U 0x983604, 0x9873c8, 0x986fb4; GU 0x16c0c0, 0x17cf40, 0x17f750), but for
+      0x400, a volume that is only there while a timer of the monster runs (Qurupeco's alone in 3U): 0x8000 in GU, which
+      counts for shots only (0x16c4d8, its timer rec+0x5dec; Kushala's wind). The 0x200 GU adds has no reader (S).
   attackdata (em_hitdata00, HTD 0x20110209, 32-byte records -> HDE 0x20160121, 32-byte records): record n stays record n
       (C, 19 monsters, 651 records both games fill). Bytes 0..17 keep their place; then 3U +20 -> GU +24, +21 -> +25,
       +22 (not 0) -> +26 = 2, +24 -> +29; +28 = 6 (0xFE on the empty record 0) as emdata4u.attackdata; +12 = the flags
@@ -21,6 +21,9 @@ the Wii U ones hold the same data, big-endian. 4U's twin is tools/emdata4u.py.
   hitsize (em_hitsize00, HTS 0x20110212 -> 0x20131015): 40-byte records -> 48, as emdata4u.hitsize(off2_gu=True); 3U
       counts the closing 0xFFFF record of a group, GU does not. The u16 at +10 is left-over memory in 3U's files, 0 in
       GU's.
+  shells (arc/shell/shell.arc, shl_hitdata / shl_hitsize of every class): the same two layouts, into the 56-byte HDS
+      (0x20160209) and the HTS (+10 = 0x0848) of a GU shell family: shell_family(). 3U's +24..+31 are GU's +29..+36 (C:
+      the same values in the same places in 433 and 1,227 records).
 """
 import os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -46,7 +49,7 @@ def bodydata(d):
     for o in range(16, 16 + 44 * struct.unpack_from('<I', d, 8)[0], 44):
         flags, = struct.unpack_from('<H', b, o + 10)
         if flags & 0x400:
-            struct.pack_into('<H', b, o + 10, 0xC0)
+            struct.pack_into('<H', b, o + 10, 0x8000)
     return bytes(b)
 
 
@@ -64,9 +67,21 @@ def attackdata(d):
         struct.pack_into('<H', r, 6, REACTION[kind])
         struct.pack_into('<H', r, 12, emdata4u.attack_flags(struct.unpack_from('<H', a, 12)[0]))
         r[18], r[24], r[25], r[26], r[28] = a[18] & 3, a[20], a[21], 2 if a[22] else 0, 6
-        r[29], r[31] = a[24], OBJECT_POWER[a[18] >> 2]
+        r[29], r[31] = a[24], OBJECT_POWER[a[18] >> 2 & 15]
         out.append(bytes(r))
     return struct.pack('<4sIII', b'HDE\0', 0x20160121, len(out), 0) + b''.join(out)
+
+
+def size_row(r, word=bytes(2)):
+    return r[:10] + word + r[12:28] + bytes(4) + r[28:] + bytes(4)
+
+
+def hts(groups):
+    table, off = b'', 16 + 8 * len(groups)
+    for g in groups:
+        table += struct.pack('<II', len(g) // 48, off)
+        off += len(g)
+    return struct.pack('<4sIII', b'HTS\0', 0x20131015, len(groups), 0) + table + b''.join(groups)
 
 
 def hitsize(d):
@@ -75,14 +90,38 @@ def hitsize(d):
         n, o = struct.unpack_from('<II', d, 16 + 8 * i)
         recs = [d[o + 40 * k:o + 40 * k + 40] for k in range(n)]
         assert not recs or recs.pop()[:2] == b'\xff\xff', 'hit size group %d has no closing record' % i
-        groups.append(b''.join(r[:10] + bytes(2) + r[12:28] + bytes(4) + r[28:] + bytes(4) for r in recs))
-    groups.append(b'')
-    table, off = b'', 16 + 8 * len(groups)
-    for g in groups:
-        table += struct.pack('<II', len(g) // 48, off)
-        off += len(g)
-    return struct.pack('<4sIII', b'HTS\0', 0x20131015, len(groups), 0) + table + b''.join(groups)
+        groups.append(b''.join(size_row(r) for r in recs))
+    return hts(groups + [b''])
 
+
+# GU's shell family whose files the ports' shells are given (module/shell.h, row 175): Kushala Daora's first
+SHELL_ARC, SHELL_SRC = '/nativeNX/arc/enemy/em024_00.arc', 'shell\\em\\em024_00_shell00\\em024_00_00'
+T_HDS, T_SHELL = 0x4EB68CEE, 0x4AA69872
+
+
+def shell_family(rom, code, records):
+    """[(path, type, data)] of the GU shell family of monster `code` (em094_00), its definition last: Kushala's under a
+    name of the same length (its effect list and effect sounds become the monster's own too), with the hits of 3U's
+    shell records [(class, number)]. The caller deals with the status bits from 22 up (record +18, +19): GU's record has
+    no room for them."""
+    with open(os.path.join(paths.DUMP_3DS, 'romfs', 'arc', 'shell', 'shell.arc'), 'rb') as f:
+        files = {name: d for name, _, d in arcpack.read(f.read())[1]}
+    hds, sizes = b'', []
+    for i, (cls, n) in enumerate(records):
+        a = files['shell\\%03d\\shl_hitdata' % cls][16 + 32 * n:48 + 32 * n]
+        r = attackdata(bytes(16) + a)[16:]
+        hds += r[:25] + bytes([i]) + r[26:29] + a[24:32] + bytes(3) + struct.pack('<fB', 1.0, r[31]) + bytes(11)
+        size = files['shell\\%03d\\shl_hitsize' % cls]
+        count, at = struct.unpack_from('<II', size, 16 + 8 * a[21])
+        sizes.append(b''.join(size_row(size[at + 40 * k:at + 40 * k + 40], b'\x48\x08') for k in range(count - 1)))
+    ours = {T_HDS: struct.pack('<4sIII', b'HDS\0', 0x20160209, len(records), 0) + hds, T_HTS: hts(sizes)}
+    dst = SHELL_SRC.replace('em024_00', code)
+    assert len(dst) == len(SHELL_SRC), code
+    out = [(dst + p[len(SHELL_SRC):], t, ours.get(t, d.replace(b'em024_00', code.encode())))
+           for p, t, d in arcpack.read(rom.read(SHELL_ARC))[1] if p.startswith(SHELL_SRC)]
+    if out[-1][:2] != (dst, T_SHELL) or not {T_HDS, T_HTS} <= {t for _, t, _ in out}:
+        raise ValueError('%s: GU\'s family %s is not laid out as expected' % (SHELL_ARC, SHELL_SRC))
+    return out
 
 
 # The status file (EMS): its blocks in the order 3U's loader 0x29c744 reads them, each starting on 16 bytes. A list is

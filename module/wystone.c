@@ -903,10 +903,12 @@ int wystone_stun_c(uint32_t *regs)
 /* Status malus: the hunter's ailment apply 0x2f38f8(player) at its entry, local only (its one caller, the hit
  * reaction, C): the hit's requests for poison (s16 +0x321e / +0x3220 / +0x3222: ticks), paralysis (+0x3224) and
  * sleep (+0x3228) x1.5 before they apply (S for which ailment each is: their negate skills); build-ups are left */
+void quru_spat_on(void *hunter);                        /* monsters/3u/qurupeco/module/em094_shell.c */
 int wystone_ailment_c(uint32_t *regs)
 {
     static const uint16_t s_req[] = { 0x321e, 0x3220, 0x3222, 0x3224, 0x3228 };
     uint8_t *pl = (uint8_t *)regs[R0];
+    quru_spat_on(pl);
     if (!wystone_active(pl, WYSTONE_STATUS)) return 0;
     for (unsigned i = 0; i < sizeof s_req / sizeof s_req[0]; i++) {
         int16_t *r = &FIELD(int16_t, pl, s_req[i]);

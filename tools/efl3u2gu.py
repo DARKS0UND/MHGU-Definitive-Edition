@@ -228,7 +228,8 @@ def dust(gu, step):
 def motion_effects(effects, frames, gu_of):
     """A monster's motion effects as GU's: ({list: PSL}, its PEL list-1 records in id order from 1). effects: esq()'s;
     frames: {motion list: [frame count of each slot, 0 = empty]}; gu_of(record): (GU's effect path, scale, the bytes
-    from +0x34 on), or None to leave the record out. 3U starts an effect once, at a frame: one PSL frame."""
+    from +0x34 on), or None to leave the record out. 3U starts an effect once, at a frame: one PSL frame, unless the
+    record has been given a 'last' one."""
     import efl4u2gu
     ids, recs, tracks = {}, [], {}
     for lst, counts in frames.items():
@@ -244,7 +245,8 @@ def motion_effects(effects, frames, gu_of):
                     ids[key] = len(ids) + 1
                     recs.append(efl4u2gu.pel_record(path, dict(r, id=ids[key], scl=scl, gu=bytes(0x34) + tail)))
                 if ids[key] not in slots: slots.append(ids[key])
-                on[int(r['frame'])] |= 1 << slots.index(ids[key])
+                for f in range(int(r['frame']), min(int(r.get('last', r['frame'])) + 1, n)):
+                    on[f] |= 1 << slots.index(ids[key])
             if len(slots) > 32: raise ValueError('motion %d: %d effects, GU has 32 slots' % (100 * lst + i, len(slots)))
             runs = [(b, len(list(g))) for b, g in itertools.groupby(on)]
             rows.append((i, n, slots + [0] * (32 - len(slots)), runs) if slots else None)

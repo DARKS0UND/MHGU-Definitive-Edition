@@ -25,8 +25,8 @@ list: `quests.md` has every quest, its extra monsters and the ones GU lacks.
   slot (vtable +0xd0, 0x69dc80) stores the em number in this+0x1e84 (large, with a cooldown of 1350 frames in +0x1e8c)
   or +0x1e88 (small).
 - (C) Large calls run 0x6a19e4, small ones 0x6a18b8: motion 200, 202, then action 1/22 (small: 1/21).
-- (C) Each large call has a twin 1.5 times faster. 0x69c9fc swaps it in when he is enraged (0x82c4c8) or the quest
-  rank (manager +0x4044) is 2 or more.
+- (C) Each large call has a twin 1.5 times faster. 0x69c9fc swaps it in when he is nearly dead (0x82c4c8: his HP is at
+  or below the share he limps from) or the quest rank (manager +0x4044) is 2 or more.
 - (C) The cry is the called monster's own: sound call commands 0x15f / 0x161 play from the sound slot in this+0x1e68
   (play function 0x2cee78, flag 4), which 0x8580e0 loads for that monster.
 

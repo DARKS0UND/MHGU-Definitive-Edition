@@ -8,12 +8,12 @@
 # PEL record ids are not listed: they are local to the monster's own PEL file.
 
 [pools]                                 # what is free in MHGU 1.4, and where that was checked
-registry_index = [137, 176]             # GU uses 0..136; the relocated registry tables grow by one per monster
+registry_index = [137, 178]             # GU uses 0..136; the relocated registry tables grow by one per monster
                                         # (160 until Red Khezu / Purple Gypceros, core 3.3.0; 164 with Pink Rathian /
                                         # Azure Rathalos, core 3.4.0; 166 with Emerald Congalala / Berserk Tetsucabra;
                                         # 170 with Dah'ren Mohran and its three subspecies; 171 with Delex; 172 with
                                         # Oroshi Kirin; 173 with White Monoblos; 174 with Brute Tigrex; 175 with
-                                        # Molten Tigrex; 176 with Great Jaggi: no code
+                                        # Molten Tigrex; 176 with Great Jaggi; 178 with both Qurupeco: no code
                                         # limit below 256, module/build.py REG_COUNT counts the entries, its cmp_imm
                                         # needs 8 bits)
 em_number = [89, 255]                   # GU large monsters are ems 1..88 (registry pairs 0x1597ea4); a new variant
@@ -2605,6 +2605,44 @@ w11 = 1
 w01 = 2                                 # its own 4U create recipe adds one): Natch Knife, Merciless Rage, Jaggid
 w06 = 2                                 # Gunlance+
 w09 = 2
+
+[[monster]]
+name = "qurupeco"                       # 3U em003, its own 3U class uEm003 (monsters/3u/qurupeco/notes/plan.md): a new GU
+                                        # class (em094, module work), stat files on Yian Kut-Ku's
+title = "Qurupeco"
+em_id = 0x5e                            # the next em number after Great Jaggi's 0x5d; GU's registry has no em 94 and its
+                                        # code compares none (tools/xref.py gu em 94: 0 hits)
+registry_index = 177
+donor_index = 7                         # Yian Kut-Ku em008_00 (GU pair 0x8 -> 7)
+standin_id = 0x8                        # his quests name Yian Kut-Ku (loader-visible), swapped to 0x5e at spawn
+mapicon_class = 7                       # Yian Kut-Ku's map icon size class (GU 0x1635354[8])
+file_ids = [0x111c0, 0x111ff]           # after Great Jaggi's 0x11180..0x111bf
+save = "lease"                          # no free save slot: it borrows one per quest (module/save.c)
+name_entry = 284
+notes_entry = 152                       # past the save map: no save bit (module/notes.c)
+items = [3228, 3240]                    # appended: 3U 482..494 (his scales, feathers, wings, beaks and flints; GU has
+                                        # none of them; monsters/3u/qurupeco/tools/items_em094.py)
+
+[monster.append]
+items = 13
+item_categories = 3                     # his own material category, Crimson's too (tools/items4u.py OWN_CATEGORY)
+
+[[monster]]
+name = "crimson_qurupeco"               # 3U em051, run by 3U's Qurupeco class uEm003 (monsters/3u/qurupeco/notes/plan.md);
+                                        # his code is Qurupeco's
+title = "Crimson Qurupeco"
+em_id = 0x15e                           # variant 1 of Qurupeco's em 94
+registry_index = 178
+donor_index = 7                         # as Qurupeco
+standin_id = 0x8
+file_ids = [0x11200, 0x1123f]
+save = "lease"
+name_entry = 285
+notes_entry = 153
+items = [3241, 3246]                    # appended after Qurupeco's: 3U 495..500 (his scales, wings and voltstones)
+
+[monster.append]
+items = 6
 
 # ---- maps (maps/<game>/<name>): the IDs a map package owns, never a registry index ---------------------------------------
 # A map's Harvest Tours (maps/<game>/<map>/package.toml [[tour]]) ship in its package: a monster requiring the map brings them,

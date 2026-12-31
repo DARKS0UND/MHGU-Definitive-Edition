@@ -1,0 +1,223 @@
+{
+ "monster": "em094_01",
+ "entry": "crimson_qurupeco",
+ "donor": "em008_00",
+ "manifest": {
+  "0": "0x11201",
+  "3": "0x11202",
+  "4": "0x11203",
+  "5": "0x11204",
+  "6": "0x11205",
+  "11": "0x11206",
+  "12": "0x11207",
+  "13": "0x11208",
+  "14": "0x7898",
+  "15": "0x11209",
+  "16": "0x1120a",
+  "17": "0x1120b",
+  "18": "0x1120c",
+  "19": "0x1120d",
+  "20": "0x1120e",
+  "26": "0x1120f",
+  "28": "0x11210",
+  "30": "0x11211",
+  "31": "0x11212",
+  "32": "0x11213",
+  "33": "0x11214",
+  "34": "0x11215",
+  "37": "0x11216",
+  "40": "0x11217",
+  "41": "0x11218",
+  "42": "0x11219",
+  "43": "0x1121a",
+  "44": "0x1121b",
+  "46": "0x1121c",
+  "47": "0x1121d",
+  "48": "0x1121e",
+  "49": "0x1121f",
+  "50": "0x11220"
+ },
+ "files": [
+  {
+   "file_id": "0x11200",
+   "path": "shell\\em\\em094_01_shell00\\em094_01_00",
+   "type": "0x4aa69872"
+  },
+  {
+   "file_id": "0x11201",
+   "path": "enemy\\em094\\em094_01\\mod\\em094_01",
+   "type": "0x58a15856"
+  },
+  {
+   "file_id": "0x11202",
+   "path": "enemy\\em094\\em094_01\\mod\\em094_01",
+   "type": "0x7cd0e77e"
+  },
+  {
+   "file_id": "0x11203",
+   "path": "enemy\\em094\\em094_01\\mot\\em094_01_0",
+   "type": "0x76820d81"
+  },
+  {
+   "file_id": "0x11204",
+   "path": "enemy\\em094\\em094_01\\mot\\em094_01_1",
+   "type": "0x76820d81"
+  },
+  {
+   "file_id": "0x11205",
+   "path": "enemy\\em094\\em094_01\\mot\\em094_01_2",
+   "type": "0x76820d81"
+  },
+  {
+   "file_id": "0x11206",
+   "path": "enemy\\em094\\em094_01\\mot\\em094_01_cam",
+   "type": "0x39c52040"
+  },
+  {
+   "file_id": "0x11207",
+   "path": "sound\\call\\em\\em094_01",
+   "type": "0x10ebe843"
+  },
+  {
+   "file_id": "0x11208",
+   "path": "sound\\se\\em\\em094_01\\snd_em094_01",
+   "type": "0x1bcc4966"
+  },
+  {
+   "file_id": "0x11209",
+   "path": "sound\\pts\\em\\em094_01u",
+   "type": "0x4541367c"
+  },
+  {
+   "file_id": "0x1120a",
+   "path": "effect\\pel\\em\\em094_01c",
+   "type": "0x5a525c16"
+  },
+  {
+   "file_id": "0x1120b",
+   "path": "effect\\pel\\em\\em094_01u",
+   "type": "0x5a525c16"
+  },
+  {
+   "file_id": "0x1120c",
+   "path": "effect\\psl\\enemy\\em094\\em094_01\\mot\\em094_01_0",
+   "type": "0x254309c9"
+  },
+  {
+   "file_id": "0x1120d",
+   "path": "effect\\psl\\enemy\\em094\\em094_01\\mot\\em094_01_1",
+   "type": "0x254309c9"
+  },
+  {
+   "file_id": "0x1120e",
+   "path": "effect\\psl\\enemy\\em094\\em094_01\\mot\\em094_01_2",
+   "type": "0x254309c9"
+  },
+  {
+   "file_id": "0x1120f",
+   "path": "enemy\\hit_data\\em094_01_attackdata",
+   "type": "0x70bb64ba"
+  },
+  {
+   "file_id": "0x11210",
+   "path": "enemy\\hit_data\\em094_01_hitsize",
+   "type": "0x5653c1b0"
+  },
+  {
+   "file_id": "0x11211",
+   "path": "enemy\\body_data\\em094_01_bodydata",
+   "type": "0x1ac7b52d"
+  },
+  {
+   "file_id": "0x11212",
+   "path": "enemy\\cam_body_data\\em094_01_cambodydata",
+   "type": "0x1ac7b52d"
+  },
+  {
+   "file_id": "0x11213",
+   "path": "enemy\\dt_base\\em094_01_dtbase",
+   "type": "0x59d9c3da"
+  },
+  {
+   "file_id": "0x11214",
+   "path": "enemy\\dt_tune\\em094_01_dttune",
+   "type": "0x48e8ac29"
+  },
+  {
+   "file_id": "0x11215",
+   "path": "enemy\\dt_base\\em094_01_dtbparts",
+   "type": "0x1bbc291e"
+  },
+  {
+   "file_id": "0x11216",
+   "path": "enemy\\cmd_tbl\\em094_01_cmdtbl",
+   "type": "0x3aabba02"
+  },
+  {
+   "file_id": "0x11217",
+   "path": "enemy\\area_link\\em094_01",
+   "type": "0x4bf84f6f"
+  },
+  {
+   "file_id": "0x11218",
+   "path": "enemy\\area_eat\\em094_01",
+   "type": "0x56d892d0"
+  },
+  {
+   "file_id": "0x11219",
+   "path": "enemy\\map_info\\em094_01",
+   "type": "0x197e4d7a"
+  },
+  {
+   "file_id": "0x1121a",
+   "path": "enemy\\area_select\\em094_01",
+   "type": "0x15e98d21"
+  },
+  {
+   "file_id": "0x1121b",
+   "path": "enemy\\area_patrol\\em094_01",
+   "type": "0x0947f3c8"
+  },
+  {
+   "file_id": "0x1121c",
+   "path": "enemy\\hagi\\hagi_s0_em094_01",
+   "type": "0x33a84e14"
+  },
+  {
+   "file_id": "0x1121d",
+   "path": "enemy\\hagi\\hagi_s1_em094_01",
+   "type": "0x33a84e14"
+  },
+  {
+   "file_id": "0x1121e",
+   "path": "enemy\\hagi\\hagi_s2_em094_01",
+   "type": "0x33a84e14"
+  },
+  {
+   "file_id": "0x1121f",
+   "path": "enemy\\hagi\\hagi_s3_em094_01",
+   "type": "0x33a84e14"
+  },
+  {
+   "file_id": "0x11220",
+   "path": "enemy\\hagi\\hagi_s4_em094_01",
+   "type": "0x33a84e14"
+  }
+ ],
+ "notes": [
+  "em051 sound: 83 waves, 126 requests (without a wave in 3U, left out: [73, 74, 76, 77, 201, 202, 203, 204, 205, 206, 207, 208, 1000, 1001, 1002, 1003]), 239 sound call records; commands GU lacks, left out: [('0x160', 5), ('0x160', 28), ('0x160', 43), ('0x161', 200), ('0x161', 202)]",
+  "em094_01, reachability on 4U stage 6 / GU stage 6: every 4U action reached but 2/0 (the walk to the opening of a cave); GU-only reached: [(1, 110), (1, 111)]",
+  "em094_01, reachability on 4U stage 244 / GU stage 244: every 4U action reached but none; GU-only reached: [(1, 110), (1, 111)]",
+  "em094_01, reachability on 4U stage 243 / GU stage 243: every 4U action reached but 2/0 (the walk to the opening of a cave); GU-only reached: [(1, 110), (1, 111)]",
+  "em094_01, reachability on 4U stage 241 / GU stage 241: every 4U action reached but none; GU-only reached: [(1, 110), (1, 111)]",
+  "em094_01, reachability on 4U stage 4 / GU stage 4: every 4U action reached but none; GU-only reached: [(1, 110), (1, 111)]",
+  "area_link map 6 (GU Rathian's shapes, kinds [1, 2, 4]): its 4U hops over the links {2: [7, 5], 7: [2, 9, 8], 5: [2, 7, 9], 9: [5, 10], 8: [5], 10: [9]}; the weak way to area 8: {2: [2, 7, 8], 5: [5, 7, 8], 7: [7, 8], 8: [8], 9: [9, 5, 7, 8], 10: [10, 9, 5, 7, 8]}",
+  "area_link map 4 (GU Rathian's shapes, kinds [1, 2, 4]): its 4U hops over the links {4: [5, 7], 5: [4, 6], 6: [5, 7], 7: [4, 6, 9], 9: [7]}; the weak way to area 9: {4: [4, 7, 9], 5: [5, 4, 7, 9], 6: [6, 7, 9], 7: [7, 9], 9: [9]}",
+  "area_eat map 6: GU's species' eating row (of 4) in GU Rathian's record shape",
+  "area_eat map 4: GU's species' eating row (of 5) in GU Rathian's record shape",
+  "map_info block 6 (GU's species: none): areas [2, 5, 7, 8, 9, 10], eat [10], sleep [8], stay timers its 4U (s) {2: (60, 90, 240), 7: (60, 60, 150), 5: (60, 90, 300), 9: (60, 60, 150), 8: (60, 60, 180), 10: (30, 60, 120)}",
+  "map_info block 4 (GU's species: none): areas [4, 5, 6, 7, 9], eat [7], sleep [9], stay timers its 4U (s) {4: (60, 60, 180), 5: (60, 60, 180), 6: (60, 90, 240), 7: (30, 60, 180), 9: (60, 60, 150)}",
+  "area_select map 6 (GU Rathian's shapes) from its 4U routing (g1 s58), sleep [8]: {2: [(0, 255, [(5, 100)])], 5: [(4, 255, [(9, 100)]), (2, 2, [(9, 100)]), (2, 9, [(2, 50), (7, 50)]), (0, 255, [(9, 100)])], 7: [(4, 255, [(2, 50), (9, 50)]), (0, 255, [(8, 100)])], 8: [(0, 255, [(5, 100)])], 9: [(0, 255, [(5, 100)])], 10: [(0, 255, [(9, 100)])]}",
+  "area_select map 4 (GU Rathian's shapes) from its 4U routing (g1 s58), sleep [9]: {4: [(2, 5, [(7, 90), (5, 10)]), (2, 7, [(5, 90), (7, 10)]), (0, 255, [(5, 100)])], 5: [(2, 4, [(6, 90), (4, 10)]), (2, 6, [(4, 90), (6, 10)]), (0, 255, [(4, 100)])], 6: [(4, 255, [(5, 50), (7, 50)]), (2, 5, [(7, 90), (5, 10)]), (2, 7, [(5, 90), (7, 10)]), (0, 255, [(5, 100)])], 7: [(2, 4, [(6, 60), (9, 30), (4, 10)]), (2, 6, [(4, 60), (9, 30), (6, 10)]), (2, 9, [(4, 50), (6, 50)]), (0, 255, [(4, 50), (6, 50)])], 9: [(0, 255, [(7, 100)])]}"
+ ]
+}

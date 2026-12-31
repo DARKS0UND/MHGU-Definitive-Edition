@@ -136,7 +136,7 @@ start clears it (slot 52 0x69dc80, all C):
 | Song | Monsters | Hunters, when broken off |
 |---|---|---|
 | 1 | + 3 % of their full health (0x8394a8) | + 50 health |
-| 2 | W+0xa30 = 2700 ticks: every hitzone value 15 lower, at least 0 (0x983be0, 0x983ec0); his tail pattern is lit by the same timer | defence + 20 for 5400 ticks (0x8d5694) |
+| 2 | W+0xa30 = 2700 ticks: cut, impact and shot hitzones 15 lower, at least 0 (0x983be0, 0x983ec0), and no hit counts as a deep one (0x9840c0); his tail pattern is lit by the same timer | defence + 20 for 5400 ticks (0x8d5694) |
 | 3 | + 600 rage points to all but himself (0x8457ec = GU 0xbcc04) | attack up for 5400 ticks (0x8d5044) |
 | 4 | large ones: + 100 stamina, or 900 ticks off their exhaustion | stamina does not drop for 5400 ticks |
 | 5 | all fall asleep, 150..450 ticks (0x82ce50, 0x84cbd8) | - |
@@ -156,7 +156,7 @@ one script: g1 s79.
 | 47 | 0x69c580 | clears his own fields |
 | 48 | 0x69bf34 | spawn: joint callbacks (the sway), an effect at joint 4, sets bit 15 of W+0x8b6 |
 | 49 | 0x69c064 | per frame: counts down this+0x1e8c, +0x1e9c, +0x1ea0; at the end of motion 205 starts the next without a blend |
-| 51 | 0x69c9fc | changes the action asked for: enraged, or rank above 1: calls 8 13..17 33 34 39..64 104 106 become their fast twins (25..30 35 36 65..90 105 107); enraged: walks 2/0 8 10 become 2/3 9 11. Any call sets this+0x1e9c = 900 |
+| 51 | 0x69c9fc | changes the action asked for: nearly dead (0x82c4c8, at or below the HP share he limps from) or rank above 1: calls 8 13..17 33 34 39..64 104 106 become their fast twins (25..30 35 36 65..90 105 107); nearly dead: walks 2/0 8 10 become 2/3 9 11. Any call sets this+0x1e9c = 900 |
 | 52 | 0x69dc80 | action start: which monster a call is for (this+0x1e84, small ones +0x1e88), the songs above, 2/6 and 1/22 keep him in the area (W+0x3ac at least 2700 / 900), 3/9 sets W+0xf6. At his death every monster still waiting for his call comes to his area, when [0xc3b978]+0x191 is 1 (meaning not read) |
 | 53 | 0x69cfd8 | per frame: smoke of rage at the head (common effect 0x084 at joint 3, scale 0.8), the effects of his motions, dust and shakes at landings (0x82adcc 0.65, 0x82cd88) |
 | 55 | 0x69d584 | colours, looks.md |

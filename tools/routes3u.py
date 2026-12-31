@@ -17,14 +17,23 @@ em_landing00 is loaded (0x82d6a0) and never read. The sleeping and eating areas 
 
 GU's own files agree on Misty Peaks (3U map 12, GU map 4): Zinogre's map_info has 3U's areas and times, Duramboros'
 area_link 3U's hops.
+
+For a port (PORTS): area_files() = its GU area files, patrols() = its routes for section PT4U. The coordinates go over
+as they are: every ground point of Qurupeco's lies on GU's ground too, the reshaped island included.
 """
-import os, struct, sys
+import copy, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import emdata3u                                     # noqa: E402
+import alloc, emdata3u, routes4u, xfs               # noqa: E402
 from routes4u import RADIUS_NONE                    # noqa: E402
 
 # areas of each map, 0 included: the length of every monster's hop rows there
 AREAS = {1: 13, 2: 12, 3: 11, 4: 10, 5: 11, 6: 3, 7: 4, 12: 10}
+# the Deserted Island (3U map 1, GU map 6) has other area numbers in GU; 3U's 7 and 8 are gone. From the ground both
+# games' collision files share, and the hop tables of the eight monsters both games have there (118 of 118 hops equal)
+ISLAND = {1: 1, 2: 3, 3: 2, 4: 7, 5: 5, 6: 9, 9: 6, 10: 8, 11: 4, 12: 10}
+# {data entry: (3U monster, {3U map: GU map})}
+PORTS = {'qurupeco': (3, {1: 6, 12: 4}), 'crimson_qurupeco': (51, {1: 6, 12: 4})}
+OWN_POINTS = 127                                # the area_patrol record `01 00 05 08 n` takes point n of (GU 0x69e664)
 
 
 def _by_map(read, at):
@@ -95,6 +104,75 @@ def word7(em):
                 steps, p = struct.unpack_from('<2I', d, at + 16 * i)
                 out[stage][area].append([(named[d[p + 3 * k]][0], d[p + 3 * k + 1], d[p + 3 * k + 2])
                                          for k in range(steps)])
+    return out
+
+
+def _gu_areas(stage):
+    return ISLAND if stage == 1 else {a: a for a in range(AREAS[stage])}
+
+
+def _plan(em, stage, gmap, scripts, const, sleep, eat):
+    """one map in the shape the area-file writers of monsters/4u/desert_seltas/tools/routes_seltas.py take"""
+    e, to = emd_stage(em, stage), _gu_areas(stage)
+    where, route = routes4u.routing_scripts(scripts, stage, const, sorted(e['dist']))
+    if not route:
+        raise ValueError('em_cmd00 of monster %d chooses no next area on map %d' % (em, stage))
+    hops = {to[a]: {to[b]: n for b, n in enumerate(row) if n >= 0 and b in to} for a, row in e['dist'].items()}
+    links = {a: [b for b, n in row.items() if n == 1] for a, row in hops.items()}
+    came = lambda b: b if b in (None, 0xFF) else to[b]
+    return dict(map=gmap, areas=sorted(hops), stay=sorted(to[a] for a in e['stay']), hops=hops, links=links, adj=links,
+                sleep=[to[sleep]], eat=[to[eat]], timers={to[a]: t for a, t in e['timers'].items()}, where=where,
+                route={to[a]: {came(b): [(w, to[z]) for w, z in nxt] for b, nxt in cases.items()}
+                       for a, cases in route.items()})
+
+
+def area_files(rom, name, scripts, const, sleep, eat, files, notes):
+    """{kind: GU's area file} of a port. files = {kind: its GU donor's file}, whose records of other maps stay;
+    scripts = its em_cmd00 in GU's instructions with 3U's map and area numbers, const = the questions a script puts to
+    the class whose answer is fixed (routes4u.resolve); sleep, eat = {3U map: area}, from the class's code"""
+    import routes_native
+    em, places = PORTS[name]
+    plans = [_plan(em, stage, gmap, scripts, const, sleep[stage], eat[stage]) for stage, gmap in places.items()]
+    out = {'area_patrol': _own_points(em, places, files['area_patrol'])}
+    for kind, write in routes_native.FILES.items():
+        if kind == 'map_info':
+            out[kind] = write(files[kind], rom, [p | {'areas': p['stay']} for p in plans], notes)
+        else:
+            out[kind] = write(files[kind], rom, plans, notes, routes_native.DONOR)
+    return out
+
+
+def _own_points(em, places, donor):
+    """GU's area_patrol: the donor's records and the monster's own points"""
+    bits = lambda v: struct.unpack('<I', struct.pack('<f', v))[0]
+    root = xfs.parse(donor)
+    records = root['RouteFindDataResource']['mpArray']
+    for stage, gmap in places.items():
+        for area, points in emd_points(em, stage).items():
+            record = copy.deepcopy(records[0])
+            record.update(mMapNo=gmap, mAreaNo=_gu_areas(stage)[area], mIndex=OWN_POINTS)
+            shape = record['mAreaDataArray']['mpArray']
+            shape = shape[0] if isinstance(shape, list) else shape
+            record['mAreaDataArray']['mpArray'] = [
+                dict(shape, mRadius=bits(r), mPointPos=bits(x) | bits(y) << 32 | bits(z) << 64)
+                for x, y, z, r in points]
+            records.append(record)
+    return xfs.build(donor, root)
+
+
+def patrols(name):
+    """tools/patrol4u.py records of a port ([] for any other entry): per map a mark, then its routes. The steps run its
+    own scripts of group 1, whose numbers GU's table keeps; both engines call one 800 before the point (0x84aa58)"""
+    if name not in PORTS: return []
+    em, places = PORTS[name]
+    em_id, out = alloc.monster(name)['em_id'], []
+    for stage, gmap in places.items():
+        points = emd_points(em, stage)
+        out.append(((em_id, gmap, 0xFF, 0), [], 'mark'))
+        for area, routes in sorted(word7(em)[stage].items()):
+            for i, route in enumerate(routes):
+                steps = [points[area][p] + (far, near, p) for p, far, near in route]
+                out.append(((em_id, gmap, _gu_areas(stage)[area], i), steps, 'its own scripts'))
     return out
 
 

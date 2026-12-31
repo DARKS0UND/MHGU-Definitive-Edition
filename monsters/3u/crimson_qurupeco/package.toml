@@ -1,0 +1,12 @@
+# Crimson Qurupeco package: what the installer shows and installs, and the version written into its data file.
+name = "crimson_qurupeco"
+kind = "monster"
+title = "Crimson Qurupeco"
+game = "3u"                # the game it is ported from: "4u" or "3u"
+class = "Bird Wyvern"      # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
+version = "0.1.0"
+requires_core = "6.4.0"    # the core it is built and checked on (module/core.toml)
+code = "em094"             # C prefix of his module code: Qurupeco's (monsters/3u/qurupeco/module runs both, as 3U does)
+
+[size]                     # as Qurupeco's (3U em051)
+crimson_qurupeco = [868.3, 0.98, 1.17, 1.23]

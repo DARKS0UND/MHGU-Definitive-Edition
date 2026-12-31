@@ -25,7 +25,8 @@ When one of them is ported:
    as shipped (`module/quest.c`, `port_guest_add`). Examples: Tigerstripe Zamtrios in 11370, Red Khezu in 11368.
 2. Take `record` from a GU quest of the same rank: 3U's stat rows mean nothing in GU's tables. 3U gives no start
    position for either (0, 0, 0), only the area.
-3. Add it to the monsters Qurupeco can call: its two action numbers are in the last table, and he plays its own roar.
+3. Add its row to the monsters Qurupeco can call, `s_large` in `module/em094_song.c` (`s_small` for a small one): 3U's
+   number, its two action numbers from the last table here, its GU ID. He plays its own roar.
 4. Update this file: take its line out of this table and its "not in GU" mark out of the quest tables.
 
 `port_guest_add` refuses a quest that has no other extra monster. Both quests keep two others, so it works for both.
@@ -94,7 +95,7 @@ Everyone else in these three is in GU or in the mod.
 
 ## Monsters he can call
 (C) His own two lists (0xc50348, 0xc5038a) and the action (category 1) that calls each: normal, and 1.5 times faster
-when he is enraged or at quest rank 2 and up. Most are in none of his quests, so in GU he only needs those of the
+when he is nearly dead or at quest rank 2 and up. Most are in none of his quests, so in GU he only needs those of the
 tables above. A later port of another one is added here only if one of his quests holds it. There is also a call for
 Lagiacrus (33 / 35), but he is not in the list, so it is never picked.
 
