@@ -158,7 +158,7 @@ void port_intruder_strip(uint8_t *quest)
     }
 }
 
-static uint32_t standin_swap(uint32_t id)
+uint32_t standin_swap(uint32_t id)
 {
     int k = -1, q = port_running_quest(&k);
     uint32_t qid = port_quest_id(), u;      /* any quest: a shared package's (the 4U quests') has guests and upgrades */

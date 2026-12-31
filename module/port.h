@@ -252,6 +252,8 @@ int port_guest_index(int m, uint32_t quest_id);
 /* the ID naming guest m in quest_id: its alt_in ID there (its stand-in is a real monster of that quest), else its
  * standin_id */
 uint16_t port_guest_standin(int m, uint32_t quest_id);
+/* main.c: the ID a monster of the running quest spawns with; the quest names a ported one by its GU stand-in */
+uint32_t standin_swap(uint32_t id);
 
 void notes_data_loaded(int m);            /* notes.c: the monster's Notes entry, after its data loaded */
 void notes_guest_spawned(int m);          /* notes.c: monster m spawned (a guest of another package: kept) */

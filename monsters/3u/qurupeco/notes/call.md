@@ -47,5 +47,25 @@ list: `quests.md` has every quest, its extra monsters and the ones GU lacks.
 - (C) The monster a quest holds back is GU's intruder. GU picks one of up to three when the quest starts (0x3ab588,
   kept in quest object +0x165d) and brings it at the minute in +0x165f, once fewer than two large monsters live
   (0x3a08e8). His quests name a minute that never comes, and his call sets it to now (`em094_song.c` `release`).
+  Until it spawns the quest names one of the mod's own by its GU stand-in, so its ID goes through `standin_swap`.
 - Difference from 3U: GU loads that monster only then, so it arrives some seconds after the call.
 - Its voice: looks.md, Sounds.
+
+## Online
+Read in GU's code; not tried with two players yet.
+
+- (C) One machine controls every large monster: the session host's (0xb167c). Only it runs his AI scripts. It sends each
+  action to the others (0x76154, 0xcafe8), and there the action starts the same way (0xcc154, 0x755b4, slot 129). So a
+  song and a call do their work on every machine.
+- (C) The held-back monster is loaded by each machine at its own minute +0x165f, and the host spawns it once every
+  member has said that it is ready (state 4 of 0x3a08e8: 0x3a4428, message 0x61). The call sets the minute on every
+  machine.
+- A machine that never heard the call would keep the monster from everybody, and MHGU Recomp's late join hands a
+  newcomer the quest's start as it was, with the minute that never comes. So each action's message also says whether the
+  monster was let go (`qp_net_get` / `qp_net_set`, GU slots 171 and 172).
+- (C) Which monster is held back is the host's pick, sent with the quest's start (+0x165d, 0x3ad394).
+- (C) The way he calls a live one over (0xbe5ec) counts on the machine that controls it, the same one.
+- (C) The small ones: 0x6a4d8 tells the others itself (message 0x46), so only the controlling machine calls it, as GU's
+  own monsters do.
+- (C) A song's work on hunters and Palicoes: each machine does it for its own. On monsters: on all, and the controlling
+  machine's health, rage and stamina count, sent with each action; sleep only starts there.

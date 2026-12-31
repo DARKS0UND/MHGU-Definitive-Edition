@@ -231,6 +231,8 @@ void em094_register_class(void)
     s_vt[2 + 137] = (uint32_t)&entry;
     s_vt[2 + 138] = (uint32_t)&qp_area_change;
     s_vt[2 + 143] = (uint32_t)&breaks_off;
+    s_vt[2 + 171] = (uint32_t)&qp_net_get;
+    s_vt[2 + 172] = (uint32_t)&qp_net_set;
     s_vt[2 + 145] = (uint32_t)&on_ground;
     s_vt[2 + 198] = (uint32_t)&turns_away;
     s_vt[2 + 282] = (uint32_t)&qp_sound_cond;

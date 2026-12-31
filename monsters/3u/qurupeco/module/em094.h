@@ -157,6 +157,8 @@ void qp_call_frame(void *self);
 void qp_action_start(void *self, uint32_t cat, uint32_t num);
 void qp_action_remap(void *self, uint8_t *cat, uint8_t *num);
 void qp_area_change(void *self);                 /* slot 138 */
+void qp_net_get(void *self, uint8_t *out, uint32_t size);      /* slot 171 */
+void qp_net_set(void *self, uint8_t *in, uint32_t size);       /* slot 172 */
 
 /* ---- em094_shell.c ---- */
 /* the same names in tools/build_em094_arc.py: the shell family's file ID in each arc, the first of its new files, and

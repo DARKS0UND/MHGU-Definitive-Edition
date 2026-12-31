@@ -2,6 +2,7 @@
  * scripts ask about it (3U slots 52 0x69dc80 and 76 0x69d6c0; notes/actions.md Songs, notes/call.md). */
 #include "game.h"
 #include "util.h"
+#include "port.h"            /* standin_swap */
 #include "em094.h"
 #include "frenzy.h"          /* HI_ENTRY */
 
@@ -85,10 +86,29 @@ static uint8_t *monster(uint32_t i)
 static uint32_t held_back(void)
 {
     int32_t slot = FIELD(int8_t, QUEST, 0x165d);
-    return slot < 0 || FIELD(uint8_t, QUEST, 0x165e) ? 0 : FIELD(uint16_t, QUEST, 0x1324 + 0x24 * (slot + 2));
+    if (slot < 0 || FIELD(uint8_t, QUEST, 0x165e)) return 0;
+    return standin_swap(FIELD(uint16_t, QUEST, 0x1324 + 0x24 * (slot + 2)));
 }
 
 static void release(void) { FIELD(uint8_t, QUEST, 0x165f) = 0; }
+
+/* Online the call itself runs on every machine (GU sends each action to all, 0xcc154), and every machine loads the
+ * monster by its own minute; the host spawns it once all have said they are ready (0x3a4428, message 0x61). One that
+ * missed the call would keep it from everybody, and one that joined after it would never see it. So the machine that
+ * controls him tells the others with each action whether it was let go: GU 171 / 172, his own bytes in that message,
+ * after the base's two */
+typedef void (*net_bytes_t)(void *, uint8_t *, uint32_t);
+void qp_net_get(void *self, uint8_t *out, uint32_t size)
+{
+    FN(net_bytes_t, 0xb17d8)(self, out, size);
+    out[2] = FIELD(uint8_t, QUEST, 0x165f) == 0;
+}
+
+void qp_net_set(void *self, uint8_t *in, uint32_t size)
+{
+    FN(net_bytes_t, 0xb17f4)(self, in, size);
+    if (in[2] && call_of(held_back())) release();
+}
 
 /* 0x69c7a0: whom he can call: one alive in another area that can come here, else the one held back */
 static const struct call *to_call(void *self)
@@ -236,16 +256,19 @@ static void song_on_hunters(void *self, uint32_t kind)
 }
 
 /* Songs 5 and 6 put the hunters' companions to sleep too: Cha-Cha and Kayamba in 3U (0x65c668 kind 11), Palicoes in GU
- * (0x258ffc, there at all: 0x1122598). Any sleep in their work's gauge does it, their next think lies down (0x112b610
- * action 0xdb); the two exceptions are those of a hit (0x115b2d8) */
+ * (0x258ffc, there at all: 0x1122598), each where its hunter (work+0x6f0) is played. Any sleep in their work's gauge
+ * does it, their next think lies down (0x112b610 action 0xdb); the two exceptions are those of a hit (0x115b2d8) */
 static void palicoes_sleep(void *self)
 {
     for (uint32_t i = 0; i < 4; i++) {
         uint8_t *ot = FN(uint8_t *(*)(void *, uint32_t), 0x258ffc)(*(void **)MAIN(0x1885468), i);
         if (!ot || AREA(ot) != AREA(self) || FN(int (*)(void *), 0x1122598)(ot) != 1) continue;
+        uint8_t *work = FIELD(uint8_t *, ot, 0x3328);
+        void *hunter = FIELD(void *, work, 0x6f0);
+        if (hunter && FN(int (*)(void *), 0x27bcd0)(hunter) != 1) continue;
         if ((*(int (***)(void *, uint32_t))ot)[130](ot, 0x1000000) ||
             FN(int (*)(void *, uint32_t), 0x2864e0)(ot, 0x20)) continue;
-        *(int16_t *)(FIELD(uint8_t *, ot, 0x3328) + 0x660) = 1;
+        *(int16_t *)(work + 0x660) = 1;
         logf("quru: palico %u sleeps", i);
     }
 }
