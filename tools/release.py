@@ -395,15 +395,15 @@ def check():
             m = re.search(r'questData_(\d{7})\.ext$', rel)
             if m:                    # boss record +5 = HP row: test builds (--hp-table N) use rows 0..9 (5 % HP), below
                 qd = open(os.path.join(rf, rel), 'rb').read()   # GU's lowest at a hub board; the first boss used (a
-                                     # Harvest Tour's intruder sits in slot 2)
+                                     # Harvest Tour's intruder sits in slot 2, or it has none, as GU's 205)
                 qid = int(m.group(1))
                 hp = next((qd[0x64 + 13 * k + 5] for k in range(5) if struct.unpack_from('<H', qd, 0x64 + 13 * k)[0]),
-                          qd[0x69])
+                          None)
                 if qid not in [q for m in p['entries'] for q in m.get('quests', [])] + p.get('tours', []):
                     bad.append('%s: quest %d is not in its allocations' % (name, qid))
                 # GU's village Low Rank rows go down to 7 (★4), so no fixed bound; 10 on a board where GU has no boss
                 low = gu_lowest_hp().get((qid < 10000, qd[0x12], qd[0x13]), 10)
-                if hp < low:
+                if hp is not None and hp < low:
                     bad.append('%s: quest %d has HP row %d, below GU\'s lowest %d at its board (a test build?)' % (
                         name, qid, hp, low))
     lang_h = os.path.join(MODULE_OUT, 'lang.h')
