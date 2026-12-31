@@ -200,8 +200,10 @@ Partners see what a player's own screen shows, from the moment it shows it (item
 unless marked; first test in game 2026-12-31 (laptop + Steam Deck, both with the mod): all fine but the flash below,
 gone in the second (40 changes of armor and weapon sent, 40 received, 33 rebuilds, none left hidden). The third added
 Palicoes, Prowlers, changes from the Deck and three joins: all fine but a Palico its own player did not see, which was
-the board's ("The Palico Board from the box", The Palico). Not tested: a partner without the mod. The logic is checked
-with the built code under unicorn on a fake lobby.
+the board's ("The Palico Board from the box", The Palico). The fourth had the Deck without the mod, hosting: armor,
+weapons, colours, Palicoes, Prowlers and a rejoin all shown right (31 changes sent, 23 with the reload), no crash. Not
+tested: a partner without the mod changing its own gear (GU only allows it in the house), a quest together. The logic is
+checked with the built code under unicorn on a fake lobby.
 
 What GU does:
 - 0x22e474 only sets net+0x1625a: the data (0x227d68: hunter, then Palico) goes out again. The receivers (0x202894,
@@ -228,7 +230,9 @@ Built:
   0x44450000 (a u32 property, it survives the network), on which partners with the mod leave them out (C: 21 pairs
   of 21 in the second test).
 - Added gear (piece, look or jewel, `ms_entry_added`): the data alone, as before #132. A partner without the mod can crash
-  on it (#42); the lookups on GU's way to a new hunter check for unknown IDs, so where it does is not known.
+  on it (#42); the lookups on GU's way to a new hunter check for unknown IDs, so where it does is not known. In the
+  fourth test it did not: the laptop joined wearing a ported weapon and the Deck only left the weapon undrawn (one
+  weapon, in the hub).
 - Receiving: another look (a piece's type, ID, look ID or kinsect, weapon type, body): 0x27697c makes the hunter again,
   the old one kept on screen until the new one shows, 5 s at most after the last change (off with
   `GEAR_KEEP_OLD_OFF`). Only colours: in place. A jewel or an upgrade: nothing. A Palico that looks different is killed
@@ -392,7 +396,7 @@ top-left prompt shows it under GU's Item Box row (itembox.c `chest_board_press` 
   Palico Board there. So a Palico set at one of those Item Boxes was never placed: its partners saw it (0x2649f4 puts
   it beside the hunter whose place they receive), its own player did not (2026-12-31, first shipped with #91). The
   entry hook of 0x75d8a8 now calls 0x25a0f4 first, GU's own placement on arrival in a map (0x102ec, 0x6bd5dc): the
-  player's Palicoes beside their hunter, in its area. Checked under unicorn with GU's code; untested in game.
+  player's Palicoes beside their hunter, in its area. Confirmed in game (2026-12-31).
 - **Recomp.** Two small per-frame GU functions run interpreted: 0x28dc90 and 0x737120; 0x75d8a8 once per closed board.
 - **Open.** Nothing: the board's 25 layouts (0x7456ec, each null-checked) all load in the Gathering Hub, and a Palico
   change reaches the partner (2026-12-31).
