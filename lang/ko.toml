@@ -41,7 +41,7 @@ speartip_crag = { board = "천검산" }
 sunken_hollow = { board = "지저동굴" }
 dunes_night = { board = "구사막（밤）" }
 great_desert = { board = "대사막" }
-tower_summit = { board = "탑의 비경" }
+tower_summit = { board = "탑 꼭대기" }
 everwood = { board = "미지의 삼림" }
 everwood_kirin = { board = "미지의 삼림" }
 everwood_wmonoblos = { board = "미지의 삼림" }
