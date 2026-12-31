@@ -110,6 +110,19 @@ void qp_net_set(void *self, uint8_t *in, uint32_t size)
     if (in[2] && call_of(held_back())) release();
 }
 
+/* 0x85541c: the monster his quest holds back comes only to the areas its own list of the map has. GU keeps that list in
+ * the monster's files, which are not loaded before the call, so the quest's package brings it: section CA3U {u32 n, n x
+ * {u32 quest, u16 areas of its three intruders, u16 0}} (tools/build_em094_quest.py) */
+static int may_come(uint32_t slot, uint32_t area)
+{
+    int m = port_quest_owner(port_quest_id(), 0);
+    const uint8_t *s = m < 0 ? 0 : port_section(m, "CA3U", 0, 0);
+    for (uint32_t i = 0; s && i < PORT_U32(s, 0); i++)
+        if (PORT_U32(s, 4 + 12 * i) == port_quest_id())
+            return *(const uint16_t *)(s + 8 + 12 * i + 2 * slot) >> area & 1;
+    return 0;
+}
+
 /* 0x69c7a0: whom he can call: one alive in another area that can come here, else the one held back */
 static const struct call *to_call(void *self)
 {
@@ -120,7 +133,8 @@ static const struct call *to_call(void *self)
         if (!em || AREA(em) == AREA(self) || !(c = call_of(FIELD(uint16_t, em, EN_ID)))) continue;
         if (canReach(em, AREA(self), 0) == 1 && rand16() % ++n == 0) found = c;
     }
-    return found ? found : call_of(held_back());
+    if (found || !held_back()) return found;
+    return may_come(FIELD(uint8_t, QUEST, 0x165d), AREA(self)) ? call_of(held_back()) : 0;
 }
 
 /* query 1: a small one that waits in his area, in the manager's list of 64 (0x6a4d8 reads it so) */

@@ -49,6 +49,10 @@ Sections (written by the monster tools, consumed by module/*.c):
   QGAT  u32 n, n x {u32 quest, u32 conds, 8 x {u32 kind, u32 value}}: a ported village quest is unlocked only when
         every condition holds: kind 1 = GU boss demo `value` seen, kind 2 = GU registry index `value` slain or
         captured once (tools/quest_gates.py: its GU monsters' first meetings)                              (quest.c)
+  FI3U  u32 n, n x 36-B {u8 map folder, u8 area, u8 bait, u8 ranks (a bit each), {u8 %, u8 1, u16 item} .., 0xff}:
+        the fish of a ported 3U map's fishing spots (tools/map3u.py)                                      (fish3u.c)
+  CA3U  u32 n, n x {u32 quest, u16 areas of its three intruders (a bit each), u16 0}: where a monster Qurupeco's quest
+        holds back may come when he calls it (tools/quest3u2gu.py)                                    (em094_song.c)
 TBLA flags: 1 = the sharpness table, 2 = needs that monster's sharpness rows (skipped when they were refused).
 L = the languages: the section files (gen/*.sec) the tools write carry LANGS (4U's five); pack writes format 2 with
 TEXT_LANGS, the chT / chS strings from lang/zh_TW.toml / zh_CN.toml (tools/translate.py; English where a key is

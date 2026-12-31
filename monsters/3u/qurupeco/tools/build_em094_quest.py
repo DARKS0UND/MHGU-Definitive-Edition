@@ -5,7 +5,7 @@
 Stat rows: in 3U each of his one-target hunts has the usual rows of its star, so in GU he takes those of a GU hunt of
 the star the quest goes to (QUESTS 'rows'). Placement: notes/quests.md.
 """
-import os, sys
+import os, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE)))), 'tools'))
@@ -42,15 +42,24 @@ SETS = 41                           # setEmMain numbers b_mSSemNNN_VV: 41 + 2 * 
                                     # (names no quest of GU's has: the builder stops at one)
 
 
+def call_section(held):
+    """CA3U from build()'s areas of the monsters held back for his call (module/em094_song.c may_come)"""
+    s = portdata.Section('CA3U')
+    s.u32(len(held))
+    for quest, areas in sorted(held.items()): s.raw(struct.pack('<I4H', quest, *areas, *[0] * (4 - len(areas))))
+    return s
+
+
 def main():
     if len(sys.argv) != 2 or sys.argv[1] not in QUESTS: sys.exit(__doc__.strip())
     name = sys.argv[1]
     mat, order = items_em094.materials(name), [no for d in QUESTS.values() for no in d]
-    gates = quest3u2gu.build(
+    gates, held = quest3u2gu.build(
         alloc.monster(name), paths.monster(name),
         {no: dict(spec, set=SETS + 2 * order.index(no)) for no, spec in QUESTS[name].items()},
         {k: mat.gu_item(k) for k in [*mat.other, *dict(mat.items)]}, RAISED)
     if gates: print('wrote', portdata.write_section(name, quest_gates.section(gates), 'quest'))
+    print('wrote', portdata.write_section(name, call_section(held), 'quest'))
 
 
 if __name__ == '__main__':

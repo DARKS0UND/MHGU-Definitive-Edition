@@ -23,6 +23,7 @@ When one of them is ported:
 1. In its own `allocations.toml` entry, add the GU quest to `guest_in` and write a `[[monster.guest_add]]` for it: the
    first free intruder slot, `weight` = the chance, `area` and `pos` = the start above. Qurupeco's quest file stays
    as shipped (`module/quest.c`, `port_guest_add`). Examples: Tigerstripe Zamtrios in 11370, Red Khezu in 11368.
+   The areas he may call it to are in the quest's data already, for that very slot (section CA3U, `call.md`).
 2. Take `record` from a GU quest of the same star where a monster of its kind intrudes: 3U's stat rows are rows of 3U's
    table (0xc384a0), not of GU's.
 3. Add its row to the monsters Qurupeco can call, `s_large` in `module/em094_song.c` (`s_small` for a small one): 3U's

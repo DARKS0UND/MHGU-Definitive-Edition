@@ -20,7 +20,7 @@ for p_ in ('brute_tigrex', 'desert_seltas'): sys.path.insert(0, os.path.join(pat
 import alloc, gmd, items3u, quest3u, quest4u, quest_gates, routes3u, stage3u, tour4u    # noqa: E402
 import build_em032_01_quest as B, build_seltas_quest as DS      # noqa: E402  (GU readers of the 4U quest builders)
 from romfs import RomFS                             # noqa: E402
-from quest3u import GU_EM, PORTS                    # noqa: E402
+from quest3u import GU_EM, PORTS, START_MAP         # noqa: E402
 
 ICON_QUEST = {1: 409}                               # a GU quest that hunts this 3U em alone: its board icon
 # 3U quest map -> GU stage, 3U -> GU areas (5 = the Dunes, whose place the Sandy Plains take: stage_alias; 13 = the
@@ -191,7 +191,8 @@ def icon(R, em):
 
 def build(entry, folder, quests, items={}, raised={}):
     """writes the quest arcs of an allocations.toml entry whose package is `folder`; returns {village quest: gate
-    conditions}. quests = {3U quest: dict(id = GU's, tpl = its template, set = its first setEmMain number (+ 1 for a
+    conditions} and {quest that holds its extra monsters back for the call: [the areas each may come to, a bit an
+    area]}. quests = {3U quest: dict(id = GU's, tpl = its template, set = its first setEmMain number (+ 1 for a
     second monster of a species), rows = {3U em: (GU quest, boss slot) whose stat rows it takes}, starts = {3U em: (GU
     quest, boss slot) whose start it takes} where GU's map is another place)}, items = {3U item: GU item} that GU's
     names don't give, raised = {(GU stage, area): height} where GU's ground lies above 3U's"""
@@ -214,7 +215,7 @@ def build(entry, folder, quests, items={}, raised={}):
         return gu_ids[names3[k].strip()][0]
 
     B.MON = folder                                              # other_sets() leaves out this package's last build
-    others, gates, ref = B.other_sets(R), {}, quest4u.ref
+    others, gates, held, ref = B.other_sets(R), {}, {}, quest4u.ref
     for no, spec in quests.items():
         (q, small), qid, tpl_id, sid = q3[no], spec['id'], spec['tpl'], '%07d' % spec['id']
         village = qid < 10000
@@ -236,6 +237,7 @@ def build(entry, folder, quests, items={}, raised={}):
         gone = [em_names[e[0]] for e in extra if e[0] not in GU_EM and e[0] not in PORTS]
         if any(n in ems and (q['map'], n) not in NOT_HERE for n in gone):
             raise ValueError('%s: tools/quest3u.py GU_EM lacks one of %s' % (no, gone))
+        later = [e for e in extra if em_names[e[0]] in gone and (q['map'], em_names[e[0]]) not in NOT_HERE]
         extra = [e for e in extra if em_names[e[0]] not in gone]
         rows = [(slot, r[0], r[1], r[3], r[8]) for slot, r in enumerate(q['monsters'])]
         rows += [(slot, e[0], e[1], 1, 100) for slot, e in zip(quest4u.INTRUDER_SLOTS, extra)]
@@ -276,6 +278,10 @@ def build(entry, folder, quests, items={}, raised={}):
             pad = [0] * (3 - len(extra))
             qd[0xCC:0xD5] = bytes([*when, *gate, *pad, *(e[3] for e in extra), *pad])
             flags |= quest4u.INTRUDER_FLAG
+            if q['extra_call']:
+                its = START_MAP.get(q['map'], q['map'])     # and of those a later port puts in the free slots
+                held[qid] = [sum(1 << areas[a] for a in routes3u.emd_stage(e[0], its)['stay'] if a in areas)
+                             for e in extra + later]
         struct.pack_into('<H', qd, 0x16F, flags)
         icons = ([icon(R, r[0]) for r in q['monsters']] or [qd[0xD6]]) + [quest4u.INTRUDER_ICON] * bool(extra)
         qd[0xD6:0xDB] = bytes(icons[:5]).ljust(5, b'\0')
@@ -310,7 +316,7 @@ def build(entry, folder, quests, items={}, raised={}):
             gates[qid] = quest_gates.gates([gu_id(r[1], qid)[0] for r in rows
                                             if PORTS.get(r[1]) != entry['name'] and GU_EM.get(r[1]) not in B.GATE_SKIP])
             print('quest %d opens after: %s' % (qid, [quest_gates.describe(c) for c in gates[qid]]))
-    return gates
+    return gates, held
 
 
 def main():

@@ -48,6 +48,10 @@ list: `quests.md` has every quest, its extra monsters and the ones GU lacks.
   kept in quest object +0x165d) and brings it at the minute in +0x165f, once fewer than two large monsters live
   (0x3a08e8). His quests name a minute that never comes, and his call sets it to now (`em094_song.c` `release`).
   Until it spawns the quest names one of the mod's own by its GU stand-in, so its ID goes through `standin_swap`.
+- (C) He calls the one held back only where it may come (0x85541c: his area is in its list of the map), so Great Jaggi
+  never in areas 8, 9 and 10 of the Deserted Island. GU's lists of its own monsters are 3U's, but they are in the
+  monster's files, which GU loads when it comes. So the quest's package brings the lists of its extra monsters: section
+  CA3U, `may_come` in `em094_song.c`.
 - Difference from 3U: GU loads that monster only then, so it arrives some seconds after the call.
 - Its voice: looks.md, Sounds.
 
