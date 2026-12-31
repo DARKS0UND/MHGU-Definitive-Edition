@@ -24,7 +24,8 @@ from quest3u import GU_EM, PORTS                    # noqa: E402
 
 ICON_QUEST = {1: 409}                               # a GU quest that hunts this 3U em alone: its board icon
 # 3U quest map -> GU stage, 3U -> GU areas (5 = the Dunes, whose place the Sandy Plains take: stage_alias)
-MAPS = {1: (6, routes3u.ISLAND), 2: (5, routes3u.DRAWN[2]), 13: (4, {a: a for a in range(1, 10)})}
+# 8 = the Land Arena, for which GU has another arena: a quest there takes GU's own `starts`
+MAPS = {1: (6, routes3u.ISLAND), 2: (5, routes3u.DRAWN[2]), 8: (9, {1: 1}), 13: (4, {a: a for a in range(1, 10)})}
 HR_GU = {1: 1, 2: 2, 3: 4, 4: 5, 5: 6, 6: 8, 7: 9, 8: 10}   # 3U hunter rank -> the GU one that opens the same stars
 LANGS = ('eng', 'fre', 'ger', 'ita', 'spa')         # 3U's order of texts
 
@@ -171,6 +172,8 @@ def objective(q):
     if kinds == [0x20001, 2]:                       # until the time is up, or a Paw Pass Ticket, as GU's q514
         return 4, 2, struct.pack('<BHHBHH', 7, 0, 1, 1, own(goals[0]), goals[0][2])
     if len(q['monsters']) > 2: return 5, 0, struct.pack('<B9x', 3)      # all large monsters, as GU's q10542
+    if kinds == [0x40001] * 2:                      # both of two that are there at once, as GU's q11306
+        return 0, 1, struct.pack('<BHHBHH', *(v for g in goals for v in (1, own(g), g[2])))
     raise ValueError('goals %r' % goals)
 
 
@@ -185,8 +188,9 @@ def icon(R, em):
 def build(entry, folder, quests, items={}, raised={}):
     """writes the quest arcs of an allocations.toml entry whose package is `folder`; returns {village quest: gate
     conditions}. quests = {3U quest: dict(id = GU's, tpl = its template, set = its first setEmMain number (+ 1 for a
-    second monster of a species), rows = {3U em: (GU quest, boss slot) whose stat rows it takes})}, items = {3U item: GU
-    item} that GU's names don't give, raised = {(GU stage, area): height} where GU's ground lies above 3U's"""
+    second monster of a species), rows = {3U em: (GU quest, boss slot) whose stat rows it takes}, starts = {3U em: (GU
+    quest, boss slot) whose start it takes} where GU's map is another place)}, items = {3U item: GU item} that GU's names
+    don't give, raised = {(GU stage, area): height} where GU's ground lies above 3U's"""
     R, exe, q3 = RomFS(paths.GU_ROMFS), quest3u.code(), quests_3u(quests)
     out = os.path.join(folder, 'romfs')
     names3, gu_ids = items3u.text_3u('eng')['Item00'], DS.gu_names(R)
@@ -242,10 +246,15 @@ def build(entry, folder, quests, items={}, raised={}):
             b = DS.boss_records(DS.quest_data(R, role))[nth]
             recs[slot] = struct.pack('<HBBBBBBBHBB', named, 0, 0, count, b[4], b[5], b[6], b[7], size,
                                      *B.species_bytes(R, named, not village, qd[0x13]))
-            area, (x, y, z) = quest3u.start_point(exe, em, q['map'], point)
-            area = areas[area]
-            wave = waves[slot] - waves[0] if len(waves) > 2 else 0
-            data = struct.pack('<fIII4f', 1.0, 1, wave, area, 0.0, x, raised.get((stage, area), y), z)
+            if 'starts' in spec:
+                gq, nth = spec['starts'][em]
+                files = quest4u.arc_files(R.read('/nativeNX/loc/arc/quest/q%07d.arc' % gq))
+                data = files['quest\\boss\\setEmMain\\' + DS.link_names(files, gq)[1][nth]][1]
+            else:
+                area, (x, y, z) = quest3u.start_point(exe, em, q['map'], point)
+                area = areas[area]
+                wave = waves[slot] - waves[0] if len(waves) > 2 else 0
+                data = struct.pack('<fIII4f', 1.0, 1, wave, area, 0.0, x, raised.get((stage, area), y), z)
             twin = any(r[0] < slot and r[1] == em for r in rows)
             refs[slot] = 'b_m%02dem%03d_%02d' % (stage, named & 0xff, spec['set'] + twin)
             path = 'quest\\boss\\setEmMain\\' + refs[slot]
@@ -268,11 +277,11 @@ def build(entry, folder, quests, items={}, raised={}):
             qd[0xDF + 20 * i:0xDF + 20 * (i + 1)] = ref(quest4u.T_GMD, '%s_%s' % (sid, lang))
 
         esl_data, kept, no_gu = esl(small, ems, em_names, areas)
-        esls = ['z_m%02dd_%d' % (stage, qid), 'z_m00d_000', 'z_m00d_000']
+        esls = ['z_m%02dd_%d' % (stage, qid) if small else 'z_m00d_000', 'z_m00d_000', 'z_m00d_000']
         rems = ['rem_u%sa' % no, 'rem_u%sb' % no, 'rem_000000', 'rem_000000', 'rem_000000']
         tlink, tnames = DS.link_names(tpl, tpl_id)
         plus = 'quest\\plus\\questPlus_' + tnames[14]
-        res += [('quest\\zako\\emSetList\\' + esls[0], quest4u.T_ESL, esl_data)]
+        if small: res += [('quest\\zako\\emSetList\\' + esls[0], quest4u.T_ESL, esl_data)]
         res += [('quest\\rem\\' + n, quest4u.T_REM, d) for n, d in zip(
             rems, [rem(r) for r in reward_rows(q, gu_item)] + [quest4u.EMPTY_REM])]
         res += [('quest\\supp\\supp_' + sid, quest4u.T_SUPP, supp), (plus, *tpl[plus])] + empty
@@ -280,7 +289,7 @@ def build(entry, folder, quests, items={}, raised={}):
             [ref(quest4u.T_SET, n) for n in refs] + [ref(quest4u.T_ESL, n) for n in esls]
             + [ref(quest4u.T_REM, n) for n in rems]
             + [ref(quest4u.T_SUPP, 'supp_' + sid), ref(quest4u.T_PLUS, tnames[14])])
-        line = others_line(kept, names_gu)
+        line = others_line(kept, names_gu) if small else none
         texts = {lang: [q['title'][i], q['client'][i], q['text48'][i], q['text78'][i], line[lang], q['text64'][i],
                         none[lang]] for i, lang in enumerate(LANGS)}
         gmds = quest4u.quest_gmds(tpl, tpl_id, sid, texts)

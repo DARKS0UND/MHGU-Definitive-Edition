@@ -13,7 +13,8 @@ sys.path.insert(0, HERE)
 import alloc, items_em094, paths, portdata, quest3u2gu, quest_gates     # noqa: E402
 
 RAISED = {(4, 8): 89}                               # the top of a mound GU has at 3U's start point of that area
-# id = GU quest, tpl = its template, rows = {3U em: (GU quest, boss slot) whose stat rows it takes}
+# id = GU quest, tpl = its template, rows = {3U em: (GU quest, boss slot) whose stat rows it takes}, starts = the same for
+# where it starts: 11805's Land Arena is not GU's Arena, and MH3U's points lie under GU's stands there
 QUESTS = {
     'qurupeco': {
         '01303': dict(id=352, tpl=333, rows={3: (333, 0), 12: (327, 2), 1: (334, 2)}),
@@ -30,6 +31,7 @@ QUESTS = {
     },
     'crimson_qurupeco': {
         '20202': dict(id=10588, tpl=10542, rows={3: (10542, 0), 51: (10542, 0)}),
+        '11805': dict(id=11300, tpl=11365, rows={3: (11348, 1), 51: (11348, 1)}, starts={3: (639, 0), 51: (639, 1)}),
     },
 }
 SETS = 40                           # setEmMain numbers b_mSSemNNN_VV: 40 + 2 * quest, + 1 for a second one of a species

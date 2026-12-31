@@ -172,6 +172,7 @@ village 3, village 8 for High Rank, hub 2, hub 5 for High Rank and G2.
 | 11640 | 11182 | hub G2 | Deserted Island | 11232; Deviljho 11210, Zinogre 11203, Savage Deviljho 11307 |
 | 11616 | 11183 | hub G2 | Deserted Island | Pink Rathian 11235; Zinogre and Qurupeco 11203 |
 | 20315 | 11185 | hub G2 | Sandy Plains | 11235; Savage Deviljho 11307 |
+| 11805 | 11300 | hub G3 | GU's Arena | 11348 (one of two targets), both |
 
 - **Stats.** (C) A 3U quest names rows of one table of multipliers (0xc384a0, HP in %), and each of his one-target hunts
   has the usual rows of its star (village 3: 12 / 5 / 3, port 1: 20 / 15 / 14, port 3: 37 / 52 / 34, port 6: 53 / 87 /
@@ -179,6 +180,8 @@ village 3, village 8 for High Rank, hub 2, hub 5 for High Rank and G2.
   the same place in the game, not the same number.
 - **20202 is two waves of two** (0x6309a8: the last byte of a monster's row is its wave), a Crimson and a normal one
   each, all at 40 % size. GU's hunt-a-thon form (questData +0x10 = 5) does the same.
+- **11805** has the goal (C) of every 3U hunt of several monsters that are there at once (0x40001, 108 quests), here one
+  for each of the two: GU's two-target form (questData +0x1D = 1, as its 11306).
 - **01614** is GU's "until the time is up, or a Paw Pass Ticket" form, 11640 its "n one after the other".
 - **Who holds back the called monster:** GU's intruder slots, with a first minute of 255 (`call.md`).
 - **Start.** (C) Every monster starts at its 3U start point. GU's ground has the same height there within 14 units;
@@ -200,6 +203,9 @@ Differences from 3U:
 - Torches (GU has no dark areas), and two reward items GU has nothing like (Bathycite Ore, the event's own ticket) are
   left out; their chance goes to the likeliest item of the row. Bone Husk S and L are GU's Bone Husk, Cactus Flower its
   Gloamgrass Root.
+- 11805's Land Arena (3U map 8) is not in GU, whose Arena (stage 9) is another building: MH3U's two start points lie
+  under its stands. The two start where Rathalos and Rathian do in GU's own quest 639. GU's monsters there have no
+  records for that map in their area files, so he needs none.
 - 3U's rank or progress for each extra monster is only kept in the hub, for the ones that need more than the quest's own
   star (Nargacuga in 10453, Savage Deviljho in 11182). GU's village quests have no such gate.
 - 3U's two Ludroth of the island's areas 7 and 8 have no place: GU's island does not have these areas.
