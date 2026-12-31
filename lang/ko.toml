@@ -10,6 +10,7 @@ black_diablos = "디아블로스 아종"
 black_gravios = "그라비모스 아종"
 blue_yian_kut_ku = "얀쿡크 아종"
 brute_tigrex = "티가렉스 아종"
+crimson_qurupeco = "쿠르페코 아종"
 dahren_mohran = "다렌 모란"
 dalamadur = "다라 아마듈라"
 delex = "델크스"
@@ -25,6 +26,7 @@ oroshi_kirin = "키린 아종"
 pink_rathian = "리오레이아 아종"
 plum_daimyo_hermitaur = "다이묘자자미 아종"
 purple_gypceros = "게리오스 아종"
+qurupeco = "쿠르페코"
 red_khezu = "푸루푸루 아종"
 rusted_kushala_daora = "녹슨 크샬다오라"
 shah_dalamadur = "다라 아마듈라 아종"
@@ -45,6 +47,7 @@ tower_summit = { board = "탑 꼭대기" }
 everwood = { board = "미지의 삼림" }
 everwood_kirin = { board = "미지의 삼림" }
 everwood_wmonoblos = { board = "미지의 삼림" }
+sandy_plains = { board = "모래 평원" }
 
 [classes]                  # the patch's own names of GU's monster classes, for the installer
 "Fanged Beast" = "아수종"
@@ -124,6 +127,8 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "HN_MonsterListMsg.247" = { text = "일반적인 티가렉스보다 훨씬 거대한\r\n발톱 자국과 발자국이 발견된 뒤\r\n존재가 추정된 희귀한 티가렉스.\r\n확실한 목격 정보가 없어\r\n실제로 존재하는지는 지금도\r\n헌터들 사이에서 논쟁거리다.", en = "5f6787bd" }
 "HN_MonsterListMsg.248" = { text = "재기 무리를 이끄는 우두머리.\r\n수컷 재기 대부분은 성장하면 무리를 떠났다가\r\n나중에 돌아와 다른 개체와 지위를 다툰다.\r\n싸움에서 이긴 수컷이 도스재기가 된다.\r\n울음소리로 상당히 복잡한 명령을\r\n내릴 수 있다고 한다.", en = "ba9ac544" }
 "HN_MonsterListMsg.249" = { text = "사막에 서식하는 육식성 몬스터로\r\n네다섯 마리가 무리를 지어 행동한다.\r\n대형 포식자를 뒤쫓으며 남은 먹이를 주워 먹고,\r\n사냥용 모래배에 올라탄 모습도 목격되었다.\r\n소리에 매우 민감하다.", en = "012a8315" }
+"HN_MonsterListMsg.250" = { text = "독특한 깃털을 지닌 조룡종.\r\n가슴의 발성 기관으로 다른 몬스터의\r\n울음소리를 흉내 내 불러들인 뒤,\r\n그 틈을 타 달아나는 것으로 유명하다.\r\n속성 내성을 떨어뜨리는\r\n위험한 체액을 뱉기도 한다.", en = "7e9e5332" }
+"HN_MonsterListMsg.251" = { text = "선명한 진홍색 깃털을 지닌\r\n쿠르페코 아종.\r\n원종처럼 흉내와 춤에 능하다.\r\n날개의 부싯돌로 전기를 일으켜\r\n강한 전격이나 눈부신 섬광으로\r\n방출한다.", en = "b7995b2f" }
 "QuestMsg.14" = { text = "격룡선의 내구치", en = "8cd5ad39" }
 "armorSeriesData.12870" = { text = "고그헬름", en = "cd764068" }
 "armorSeriesData.12871" = { text = "고그메일", en = "9eaad6ee" }
@@ -1075,6 +1080,106 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "armorSeriesData.13817" = { text = "USJ의 마법 같은 꿈으로 만든 팔 장비.\r\n손바닥에 별을 쥔 듯 반짝인다.", en = "956c417f" }
 "armorSeriesData.13818" = { text = "USJ의 마법 같은 꿈으로 만든 허리 장비.\r\n날개를 펼친 우아한 백조를 닮았다.", en = "4c450ef3" }
 "armorSeriesData.13819" = { text = "USJ의 마법 같은 꿈으로 만든 다리 장비.\r\n별들이 착용자를 빛의 세계로 이끈다.", en = "e4b73107" }
+"armorSeriesData.13820" = { text = "페코헬름", en = "c97358de" }
+"armorSeriesData.13821" = { text = "페코메일", en = "07efab17" }
+"armorSeriesData.13822" = { text = "페코암", en = "ac3f520f" }
+"armorSeriesData.13823" = { text = "페코코일", en = "5d45dbce" }
+"armorSeriesData.13824" = { text = "페코그리브", en = "7dc1b880" }
+"armorSeriesData.13825" = { text = "긍지 높은 이국의 부족이\r\n사냥할 때 쓴다고 하는\r\n머리 방어구.", en = "8e5ca638" }
+"armorSeriesData.13826" = { text = "쿠르페코 소재를 아낌없이 쓴\r\n화려한 가슴 방어구.\r\n불에 강하다.", en = "f44f9e15" }
+"armorSeriesData.13827" = { text = "쿠르페코 소재를 쓴 팔 방어구.\r\n손끝에 불의 힘이 깃든다.", en = "b6d34c10" }
+"armorSeriesData.13828" = { text = "눈길을 끄는 쿠르페코의 깃털로\r\n만든 허리 방어구.\r\n불에 매우 강하다.", en = "6f49de6b" }
+"armorSeriesData.13829" = { text = "눈부신 깃털로 꾸민 다리 방어구.\r\n말 그대로 깃털처럼 가볍다.", en = "2f056de9" }
+"armorSeriesData.13830" = { text = "페코캡", en = "f6ebf16f" }
+"armorSeriesData.13831" = { text = "페코리지스트", en = "b6bb2041" }
+"armorSeriesData.13832" = { text = "페코가드", en = "32339d4b" }
+"armorSeriesData.13833" = { text = "페코코트", en = "567c7da1" }
+"armorSeriesData.13834" = { text = "페코레깅스", en = "9b8eb164" }
+"armorSeriesData.13835" = { text = "화려하게 꾸민 머리 방어구.\r\n불 내성이 좋아\r\n여러 상황에서 쓸모 있다.", en = "24cc7a39" }
+"armorSeriesData.13836" = { text = "선명하고 눈에 띄는 장식이 달린\r\n가슴 방어구.\r\n불에 잘 견딘다.", en = "b31887a5" }
+"armorSeriesData.13837" = { text = "쿠르페코 소재를 쓴 팔 방어구.\r\n이국의 부족이 사냥할 때\r\n자주 착용한다.", en = "070c153d" }
+"armorSeriesData.13838" = { text = "쿠르페코 소재를 대담하게 쓴\r\n허리 방어구. 예술이라 할 만큼\r\n색이 다채롭다.", en = "78c9805d" }
+"armorSeriesData.13839" = { text = "쿠르페코의 아름다운 소재로 만든\r\n다리 방어구. 튼튼하면서도\r\n깃털처럼 가볍다.", en = "0a8920e2" }
+"armorSeriesData.13840" = { text = "페코S헬름", en = "5bbce496" }
+"armorSeriesData.13841" = { text = "페코S메일", en = "a89454c5" }
+"armorSeriesData.13842" = { text = "페코S암", en = "f4815944" }
+"armorSeriesData.13843" = { text = "페코S코일", en = "012b03a6" }
+"armorSeriesData.13844" = { text = "페코S그리브", en = "11cb5c96" }
+"armorSeriesData.13845" = { text = "긍지 높은 이국의 부족이\r\n사냥할 때 쓴다고 하는\r\n머리 방어구.", en = "8e5ca638" }
+"armorSeriesData.13846" = { text = "쿠르페코 소재를 아낌없이 쓴\r\n화려한 가슴 방어구.\r\n불에 강하다.", en = "f44f9e15" }
+"armorSeriesData.13847" = { text = "쿠르페코 소재를 쓴 팔 방어구.\r\n손끝에 불의 힘이 깃든다.", en = "b6d34c10" }
+"armorSeriesData.13848" = { text = "눈길을 끄는 쿠르페코의 깃털로\r\n만든 허리 방어구.\r\n불에 매우 강하다.", en = "6f49de6b" }
+"armorSeriesData.13849" = { text = "눈부신 깃털로 꾸민 다리 방어구.\r\n말 그대로 깃털처럼 가볍다.", en = "2f056de9" }
+"armorSeriesData.13850" = { text = "페코S캡", en = "fa85aedd" }
+"armorSeriesData.13851" = { text = "페코S리지스트", en = "080e033c" }
+"armorSeriesData.13852" = { text = "페코S가드", en = "81365453" }
+"armorSeriesData.13853" = { text = "페코S코트", en = "16e106ea" }
+"armorSeriesData.13854" = { text = "페코S레깅스", en = "bb287c84" }
+"armorSeriesData.13855" = { text = "화려하게 꾸민 머리 방어구.\r\n불 내성이 좋아\r\n여러 상황에서 쓸모 있다.", en = "24cc7a39" }
+"armorSeriesData.13856" = { text = "선명하고 눈에 띄는 장식이 달린\r\n가슴 방어구.\r\n불에 잘 견딘다.", en = "b31887a5" }
+"armorSeriesData.13857" = { text = "쿠르페코 소재를 쓴 팔 방어구.\r\n이국의 부족이 사냥할 때\r\n자주 착용한다.", en = "070c153d" }
+"armorSeriesData.13858" = { text = "쿠르페코 소재를 대담하게 쓴\r\n허리 방어구. 예술이라 할 만큼\r\n색이 다채롭다.", en = "78c9805d" }
+"armorSeriesData.13859" = { text = "쿠르페코의 아름다운 소재로 만든\r\n다리 방어구. 튼튼하면서도\r\n깃털처럼 가볍다.", en = "0a8920e2" }
+"armorSeriesData.13860" = { text = "페코U헬름", en = "e6692d8e" }
+"armorSeriesData.13861" = { text = "페코U메일", en = "aff622c6" }
+"armorSeriesData.13862" = { text = "페코U암", en = "e9590570" }
+"armorSeriesData.13863" = { text = "페코U코일", en = "56c03174" }
+"armorSeriesData.13864" = { text = "페코U그리브", en = "48133270" }
+"armorSeriesData.13865" = { text = "긍지 높은 이국의 부족이\r\n사냥할 때 쓴다고 하는\r\n머리 방어구.", en = "8e5ca638" }
+"armorSeriesData.13866" = { text = "쿠르페코 소재로 만든\r\n호화로운 가슴 방어구.\r\n불에 꽤 강하다.", en = "96decf68" }
+"armorSeriesData.13867" = { text = "쿠르페코 소재를 쓴 팔 방어구.\r\n손끝에 불의 힘이 깃든다.", en = "b6d34c10" }
+"armorSeriesData.13868" = { text = "눈길을 끄는 쿠르페코의 깃털로\r\n만든 허리 방어구. 자연에 대한\r\n깊은 존경이 담겨 있다.", en = "9f61f83c" }
+"armorSeriesData.13869" = { text = "눈부신 깃털로 꾸민 다리 방어구.\r\n말 그대로 깃털처럼 가볍다.", en = "2f056de9" }
+"armorSeriesData.13870" = { text = "페코U캡", en = "b925d20f" }
+"armorSeriesData.13871" = { text = "페코U리지스트", en = "ae53061a" }
+"armorSeriesData.13872" = { text = "페코U가드", en = "deebb3b1" }
+"armorSeriesData.13873" = { text = "페코U코트", en = "660c53a5" }
+"armorSeriesData.13874" = { text = "페코U레깅스", en = "88fa68d6" }
+"armorSeriesData.13875" = { text = "고대 수렵 부족에게서 전해진\r\n지혜로 만든, 화려하게 장식한\r\n머리 장비.", en = "15f1a018" }
+"armorSeriesData.13876" = { text = "신의 모습을 본뜬,\r\n선명하고 눈에 띄는 디자인의\r\n가슴 방어구.", en = "d3262d8f" }
+"armorSeriesData.13877" = { text = "쿠르페코 소재를 쓴 팔 방어구.\r\n이국의 부족이 사냥할 때\r\n자주 착용한다.", en = "070c153d" }
+"armorSeriesData.13878" = { text = "쿠르페코 소재를 대담하게 쓴\r\n허리 방어구. 예술이라 할 만큼\r\n색이 다채롭다.", en = "78c9805d" }
+"armorSeriesData.13879" = { text = "쿠르페코의 아름다운 소재로 만든\r\n다리 방어구. 튼튼하면서도\r\n깃털처럼 가볍다.", en = "0a8920e2" }
+"armorSeriesData.13880" = { text = "페코X헬름", en = "c492646e" }
+"armorSeriesData.13881" = { text = "페코X메일", en = "e3a1455a" }
+"armorSeriesData.13882" = { text = "페코X암", en = "26fa8153" }
+"armorSeriesData.13883" = { text = "페코X코일", en = "e4a29ca6" }
+"armorSeriesData.13884" = { text = "페코X그리브", en = "7fa374b0" }
+"armorSeriesData.13885" = { text = "쿠르페코 소재로 만든 머리 장비.\r\n넓은 챙은 새의 볏을 본떴다.", en = "0c60a631" }
+"armorSeriesData.13886" = { text = "쿠르페코 소재로 만든 가슴 방어구.\r\n너무나 눈에 띄어\r\n누구나 다시 돌아보게 된다.", en = "ad86d101" }
+"armorSeriesData.13887" = { text = "쿠르페코 소재로 만든 팔 방어구.\r\n뜻밖의 불 공격에서\r\n손가락을 지켜 준다.", en = "06cdd825" }
+"armorSeriesData.13888" = { text = "쿠르페코 소재로 만든 허리 방어구.\r\n정열적인 색채가\r\n불꽃 공격을 막아 준다.", en = "1855f4df" }
+"armorSeriesData.13889" = { text = "쿠르페코 소재로 만든 다리 방어구.\r\n가장 좋은 깃털만 썼다.", en = "ee418d9b" }
+"armorSeriesData.13890" = { text = "페코X캡", en = "3e10e0e0" }
+"armorSeriesData.13891" = { text = "페코X리지스트", en = "d9f2df99" }
+"armorSeriesData.13892" = { text = "페코X가드", en = "fe8e6845" }
+"armorSeriesData.13893" = { text = "페코X코트", en = "7fa63a16" }
+"armorSeriesData.13894" = { text = "페코X레깅스", en = "1bef8ebf" }
+"armorSeriesData.13895" = { text = "쿠르페코 소재로 만든 머리 장비.\r\n어릿광대 같은 모습이\r\n어디서나 사랑받는다.", en = "b42f12a9" }
+"armorSeriesData.13896" = { text = "쿠르페코 소재로 만든 가슴 방어구.\r\n비룡의 브레스까지 막아 내는\r\n불 내성을 지녔다.", en = "be818753" }
+"armorSeriesData.13897" = { text = "쿠르페코 소재로 만든 팔 방어구.\r\n사냥감조차 착용자를\r\n경외의 눈으로 바라본다.", en = "55269517" }
+"armorSeriesData.13898" = { text = "쿠르페코 소재로 만든 허리 방어구.\r\n화려한 깃털이\r\n보는 이를 홀린다.", en = "55314761" }
+"armorSeriesData.13899" = { text = "쿠르페코 소재로 만든 다리 방어구.\r\n깃털에서 가장 가벼운 부분만\r\n썼다.", en = "3b4372f1" }
+"armorSeriesData.13900" = { text = "페코Z헬름", en = "1d691832" }
+"armorSeriesData.13901" = { text = "페코Z메일", en = "fd2a3620" }
+"armorSeriesData.13902" = { text = "페코Z암", en = "4067eb53" }
+"armorSeriesData.13903" = { text = "페코Z코일", en = "e0fae850" }
+"armorSeriesData.13904" = { text = "페코Z그리브", en = "9c531717" }
+"armorSeriesData.13905" = { text = "쿠르페코 아종의 소재로 만든\r\n머리 장비. 넓은 챙은\r\n새의 볏을 본떴다.", en = "a6dd9808" }
+"armorSeriesData.13906" = { text = "쿠르페코 아종의 소재로 만든\r\n가슴 방어구. 너무나 눈에 띄어\r\n누구나 다시 돌아보게 된다.", en = "a423bfd5" }
+"armorSeriesData.13907" = { text = "쿠르페코 아종의 소재로 만든\r\n팔 방어구. 뜻밖의 번개 공격에서\r\n손가락을 지켜 준다.", en = "f2ee8abe" }
+"armorSeriesData.13908" = { text = "쿠르페코 아종의 소재로 만든\r\n허리 방어구. 정열적인 색채가\r\n번개 공격을 막아 준다.", en = "83591c79" }
+"armorSeriesData.13909" = { text = "쿠르페코 아종의 소재로 만든\r\n다리 방어구.\r\n가장 좋은 깃털만 썼다.", en = "b17f204b" }
+"armorSeriesData.13910" = { text = "페코Z캡", en = "e71c0b01" }
+"armorSeriesData.13911" = { text = "페코Z리지스트", en = "d2cef29c" }
+"armorSeriesData.13912" = { text = "페코Z가드", en = "b1b68c8f" }
+"armorSeriesData.13913" = { text = "페코Z코트", en = "2509c2a9" }
+"armorSeriesData.13914" = { text = "페코Z레깅스", en = "7d16158c" }
+"armorSeriesData.13915" = { text = "쿠르페코 아종의 소재로 만든\r\n머리 장비. 어릿광대 같은 모습이\r\n어디서나 사랑받는다.", en = "31a6b413" }
+"armorSeriesData.13916" = { text = "쿠르페코 아종의 소재로 만든\r\n가슴 방어구.\r\n번개 내성이 매우 높다.", en = "512f80af" }
+"armorSeriesData.13917" = { text = "쿠르페코 아종의 소재로 만든\r\n팔 방어구. 사냥감조차 착용자를\r\n경외의 눈으로 바라본다.", en = "8acff3de" }
+"armorSeriesData.13918" = { text = "쿠르페코 아종의 소재로 만든\r\n허리 방어구. 화려한 깃털이\r\n보는 이를 홀린다.", en = "de83b133" }
+"armorSeriesData.13919" = { text = "쿠르페코 아종의 소재로 만든\r\n다리 방어구. 깃털에서\r\n가장 가벼운 부분만 썼다.", en = "163bfc4f" }
 "itemCategoryTypeData.338" = { text = "거극룡 소재", en = "a0a474af" }
 "itemCategoryTypeData.339" = { text = "거극룡 소재", en = "a0a474af" }
 "itemCategoryTypeData.340" = { text = "거극룡 소재", en = "a0a474af" }
@@ -1084,6 +1189,9 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "itemCategoryTypeData.344" = { text = "호산룡 소재", en = "16a6b146" }
 "itemCategoryTypeData.345" = { text = "호산룡 소재", en = "16a6b146" }
 "itemCategoryTypeData.346" = { text = "호산룡 소재", en = "16a6b146" }
+"itemCategoryTypeData.347" = { text = "채조 소재", en = "0ec802e6" }
+"itemCategoryTypeData.348" = { text = "채조 소재", en = "0ec802e6" }
+"itemCategoryTypeData.349" = { text = "채조 소재", en = "0ec802e6" }
 "itemData.5982" = { text = "사왕룡의 강린", en = "5ff0984f" }
 "itemData.5983" = { text = "비늘 중의 왕이라 불릴 만큼 단단해 가장 날카로운 칼날도 막아 낸다.\r\n놀라운 장비를 만들 수 있다.", en = "d58eec3b" }
 "itemData.5984" = { text = "사왕룡의 꼬리비늘", en = "358dba42" }
@@ -1558,6 +1666,44 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "itemData.6453" = { text = "USJ의 1일 이용권.\r\n독특한 검을 만드는 데\r\n사용할 수 있다.", en = "1c009f42" }
 "itemData.6454" = { text = "스페셜 패스", en = "e5c34d69" }
 "itemData.6455" = { text = "USJ의 1일 이용권.\r\n독특한 방어구를 만드는 데\r\n사용할 수 있다.", en = "839bd200" }
+"itemData.6456" = { text = "채조의 비늘", en = "abde232f" }
+"itemData.6457" = { text = "선명한 깃털에 가려진 비늘.\r\n다리 쪽을 보면\r\n찾기 쉽다.", en = "ea0c75cd" }
+"itemData.6458" = { text = "채조의 비늘+", en = "725190a2" }
+"itemData.6459" = { text = "선명한 깃털에 가려진 질 좋은 비늘.\r\n오랜 세월 자라면서\r\n무척 단단해졌다.", en = "0a7caff0" }
+"itemData.6460" = { text = "채조의 두툼비늘", en = "149298d8" }
+"itemData.6461" = { text = "선명한 깃털에 가려진 강한 비늘.\r\n긴 세월에 걸쳐\r\n완전히 성숙했다.", en = "2867fe14" }
+"itemData.6462" = { text = "채조의 깃털", en = "683cedb7" }
+"itemData.6463" = { text = "열대 분위기가 물씬 나는 깃털.\r\n모가 마을의 기념품을 만들 때\r\n자주 쓰인다.", en = "272a51c6" }
+"itemData.6464" = { text = "윤기 나는 깃털", en = "8f046d76" }
+"itemData.6465" = { text = "우아한 윤기가 도는 선명한 깃털.\r\n이 깃털을 지닌 쿠르페코는\r\n일부 지역에만 산다.", en = "f59b14a4" }
+"itemData.6466" = { text = "채조의 날개", en = "9adac73f" }
+"itemData.6467" = { text = "열대 분위기가 물씬 나는 깃털.\r\n모가 마을의 기념품을 만들 때\r\n자주 쓰인다.", en = "272a51c6" }
+"itemData.6468" = { text = "채조의 억센날개", en = "4ea910cd" }
+"itemData.6469" = { text = "쿠르페코의 특별한 날개.\r\n오랜 세월 단련되어\r\n놀랄 만큼 단단하다.", en = "cf6bf42c" }
+"itemData.6470" = { text = "극채색 깃털", en = "46d12421" }
+"itemData.6471" = { text = "색이 빼어나게 아름다운\r\n쿠르페코의 깃털.\r\n그야말로 자연이 만든 예술품이다.", en = "a0aacd76" }
+"itemData.6472" = { text = "기묘한 부리", en = "caa3231d" }
+"itemData.6473" = { text = "이상하게 생긴 부리.\r\n그럭저럭 보기 좋다.", en = "f807a26f" }
+"itemData.6474" = { text = "멋진 부리", en = "ee889117" }
+"itemData.6475" = { text = "이상하게 생긴 부리.\r\n왠지 무척 사랑스럽다.", en = "e64d076e" }
+"itemData.6476" = { text = "매혹적인 부리", en = "8f8fabb3" }
+"itemData.6477" = { text = "이상하게 생긴 부리.\r\n정말이지 매력적이다!", en = "4a2b9ea5" }
+"itemData.6478" = { text = "부싯돌", en = "d108f809" }
+"itemData.6479" = { text = "쿠르페코가 불을 붙일 때 쓰는 부위.\r\n다루는 데 요령이 필요하다.", en = "0376d977" }
+"itemData.6480" = { text = "고급 부싯돌", en = "0ad255c5" }
+"itemData.6481" = { text = "쿠르페코가 불을 붙일 때 쓰는 부위.\r\n튀는 불꽃의 위력이 대단하다.", en = "d64fa9b1" }
+"itemData.6482" = { text = "홍채조의 비늘+", en = "c0a2b4fa" }
+"itemData.6483" = { text = "진홍색 깃털에 가려진 질 좋은 비늘.\r\n여러 겹으로 겹쳐\r\n무척 튼튼하다.", en = "5cb85caa" }
+"itemData.6484" = { text = "홍채조의 두툼비늘", en = "e88ab17a" }
+"itemData.6485" = { text = "진홍색 깃털에 가려진 강한 비늘.\r\n긴 세월에 걸쳐\r\n완전히 성숙했다.", en = "795327be" }
+"itemData.6486" = { text = "홍채조의 날개", en = "262765f1" }
+"itemData.6487" = { text = "쿠르페코 아종의 커다란 날개.\r\n눈이 번쩍 뜨이는 붉은색이\r\n귀부인들을 사로잡는다.", en = "f71ef152" }
+"itemData.6488" = { text = "홍채조의 억센날개", en = "256c00da" }
+"itemData.6489" = { text = "쿠르페코 아종의 날개.\r\n오랜 세월 단련되어\r\n놀랄 만큼 단단하다.", en = "bff49b0e" }
+"itemData.6490" = { text = "전격석", en = "a2228c45" }
+"itemData.6491" = { text = "쿠르페코 아종이 발전에 쓰는 기관.\r\n두드리면 전기를 내뿜는다.", en = "b12ea3f0" }
+"itemData.6492" = { text = "고압 전격석", en = "6389696f" }
+"itemData.6493" = { text = "쿠르페코 아종이 발전에 쓰는 기관.\r\n높은 전압의 출력에 주의.", en = "bda4f92c" }
 "otArmorData.2108" = { text = "스파르타냥 헬름", en = "702638e8" }
 "otArmorData.2109" = { text = "스파르타냥 메일", en = "9c7068a4" }
 "otArmorData.2110" = { text = "왕을 지키는 기사가 쓰는 정통 머리 방어구.\r\n착용자에게 용기와 영예를 준다.", en = "36751cfc" }
@@ -1591,6 +1737,7 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "questMessage.126" = { text = "미지의 삼림", en = "7145d126" }
 "questMessage.127" = { text = "미지의 삼림", en = "7145d126" }
 "questMessage.128" = { text = "미지의 삼림", en = "7145d126" }
+"questMessage.129" = { text = "모래 평원", en = "fefc7488" }
 "skillData.656" = { text = "속성해방", en = "a06174c2" }
 "skillData.657" = { text = "무기에 잠든 속성을 해방하고\r\n속성 공격과 상태 이상 공격을 강화한다.", en = "546db951" }
 "skillTypeData.412" = { text = "속성해방", en = "d60d2102" }
@@ -2201,6 +2348,36 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "weapon01MsgData.1101" = { text = "빛과 꿈의 마법으로\r\n벼려 낸 검. 휘두를 때마다\r\n푸른 유성이 흩날리는 듯하다.", en = "eed2714b" }
 "weapon01MsgData.1102" = { text = "스타나이트 소드", en = "7959ac77" }
 "weapon01MsgData.1103" = { text = "빛과 꿈의 마법으로\r\n벼려 낸 검. 휘두를 때마다\r\n푸른 유성이 흩날리는 듯하다.", en = "eed2714b" }
+"weapon01MsgData.1104" = { text = "본토마호크", en = "4a5d400a" }
+"weapon01MsgData.1105" = { text = "서쪽 사냥꾼들이 쓰는 도끼를 본떠\r\n쿠르페코 소재로 만든 손도끼.", en = "edb56ec6" }
+"weapon01MsgData.1106" = { text = "본토마호크+", en = "e8549881" }
+"weapon01MsgData.1107" = { text = "서쪽 사냥꾼들이 쓰는 도끼를 본떠\r\n쿠르페코 소재로 만든 손도끼.", en = "edb56ec6" }
+"weapon01MsgData.1108" = { text = "쿠르페코초퍼", en = "7d3f0134" }
+"weapon01MsgData.1109" = { text = "서쪽 사냥꾼들이 쓰는 도끼를 본떠\r\n쿠르페코 소재로 만든 손도끼.", en = "edb56ec6" }
+"weapon01MsgData.1110" = { text = "DUMMY", en = "9600b5f6" }
+"weapon01MsgData.1111" = { text = "서쪽 사냥꾼들이 쓰는 도끼를 본떠\r\n쿠르페코 소재로 만든 손도끼.", en = "edb56ec6" }
+"weapon01MsgData.1112" = { text = "본토마호크+", en = "e8549881" }
+"weapon01MsgData.1113" = { text = "서쪽 사냥꾼들이 쓰는 도끼를 본떠\r\n쿠르페코 소재로 만든 손도끼.", en = "edb56ec6" }
+"weapon01MsgData.1114" = { text = "본토마호크+", en = "e8549881" }
+"weapon01MsgData.1115" = { text = "서쪽 사냥꾼들이 쓰는 도끼를 본떠\r\n쿠르페코 소재로 만든 손도끼.", en = "edb56ec6" }
+"weapon01MsgData.1116" = { text = "DUMMY", en = "9600b5f6" }
+"weapon01MsgData.1117" = { text = "서쪽 사냥꾼들이 쓰는 도끼를 본떠\r\n쿠르페코 소재로 만든 손도끼.", en = "edb56ec6" }
+"weapon01MsgData.1118" = { text = "쿠르페코초퍼", en = "7d3f0134" }
+"weapon01MsgData.1119" = { text = "서쪽 사냥꾼들이 쓰는 도끼를 본떠\r\n쿠르페코 소재로 만든 손도끼.", en = "edb56ec6" }
+"weapon01MsgData.1120" = { text = "쿠르페코초퍼", en = "7d3f0134" }
+"weapon01MsgData.1121" = { text = "서쪽 사냥꾼들이 쓰는 도끼를 본떠\r\n쿠르페코 소재로 만든 손도끼.", en = "edb56ec6" }
+"weapon01MsgData.1122" = { text = "쿠르페코플라이트", en = "2c0dcc6f" }
+"weapon01MsgData.1123" = { text = "쿠르페코의 뼈로 만든 손도끼\r\n모양의 검. 뿜어내는 전기는\r\n빠르고 치명적이다.", en = "d68d3675" }
+"weapon01MsgData.1124" = { text = "쿠르페코블라이트", en = "bae3acda" }
+"weapon01MsgData.1125" = { text = "쿠르페코의 뼈로 만든 손도끼\r\n모양의 검. 뿜어내는 전기는\r\n빠르고 치명적이다.", en = "d68d3675" }
+"weapon01MsgData.1126" = { text = "쿠르페코블라이트", en = "bae3acda" }
+"weapon01MsgData.1127" = { text = "쿠르페코의 뼈로 만든 손도끼\r\n모양의 검. 뿜어내는 전기는\r\n빠르고 치명적이다.", en = "d68d3675" }
+"weapon01MsgData.1128" = { text = "DUMMY", en = "9600b5f6" }
+"weapon01MsgData.1129" = { text = "쿠르페코의 뼈로 만든 손도끼\r\n모양의 검. 뿜어내는 전기는\r\n빠르고 치명적이다.", en = "d68d3675" }
+"weapon01MsgData.1130" = { text = "쿠르페코블라이트", en = "bae3acda" }
+"weapon01MsgData.1131" = { text = "쿠르페코의 뼈로 만든 손도끼\r\n모양의 검. 뿜어내는 전기는\r\n빠르고 치명적이다.", en = "d68d3675" }
+"weapon01MsgData.1132" = { text = "쿠르페코블라이트", en = "bae3acda" }
+"weapon01MsgData.1133" = { text = "쿠르페코의 뼈로 만든 손도끼\r\n모양의 검. 뿜어내는 전기는\r\n빠르고 치명적이다.", en = "d68d3675" }
 "weapon02MsgData.792" = { text = "텅 빈 우리", en = "f0249cc5" }
 "weapon02MsgData.793" = { text = "명계의 어둠을 떠도는 괴이한 영혼.\r\n희망을 잃고 돌아갈 곳도 없다.", en = "bf3534d5" }
 "weapon02MsgData.794" = { text = "금계의 데스모탈리온", en = "efccfa0b" }
@@ -2435,6 +2612,78 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "weapon02MsgData.1023" = { text = "티가렉스 아종 소재의 해머.\r\n단 일격에 대지를 부순다.", en = "1d35807b" }
 "weapon02MsgData.1024" = { text = "카수스스트라이크", en = "0ec3e571" }
 "weapon02MsgData.1025" = { text = "티가렉스 아종 소재의 해머.\r\n단 일격에 대지를 부순다.", en = "1d35807b" }
+"weapon02MsgData.1026" = { text = "플룸플린트", en = "776efe11" }
+"weapon02MsgData.1027" = { text = "부싯돌 장치를 내장한 해머.\r\n때리는 순간 불꽃을 뿜는다.", en = "a4dee3ff" }
+"weapon02MsgData.1028" = { text = "페코플린트", en = "fcdbf6fe" }
+"weapon02MsgData.1029" = { text = "부싯돌 장치를 내장한 해머.\r\n때리는 순간 불꽃을 뿜는다.", en = "a4dee3ff" }
+"weapon02MsgData.1030" = { text = "페코이그나이터", en = "c364a9be" }
+"weapon02MsgData.1031" = { text = "부싯돌 장치를 내장한 해머.\r\n때리는 순간 불꽃을 뿜는다.", en = "a4dee3ff" }
+"weapon02MsgData.1032" = { text = "DUMMY", en = "9600b5f6" }
+"weapon02MsgData.1033" = { text = "부싯돌 장치를 내장한 해머.\r\n때리는 순간 불꽃을 뿜는다.", en = "a4dee3ff" }
+"weapon02MsgData.1034" = { text = "페코플린트", en = "fcdbf6fe" }
+"weapon02MsgData.1035" = { text = "부싯돌 장치를 내장한 해머.\r\n때리는 순간 불꽃을 뿜는다.", en = "a4dee3ff" }
+"weapon02MsgData.1036" = { text = "페코플린트", en = "fcdbf6fe" }
+"weapon02MsgData.1037" = { text = "부싯돌 장치를 내장한 해머.\r\n때리는 순간 불꽃을 뿜는다.", en = "a4dee3ff" }
+"weapon02MsgData.1038" = { text = "DUMMY", en = "9600b5f6" }
+"weapon02MsgData.1039" = { text = "부싯돌 장치를 내장한 해머.\r\n때리는 순간 불꽃을 뿜는다.", en = "a4dee3ff" }
+"weapon02MsgData.1040" = { text = "페코이그나이터", en = "c364a9be" }
+"weapon02MsgData.1041" = { text = "부싯돌 장치를 내장한 해머.\r\n때리는 순간 불꽃을 뿜는다.", en = "a4dee3ff" }
+"weapon02MsgData.1042" = { text = "페코이그나이터", en = "c364a9be" }
+"weapon02MsgData.1043" = { text = "부싯돌 장치를 내장한 해머.\r\n때리는 순간 불꽃을 뿜는다.", en = "a4dee3ff" }
+"weapon02MsgData.1044" = { text = "페코렉트로", en = "0fdbc972" }
+"weapon02MsgData.1045" = { text = "발전 장치를 내장한 해머.\r\n때리는 순간 강한 전기를 방출한다.", en = "a83a9f23" }
+"weapon02MsgData.1046" = { text = "페코라이트닝", en = "92246225" }
+"weapon02MsgData.1047" = { text = "발전 장치를 내장한 해머.\r\n때리는 순간 강한 전기를 방출한다.", en = "a83a9f23" }
+"weapon02MsgData.1048" = { text = "페코렉트로큐션", en = "6d40fdfa" }
+"weapon02MsgData.1049" = { text = "발전 장치를 내장한 해머.\r\n때리는 순간 강한 전기를 방출한다.", en = "a83a9f23" }
+"weapon02MsgData.1050" = { text = "DUMMY", en = "9600b5f6" }
+"weapon02MsgData.1051" = { text = "발전 장치를 내장한 해머.\r\n때리는 순간 강한 전기를 방출한다.", en = "a83a9f23" }
+"weapon02MsgData.1052" = { text = "페코라이트닝", en = "92246225" }
+"weapon02MsgData.1053" = { text = "발전 장치를 내장한 해머.\r\n때리는 순간 강한 전기를 방출한다.", en = "a83a9f23" }
+"weapon02MsgData.1054" = { text = "페코라이트닝", en = "92246225" }
+"weapon02MsgData.1055" = { text = "발전 장치를 내장한 해머.\r\n때리는 순간 강한 전기를 방출한다.", en = "a83a9f23" }
+"weapon02MsgData.1056" = { text = "DUMMY", en = "9600b5f6" }
+"weapon02MsgData.1057" = { text = "발전 장치를 내장한 해머.\r\n때리는 순간 강한 전기를 방출한다.", en = "a83a9f23" }
+"weapon02MsgData.1058" = { text = "페코렉트로큐션", en = "6d40fdfa" }
+"weapon02MsgData.1059" = { text = "발전 장치를 내장한 해머.\r\n때리는 순간 강한 전기를 방출한다.", en = "a83a9f23" }
+"weapon02MsgData.1060" = { text = "페코렉트로큐션", en = "6d40fdfa" }
+"weapon02MsgData.1061" = { text = "발전 장치를 내장한 해머.\r\n때리는 순간 강한 전기를 방출한다.", en = "a83a9f23" }
+"weapon02MsgData.1062" = { text = "너밍버드", en = "b126ec45" }
+"weapon02MsgData.1063" = { text = "깃털 장식에 감싸인 귀여운 해머.\r\n깃털 속에 마비시키는 가시를\r\n숨기고 있다.", en = "174062c5" }
+"weapon02MsgData.1064" = { text = "패럴리킷", en = "f4673eb6" }
+"weapon02MsgData.1065" = { text = "깃털 장식에 감싸인 귀여운 해머.\r\n깃털 속에 마비시키는 가시를\r\n숨기고 있다.", en = "174062c5" }
+"weapon02MsgData.1066" = { text = "얼루어링로터스", en = "26c60af5" }
+"weapon02MsgData.1067" = { text = "치명적인 꽃처럼 아름다운 해머.\r\n가시로 사냥감을 마비시킨다.", en = "4d6fb283" }
+"weapon02MsgData.1068" = { text = "DUMMY", en = "9600b5f6" }
+"weapon02MsgData.1069" = { text = "깃털 장식에 감싸인 귀여운 해머.\r\n깃털 속에 마비시키는 가시를\r\n숨기고 있다.", en = "174062c5" }
+"weapon02MsgData.1070" = { text = "패럴리킷", en = "f4673eb6" }
+"weapon02MsgData.1071" = { text = "깃털 장식에 감싸인 귀여운 해머.\r\n깃털 속에 마비시키는 가시를\r\n숨기고 있다.", en = "174062c5" }
+"weapon02MsgData.1072" = { text = "패럴리킷", en = "f4673eb6" }
+"weapon02MsgData.1073" = { text = "깃털 장식에 감싸인 귀여운 해머.\r\n깃털 속에 마비시키는 가시를\r\n숨기고 있다.", en = "174062c5" }
+"weapon02MsgData.1074" = { text = "DUMMY", en = "9600b5f6" }
+"weapon02MsgData.1075" = { text = "치명적인 꽃처럼 아름다운 해머.\r\n가시로 사냥감을 마비시킨다.", en = "4d6fb283" }
+"weapon02MsgData.1076" = { text = "얼루어링로터스", en = "26c60af5" }
+"weapon02MsgData.1077" = { text = "치명적인 꽃처럼 아름다운 해머.\r\n가시로 사냥감을 마비시킨다.", en = "4d6fb283" }
+"weapon02MsgData.1078" = { text = "얼루어링로터스", en = "26c60af5" }
+"weapon02MsgData.1079" = { text = "치명적인 꽃처럼 아름다운 해머.\r\n가시로 사냥감을 마비시킨다.", en = "4d6fb283" }
+"weapon02MsgData.1080" = { text = "플레지아보촐로", en = "f49fe12e" }
+"weapon02MsgData.1081" = { text = "쿠르페코 아종의 소재로\r\n이 세상 것 같지 않은 선명한 꽃을\r\n본떠 만든 마비 해머.", en = "80ff42de" }
+"weapon02MsgData.1082" = { text = "플레지아피오르", en = "58380dce" }
+"weapon02MsgData.1083" = { text = "쿠르페코 아종의 소재로\r\n이 세상 것 같지 않은 선명한 꽃을\r\n본떠 만든 마비 해머.", en = "80ff42de" }
+"weapon02MsgData.1084" = { text = "플레지아판타지아", en = "217ed15c" }
+"weapon02MsgData.1085" = { text = "쿠르페코 아종의 소재로\r\n이 세상 것 같지 않은 선명한 꽃을\r\n본떠 만든 마비 해머.", en = "80ff42de" }
+"weapon02MsgData.1086" = { text = "DUMMY", en = "9600b5f6" }
+"weapon02MsgData.1087" = { text = "쿠르페코 아종의 소재로\r\n이 세상 것 같지 않은 선명한 꽃을\r\n본떠 만든 마비 해머.", en = "80ff42de" }
+"weapon02MsgData.1088" = { text = "플레지아피오르", en = "58380dce" }
+"weapon02MsgData.1089" = { text = "쿠르페코 아종의 소재로\r\n이 세상 것 같지 않은 선명한 꽃을\r\n본떠 만든 마비 해머.", en = "80ff42de" }
+"weapon02MsgData.1090" = { text = "플레지아피오르", en = "58380dce" }
+"weapon02MsgData.1091" = { text = "쿠르페코 아종의 소재로\r\n이 세상 것 같지 않은 선명한 꽃을\r\n본떠 만든 마비 해머.", en = "80ff42de" }
+"weapon02MsgData.1092" = { text = "DUMMY", en = "9600b5f6" }
+"weapon02MsgData.1093" = { text = "쿠르페코 아종의 소재로\r\n이 세상 것 같지 않은 선명한 꽃을\r\n본떠 만든 마비 해머.", en = "80ff42de" }
+"weapon02MsgData.1094" = { text = "플레지아판타지아", en = "217ed15c" }
+"weapon02MsgData.1095" = { text = "쿠르페코 아종의 소재로\r\n이 세상 것 같지 않은 선명한 꽃을\r\n본떠 만든 마비 해머.", en = "80ff42de" }
+"weapon02MsgData.1096" = { text = "플레지아판타지아", en = "217ed15c" }
+"weapon02MsgData.1097" = { text = "쿠르페코 아종의 소재로\r\n이 세상 것 같지 않은 선명한 꽃을\r\n본떠 만든 마비 해머.", en = "80ff42de" }
 "weapon03MsgData.762" = { text = "응징의 칼", en = "6074851d" }
 "weapon03MsgData.763" = { text = "명계의 어둠에 잠든 괴이한 무기.\r\n고귀한 영혼에서 한낱 살덩이가 되었다.", en = "54ae81a6" }
 "weapon03MsgData.764" = { text = "천애의 게하르트", en = "9a342424" }
@@ -2885,6 +3134,42 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "weapon04MsgData.879" = { text = "강인한 티가렉스 희소종 소재의 보우건.\r\n사정거리 안의 모든 것을 파괴한다.", en = "777b1861" }
 "weapon04MsgData.880" = { text = "절충중포【노왕】", en = "06e89175" }
 "weapon04MsgData.881" = { text = "강인한 티가렉스 희소종 소재의 보우건.\r\n사정거리 안의 모든 것을 파괴한다.", en = "777b1861" }
+"weapon04MsgData.882" = { text = "트로페코건", en = "7c4e504c" }
+"weapon04MsgData.883" = { text = "쿠르페코 소재로 꾸민 화려한\r\n헤비보우건.\r\n화염탄과 궁합이 좋다.", en = "e5704808" }
+"weapon04MsgData.884" = { text = "트로페코플랑보건", en = "130c7513" }
+"weapon04MsgData.885" = { text = "쿠르페코 소재로 꾸민 화려한\r\n헤비보우건.\r\n화염탄과 궁합이 좋다.", en = "e5704808" }
+"weapon04MsgData.886" = { text = "페코피어스건", en = "031569ce" }
+"weapon04MsgData.887" = { text = "산탄을 쏘는 헤비보우건.\r\n쿠르페코가 날개를 펼치듯\r\n여러 목표를 한꺼번에 맞힌다.", en = "e545a0d4" }
+"weapon04MsgData.888" = { text = "DUMMY", en = "9600b5f6" }
+"weapon04MsgData.889" = { text = "쿠르페코 소재로 꾸민 화려한\r\n헤비보우건.\r\n화염탄과 궁합이 좋다.", en = "e5704808" }
+"weapon04MsgData.890" = { text = "트로페코플랑보건", en = "130c7513" }
+"weapon04MsgData.891" = { text = "쿠르페코 소재로 꾸민 화려한\r\n헤비보우건.\r\n화염탄과 궁합이 좋다.", en = "e5704808" }
+"weapon04MsgData.892" = { text = "트로페코플랑보건", en = "130c7513" }
+"weapon04MsgData.893" = { text = "쿠르페코 소재로 꾸민 화려한\r\n헤비보우건.\r\n화염탄과 궁합이 좋다.", en = "e5704808" }
+"weapon04MsgData.894" = { text = "DUMMY", en = "9600b5f6" }
+"weapon04MsgData.895" = { text = "산탄을 쏘는 헤비보우건.\r\n쿠르페코가 날개를 펼치듯\r\n여러 목표를 한꺼번에 맞힌다.", en = "e545a0d4" }
+"weapon04MsgData.896" = { text = "페코피어스건", en = "031569ce" }
+"weapon04MsgData.897" = { text = "산탄을 쏘는 헤비보우건.\r\n쿠르페코가 날개를 펼치듯\r\n여러 목표를 한꺼번에 맞힌다.", en = "e545a0d4" }
+"weapon04MsgData.898" = { text = "페코피어스건", en = "031569ce" }
+"weapon04MsgData.899" = { text = "산탄을 쏘는 헤비보우건.\r\n쿠르페코가 날개를 펼치듯\r\n여러 목표를 한꺼번에 맞힌다.", en = "e545a0d4" }
+"weapon04MsgData.900" = { text = "페코피어스선더", en = "af083440" }
+"weapon04MsgData.901" = { text = "번개 속성을 지닌 헤비보우건.\r\n쏟아지는 탄환으로\r\n사냥터를 지배한다.", en = "6d59591c" }
+"weapon04MsgData.902" = { text = "파코피코페코", en = "50907eb4" }
+"weapon04MsgData.903" = { text = "번개 속성을 지닌 헤비보우건.\r\n쏟아지는 탄환으로\r\n사냥터를 지배한다.", en = "6d59591c" }
+"weapon04MsgData.904" = { text = "프리시전피코페코", en = "6303841c" }
+"weapon04MsgData.905" = { text = "번개 속성을 지닌 헤비보우건.\r\n쏟아지는 탄환으로\r\n사냥터를 지배한다.", en = "6d59591c" }
+"weapon04MsgData.906" = { text = "DUMMY", en = "9600b5f6" }
+"weapon04MsgData.907" = { text = "번개 속성을 지닌 헤비보우건.\r\n쏟아지는 탄환으로\r\n사냥터를 지배한다.", en = "6d59591c" }
+"weapon04MsgData.908" = { text = "파코피코페코", en = "50907eb4" }
+"weapon04MsgData.909" = { text = "번개 속성을 지닌 헤비보우건.\r\n쏟아지는 탄환으로\r\n사냥터를 지배한다.", en = "6d59591c" }
+"weapon04MsgData.910" = { text = "파코피코페코", en = "50907eb4" }
+"weapon04MsgData.911" = { text = "번개 속성을 지닌 헤비보우건.\r\n쏟아지는 탄환으로\r\n사냥터를 지배한다.", en = "6d59591c" }
+"weapon04MsgData.912" = { text = "DUMMY", en = "9600b5f6" }
+"weapon04MsgData.913" = { text = "번개 속성을 지닌 헤비보우건.\r\n쏟아지는 탄환으로\r\n사냥터를 지배한다.", en = "6d59591c" }
+"weapon04MsgData.914" = { text = "프리시전피코페코", en = "6303841c" }
+"weapon04MsgData.915" = { text = "번개 속성을 지닌 헤비보우건.\r\n쏟아지는 탄환으로\r\n사냥터를 지배한다.", en = "6d59591c" }
+"weapon04MsgData.916" = { text = "프리시전피코페코", en = "6303841c" }
+"weapon04MsgData.917" = { text = "번개 속성을 지닌 헤비보우건.\r\n쏟아지는 탄환으로\r\n사냥터를 지배한다.", en = "6d59591c" }
 "weapon06MsgData.660" = { text = "형관의 디스토피아", en = "ab54098c" }
 "weapon06MsgData.661" = { text = "명계의 어둠에서 온 괴이한 무기.\r\n영원한 벌을 내리기 위해 태어났다.", en = "ab77ec92" }
 "weapon06MsgData.662" = { text = "형관의 디스토피아", en = "ab54098c" }
@@ -3527,6 +3812,42 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "weapon08MsgData.873" = { text = "재기류 소재의 슬래시액스. 선명한 배색은\r\n보면 바로 안다. 칼날이 아주 예리하다.", en = "f323948d" }
 "weapon08MsgData.874" = { text = "만용의 검부【무뢰】", en = "f3a56b7a" }
 "weapon08MsgData.875" = { text = "재기류 소재의 슬래시액스. 선명한 배색은\r\n보면 바로 안다. 칼날이 아주 예리하다.", en = "f323948d" }
+"weapon08MsgData.876" = { text = "페코스팬더", en = "2cc64654" }
+"weapon08MsgData.877" = { text = "쿠르페코의 깃털을 약품으로 굳혀\r\n칼날로 만든 슬래시액스.", en = "40e4c0db" }
+"weapon08MsgData.878" = { text = "페코스팬더+", en = "fad9ebc9" }
+"weapon08MsgData.879" = { text = "쿠르페코의 비늘과 깃털을 굳혀\r\n칼날로 만든 슬래시액스.", en = "22d520d9" }
+"weapon08MsgData.880" = { text = "쿠르펙스팬더", en = "6db1c8bb" }
+"weapon08MsgData.881" = { text = "쿠르페코의 비늘과 깃털을 굳혀\r\n칼날로 만든 슬래시액스.", en = "22d520d9" }
+"weapon08MsgData.882" = { text = "DUMMY", en = "9600b5f6" }
+"weapon08MsgData.883" = { text = "쿠르페코의 비늘과 깃털을 굳혀\r\n칼날로 만든 슬래시액스.", en = "22d520d9" }
+"weapon08MsgData.884" = { text = "페코스팬더+", en = "fad9ebc9" }
+"weapon08MsgData.885" = { text = "쿠르페코의 비늘과 깃털을 굳혀\r\n칼날로 만든 슬래시액스.", en = "22d520d9" }
+"weapon08MsgData.886" = { text = "페코스팬더+", en = "fad9ebc9" }
+"weapon08MsgData.887" = { text = "쿠르페코의 비늘과 깃털을 굳혀\r\n칼날로 만든 슬래시액스.", en = "22d520d9" }
+"weapon08MsgData.888" = { text = "DUMMY", en = "9600b5f6" }
+"weapon08MsgData.889" = { text = "쿠르페코의 비늘과 깃털을 굳혀\r\n칼날로 만든 슬래시액스.", en = "22d520d9" }
+"weapon08MsgData.890" = { text = "쿠르펙스팬더", en = "6db1c8bb" }
+"weapon08MsgData.891" = { text = "쿠르페코의 비늘과 깃털을 굳혀\r\n칼날로 만든 슬래시액스.", en = "22d520d9" }
+"weapon08MsgData.892" = { text = "쿠르펙스팬더", en = "6db1c8bb" }
+"weapon08MsgData.893" = { text = "쿠르페코의 비늘과 깃털을 굳혀\r\n칼날로 만든 슬래시액스.", en = "22d520d9" }
+"weapon08MsgData.894" = { text = "스파클페코", en = "6b3fb722" }
+"weapon08MsgData.895" = { text = "전기를 뿜는 진홍색 슬래시액스.\r\n탄력 있는 소재 덕분에\r\n공격 거리가 매우 길다.", en = "1241533b" }
+"weapon08MsgData.896" = { text = "페코볼트", en = "68ebce61" }
+"weapon08MsgData.897" = { text = "전기를 뿜는 진홍색 슬래시액스.\r\n탄력 있는 소재 덕분에\r\n공격 거리가 매우 길다.", en = "1241533b" }
+"weapon08MsgData.898" = { text = "페코글리츠", en = "b0251aa7" }
+"weapon08MsgData.899" = { text = "전기를 뿜는 진홍색 슬래시액스.\r\n탄력 있는 소재 덕분에\r\n공격 거리가 매우 길다.", en = "1241533b" }
+"weapon08MsgData.900" = { text = "DUMMY", en = "9600b5f6" }
+"weapon08MsgData.901" = { text = "전기를 뿜는 진홍색 슬래시액스.\r\n탄력 있는 소재 덕분에\r\n공격 거리가 매우 길다.", en = "1241533b" }
+"weapon08MsgData.902" = { text = "페코볼트", en = "68ebce61" }
+"weapon08MsgData.903" = { text = "전기를 뿜는 진홍색 슬래시액스.\r\n탄력 있는 소재 덕분에\r\n공격 거리가 매우 길다.", en = "1241533b" }
+"weapon08MsgData.904" = { text = "페코볼트", en = "68ebce61" }
+"weapon08MsgData.905" = { text = "전기를 뿜는 진홍색 슬래시액스.\r\n탄력 있는 소재 덕분에\r\n공격 거리가 매우 길다.", en = "1241533b" }
+"weapon08MsgData.906" = { text = "DUMMY", en = "9600b5f6" }
+"weapon08MsgData.907" = { text = "전기를 뿜는 진홍색 슬래시액스.\r\n탄력 있는 소재 덕분에\r\n공격 거리가 매우 길다.", en = "1241533b" }
+"weapon08MsgData.908" = { text = "페코글리츠", en = "b0251aa7" }
+"weapon08MsgData.909" = { text = "전기를 뿜는 진홍색 슬래시액스.\r\n탄력 있는 소재 덕분에\r\n공격 거리가 매우 길다.", en = "1241533b" }
+"weapon08MsgData.910" = { text = "페코글리츠", en = "b0251aa7" }
+"weapon08MsgData.911" = { text = "전기를 뿜는 진홍색 슬래시액스.\r\n탄력 있는 소재 덕분에\r\n공격 거리가 매우 길다.", en = "1241533b" }
 "weapon09MsgData.690" = { text = "멸망의 탑", en = "35a98a0c" }
 "weapon09MsgData.691" = { text = "괴이한 고통. 명계의 어둠이\r\n몸에 파멸을 예고하는 낙인을 새긴다.", en = "45f842b5" }
 "weapon09MsgData.692" = { text = "전조의 프로페티아", en = "ba4092a1" }
@@ -3797,6 +4118,42 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "weapon09MsgData.957" = { text = "도스재기 가죽을 총신에 씌운 건랜스.\r\n정통 설계라 누구나 쓸 수 있다.", en = "0348a9e3" }
 "weapon09MsgData.958" = { text = "홀리건랜스", en = "c0776b10" }
 "weapon09MsgData.959" = { text = "도스재기 가죽을 총신에 씌운 건랜스.\r\n정통 설계라 누구나 쓸 수 있다.", en = "0348a9e3" }
+"weapon09MsgData.960" = { text = "페코티피", en = "1bf51a3a" }
+"weapon09MsgData.961" = { text = "쿠르페코의 선명한 깃털로 덮인\r\n건랜스. 안에 든 발화 장치로\r\n타오르는 일격을 날린다.", en = "96b08f28" }
+"weapon09MsgData.962" = { text = "페코티피+", en = "8247c92f" }
+"weapon09MsgData.963" = { text = "쿠르페코의 선명한 깃털로 덮인\r\n건랜스. 안에 든 발화 장치로\r\n타오르는 일격을 날린다.", en = "96b08f28" }
+"weapon09MsgData.964" = { text = "드리미티피", en = "57ca97ed" }
+"weapon09MsgData.965" = { text = "발화원을 내장한 건랜스.\r\n불꽃의 분노 앞에\r\n사냥감이 공포에 떤다.", en = "e77c196e" }
+"weapon09MsgData.966" = { text = "DUMMY", en = "9600b5f6" }
+"weapon09MsgData.967" = { text = "쿠르페코의 선명한 깃털로 덮인\r\n건랜스. 안에 든 발화 장치로\r\n타오르는 일격을 날린다.", en = "96b08f28" }
+"weapon09MsgData.968" = { text = "페코티피+", en = "8247c92f" }
+"weapon09MsgData.969" = { text = "쿠르페코의 선명한 깃털로 덮인\r\n건랜스. 안에 든 발화 장치로\r\n타오르는 일격을 날린다.", en = "96b08f28" }
+"weapon09MsgData.970" = { text = "페코티피+", en = "8247c92f" }
+"weapon09MsgData.971" = { text = "쿠르페코의 선명한 깃털로 덮인\r\n건랜스. 안에 든 발화 장치로\r\n타오르는 일격을 날린다.", en = "96b08f28" }
+"weapon09MsgData.972" = { text = "DUMMY", en = "9600b5f6" }
+"weapon09MsgData.973" = { text = "발화원을 내장한 건랜스.\r\n불꽃의 분노 앞에\r\n사냥감이 공포에 떤다.", en = "e77c196e" }
+"weapon09MsgData.974" = { text = "드리미티피", en = "57ca97ed" }
+"weapon09MsgData.975" = { text = "발화원을 내장한 건랜스.\r\n불꽃의 분노 앞에\r\n사냥감이 공포에 떤다.", en = "e77c196e" }
+"weapon09MsgData.976" = { text = "드리미티피", en = "57ca97ed" }
+"weapon09MsgData.977" = { text = "발화원을 내장한 건랜스.\r\n불꽃의 분노 앞에\r\n사냥감이 공포에 떤다.", en = "e77c196e" }
+"weapon09MsgData.978" = { text = "선더페더", en = "ccb111ed" }
+"weapon09MsgData.979" = { text = "쿠르페코 아종의 깃털로 덮인\r\n건랜스. 내장된 발전 장치가\r\n번개 공격을 만들어 낸다.", en = "96e2061e" }
+"weapon09MsgData.980" = { text = "선더버드", en = "c4780f48" }
+"weapon09MsgData.981" = { text = "쿠르페코 아종의 깃털로 덮인\r\n건랜스. 내장된 발전 장치가\r\n번개 공격을 만들어 낸다.", en = "96e2061e" }
+"weapon09MsgData.982" = { text = "선더아크", en = "b62e1399" }
+"weapon09MsgData.983" = { text = "쿠르페코 아종의 깃털로 덮인\r\n건랜스. 내장된 발전 장치가\r\n번개 공격을 만들어 낸다.", en = "96e2061e" }
+"weapon09MsgData.984" = { text = "DUMMY", en = "9600b5f6" }
+"weapon09MsgData.985" = { text = "쿠르페코 아종의 깃털로 덮인\r\n건랜스. 내장된 발전 장치가\r\n번개 공격을 만들어 낸다.", en = "96e2061e" }
+"weapon09MsgData.986" = { text = "선더버드", en = "c4780f48" }
+"weapon09MsgData.987" = { text = "쿠르페코 아종의 깃털로 덮인\r\n건랜스. 내장된 발전 장치가\r\n번개 공격을 만들어 낸다.", en = "96e2061e" }
+"weapon09MsgData.988" = { text = "선더버드", en = "c4780f48" }
+"weapon09MsgData.989" = { text = "쿠르페코 아종의 깃털로 덮인\r\n건랜스. 내장된 발전 장치가\r\n번개 공격을 만들어 낸다.", en = "96e2061e" }
+"weapon09MsgData.990" = { text = "DUMMY", en = "9600b5f6" }
+"weapon09MsgData.991" = { text = "쿠르페코 아종의 깃털로 덮인\r\n건랜스. 내장된 발전 장치가\r\n번개 공격을 만들어 낸다.", en = "96e2061e" }
+"weapon09MsgData.992" = { text = "선더아크", en = "b62e1399" }
+"weapon09MsgData.993" = { text = "쿠르페코 아종의 깃털로 덮인\r\n건랜스. 내장된 발전 장치가\r\n번개 공격을 만들어 낸다.", en = "96e2061e" }
+"weapon09MsgData.994" = { text = "선더아크", en = "b62e1399" }
+"weapon09MsgData.995" = { text = "쿠르페코 아종의 깃털로 덮인\r\n건랜스. 내장된 발전 장치가\r\n번개 공격을 만들어 낸다.", en = "96e2061e" }
 "weapon10MsgData.648" = { text = "거부의 감옥", en = "52b2d898" }
 "weapon10MsgData.649" = { text = "괴이한 비참함. 명계 어둠 속의 영혼이\r\n잃어버린 과거를 떠올리며 눈물을 쏟는다.", en = "4ba9e906" }
 "weapon10MsgData.650" = { text = "망국의 큐피도", en = "27232ad5" }
@@ -4037,6 +4394,36 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "weapon10MsgData.885" = { text = "튼튼한 티가렉스 아종 소재로 공들여 만든\r\n활. 혼란을 흩뿌린다.", en = "58d912e4" }
 "weapon10MsgData.886" = { text = "카수스애로우", en = "1ec62615" }
 "weapon10MsgData.887" = { text = "튼튼한 티가렉스 아종 소재로 공들여 만든\r\n활. 혼란을 흩뿌린다.", en = "58d912e4" }
+"weapon10MsgData.888" = { text = "페키시페코", en = "8253a50d" }
+"weapon10MsgData.889" = { text = "유연한 가죽으로 시위를 걸고\r\n화살에 불을 붙이는 부싯돌을 단\r\n고품질 활.", en = "663d0096" }
+"weapon10MsgData.890" = { text = "패미시드페코", en = "1e4f9d15" }
+"weapon10MsgData.891" = { text = "유연한 가죽으로 시위를 걸고\r\n화살에 불을 붙이는 부싯돌을 단\r\n고품질 활.", en = "663d0096" }
+"weapon10MsgData.892" = { text = "하트브레이커", en = "95333ca2" }
+"weapon10MsgData.893" = { text = "날아오르는 쿠르페코처럼\r\n우아한 활. 화살깃에 불을 붙여\r\n적에게 죽음의 비를 내린다.", en = "06dcc11d" }
+"weapon10MsgData.894" = { text = "DUMMY", en = "9600b5f6" }
+"weapon10MsgData.895" = { text = "유연한 가죽으로 시위를 걸고\r\n화살에 불을 붙이는 부싯돌을 단\r\n고품질 활.", en = "663d0096" }
+"weapon10MsgData.896" = { text = "패미시드페코", en = "1e4f9d15" }
+"weapon10MsgData.897" = { text = "유연한 가죽으로 시위를 걸고\r\n화살에 불을 붙이는 부싯돌을 단\r\n고품질 활.", en = "663d0096" }
+"weapon10MsgData.898" = { text = "패미시드페코", en = "1e4f9d15" }
+"weapon10MsgData.899" = { text = "유연한 가죽으로 시위를 걸고\r\n화살에 불을 붙이는 부싯돌을 단\r\n고품질 활.", en = "663d0096" }
+"weapon10MsgData.900" = { text = "DUMMY", en = "9600b5f6" }
+"weapon10MsgData.901" = { text = "날아오르는 쿠르페코처럼\r\n우아한 활. 화살깃에 불을 붙여\r\n적에게 죽음의 비를 내린다.", en = "06dcc11d" }
+"weapon10MsgData.902" = { text = "하트브레이커", en = "95333ca2" }
+"weapon10MsgData.903" = { text = "날아오르는 쿠르페코처럼\r\n우아한 활. 화살깃에 불을 붙여\r\n적에게 죽음의 비를 내린다.", en = "06dcc11d" }
+"weapon10MsgData.904" = { text = "하트브레이커", en = "95333ca2" }
+"weapon10MsgData.905" = { text = "날아오르는 쿠르페코처럼\r\n우아한 활. 화살깃에 불을 붙여\r\n적에게 죽음의 비를 내린다.", en = "06dcc11d" }
+"weapon10MsgData.906" = { text = "브로큰하트", en = "0d357956" }
+"weapon10MsgData.907" = { text = "쿠르페코를 본뜬 점화기를 단 활.\r\n타오르는 화살이\r\n사냥감의 영혼까지 꿰뚫는다.", en = "439650f5" }
+"weapon10MsgData.908" = { text = "스트롱하트", en = "3d6a01b6" }
+"weapon10MsgData.909" = { text = "쿠르페코를 본뜬 점화기를 단 활.\r\n타오르는 화살이\r\n사냥감의 영혼까지 꿰뚫는다.", en = "439650f5" }
+"weapon10MsgData.910" = { text = "스트롱하트", en = "3d6a01b6" }
+"weapon10MsgData.911" = { text = "쿠르페코를 본뜬 점화기를 단 활.\r\n타오르는 화살이\r\n사냥감의 영혼까지 꿰뚫는다.", en = "439650f5" }
+"weapon10MsgData.912" = { text = "DUMMY", en = "9600b5f6" }
+"weapon10MsgData.913" = { text = "쿠르페코를 본뜬 점화기를 단 활.\r\n타오르는 화살이\r\n사냥감의 영혼까지 꿰뚫는다.", en = "439650f5" }
+"weapon10MsgData.914" = { text = "스트롱하트", en = "3d6a01b6" }
+"weapon10MsgData.915" = { text = "쿠르페코를 본뜬 점화기를 단 활.\r\n타오르는 화살이\r\n사냥감의 영혼까지 꿰뚫는다.", en = "439650f5" }
+"weapon10MsgData.916" = { text = "스트롱하트", en = "3d6a01b6" }
+"weapon10MsgData.917" = { text = "쿠르페코를 본뜬 점화기를 단 활.\r\n타오르는 화살이\r\n사냥감의 영혼까지 꿰뚫는다.", en = "439650f5" }
 "weapon11MsgData.756" = { text = "책망하는 징", en = "9aa63c1d" }
 "weapon11MsgData.757" = { text = "죄지은 두 영혼이 찢겨 명계의 어둠에\r\n던져질 때 남은 괴이한 상흔.", en = "fab10c5e" }
 "weapon11MsgData.758" = { text = "영결의 클라위스", en = "629e2a36" }
@@ -4433,6 +4820,36 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "weapon12MsgData.843" = { text = "입문용이지만 높은 성능으로 호평받은 구형을\r\n대폭 강화한, 유행을 타지 않는 기본형.", en = "badb29c4" }
 "weapon12MsgData.844" = { text = "헌터즈호른+", en = "69a8dcb2" }
 "weapon12MsgData.845" = { text = "입문용이지만 높은 성능으로 호평받은 구형을\r\n대폭 강화한, 유행을 타지 않는 기본형.", en = "badb29c4" }
+"weapon12MsgData.846" = { text = "쿠르페코호른", en = "3dfec774" }
+"weapon12MsgData.847" = { text = "쿠르페코의 발성 기관을 넣은\r\n수렵피리. 마음을 울리는 선율이\r\n동료에게 힘을 준다.", en = "7ad8cd38" }
+"weapon12MsgData.848" = { text = "쿠르페코트럼펫", en = "48ad9c56" }
+"weapon12MsgData.849" = { text = "쿠르페코의 발성 기관을 넣은\r\n수렵피리. 마음을 울리는 선율이\r\n동료에게 힘을 준다.", en = "7ad8cd38" }
+"weapon12MsgData.850" = { text = "쿠르페코혼커", en = "cb0febab" }
+"weapon12MsgData.851" = { text = "쿠르페코의 발성 기관을 넣은\r\n수렵피리. 마음을 울리는 선율이\r\n동료에게 힘을 준다.", en = "7ad8cd38" }
+"weapon12MsgData.852" = { text = "DUMMY", en = "9600b5f6" }
+"weapon12MsgData.853" = { text = "쿠르페코의 발성 기관을 넣은\r\n수렵피리. 마음을 울리는 선율이\r\n동료에게 힘을 준다.", en = "7ad8cd38" }
+"weapon12MsgData.854" = { text = "쿠르페코트럼펫", en = "48ad9c56" }
+"weapon12MsgData.855" = { text = "쿠르페코의 발성 기관을 넣은\r\n수렵피리. 마음을 울리는 선율이\r\n동료에게 힘을 준다.", en = "7ad8cd38" }
+"weapon12MsgData.856" = { text = "쿠르페코트럼펫", en = "48ad9c56" }
+"weapon12MsgData.857" = { text = "쿠르페코의 발성 기관을 넣은\r\n수렵피리. 마음을 울리는 선율이\r\n동료에게 힘을 준다.", en = "7ad8cd38" }
+"weapon12MsgData.858" = { text = "DUMMY", en = "9600b5f6" }
+"weapon12MsgData.859" = { text = "쿠르페코의 발성 기관을 넣은\r\n수렵피리. 마음을 울리는 선율이\r\n동료에게 힘을 준다.", en = "7ad8cd38" }
+"weapon12MsgData.860" = { text = "쿠르페코혼커", en = "cb0febab" }
+"weapon12MsgData.861" = { text = "쿠르페코의 발성 기관을 넣은\r\n수렵피리. 마음을 울리는 선율이\r\n동료에게 힘을 준다.", en = "7ad8cd38" }
+"weapon12MsgData.862" = { text = "쿠르페코혼커", en = "cb0febab" }
+"weapon12MsgData.863" = { text = "쿠르페코의 발성 기관을 넣은\r\n수렵피리. 마음을 울리는 선율이\r\n동료에게 힘을 준다.", en = "7ad8cd38" }
+"weapon12MsgData.864" = { text = "마니피코트럼펫", en = "cff417f7" }
+"weapon12MsgData.865" = { text = "쿠르페코의 발성 기관을 넣은\r\n수렵피리. 신나는 리듬이\r\n무뚝뚝한 영혼까지 들썩이게 한다.", en = "ef9dfad6" }
+"weapon12MsgData.866" = { text = "임페리루드", en = "ca575c0d" }
+"weapon12MsgData.867" = { text = "쿠르페코의 발성 기관을 넣은\r\n수렵피리. 신나는 리듬이\r\n무뚝뚝한 영혼까지 들썩이게 한다.", en = "ef9dfad6" }
+"weapon12MsgData.868" = { text = "임페리루드", en = "ca575c0d" }
+"weapon12MsgData.869" = { text = "쿠르페코의 발성 기관을 넣은\r\n수렵피리. 신나는 리듬이\r\n무뚝뚝한 영혼까지 들썩이게 한다.", en = "ef9dfad6" }
+"weapon12MsgData.870" = { text = "DUMMY", en = "9600b5f6" }
+"weapon12MsgData.871" = { text = "쿠르페코의 발성 기관을 넣은\r\n수렵피리. 신나는 리듬이\r\n무뚝뚝한 영혼까지 들썩이게 한다.", en = "ef9dfad6" }
+"weapon12MsgData.872" = { text = "임페리루드", en = "ca575c0d" }
+"weapon12MsgData.873" = { text = "쿠르페코의 발성 기관을 넣은\r\n수렵피리. 신나는 리듬이\r\n무뚝뚝한 영혼까지 들썩이게 한다.", en = "ef9dfad6" }
+"weapon12MsgData.874" = { text = "임페리루드", en = "ca575c0d" }
+"weapon12MsgData.875" = { text = "쿠르페코의 발성 기관을 넣은\r\n수렵피리. 신나는 리듬이\r\n무뚝뚝한 영혼까지 들썩이게 한다.", en = "ef9dfad6" }
 "weapon13MsgData.498" = { text = "사자의 증표", en = "3bd25ebd" }
 "weapon13MsgData.499" = { text = "명계에서 와 떠나지 않는 무기. 어둠에 잠겨\r\n지닌 자에게 버려진 기분을 느끼게 한다.", en = "cf681a84" }
 "weapon13MsgData.500" = { text = "선구자의 증표", en = "cebc7d8a" }
@@ -4872,6 +5289,13 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "10130.other" = { text = "아프토노스\r\n쿤추", en = "8662312b" }
 "10130.sub" = { text = "쿤추 5마리 토벌", en = "10a6be9f" }
 "10130.title" = { text = "게리오스 포획 일기", en = "703dabec" }
+"10133.client" = { text = "아이루 가이드", en = "667ec511" }
+"10133.desc" = { text = "다들 모였냥?\r\n모래 평원의 채집투어에\r\n온 걸 환영한다냥!\r\n사막의 절경을 함께 즐기자냥.\r\n2분 뒤에 고양이티켓을 받으면\r\n안전하고 편하게 돌아갈 수 있다냥.", en = "28569032" }
+"10133.fail" = { text = "보수금 없음", en = "37e1b6a8" }
+"10133.obj" = { text = "제한시간 종료\r\n또는 고양이티켓 납품", en = "a0f6e6db" }
+"10133.other" = { text = "켈비\r\n재기", en = "33a623fd" }
+"10133.sub" = { text = "없음", en = "6eef6648" }
+"10133.title" = { text = "모래 평원의 채집투어", en = "39c2265c" }
 "10136.client" = { text = "열혈 교사", en = "8f6f8bc0" }
 "10136.desc" = { text = "다음 세대 헌터에게 도움이 필요해!\r\n헌터를 꿈꾸는 우리 아이들에게\r\n자네 실력을 보여 주지 않겠나?\r\n재기 무리를 이끄는\r\n도스재기를 수렵해 줘.\r\n아이들을 위해서!", en = "97f393d8" }
 "10136.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
@@ -4921,6 +5345,13 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "1024.other" = { text = "포포\r\n스쿠아길", en = "58efb5a2" }
 "1024.sub" = { text = "용의 큰눈물방울 1개 납품", en = "56f0dd9e" }
 "1024.title" = { text = "고난도: 어지러이 나는 식룡충과 칼날", en = "c0680910" }
+"10240.client" = { text = "볼이 빨개진 여헌터", en = "d7728b7a" }
+"10240.desc" = { text = "고도에서 건방진\r\n몬스터를 만났어. 정신을 차려 보니\r\n내 엉덩이에 불이 붙어 있지 뭐야!\r\n여자를 덮치는 변태 몬스터는\r\n용서 못 해! 복수할 거야……\r\n너도 당연히 도와줄 거지?", en = "e012df0d" }
+"10240.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
+"10240.obj" = { text = "쿠르페코 1마리 수렵", en = "5468664b" }
+"10240.other" = { text = "켈비\r\n재기", en = "33a623fd" }
+"10240.sub" = { text = "없음", en = "6eef6648" }
+"10240.title" = { text = "불장난", en = "a97f592a" }
 "1025.client" = { text = "공방 아가씨", en = "ea39e92a" }
 "1025.desc" = { text = "저기요, 헌터님!\r\n공방 조수랑 제가\r\n계속 만들던\r\n알라우네 모양 해머가\r\n거의 완성됐는데\r\n그라비모스 아종 소재가 모자라요.\r\n두 마리만 잡아 주세요!", en = "28b4f35d" }
 "1025.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
@@ -5061,6 +5492,20 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "10452.other" = { text = "재기\r\n재기노스", en = "52cdbb61" }
 "10452.sub" = { text = "재기노스 6마리 토벌", en = "0b306fd8" }
 "10452.title" = { text = "소란을 피운 자들에게 벌을!", en = "13dd96d6" }
+"10453.client" = { text = "유쿠모 마을 관광협회", en = "7ad7f8c4" }
+"10453.desc" = { text = "계류는 멋진 경치와 편안한\r\n분위기로 인기 있는 곳이었습니다.\r\n하지만 지금은 아니에요.\r\n어떤 몬스터가 끔찍한 울음소리로\r\n모든 걸 망치고 있습니다!\r\n소문이 퍼지기 전에 쫓아내 주세요!", en = "0663e024" }
+"10453.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
+"10453.obj" = { text = "쿠르페코 1마리 수렵", en = "5468664b" }
+"10453.other" = { text = "가구아\r\n재기", en = "4fc74816" }
+"10453.sub" = { text = "없음", en = "6eef6648" }
+"10453.title" = { text = "시끄러운 이웃", en = "f5bc0f7b" }
+"10454.client" = { text = "아이루 가이드", en = "667ec511" }
+"10454.desc" = { text = "다들 모였냥?\r\n모래 평원의 채집투어에\r\n온 걸 환영한다냥!\r\n사막의 절경을 함께 즐기자냥.\r\n2분 뒤에 고양이티켓을 받으면\r\n안전하고 편하게 돌아갈 수 있다냥.", en = "28569032" }
+"10454.fail" = { text = "보수금 없음", en = "37e1b6a8" }
+"10454.obj" = { text = "제한시간 종료\r\n또는 고양이티켓 납품", en = "a0f6e6db" }
+"10454.other" = { text = "켈비\r\n재기", en = "33a623fd" }
+"10454.sub" = { text = "없음", en = "6eef6648" }
+"10454.title" = { text = "모래 평원의 채집투어", en = "39c2265c" }
 "10547.client" = { text = "아이루 가이드", en = "667ec511" }
 "10547.desc" = { text = "잘 들으라냥! 천공산에서\r\n마음껏 채집하고 싶다면\r\n이 퀘스트가 딱이다냥!\r\n2분 뒤에 고양이티켓이 오니까\r\n그걸 납품하면\r\n바로 돌아올 수 있다냥!", en = "40615759" }
 "10547.fail" = { text = "보수금 없음", en = "37e1b6a8" }
@@ -5313,6 +5758,20 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "10586.other" = { text = "없음", en = "6eef6648" }
 "10586.sub" = { text = "우캄루바스의 턱 파괴", en = "c4023fe5" }
 "10586.title" = { text = "특전: 코드네임 화이트", en = "26880e05" }
+"10587.client" = { text = "마을의 수호자", en = "5e90ad9c" }
+"10587.desc" = { text = "이런! 리오레이아를 봤다는\r\n소문은 들었지만 정말일 줄이야.\r\n저런 녀석은 나로선 도저히\r\n감당 못 해! 검에 자신 있는\r\n전사는 없는가? 부탁이네,\r\n우리 마을을 구해 주게!", en = "7d1b9125" }
+"10587.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
+"10587.obj" = { text = "리오레이아 1마리 수렵", en = "51924b42" }
+"10587.other" = { text = "아프토노스\r\n재기", en = "fdfc4922" }
+"10587.sub" = { text = "없음", en = "6eef6648" }
+"10587.title" = { text = "리오레이아를 낚아라", en = "cbd7420c" }
+"10588.client" = { text = "수다스러운 아가씨", en = "f8970afa" }
+"10588.desc" = { text = "사랑스러운 헌터님!\r\n옆집 남편이 고도에서\r\n예쁜 새 떼를 봤대요.\r\n정말 드물고 멋진 광경이었겠죠?\r\n혹시 반짝이는 기념품이라도\r\n떨어뜨렸는지 봐 주지 않을래요?", en = "f6b8faaa" }
+"10588.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
+"10588.obj" = { text = "모든 대형 몬스터 수렵", en = "573b7355" }
+"10588.other" = { text = "켈비\r\n재기", en = "33a623fd" }
+"10588.sub" = { text = "없음", en = "6eef6648" }
+"10588.title" = { text = "노래하는 새들의 모임", en = "dd9e9fed" }
 "1059.client" = { text = "미용사 아이루 대장", en = "6334d685" }
 "1059.desc" = { text = "자기야, 찾았어!\r\n내가 꿈꾸던 새 스타일!\r\n힌트 하나: 뾰족한 머리가\r\n완전 눈에 띄어.\r\n맞아, 모노블로스야!\r\n어서 마법을 부려 줘, 자기!", en = "842fc791" }
 "1059.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
@@ -6146,6 +6605,41 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "11181.other" = { text = "없음", en = "6eef6648" }
 "11181.sub" = { text = "없음", en = "6eef6648" }
 "11181.title" = { text = "특전: 개기식", en = "5dea7d53" }
+"11182.client" = { text = "지칠 대로 지친 여헌터", en = "46cbc8df" }
+"11182.desc" = { text = "하아, 오늘도 그런 날이었어.\r\n쿠르페코가 사방에 깔렸다니까!\r\n한 마리가 자꾸 울음소리를 흉내 내\r\n동료를 부르길래 뿔피리로\r\n덮어 버리려고 했더니……\r\n상황이 더 심각해졌지 뭐야.\r\n누가 인생 상담 좀 해 줘!", en = "28f3e9e3" }
+"11182.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
+"11182.obj" = { text = "쿠르페코 연속 3마리 수렵", en = "b5136b0c" }
+"11182.other" = { text = "켈비\r\n재기", en = "33a623fd" }
+"11182.sub" = { text = "없음", en = "6eef6648" }
+"11182.title" = { text = "고난도: 쿠르페코의 합창", en = "0847f3bc" }
+"11183.client" = { text = "선장", en = "1d2bc56d" }
+"11183.desc" = { text = "그런 리오레이아는 처음 봤네.\r\n벚꽃 같은 색의 비늘을 하고\r\n바다에서 우리를 덮쳤지!\r\n자네가 쓸 만한 사냥꾼이라면\r\n녀석의 둥지를 알려 주지.", en = "ad1cf663" }
+"11183.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
+"11183.obj" = { text = "리오레이아 아종 1마리 수렵", en = "b06e0ffe" }
+"11183.other" = { text = "아프토노스\r\n재기노스", en = "c82229db" }
+"11183.sub" = { text = "없음", en = "6eef6648" }
+"11183.title" = { text = "벚꽃의 여왕", en = "10b06005" }
+"11184.client" = { text = "볼이 빨개진 여헌터", en = "d7728b7a" }
+"11184.desc" = { text = "모래 평원에서 건방진\r\n몬스터를 만났어. 정신을 차려 보니\r\n내 엉덩이에 불이 붙어 있지 뭐야!\r\n여자를 덮치는 변태 몬스터는\r\n용서 못 해! 복수할 거야……\r\n너도 당연히 도와줄 거지?", en = "50c9d3c9" }
+"11184.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
+"11184.obj" = { text = "쿠르페코 1마리 수렵", en = "5468664b" }
+"11184.other" = { text = "리노프로스\r\n재기", en = "cb79015a" }
+"11184.sub" = { text = "없음", en = "6eef6648" }
+"11184.title" = { text = "불장난", en = "a97f592a" }
+"11185.client" = { text = "대상의 우두머리", en = "c47eb880" }
+"11185.desc" = { text = "그 쿠르페코 녀석, 도무지\r\n입을 다물지 않아.\r\n모래 평원 주민들도 이제\r\n한계일 거야! 듣자 하니\r\n울음소리가 영 이상하다던데.\r\n별일 아니겠지만 조심하라고!", en = "dccb9883" }
+"11185.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
+"11185.obj" = { text = "쿠르페코 1마리 수렵", en = "5468664b" }
+"11185.other" = { text = "리노프로스\r\n재기", en = "cb79015a" }
+"11185.sub" = { text = "없음", en = "6eef6648" }
+"11185.title" = { text = "불길한 울음소리", en = "6dfd82be" }
+"11186.client" = { text = "아이루 가이드", en = "667ec511" }
+"11186.desc" = { text = "다들 모였냥?\r\n모래 평원의 채집투어에\r\n온 걸 환영한다냥!\r\n사막의 절경을 함께 즐기자냥.\r\n2분 뒤에 고양이티켓을 받으면\r\n안전하고 편하게 돌아갈 수 있다냥.", en = "28569032" }
+"11186.fail" = { text = "보수금 없음", en = "37e1b6a8" }
+"11186.obj" = { text = "제한시간 종료\r\n또는 고양이티켓 납품", en = "a0f6e6db" }
+"11186.other" = { text = "리노프로스\r\n재기", en = "cb79015a" }
+"11186.sub" = { text = "없음", en = "6eef6648" }
+"11186.title" = { text = "모래 평원의 채집투어", en = "39c2265c" }
 "11251.client" = { text = "용감한 보급병", en = "10b28fbb" }
 "11251.desc" = { text = "숲의 원숭이들은 코가 아주 밝아...\r\n그 구린 냄새를 보면 안 믿기지!\r\n숲에 들어가자마자\r\n내 음식을 몽땅 빼앗아 갔어.\r\n복수해 줘!", en = "fb091ecc" }
 "11251.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
@@ -6426,6 +6920,13 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "11299.other" = { text = "없음", en = "6eef6648" }
 "11299.sub" = { text = "없음", en = "6eef6648" }
 "11299.title" = { text = "맹독 위기", en = "dce2aa39" }
+"11300.client" = { text = "실황 중계 접수원", en = "678b19eb" }
+"11300.desc" = { text = "이거 볼만하겠는데요!\r\n장난꾸러기 둘이 힘을 합쳐\r\n아름다운 음악을 들려준답니다!\r\n그 무시무시한 탱고로 새 몬스터를\r\n부를까요, 힘을 키울까요?\r\n아니면 자장가로 당신을 영원히……\r\n잠재울까요? 자, 춤이 시작됩니다!", en = "2646bcfa" }
+"11300.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
+"11300.obj" = { text = "쿠르페코 1마리와\r\n쿠르페코 아종 1마리 수렵", en = "cd2f2add" }
+"11300.other" = { text = "없음", en = "6eef6648" }
+"11300.sub" = { text = "없음", en = "6eef6648" }
+"11300.title" = { text = "쿠르페코 투스텝", en = "868c6921" }
 "11315.client" = { text = "지저동굴 토벌대", en = "7fca2801" }
 "11315.desc" = { text = "지저동굴에서 목격된\r\n개구리와 거미를 토벌하러 갔다.\r\n둘을 떼어 놓고 승리가\r\n눈앞인 듯했는데\r\n놈들이 광룡화에 빠졌다.\r\n지원군을 보내 달라!", en = "ca5f851f" }
 "11315.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
@@ -7175,6 +7676,13 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "238.other" = { text = "게네포스\r\n브나하브라", en = "1ab516d6" }
 "238.sub" = { text = "게네포스 5마리 토벌", en = "124d7b6b" }
 "238.title" = { text = "도스게네포스 포획", en = "7a8072b5" }
+"240.client" = { text = "아이루 가이드", en = "667ec511" }
+"240.desc" = { text = "다들 모였냥?\r\n모래 평원의 채집투어에\r\n온 걸 환영한다냥!\r\n사막의 절경을 함께 즐기자냥.\r\n2분 뒤에 고양이티켓을 받으면\r\n안전하고 편하게 돌아갈 수 있다냥.", en = "28569032" }
+"240.fail" = { text = "보수금 없음", en = "37e1b6a8" }
+"240.obj" = { text = "제한시간 종료\r\n또는 고양이티켓 납품", en = "a0f6e6db" }
+"240.other" = { text = "켈비\r\n재기", en = "33a623fd" }
+"240.sub" = { text = "없음", en = "6eef6648" }
+"240.title" = { text = "모래 평원의 채집투어", en = "39c2265c" }
 "345.client" = { text = "캐러밴 가공 담당", en = "7ca18991" }
 "345.desc" = { text = "게리오스 가죽은 고무 같아서\r\n물도 안 스며들어.\r\n그래서 그 가죽을\r\n배에 쓰고 싶네.\r\n한 마리 수렵해 주게.\r\n뱉는 독액은 조심하고.", en = "22693163" }
 "345.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
@@ -7189,6 +7697,20 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "351.other" = { text = "재기\r\n리노프로스", en = "3583ee87" }
 "351.sub" = { text = "없음", en = "6eef6648" }
 "351.title" = { text = "리노프로스 토벌", en = "dd4a1e74" }
+"352.client" = { text = "신참 헌터", en = "0ef76759" }
+"352.desc" = { text = "아, 안 돼, 안 돼!\r\n거의 다 잡았었는데!\r\n이상한 울음소리가 들리더니\r\n쾅! 또 실패했어!\r\n그렇게 실력 좋은 헌터라면\r\n이 교활한 녀석을 잡아 보시지!", en = "c4b169df" }
+"352.fail" = { text = "보수금 없음, 제한시간 종료,\r\n또는 포획 대상 토벌", en = "3b67dc60" }
+"352.obj" = { text = "쿠르페코 1마리 포획", en = "02f3779c" }
+"352.other" = { text = "켈비\r\n재기", en = "33a623fd" }
+"352.sub" = { text = "없음", en = "6eef6648" }
+"352.title" = { text = "장난꾸러기를 잡아라", en = "cd46c735" }
+"353.client" = { text = "볼이 빨개진 여헌터", en = "d7728b7a" }
+"353.desc" = { text = "모래 평원에서 건방진\r\n몬스터를 만났어. 정신을 차려 보니\r\n내 엉덩이에 불이 붙어 있지 뭐야!\r\n여자를 덮치는 변태 몬스터는\r\n용서 못 해! 복수할 거야……\r\n너도 당연히 도와줄 거지?", en = "ff42d240" }
+"353.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
+"353.obj" = { text = "쿠르페코 1마리 수렵", en = "5468664b" }
+"353.other" = { text = "리노프로스\r\n재기", en = "cb79015a" }
+"353.sub" = { text = "없음", en = "6eef6648" }
+"353.title" = { text = "불장난", en = "a97f592a" }
 "430.client" = { text = "겁 많은 동반자 아이루", en = "1a2c316f" }
 "430.desc" = { text = "자, 자보아자길은 무서워,\r\n테, 테츠카브라도. 자보아자길은\r\n부풀어 오르고 테츠카브라는\r\n커, 커다란 바위를 던지고……\r\n생각만 해도 떨린다냥!\r\n……하, 하지만 넌 안 무섭지냥?", en = "b63e5731" }
 "430.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
@@ -7392,6 +7914,13 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "753.other" = { text = "브나하브라\r\n델크스", en = "13861d24" }
 "753.sub" = { text = "탑승에 의한 다운을 1회 성공", en = "d7552c67" }
 "753.title" = { text = "천인의 서사시", en = "a1cf574b" }
+"754.client" = { text = "아이루 가이드", en = "667ec511" }
+"754.desc" = { text = "다들 모였냥?\r\n모래 평원의 채집투어에\r\n온 걸 환영한다냥!\r\n사막의 절경을 함께 즐기자냥.\r\n2분 뒤에 고양이티켓을 받으면\r\n안전하고 편하게 돌아갈 수 있다냥.", en = "28569032" }
+"754.fail" = { text = "보수금 없음", en = "37e1b6a8" }
+"754.obj" = { text = "제한시간 종료\r\n또는 고양이티켓 납품", en = "a0f6e6db" }
+"754.other" = { text = "켈비\r\n재기", en = "33a623fd" }
+"754.sub" = { text = "없음", en = "6eef6648" }
+"754.title" = { text = "모래 평원의 채집투어", en = "39c2265c" }
 "841.client" = { text = "아이루 가이드", en = "667ec511" }
 "841.desc" = { text = "잘 들으라냥! 천공산에서\r\n마음껏 채집하고 싶다면\r\n이 퀘스트가 딱이다냥!\r\n2분 뒤에 고양이티켓이 오니까\r\n그걸 납품하면\r\n바로 돌아올 수 있다냥!", en = "40615759" }
 "841.fail" = { text = "보수금 없음", en = "37e1b6a8" }
@@ -7462,6 +7991,13 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "850.other" = { text = "브나하브라\r\n아프케로스", en = "f1b0f78c" }
 "850.sub" = { text = "없음", en = "6eef6648" }
 "850.title" = { text = "밤을 밝히는 불을 찾아", en = "fd1feed9" }
+"851.client" = { text = "마을의 이야기꾼", en = "509abb12" }
+"851.desc" = { text = "그 노래는 동료를 부르고\r\n상처를 치유하지.\r\n누구의 노래냐고?\r\n물론 쿠르페코의 노래라네.\r\n녀석이 고도에 나타났어.\r\n그것도 여러 마리나!\r\n그 유혹의 노래를 이겨 낼 수 있겠나?", en = "f5ff1063" }
+"851.fail" = { text = "2마리 수렵 전에 제한시간 종료\r\n또는 보수금 없음", en = "8f609ae6" }
+"851.obj" = { text = "제한시간 종료\r\n또는 고양이티켓 납품", en = "a0f6e6db" }
+"851.other" = { text = "켈비\r\n재기", en = "33a623fd" }
+"851.sub" = { text = "없음", en = "6eef6648" }
+"851.title" = { text = "세이렌의 노래", en = "3b3ec0e6" }
 "912.client" = { text = "교수", en = "d1b10eb6" }
 "912.desc" = { text = "요즘 원생림에 어쩐지\r\n산이 많아진 것 같더라니.\r\n좋은 소식: 그라비모스 무리가\r\n나타났어! 내 연구의 열쇠지,\r\n두 마리를 수렵해 주면\r\n필요한 자료를 얻을 수 있어.", en = "b2c837aa" }
 "912.fail" = { text = "2마리 수렵 전에 제한시간 종료\r\n혹은 보수금 없음", en = "0df4bd4a" }
@@ -7469,3 +8005,10 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "912.other" = { text = "게네포스\r\n브나하브라", en = "1ab516d6" }
 "912.sub" = { text = "용의 큰눈물방울 1개 납품", en = "56f0dd9e" }
 "912.title" = { text = "그라비모스 연속수렵", en = "b9e2cf87" }
+"952.client" = { text = "호탕한 대장장이", en = "1b2c6a9c" }
+"952.desc" = { text = "광석을 캐러 나갔다가\r\n리오레우스 아종과 부딪힐 뻔했지!\r\n피가 끓더군! 집까지 반쯤\r\n달려와서야 그 녀석의 소재가\r\n필요하다는 게 생각났어.\r\n얼마나 강하든 상관없으니\r\n가서 해치워!", en = "d06eedf5" }
+"952.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
+"952.obj" = { text = "리오레우스 아종 1마리 수렵", en = "e548576a" }
+"952.other" = { text = "아프토노스\r\n재기", en = "fdfc4922" }
+"952.sub" = { text = "없음", en = "6eef6648" }
+"952.title" = { text = "푸른 습격", en = "e73a0685" }

@@ -50,6 +50,8 @@ records without a name or a model.
 | Brute Tigrex | 0x120 | em032_01 | 174 | 281 | 148 | 225 | lease | 0x11140..0x1117f |
 | Molten Tigrex | 0x220 | em032_02 | 175 | 282 | 149 | 226 | lease | 0x11100..0x1113f |
 | Great Jaggi | 0x5d | em093_00 | 176 | 283 | 150 | 227 | lease | 0x11180..0x111bf |
+| Qurupeco | 0x5e | em094_00 | 177 | 284 | 152 | 229 | lease | 0x111c0..0x111ff |
+| Crimson Qurupeco | 0x15e | em094_01 | 178 | 285 | 153 | 230 | lease | 0x11200..0x1123f |
 
 An Apex monster and a tail half use the name entry of the monster they belong to. UI icons 196 (4U's "?"), 243 (OUTBREAK,
 Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
@@ -68,6 +70,7 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | Everwood | m35 | 24 |
 | Everwood (Oroshi Kirin) | m36 | 24 |
 | Everwood (White Monoblos) | m37 | 24 |
+| Sandy Plains | m38 | 5 |
 
 ## Music
 
@@ -93,6 +96,7 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 0x911 | Everwood (White Monoblos) |
 | 0x912 | Great Jaggi |
 | 0x913 | Tower Summit |
+| 0x914 | Sandy Plains |
 
 ## Quests
 
@@ -101,12 +105,15 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 235 | Jaggi Alliance | Great Jaggi |
 | 236 | Bug Appétit | Great Jaggi |
 | 238 | Road Work | MH4U Quests |
+| 240 | Harvest Tour: Sandy Plains | Sandy Plains |
 | 344 | (dropped, ID kept) | MH4U Quests |
 | 345 | Shipshape Skin | MH4U Quests |
 | 346 | (dropped, ID kept) | MH4U Quests |
 | 347 | (dropped, ID kept) | MH4U Quests |
 | 350 | (dropped, ID kept) | MH4U Quests |
 | 351 | Rhenoplos Slayer | Great Jaggi |
+| 352 | Trapping a Trickster | Qurupeco |
+| 353 | Playing with Fire | Qurupeco |
 | 430 | Advanced: Amphibiphobia | Frenzy |
 | 431 | Advanced: Khezu Chaos | Frenzy |
 | 444 | (dropped, ID kept) | MH4U Quests |
@@ -152,6 +159,7 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 751 | Hunt-a-thon: Zinogre | MH4U Quests |
 | 752 | (dropped, ID kept) | MH4U Quests |
 | 753 | Dance of a Thousand Blades | MH4U Quests |
+| 754 | Harvest Tour: Sandy Plains | Sandy Plains |
 | 841 | Harvest Tour: Heaven's Mount | Heaven's Mount |
 | 842 | Snowbound Showdown | Red Khezu |
 | 843 | In the Pink | Pink Rathian |
@@ -162,8 +170,10 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 848 | Killer Queens | MH4U Quests |
 | 849 | Hunt-a-thon: Najarala | MH4U Quests |
 | 850 | Nocturnal Commission | MH4U Quests |
+| 851 | Siren's Song | Qurupeco |
 | 912 | Hunt-a-thon: Gravios | MH4U Quests |
 | 944 | (dropped, ID kept) | MH4U Quests |
+| 952 | Azure Attack | Qurupeco |
 | 1023 | Forge Ahead | Stygian Zinogre |
 | 1024 | Advanced: Prickly Pair | Stygian Zinogre |
 | 1025 | Advanced: Whale of a Hammer | Black Gravios |
@@ -203,6 +213,7 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 10130 | The Gypceros Project | MH4U Quests |
 | 10131 | (dropped, ID kept) | MH4U Quests |
 | 10132 | (dropped, ID kept) | MH4U Quests |
+| 10133 | Harvest Tour: Sandy Plains | Sandy Plains |
 | 10136 | Field Trip | Great Jaggi |
 | 10137 | Local Yolk | Great Jaggi |
 | 10233 | (dropped, ID kept) | MH4U Quests |
@@ -212,6 +223,7 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 10237 | Tails from the Sunken Hollow | MH4U Quests |
 | 10238 | (dropped, ID kept) | MH4U Quests |
 | 10239 | The Poogie King | MH4U Quests |
+| 10240 | Playing with Fire | Qurupeco |
 | 10336 | (dropped, ID kept) | MH4U Quests |
 | 10337 | (dropped, ID kept) | MH4U Quests |
 | 10338 | (dropped, ID kept) | MH4U Quests |
@@ -240,6 +252,8 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 10450 | Singin' the Blues | Blue Yian Kut-Ku |
 | 10451 | Purple People Eater | Purple Gypceros |
 | 10452 | Pack Attack | Great Jaggi |
+| 10453 | Noisy Neighbor | Qurupeco |
+| 10454 | Harvest Tour: Sandy Plains | Sandy Plains |
 | 10547 | Harvest Tour: Heaven's Mount | Heaven's Mount |
 | 10548 | Fan Club: Two-Toned Titans | Frenzy |
 | 10549 | The Red Menace | Red Khezu |
@@ -280,6 +294,8 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 10584 | (dropped, ID kept) | MH4U Quests |
 | 10585 | Bonus: Code Black | MH4U Quests |
 | 10586 | Bonus: Code White | MH4U Quests |
+| 10587 | Reel in a Rathian | Qurupeco |
+| 10588 | Gathering of Songbirds | Crimson Qurupeco |
 | 10672 | Advanced: Approaching Storm | Frenzy |
 | 10673 | Advanced: Eerie Aerie | Frenzy |
 | 10674 | Advanced: Bug Bite | Frenzy |
@@ -384,6 +400,11 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 11179 | Bonus: A Girl's Gumption | MH4U Quests |
 | 11180 | Bonus: Mist Amid the Ruins | MH4U Quests |
 | 11181 | Bonus: Total Eclipse | MH4U Quests |
+| 11182 | [Advanced] Qurupeco Chorus | Qurupeco |
+| 11183 | The Cherry Blossom Queen | Qurupeco |
+| 11184 | Playing with Fire | Qurupeco |
+| 11185 | An Ominous Cry | Qurupeco |
+| 11186 | Harvest Tour: Sandy Plains | Sandy Plains |
 | 11251 | Hunger Games | MH4U Quests |
 | 11252 | Death and Taxidermy | MH4U Quests |
 | 11253 | Royal Assassination | MH4U Quests |
@@ -433,6 +454,7 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 11297 | Sacred Wind | Oroshi Kirin |
 | 11298 | Super Smash Monsters | Tidal Najarala |
 | 11299 | Poison Pinch | Purple Gypceros |
+| 11300 | Qurupeco Two-step | Crimson Qurupeco |
 | 11315 | Advanced: Hollow Hysterics | Frenzy |
 | 11368 | Serpent Serenade | Tidal Najarala |
 | 11369 | Seer of Swords | MH4U Quests |
@@ -828,6 +850,25 @@ Decorations are items too.
 | 3225 | Immenseness Ticket S | MH4U Quests |
 | 3226 | Wonderful Pass | MH4U Quests |
 | 3227 | Special Pass | MH4U Quests |
+| 3228 | Qurupeco Scale | Qurupeco |
+| 3229 | Qurupeco Scale+ | Qurupeco |
+| 3230 | Qurupeco Shard | Qurupeco |
+| 3231 | Qurupeco Feather | Qurupeco |
+| 3232 | Lustrous Feather | Qurupeco |
+| 3233 | Qurupeco Wing | Qurupeco |
+| 3234 | Peco Fellwing | Qurupeco |
+| 3235 | Vivid Feather | Qurupeco |
+| 3236 | Strange Beak | Qurupeco |
+| 3237 | Wonderful Beak | Qurupeco |
+| 3238 | Alluring Beak | Qurupeco |
+| 3239 | Flintstone | Qurupeco |
+| 3240 | Quality Flint | Qurupeco |
+| 3241 | C.Peco Scale+ | Crimson Qurupeco |
+| 3242 | C.Peco Shard | Crimson Qurupeco |
+| 3243 | C.Peco Wing | Crimson Qurupeco |
+| 3244 | C.Peco Fellwing | Crimson Qurupeco |
+| 3245 | Voltstone | Crimson Qurupeco |
+| 3246 | High Voltstone | Crimson Qurupeco |
 
 ## Weapons
 
@@ -945,6 +986,11 @@ under that ID and level, and its own ID is retired.
 | 181 | Acclimated Knife | 180 Lv 2 | Great Jaggi |
 | 182 | Rebellious Knife | 180 Lv 3 | Great Jaggi |
 | 183 | Star Knight Sword |  | MH4U Quests |
+| 184 | Bone Tomahawk |  | Qurupeco |
+| 185 | Bone Tomahawk+ | 184 Lv 2 | Qurupeco |
+| 186 | Qurupeco Chopper | 184 Lv 3 | Qurupeco |
+| 187 | Qurupeco's Flight |  | Qurupeco |
+| 188 | Qurupeco's Blight | 187 Lv 2 | Qurupeco |
 
 ### Hammer (class 2)
 
@@ -989,6 +1035,18 @@ under that ID and level, and its own ID is retired.
 | 168 | Nadeshiko | 165 Lv 4 | Dah'ren Mohran |
 | 169 | The Great Divider |  | White Monoblos |
 | 170 | Accursed Striker |  | Brute Tigrex |
+| 171 | Plume Flint |  | Qurupeco |
+| 172 | Peco Flint | 171 Lv 2 | Qurupeco |
+| 173 | Peco Igniter | 171 Lv 3 | Qurupeco |
+| 174 | Peco Lectro |  | Qurupeco |
+| 175 | Peco Lightning | 174 Lv 2 | Qurupeco |
+| 176 | Peco Lectrocution | 174 Lv 3 | Qurupeco |
+| 177 | Numbingbird |  | Qurupeco |
+| 178 | Paralykeet | 177 Lv 2 | Qurupeco |
+| 179 | Alluring Lotus | 177 Lv 3 | Qurupeco |
+| 180 | Plegia Bocciolo |  | Qurupeco |
+| 181 | Plegia Fior | 180 Lv 2 | Qurupeco |
+| 182 | Plegia Fantasia | 180 Lv 3 | Qurupeco |
 
 ### Lance (class 3)
 
@@ -1074,6 +1132,12 @@ under that ID and level, and its own ID is retired.
 | 144 | Furious Gravecannon | 143 Lv 2 | Molten Tigrex |
 | 145 | Furious Gravecannon+ | 143 Lv 3 | Molten Tigrex |
 | 146 | Livid Griscannon | 143 Lv 4 | Molten Tigrex |
+| 147 | Tropeco Gun |  | Qurupeco |
+| 148 | Tropeco Flambogun | 147 Lv 2 | Qurupeco |
+| 149 | Pecopious Gun | 147 Lv 3 | Qurupeco |
+| 150 | Pecopious Thunder |  | Qurupeco |
+| 151 | Paco Pico Peco | 150 Lv 2 | Qurupeco |
+| 152 | Precision Pico Peco | 150 Lv 3 | Qurupeco |
 
 ### Light Bowgun (class 6)
 
@@ -1199,6 +1263,12 @@ under that ID and level, and its own ID is retired.
 | 143 | Barbarian Axe |  | Great Jaggi |
 | 144 | Bold Barbarian Axe | 143 Lv 2 | Great Jaggi |
 | 145 | Barbarian Outcast | 143 Lv 3 | Great Jaggi |
+| 146 | Pecospander |  | Qurupeco |
+| 147 | Pecospander+ | 146 Lv 2 | Qurupeco |
+| 148 | Qurupexspander | 146 Lv 3 | Qurupeco |
+| 149 | Sparqlepeco |  | Qurupeco |
+| 150 | Peco Volt | 149 Lv 2 | Qurupeco |
+| 151 | Peco Glitz | 149 Lv 3 | Qurupeco |
 
 ### Gunlance (class 9)
 
@@ -1249,6 +1319,12 @@ under that ID and level, and its own ID is retired.
 | 157 | Jaggid Gunlance |  | Great Jaggi |
 | 158 | Jaggid Gunlance+ | 157 Lv 2 | Great Jaggi |
 | 159 | Hurricane Gunlance | 157 Lv 3 | Great Jaggi |
+| 160 | Peco Teepee |  | Qurupeco |
+| 161 | Peco Teepee+ | 160 Lv 2 | Qurupeco |
+| 162 | Dreamy Teepee | 160 Lv 3 | Qurupeco |
+| 163 | Thunder Feather |  | Qurupeco |
+| 164 | Thunderbird | 163 Lv 2 | Qurupeco |
+| 165 | Thunder Ark | 163 Lv 3 | Qurupeco |
 
 ### Bow (class 10)
 
@@ -1294,6 +1370,11 @@ under that ID and level, and its own ID is retired.
 | 145 | Amenokago | 143 Lv 3 | Dah'ren Mohran |
 | 146 | Tamanoya | 143 Lv 4 | Dah'ren Mohran |
 | 147 | Accursed Bow |  | Brute Tigrex |
+| 148 | Peckish Peco |  | Qurupeco |
+| 149 | Famished Peco | 148 Lv 2 | Qurupeco |
+| 150 | Heartbreaker | 148 Lv 3 | Qurupeco |
+| 151 | Broken Heart |  | Qurupeco |
+| 152 | Strong Heart | 151 Lv 2 | Qurupeco |
 
 ### Dual Blades (class 11)
 
@@ -1372,6 +1453,11 @@ under that ID and level, and its own ID is retired.
 | 138 | Howling Gravedrum+ | 137 Lv 2 | Molten Tigrex |
 | 139 | Dancing Grisdrum | 137 Lv 3 | Molten Tigrex |
 | 140 | Hunter's Horn+ |  | Great Jaggi |
+| 141 | Qurupeco Horn |  | Qurupeco |
+| 142 | Qurupeco Trumpet | 141 Lv 2 | Qurupeco |
+| 143 | Qurupeco Honker | 141 Lv 3 | Qurupeco |
+| 144 | Magnifico Trumpet |  | Qurupeco |
+| 145 | Imperilude | 144 Lv 2 | Qurupeco |
 
 ### Insect Glaive (class 13)
 
@@ -1566,6 +1652,16 @@ One ID is a set: its five pieces share it.
 | 1379 | Jaggi Mask (4U) | (None) | (None) | (None) | (None) | Great Jaggi |
 | 1380 | Star Knight Helm | Star Knight Mail | Star Knight Vambraces | Star Knight Coil | Star Knight Greaves | MH4U Quests |
 | 1381 | Star Knight Cap | Star Knight Vest | Star Knight Guards | Star Knight Coat | Star Knight Leggings | MH4U Quests |
+| 1382 | Qurupeco Helm | Qurupeco Mail | Qurupeco Vambraces | Qurupeco Coil | Qurupeco Greaves | Qurupeco |
+| 1383 | Qurupeco Cap | Qurupeco Vest | Qurupeco Guards | Qurupeco Coat | Qurupeco Leggings | Qurupeco |
+| 1384 | Qurupeco Helm S | Qurupeco Mail S | Qurupeco Vambraces S | Qurupeco Coil S | Qurupeco Greaves S | Qurupeco |
+| 1385 | Qurupeco Cap S | Qurupeco Vest S | Qurupeco Guards S | Qurupeco Coat S | Qurupeco Leggings S | Qurupeco |
+| 1386 | Qurupeco Helm U | Qurupeco Mail U | Qurupeco Vambraces U | Qurupeco Coil U | Qurupeco Greaves U | Qurupeco |
+| 1387 | Qurupeco Cap U | Qurupeco Vest U | Qurupeco Guards U | Qurupeco Coat U | Qurupeco Leggings U | Qurupeco |
+| 1388 | Qurupeco Helm X | Qurupeco Mail X | Qurupeco Vambraces X | Qurupeco Coil X | Qurupeco Greaves X | Qurupeco |
+| 1389 | Qurupeco Cap X | Qurupeco Vest X | Qurupeco Guards X | Qurupeco Coat X | Qurupeco Leggings X | Qurupeco |
+| 1390 | Qurupeco Helm Z | Qurupeco Mail Z | Qurupeco Vambraces Z | Qurupeco Coil Z | Qurupeco Greaves Z | Qurupeco |
+| 1391 | Qurupeco Cap Z | Qurupeco Vest Z | Qurupeco Guards Z | Qurupeco Coat Z | Qurupeco Leggings Z | Qurupeco |
 
 ## Palico gear
 
@@ -1647,6 +1743,7 @@ The model numbers the hunter gear claims.
 | Brute Tigrex | 86 87 440 441 | 35 | 38 | 30 | 42 | 16 |  | 38 | 3 | 47 | 43 | 51 | 17 |  |  |
 | Molten Tigrex | 5 6 442 443 |  |  |  |  | 25 | 57 |  |  |  |  | 53 | 42 |  |  |
 | Great Jaggi |  | 7 | 4 |  |  |  | 4 |  | 21 | 5 |  | 13 |  |  |  |
+| Qurupeco | 570 571 572 573 567 569 25 26 |  | [63, 64] | [70, 71, 7, 45] |  | [2, 27] |  |  | [18, 46] | [7, 61] | [46, 47] |  | [58, 59] |  |  |
 
 ## Skills
 
@@ -1754,6 +1851,8 @@ The model numbers the hunter gear claims.
 | HN_MonsterListMsg | 247 | (description) | Molten Tigrex |
 | HN_MonsterListMsg | 248 | (description) | Great Jaggi |
 | HN_MonsterListMsg | 249 | (description) | Delex |
+| HN_MonsterListMsg | 250 | (description) | Qurupeco |
+| HN_MonsterListMsg | 251 | (description) | Crimson Qurupeco |
 | QuestMsg | 14 | Dragonship Integrity | Dah'ren Mohran |
 | itemCategoryTypeData | 338 | Gogmazios | Gogmazios |
 | itemCategoryTypeData | 339 | Gogmazios | Gogmazios |
@@ -1764,6 +1863,9 @@ The model numbers the hunter gear claims.
 | itemCategoryTypeData | 344 | Dah'ren Mohran | Dah'ren Mohran |
 | itemCategoryTypeData | 345 | Dah'ren Mohran | Dah'ren Mohran |
 | itemCategoryTypeData | 346 | Dah'ren Mohran | Dah'ren Mohran |
+| itemCategoryTypeData | 347 | Qurupeco | Qurupeco |
+| itemCategoryTypeData | 348 | Qurupeco | Qurupeco |
+| itemCategoryTypeData | 349 | Qurupeco | Qurupeco |
 | questMessage | 120 | H. Mount | Stygian Zinogre |
 | questMessage | 121 | S. Hollow | Sunken Hollow |
 | questMessage | 122 | Battlequarters | Battlequarters |
@@ -1773,22 +1875,23 @@ The model numbers the hunter gear claims.
 | questMessage | 126 | Everwood | Everwood |
 | questMessage | 127 | Everwood | Everwood (Oroshi Kirin) |
 | questMessage | 128 | Everwood | Everwood (White Monoblos) |
+| questMessage | 129 | S. Plains | Sandy Plains |
 
 ## Records added to GU's tables
 
 | GU table | Records |
 | --- | --- |
-| armorCreateA00 | 563..610 |
-| armorCreateA01 | 554..600 |
-| armorCreateA02 | 538..584 |
-| armorCreateA03 | 517..563 |
-| armorCreateA04 | 548..594 |
-| armorProcessA00 | 5162..5506 |
-| armorSeriesData | 1287..1381 |
+| armorCreateA00 | 563..615 |
+| armorCreateA01 | 554..605 |
+| armorCreateA02 | 538..589 |
+| armorCreateA03 | 517..568 |
+| armorCreateA04 | 548..599 |
+| armorProcessA00 | 5162..5546 |
+| armorSeriesData | 1287..1391 |
 | decoCreate | 275..278 |
 | decoData | 251..254 |
-| itemCategoryTypeData | 338..346 |
-| itemData | 2991..3227 |
+| itemCategoryTypeData | 338..349 |
+| itemData | 2991..3246 |
 | kireajiData | 164..255 |
 | otArmorCreate | 526..529 |
 | otArmorData | 527..530 |
@@ -1800,39 +1903,39 @@ The model numbers the hunter gear claims.
 | weapon00BaseData | 137..182 |
 | weapon00LevelData | 959..1027 |
 | weapon00MsgData | 137..182 |
-| weapon01BaseData | 129..183 |
-| weapon01LevelData | 878..963 |
-| weapon01MsgData | 129..183 |
-| weapon02BaseData | 132..170 |
-| weapon02LevelData | 886..946 |
-| weapon02MsgData | 132..170 |
+| weapon01BaseData | 129..188 |
+| weapon01LevelData | 878..971 |
+| weapon01MsgData | 129..188 |
+| weapon02BaseData | 132..182 |
+| weapon02LevelData | 886..966 |
+| weapon02MsgData | 132..182 |
 | weapon03BaseData | 127..163 |
 | weapon03LevelData | 858..913 |
 | weapon03MsgData | 127..163 |
-| weapon04BaseData | 109..146 |
-| weapon04LevelData | 719..777 |
-| weapon04MsgData | 109..146 |
+| weapon04BaseData | 109..152 |
+| weapon04LevelData | 719..787 |
+| weapon04MsgData | 109..152 |
 | weapon06BaseData | 110..140 |
 | weapon06LevelData | 704..751 |
 | weapon06MsgData | 110..140 |
 | weapon07BaseData | 127..166 |
 | weapon07LevelData | 876..934 |
 | weapon07MsgData | 127..166 |
-| weapon08BaseData | 110..145 |
-| weapon08LevelData | 770..824 |
-| weapon08MsgData | 110..145 |
-| weapon09BaseData | 115..159 |
-| weapon09LevelData | 810..877 |
-| weapon09MsgData | 115..159 |
-| weapon10BaseData | 108..147 |
-| weapon10LevelData | 736..797 |
-| weapon10MsgData | 108..147 |
+| weapon08BaseData | 110..151 |
+| weapon08LevelData | 770..834 |
+| weapon08MsgData | 110..151 |
+| weapon09BaseData | 115..165 |
+| weapon09LevelData | 810..887 |
+| weapon09MsgData | 115..165 |
+| weapon10BaseData | 108..152 |
+| weapon10LevelData | 736..805 |
+| weapon10MsgData | 108..152 |
 | weapon11BaseData | 126..162 |
 | weapon11LevelData | 845..901 |
 | weapon11MsgData | 126..162 |
-| weapon12BaseData | 112..140 |
-| weapon12LevelData | 802..846 |
-| weapon12MsgData | 112..140 |
+| weapon12BaseData | 112..145 |
+| weapon12LevelData | 802..854 |
+| weapon12MsgData | 112..145 |
 | weapon13BaseData | 83..111 |
 | weapon13LevelData | 548..593 |
 | weapon13MsgData | 83..111 |
@@ -1840,30 +1943,30 @@ The model numbers the hunter gear claims.
 | weapon14LevelData | 534..564 |
 | weapon14MsgData | 81..100 |
 | weaponCreateW00 | 95..114 |
-| weaponCreateW01 | 82..105 |
-| weaponCreateW02 | 84..101 |
+| weaponCreateW01 | 82..107 |
+| weaponCreateW02 | 84..104 |
 | weaponCreateW03 | 86..100 |
-| weaponCreateW04 | 84..99 |
+| weaponCreateW04 | 84..101 |
 | weaponCreateW06 | 98..111 |
 | weaponCreateW07 | 82..99 |
-| weaponCreateW08 | 81..95 |
-| weaponCreateW09 | 80..100 |
-| weaponCreateW10 | 90..107 |
+| weaponCreateW08 | 81..97 |
+| weaponCreateW09 | 80..101 |
+| weaponCreateW10 | 90..109 |
 | weaponCreateW11 | 86..100 |
-| weaponCreateW12 | 75..86 |
+| weaponCreateW12 | 75..87 |
 | weaponCreateW13 | 66..76 |
 | weaponCreateW14 | 63..70 |
 | weaponProcessW00 | 958..1003 |
-| weaponProcessW01 | 877..931 |
-| weaponProcessW02 | 885..923 |
+| weaponProcessW01 | 877..936 |
+| weaponProcessW02 | 885..935 |
 | weaponProcessW03 | 857..893 |
-| weaponProcessW04 | 718..755 |
+| weaponProcessW04 | 718..761 |
 | weaponProcessW06 | 703..733 |
 | weaponProcessW07 | 875..914 |
-| weaponProcessW08 | 769..804 |
-| weaponProcessW09 | 809..853 |
-| weaponProcessW10 | 735..774 |
+| weaponProcessW08 | 769..810 |
+| weaponProcessW09 | 809..859 |
+| weaponProcessW10 | 735..779 |
 | weaponProcessW11 | 844..880 |
-| weaponProcessW12 | 801..829 |
+| weaponProcessW12 | 801..834 |
 | weaponProcessW13 | 547..575 |
 | weaponProcessW14 | 533..552 |
