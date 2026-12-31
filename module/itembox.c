@@ -512,7 +512,12 @@ int net_gear_send_c(uint32_t *regs)
  *   reads in the walk states but their roll (0x291ae8, 0x295dd8). The interact dispatcher 0x28dc90 runs before them
  *   each frame (0x28d84c); its entry hook takes the press first, under GU's own conditions for B (village state 1 or
  *   7, the three UI tests), clears the bit and does what GU's Palico Board point does (0x29835c..0x298390). A works
- *   only while the row shows. CHEST_BOARD_OFF turns both off. */
+ *   only while the row shows.
+ * - The Palico: closing the board after a change makes it again (0x74684c) and 0x75d8a8 puts it on the map's Palico
+ *   spots (rAreaConnect types 20 and 21), which only the houses and town 5 have. By the other Item Boxes it stayed
+ *   where it was made, out of its player's sight. The entry hook there first calls what GU calls on arrival in a map
+ *   (0x102ec): 0x25a0f4 puts the player's own Palicoes beside their hunter; GU's spots, if any, come after.
+ * CHEST_BOARD_OFF turns all three off. */
 #ifndef CHEST_BOARD_OFF
 #define UI           0x1899458u   /* (GOT 0x1838bd8) +0x16c: the open Palico Board */
 #define PT_TYPE      0x10         /* a point record's facility type: 8, 15 = an Item Box */
@@ -529,8 +534,11 @@ typedef void (*board_open_t)(void *ui, uint32_t a1, uint32_t a2, uint32_t a3);
 typedef uint32_t (*targets_t)(void *village);
 typedef void (*hud_row_t)(uint32_t row, uint32_t button, uint32_t a2, uint32_t a3, uint32_t msg);
 typedef void *(*layout_t)(void *ui, uint32_t k);
+typedef uint8_t *(*own_hunter_t)(void *players);
+typedef void (*cats_place_t)(void *palicoes, const void *pos, uint32_t angle, uint32_t area);
 
 static int s_board_row;      /* the row showed in the HUD's last update */
+static int s_board_box;      /* a board was opened from an Item Box: its close places the Palicoes */
 static int s_board_watch;    /* frames since a board was opened here, until its layouts are logged */
 
 static uint8_t *village(void) { return *(uint8_t **)MAIN(VILLAGE); }
@@ -578,9 +586,20 @@ int chest_board_press_c(uint32_t *regs)
     FIELD(uint32_t, pl, 0x14a0) = FIELD(uint32_t, pl, 0xfec);
     FN(pl_action_t, 0x2831e0)(pl, 2, 0x3ef, 0);
     FN(board_open_t, 0x55ea1c)(ui, 0, 0, 0);
-    s_board_watch = 1;
+    s_board_box = s_board_watch = 1;
     logf("mhgu-de: chest board: opened from an Item Box (village state %u, %s, board %s)", st,
          FIELD(uint8_t, v, 0x3d1) ? "lobby" : "no lobby", FIELD(void *, ui, 0x16c) ? "made" : "REFUSED");
     return 1;
+}
+
+int chest_board_place_c(uint32_t *regs)
+{
+    (void)regs;
+    uint8_t *h = s_board_box ? FN(own_hunter_t, 0x276278)(*(void **)MAIN(PLAYERS)) : 0;
+    s_board_box = 0;
+    if (!h) return 0;
+    FN(cats_place_t, 0x25a0f4)(*(void **)MAIN(PALICOES), h + 0x40, FIELD(uint32_t, h, 0xfec), h[0x1054]);
+    logf("mhgu-de: chest board: Palicoes put beside their hunter (area %u)", h[0x1054]);
+    return 0;
 }
 #endif

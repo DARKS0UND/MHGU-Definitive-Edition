@@ -198,8 +198,10 @@ the house's full box. C unless marked:
 
 Partners see what a player's own screen shows, from the moment it shows it (itembox.c, off with `GEAR_REFRESH_OFF`). C
 unless marked; first test in game 2026-12-31 (laptop + Steam Deck, both with the mod): all fine but the flash below,
-gone in the second (40 changes of armor and weapon sent, 40 received, 33 rebuilds, none left hidden). Not tested:
-Palicoes, Prowlers, a partner without the mod. The logic is checked with the built code under unicorn on a fake lobby.
+gone in the second (40 changes of armor and weapon sent, 40 received, 33 rebuilds, none left hidden). The third added
+Palicoes, Prowlers, changes from the Deck and three joins: all fine but a Palico its own player did not see, which was
+the board's ("The Palico Board from the box", The Palico). Not tested: a partner without the mod. The logic is checked
+with the built code under unicorn on a fake lobby.
 
 What GU does:
 - 0x22e474 only sets net+0x1625a: the data (0x227d68: hunter, then Palico) goes out again. The receivers (0x202894,
@@ -365,8 +367,8 @@ two patched words) costs ~59000 instructions a call at 120 calls a second withou
 ## The Palico Board from the box (#91)
 
 At an Item Box point (types 8 and 15, action kinds 3 and 4), A (the bottom button) opens the Palico Board, and the
-top-left prompt shows it under GU's Item Box row (itembox.c `chest_board_press` / `chest_board_row`; CHEST_BOARD_OFF
-turns both off). All confirmed in GU's code (C) unless marked.
+top-left prompt shows it under GU's Item Box row (itembox.c `chest_board_press` / `chest_board_row` /
+`chest_board_place`; CHEST_BOARD_OFF turns all three off). All confirmed in GU's code (C) unless marked.
 
 - **The prompt.** uUILobbyHud_vt9 0x737120 sets its flags (0x737290 -> hud+0x44) and draws its rows (0x73768c) with
   0x738da8(row, button, 1, 2, LobbyMsg id). Rows are drawn only with bit 0x1000 (0x737704); the facility's with bit
@@ -383,7 +385,14 @@ turns both off). All confirmed in GU's code (C) unless marked.
   bit 2 and opens the board as GU's Palico Board point does (0x29835c..0x298390: pl+0x14a0 = [pl+0xfec],
   0x2831e0(pl, 2, 0x3ef, 0), 0x55ea1c(ui)). 0x55ea1c refuses while the net check 0x1b844 is busy or a board is open
   (ui+0x16c); the board sets village state 0xd and its close 0x745fa0 sets 0.
-- **Recomp.** Two small per-frame GU functions run interpreted: 0x28dc90 and 0x737120.
-- **Open.** Whether the board's 25 layouts (0x7456ec, each null-checked) load in the Gathering Hub: the test log
-  says ("chest board: N of the board's 25 layouts loaded"). Online, a Palico change reaches the partner as GU's own
-  board sends it (G).
+- **The Palico.** Closing the board after a change (0x74684c) kills the changed Palicoes (0x259f84), makes them again
+  (0x259e1c -> 0x259894, which gives them no position), waits until they are loaded, then 0x75d8a8 places them on the
+  map's Palico spots: the records of types 20 and 21 in its rAreaConnect (stage\vNN\vNNaMM, 0x507440). Only the
+  houses (the a01 areas) and town 5 have them; no village's main area does, nor the two hubs (0 and 7), as GU has no
+  Palico Board there. So a Palico set at one of those Item Boxes was never placed: its partners saw it (0x2649f4 puts
+  it beside the hunter whose place they receive), its own player did not (2026-12-31, first shipped with #91). The
+  entry hook of 0x75d8a8 now calls 0x25a0f4 first, GU's own placement on arrival in a map (0x102ec, 0x6bd5dc): the
+  player's Palicoes beside their hunter, in its area. Checked under unicorn with GU's code; untested in game.
+- **Recomp.** Two small per-frame GU functions run interpreted: 0x28dc90 and 0x737120; 0x75d8a8 once per closed board.
+- **Open.** Nothing: the board's 25 layouts (0x7456ec, each null-checked) all load in the Gathering Hub, and a Palico
+  change reaches the partner (2026-12-31).
