@@ -160,6 +160,15 @@ static int entry_added(const uint8_t *e)
     return (k == 1 && armor_added(i)) || (k == 3 && weapon_added(c, i)) || (k == 5 && palico_added(c, i));
 }
 
+int ms_entry_added(const uint8_t *e)
+{
+    uint32_t c, k = (uint32_t)kind_of(e, &c);
+    if (entry_added(e) || (k == 1 && armor_added(rd16(e + 4)))) return 1;
+    for (uint32_t x = 0; x < 3; x++)
+        if (k && k <= 3 && item_added(rd16(e + 6 + 2 * x))) return 1;
+    return 0;
+}
+
 static void jewels_clean(uint8_t *j)            /* 3 x u16: the vanilla ones kept packed from the first */
 {
     uint32_t d[3], n = 0;

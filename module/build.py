@@ -975,7 +975,9 @@ if 'MOTION_GUARD' in os.environ.get('GOG_DEFINES', '').split():   # diagnostic: 
 # off, the hooks stay for NET_GEAR_LOG)
 HOOKS += [('net_gear_recv', 0x202894), ('net_gear_recv_ot', 0x2036D0)]
 if 'GEAR_REFRESH_OFF' not in os.environ.get('GOG_DEFINES', '').split():
-    HOOKS += [('net_new', 0x2259C4)]   # the net manager's vptr store: a vtable copy that sends from the Item Box (itembox.c)
+    HOOKS += [('net_new', 0x2259C4),   # the net manager's vptr store: a vtable copy that sends each gear change (itembox.c)
+              ('net_gear_recv_cat', 0x1F787C),   # a member's Palico data (entry): a changed Palico made again
+              ('net_state_recv', 0x201390)]      # a member's state (entry): the mod's reload pair left out
 # A at an Item Box point opens the Palico Board, with its own prompt row (itembox.c, #91; CHEST_BOARD_OFF turns it off)
 if 'CHEST_BOARD_OFF' not in os.environ.get('GOG_DEFINES', '').split():
     HOOKS += [('chest_board_press', 0x28DC90),   # the village's interact dispatcher (entry, r0 = the player)

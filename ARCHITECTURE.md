@@ -50,7 +50,7 @@ module/               Core C module (the shared engine of the port):
   quest.c                 quest lists / quest data hooks
   gear.c gear_hooks.txt   armor, weapons, skills
   items.c                 items appended to GU's tables
-  itembox.c               the Item Box's slots 2300..4599: the loader and new-character hooks, the load's log (notes/item-box.md)
+  itembox.c               the Item Box's slots 2300..4599: the loader and new-character hooks, the load's log; a lobby's gear changes (notes/item-box.md)
   equipbox.c              the Equipment Box at 4000 entries: the size calls' check, the loader hook, the box and heap logs (notes/equip-box.md)
   resultskip.c            + on a quest result page: rewards to the box, the rest sold, the result pages run through, saved;
                           L + R + + ends the wait before the results

@@ -175,9 +175,9 @@ the house's full box. C unless marked:
     sPlayer +0x1b5c + member x 0x560) and recomputes the hunter's stats (0x26fc24). A remote hunter points at that
     slot (0x275a68, kind 1: +0x13c4), but its model is built at creation only (0x276478).
   - Creation: sPlayer's update 0x274710 creates a member's hunter from the stored slot when its slot is empty and the
-    member is present (net+0xa90 + 4 x member == 1). The one deletion in the dispatcher 0x22d8f4 is the member
-    leaving (0x22e380: state 2, the hunter killed), so no message lets a sender refresh its model on a vanilla
-    partner short of leaving (S).
+    member is present (net+0xa90 + 4 x member == 1). The dispatcher 0x22d8f4 deletes it when the member's state
+    turns 2, in their room (0x22e388: hunter and Palicos killed), so state 2 then 1 makes a partner without the mod
+    build it again ("Gear in a lobby" below).
   - GU's in-place rebuild 0x27697c(sPlayer, hunter, equipment) (kill, store, re-create with 0x275a68, copy the state
     0x27c734) handles members (kind 1) but has no network caller (its callers rebuild the local or village hunters).
   - The box holds the village in state 0xc (its constructor 0x712584 requests it at 0x7126a8; it asks for 0 when
@@ -191,26 +191,47 @@ the house's full box. C unless marked:
     of another type goes to vt+0x160 = 0x27c718 = 0x27697c instead: GU re-creates even its own hunter then. A
     member's packet is a raw copy (0x274400 -> 0x26e600), so no bit is set. A re-created hunter shows once all
     its parts are loaded (the maintainer: the member vanishes, then reappears).
-  - Built (itembox.c, off with `GEAR_REFRESH_OFF`):
-    - Receiving: hooks on 0x202894 / 0x2036d0. In a lobby (village +0x3d1), the worn entries 0..5 whose travelling
-      bytes (4..0x27 of the entries at +0x18 + 0x2c x k) differ from the member's slot: with the same weapon type,
-      all part loaders idle and not a Prowler, their bits go in the hunter's change mask and GU swaps the pieces in
-      place; else 0x27697c re-creates the hunter from the packet, before GU's handler stores it. A partner without
-      the mod still sees the old gear until a map change. Logs: `net gear: member m's pieces x change in place`,
-      `net gear: member m's hunter rebuilt with the gear just received (pieces x)`. Rebuild confirmed on
-      Recomp + the Steam Deck's Ryujinx over LDN (2026-12-15: three rebuilds, the new gear shown); the in-place
-      swap is untested.
-    - Sending: the net manager gets a copy of its vtable (as items.c's rGUIMessage; mid hook at the constructor
-      0x2259ac's vptr store 0x2259c4, the destructor 0x225e58 stores GU's again) whose slot 7 runs GU's update
-      0x225fa0, then GU's own send statement (0x227470..0x227480: clear the flag, 0x227d68(net, 0, -1); 0x227d68
-      ignores r0) when the flag is set in state 0xc: a change made in the box goes out at once. A word patch in
-      0x225fa0's state mask (0x227450, 0x182) would have kept that ~7 KB per-frame update in MHGU Recomp's
-      interpreter.
-  - Logs: `NET_GEAR_LOG` adds a hook on the send (itembox.c) and logs each packet: `net gear: player data sent
-    (reply asked r, to member m, village state s)` and `net gear: hunter|Prowler data from member m received
-    (weapon type t)`.
-  - MHGU Recomp: 0x202894, 0x2036d0 (one call per packet) and the constructor 0x2259ac (once) run interpreted.
+  - Built: "Gear in a lobby" below.
 - MHGU Recomp: 0x297f24 runs interpreted (one function, on the interact press only).
+
+## Gear in a lobby (#132)
+
+Partners see what a player's own screen shows, from the moment it shows it (itembox.c, off with `GEAR_REFRESH_OFF`). C
+unless marked; **untested in game**, the logic checked with the built code under unicorn on a fake lobby.
+
+What GU does:
+- 0x22e474 only sets net+0x1625a: the data (0x227d68: hunter, then Palico) goes out again. The receivers (0x202894,
+  0x2036d0, Palico 0x1f787c) store it; no model changes.
+- netPlMemberState (message 14, sent by 0x2012d4, received by 0x201390 -> 0x22d8f4) is what reloads: 2 kills the member's
+  hunter and Palicos, 1 lets sPlayer's and sOtomo's updates (0x274710, 0x258ac8) make them from the stored data. GU sends
+  them on a trip to one's room (0xfc1c). Its flags word (+0xc): only bit 1 is read (0x2013c4).
+- A member's hunter is made hidden (+0x272d = 0). Loaded, it asks its owner (message 0x18, flag +0x272f; its Palico
+  asks for itself, 0x265310); the owner answers (0x19: position, action) only once both asked, if its Palico is out
+  (0x28cc68). Each is sent once: +0x272f is set even when nothing could be sent (0x28cd64), and an answer that comes
+  while a part loads is dropped (0x20417c). Lost = hidden until a map change, in GU without the mod too (S: the hunters
+  invisible after joining). 0x27697c makes the hunter again but not its Palico, which then never asks: that hid the
+  rebuilt hunter of an owner with a Palico out.
+- 0x289ae0 writes the equipment's colours (+0x4e0..+0x500) into the loaded parts, nothing else.
+
+Built:
+- Sending: the net manager's vtable copy (slot 7) takes the flag before GU's update sees it, waits until this player's
+  hunter and Palico have loaded the change, in any menu, then sends state 2, the data and state 1 if the look changed
+  since the last send (part models, colours, weapon type, gender), the data alone if not. The two states carry the flag
+  0x44450000 (S: it survives the network, a u32 property), on which partners with the mod leave them out.
+- Added gear (piece, look or jewel, `ms_entry_added`): the data alone, as before #132. A partner without the mod can crash
+  on it (#42); the lookups on GU's way to a new hunter check for unknown IDs, so where it does is not known.
+- Receiving: same weapon type and body, parts idle, not a Prowler: pieces and colours change in place. Else 0x27697c, the
+  old hunter kept on screen until the new one shows, 5 s at most (off with `GEAR_KEEP_OLD_OFF`). A Palico that looks
+  different is killed (0x25a01c) and GU makes the new one.
+- After a rebuild, and for a loaded hunter still hidden after 2 s: +0x272f cleared on the hunter and its Palico, so GU asks
+  again. Showing it without the answer leaves it in its bind pose (a modder's report).
+- A partner without the mod sees the hunter vanish and come back at each change.
+- Logs: `net gear: own gear sent (new look|same look|added gear: data only)`, `member m's pieces x change in place`,
+  `member m's hunter rebuilt`, `member m's Palico changes`, `member m's hunter still hidden after 2 s`. `NET_GEAR_LOG` adds
+  each packet sent and received.
+- The plain rebuild was confirmed on Recomp + the Steam Deck's Ryujinx over LDN (2026-12-15), before the above.
+- MHGU Recomp: 0x202894, 0x2036d0, 0x1f787c, 0x201390 (one call per packet) and the constructor 0x2259ac (once) run
+  interpreted.
 
 ## Conflicts with the mod
 
