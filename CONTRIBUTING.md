@@ -46,8 +46,8 @@ goes in **AI notes**, the form's last field ([Human note and AI notes](#human-no
     `pacman -S mingw-w64-ucrt-x86_64-{clang,lld,llvm-tools,ffmpeg,opus}`, then add `C:\msys64\ucrt64\bin` to your
     PATH (Windows search: "Edit the system environment variables" > Environment Variables > Path > New). Run the
     commands below in a normal PowerShell, not in the MSYS2 terminal.
-- About **30 GB** of free disk: about 12 GB for the GU RomFS, 3 GB for the 4U ROM, 4 GB for the 3U ROM and its
-  RomFS, and room for the converted files; 6 GB more for the optional Wii U 3U.
+- About **36 GB** of free disk: about 12 GB for the GU RomFS, 3 GB for the 4U ROM, 4 GB for the 3U ROM and its
+  RomFS, 6 GB for the Wii U 3U, and room for the converted files.
 - [Ryujinx](https://ryujinx.app) with your own keys and your own MHGU, to extract the game files and to test.
 
 `python3 tools/doctor.py` (Windows: `python tools/doctor.py`) checks all of this, and prints the fix for anything
@@ -61,12 +61,13 @@ Everything comes from games you own. The tools check versions by SHA-256 (`tools
 |---|---|---|
 | MH4U **EUR**, decrypted `.3ds` | `dump/4u/base/` | GodMode9 on your 3DS: dump the cartridge (or the installed eShop title) as a decrypted `.3ds`. |
 | MH4U **v1.1 update (EUR)**, decrypted `.cia` | `dump/4u/update/` | GodMode9: build a decrypted CIA of the installed update. |
+| MH3U **EUR**, decrypted `.3ds` | `dump/3u/3ds/base/` | GodMode9, as MH4U (3U never got an update). |
+| MH3U **Wii U EUR** game, decrypted | `dump/3u/wiiu/base/` | [dumpling](https://github.com/emiyl/dumpling) on your Wii U: the game's `code/ content/ meta/` folders. 3U ports take their textures and sounds from it (larger than the 3DS ones). |
 | MHGU **v1.4 ExeFS** | `dump/gu_exefs/` | Ryujinx: right-click MHGU > Manage Title Updates > **1.4.0**, then right-click > Extract Data > **ExeFS**. |
 | MHGU **v1.4 RomFS** | `dump/gu_romfs/` | Ryujinx, with 1.4.0 still selected: right-click > Extract Data > **RomFS** (12 GB). |
 | *(optional)* 4U DLC extdata | `dump/4u/extdata_4u/` | Your 3DS extdata. Only the event-quest builders use it. |
-| *(optional)* 3U DLC extdata | `dump/3u/extdata/` | Your 3DS extdata of MH3U (Checkpoint): `quest1`..`quest4` hold the downloaded event quests. |
-| *(optional for now)* MH3U **EUR**, decrypted `.3ds` | `dump/3u/3ds/base/` | GodMode9, as MH4U (3U never got an update). Needed once a 3U monster ships; until then `doctor.py` only warns. |
-| *(optional for now)* MH3U **Wii U EUR** game and **v32 update**, decrypted | `dump/3u/wiiu/base/`, `dump/3u/wiiu/update/` | [dumpling](https://github.com/emiyl/dumpling) on your Wii U: the game's and the update's `code/ content/ meta/` folders. 3U ports take their textures and sounds from it (larger than the 3DS ones). |
+| *(optional)* 3U DLC extdata | `dump/3u/extdata/` | Your 3DS extdata of MH3U (Checkpoint): `quest1`..`quest4` hold the downloaded event quests. Only the event-quest builders use it. |
+| *(optional)* MH3U **Wii U v32 update (EUR)**, decrypted | `dump/3u/wiiu/update/` | dumpling, as the game. Only for reading the Wii U version's code. |
 | *(optional)* MHXX **Switch**, updated to **v1.5.1**, RomFS | `dump/mhxx/romfs/` | Ryujinx, as MHGU's RomFS. Only `shared/mhxx/events` uses it: the models of the gear left out of MHGU. |
 
 Only the EUR 4U and 3U are supported: the tools read fixed code addresses of EUR 4U v1.1, EUR 3U and the EUR Wii U

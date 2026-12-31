@@ -36,9 +36,10 @@ INPUTS = [
     ('dump/mhxx/romfs/nativeNX/arc/player/com/m/670', None, 'MHXX v1.5.1 RomFS (shared/mhxx/events)',
      'Ryujinx: select the 1.5.1 update of MHXX, then Extract Data > RomFS into dump/mhxx/romfs'),
 ]
-# MH3U is a warning, not a failure, until the first 3U port ships (contributors with only 4U + GU still build), and so
-# is MHXX, which one package reads
-OPTIONAL = tuple(os.path.join(paths.ROOT, 'dump', g) + os.sep for g in ('3u', 'mhxx'))
+# warnings, not failures: MHXX, which one package reads, and the code of MH3U's Wii U version (its update and the ELF
+# made from it), which only the study tools read
+OPTIONAL = tuple(os.path.join(paths.ROOT, 'dump', *p) for p in (
+    ('mhxx',), ('3u', 'wiiu', 'update'), ('3u', 'wiiu', 'mh3u_wiiu.elf')))
 MADE = []      # (path, SHA-256 or None, what, fix): the outputs of tools/setup.py, filled from its STEPS below
 
 failed = 0

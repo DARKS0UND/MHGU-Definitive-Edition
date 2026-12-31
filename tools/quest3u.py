@@ -91,8 +91,9 @@ def rom_quests():
 
 def event_quests():
     for k in (1, 2, 4):                             # quest3 holds none
-        p, = glob.glob(os.path.join(paths.DUMP_3U, 'extdata', '**', 'quest%d' % k), recursive=True)
-        with open(p, 'rb') as f:
+        found = glob.glob(os.path.join(paths.DUMP_3U, 'extdata', '**', 'quest%d' % k), recursive=True)
+        if not found: raise FileNotFoundError('dump/3u/extdata: no quest%d, 3U DLC extdata (CONTRIBUTING.md)' % k)
+        with open(found[0], 'rb') as f:
             d = f.read()
         for o in range(0x28, len(d) - 0x200F, 0x2010):
             if d[o:o + 4] == b'QTDS':

@@ -10,10 +10,10 @@ Your inputs (never commit them):
                        right-click > Extract Data > ExeFS into this folder
   dump/gu_romfs/       MHGU v1.4 RomFS: right-click > Extract Data > RomFS (12 GB), update 1.4.0 still selected
   dump/4u/extdata_4u/     optional, 4U DLC quests: your 3DS extdata (tools/extdata4u.py)
-  dump/3u/3ds/base/*.3ds   MH3U (EUR), decrypted (GodMode9, as MH4U; no update exists). Optional until a 3U port ships:
-                       the 3u_* steps are skipped without it
-  dump/3u/wiiu/{base,update}/   MH3U Wii U (EUR) game and v32 update, decrypted folders (dumpling: code/ content/
-                       meta/). Optional too: 3u_wiiu_elf is skipped without the update's .rpx
+  dump/3u/3ds/base/*.3ds   MH3U (EUR), decrypted (GodMode9, as MH4U; no update exists)
+  dump/3u/wiiu/base/   MH3U Wii U (EUR) game, decrypted folders (dumpling: code/ content/ meta/)
+  dump/3u/wiiu/update/    optional, its v32 update, the same way (its code, for study): no 3u_wiiu_elf step without it
+  dump/3u/extdata/     optional, 3U DLC quests: your 3DS extdata (tools/quest3u.py)
 Every other dump/ file a build needs is either made here or extracted by the tool that needs it.
 """
 import json, os, pickle, shutil, struct, subprocess, sys
@@ -308,8 +308,6 @@ def main():
             print('[%s] up to date' % name); continue
         if name == '3u_wiiu_elf' and not os.path.exists(paths.RPX_3U):
             print('[%s] skipped: no MH3U Wii U update in dump/3u/wiiu/update/ (optional)' % name); continue
-        if name.startswith('3u_') and name != '3u_wiiu_elf' and not os.path.exists(paths.ROM_3U):
-            print('[%s] skipped: no MH3U ROM in dump/3u/3ds/base/ (optional until a 3U port ships)' % name); continue
         print('[%s] ...' % name, flush=True)
         fn()
     print('done: now run python3 tools/doctor.py')

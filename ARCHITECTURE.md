@@ -99,9 +99,9 @@ tools/                ~60 Python scripts (shared by every port):
                       vtable slots to GU's, resolve 4U action dispatchers
   ids / packing       alloc.py portdata.py paths.py (every input / output path, overridable by environment)
                       ids.py (writes IDs.md)
-  setup               setup.py (makes dump/ from your own dumps, step by step; its 3u_* steps only when the 3U ROM
-                      or the Wii U update is there; moves an older dump/ into dump/4u/ once), doctor.py (checks the
-                      machine, inputs and outputs), gu_stage_files.txt (the GU stage files setup.py copies),
+  setup               setup.py (makes dump/ from your own dumps, step by step; moves an older dump/ into dump/4u/
+                      once), doctor.py (checks the machine, inputs and outputs), gu_stage_files.txt (the GU stage files
+                      setup.py copies),
                       steps.py (the step runner of every monsters/<game>/<name>/build.py: Linux and Windows, no shell)
   gulib/              GU readers vendored from MHGU_Editor: romfs (Ryujinx folder or image), arc, gmd, asm
                       (index of GU main's disassembly), vt, build_assets subset, monster-index.csv; tools put it
@@ -166,9 +166,10 @@ Raw inputs (from your own consoles / games)
   4u/base/              MH4U (EUR) decrypted .3ds ROM          (read by tools/ctr.py)
   4u/update/            MH4U v1.1 update, decrypted .cia
   4u/extdata_4u/        optional: 4U DLC / event quest extdata (decrypted by tools/extdata4u.py)
-  3u/3ds/base/          MH3U (EUR) decrypted .3ds ROM (no update exists; optional until a 3U port ships)
-  3u/wiiu/base/ update/ MH3U Wii U (EUR) game and v32 update, decrypted folders code/ content/ meta/ (optional;
-                        the larger textures and sounds 3U ports take, notes/3u-formats.md)
+  3u/3ds/base/          MH3U (EUR) decrypted .3ds ROM (no update exists)
+  3u/wiiu/base/         MH3U Wii U (EUR) game, decrypted folders code/ content/ meta/: the larger textures and sounds
+                        3U ports take (notes/3u-formats.md)
+  3u/wiiu/update/       optional: its v32 update, the same way (its code, for study)
   mhxx/romfs/           MHXX (Switch, 1.5.1) RomFS, extracted: the models and card images shared/mhxx/events copies
   3u/extdata/           optional: 3U event quest extdata, decrypted (quest1..4; notes/3u-formats.md)
   gu_exefs/             MHGU v1.4 ExeFS (Ryujinx Extract Data, update 1.4 selected): main, main.npdm, rtld, sdk
