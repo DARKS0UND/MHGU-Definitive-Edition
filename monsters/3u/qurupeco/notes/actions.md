@@ -3,6 +3,11 @@
 Every action of 3U's class `uEm003` (3DS addresses; both Qurupeco run it), for the C port. (C) read in code, (S) strong,
 (G) guess. What an attack looks like is (S), from its motion and effects.
 
+## Checked on the Wii U (C)
+The Wii U class (method table 0x100371c0, code 0x2398818..0x23a66ac) has the same methods in the same slots, the same
+constants and the same 32 reaction tables. The two values only one side shows are the same test or product written in
+another way (0.4..0.75, x 0.005 and / 200).
+
 ## Units (C)
 3U moves a monster by speed x dt x 0.5 (0x82cee4, 0x82b268), 4U and GU by speed x dt (4U 0x91150c, 0x955478; dt in 1/60
 s). 3U's timers count 30 per second, motion frames 60 in every game. So for GU:
@@ -34,7 +39,7 @@ Slot 50 (0x69c29c), by category W+0xdf and number W+0xe0 (C):
 | 10 | 0x69b844 | reactions, see Reactions below |
 | 11 | 0x8326dc | death, tables 0xc4fef8, 5: 0xc4ff10, 15: 0xc4ff48, 26: 0xc4ff60, 28: 0xc4ff78 |
 | 12 | 0x69ef64 | number 0 only |
-| 13 | 0x6a0194, 0x6a0758 | introduction scene |
+| 13 | 0x6a0194, 0x6a0758 | the scene of his first hunt; not ported, as with the other ports' story scenes |
 
 An action ends in one of three ways: on the ground (0x82d1cc), in the air (0x82b7dc), landed (0x858b6c).
 
@@ -114,7 +119,7 @@ Attack = `attackEx(slot, record)` (0x844a38) with the record of his attack data.
 | 12 | 0x6a330c | flying attack: motion 0x38, attack 2, vertical curve 0xc500c8 (kept in -100..0), speed curve 0xc500f0, turns by 0x100 until frame 50 |
 | 15 | in the switch | last blast of the lunges: effect 007 and sound at (0, 80, 230) (0x69c158), motion 0xe1 |
 | 20 21 34 | 0x6a3a64 | spits on the ground: motion 0xe4 (34: 0xed), shells at frames 100, 108, 118 from joint 4; pitch as 2 (20) or 17 (21), 34: 0xfc73 0xf8e5 0xf556 with shell kind 0x23 instead of 7 |
-| 35 | 0x6a3d30 | **Crimson's flash:** motion 0xea, up to twice more while 0x8559a4 allows it, then 0xec: light at frame 38 at (0, 290, 210), blinds within 2000 at frame 54 (0x5c8c5c), attack 0xd at frame 95 |
+| 35 | 0x6a3d30 | **Crimson's flash:** motion 0xea, once more when both his wings are broken (0x8559a4), then 0xec: light at frame 38 at (0, 290, 210), blinds within 2000 at frame 54 (0x5c8c5c), attack 0xd at frame 95 |
 | 36, 37 | 0x6a4058 | climbs to 250..300 (motions 0x2a, 0x44, 0x1b), flies to 600 from the target, spits three times in the air (pitch 0x3555 0x31c7 0x2fa5), hovers for three wing beats |
 | 38 | in the switch | motion 0xe1 |
 
@@ -144,10 +149,15 @@ one script: g1 s79.
 ## What the class hooks do
 | 3U slot | Function | What (C) |
 |---|---|---|
+| 37 | 0x69c5f8 | loads one of his own effect files; 0x11..0x14 0x16 (Crimson also 0x21 0x22) with flag 2 |
+| 38 | 0x69c410 | sounds that go with an effect: files 8 and 0x15 -> 25, 7 -> 28, 0x12 0x13 0x14 0x16 0x27 -> (7, file) |
+| 39 | 0x69ccd8 | effects placed by code: 4 scaled by his size; 7 only while not exhausted (Crimson: only in actions 0x13 and 0x20), with sound 28; 0x10 shows the notes of the song that runs (0xb0b380[this+0x1e78]); Crimson's 0x21 becomes 0x22 on water, 0x26 needs lava; 0x81 and 0x82 are Crimson's |
+| 45, 46 | 0x69a92c, 0x69e9ec | load and free his effect files: 16, Crimson 23 |
+| 47 | 0x69c580 | clears his own fields |
 | 48 | 0x69bf34 | spawn: joint callbacks (the sway), an effect at joint 4, sets bit 15 of W+0x8b6 |
 | 49 | 0x69c064 | per frame: counts down this+0x1e8c, +0x1e9c, +0x1ea0; at the end of motion 205 starts the next without a blend |
 | 51 | 0x69c9fc | changes the action asked for: enraged, or rank above 1: calls 8 13..17 33 34 39..64 104 106 become their fast twins (25..30 35 36 65..90 105 107); enraged: walks 2/0 8 10 become 2/3 9 11. Any call sets this+0x1e9c = 900 |
-| 52 | 0x69dc80 | action start: which monster a call is for (this+0x1e84, small ones +0x1e88), the songs above, 2/6 and 1/22 keep him in the area (W+0x3ac at least 2700 / 900), 3/9 sets W+0xf6 |
+| 52 | 0x69dc80 | action start: which monster a call is for (this+0x1e84, small ones +0x1e88), the songs above, 2/6 and 1/22 keep him in the area (W+0x3ac at least 2700 / 900), 3/9 sets W+0xf6. At his death every monster still waiting for his call comes to his area, when [0xc3b978]+0x191 is 1 (meaning not read) |
 | 53 | 0x69cfd8 | per frame: smoke of rage at the head (common effect 0x084 at joint 3, scale 0.8), the effects of his motions, dust and shakes at landings (0x82adcc 0.65, 0x82cd88) |
 | 55 | 0x69d584 | colours, looks.md |
 | 58 | 0x69e9a0 | first action when he comes into a running quest: from 5000 up, action 12/0 (0x834610) |
@@ -197,7 +207,8 @@ other numbers (all C unless marked):
 | 12, and getting out | 182, 184 | 96, 98 | 127; 68 27 46 65, flying out |
 | 13 | 191 | 110 | 108 115 |
 | what follows 5, 7 and 13 (S) | 141, 142, 193 | 42, 43, 112 | 131 124; 124 |
-| 6, death | default; 5 air; 15 held; 26; 28 held | 0; 1; 7; 16; 18 | 125; 112 113 114; 130; 116 24; 130 |
+| 1, death (category 11) | default; in the air 5; held 15 | 0; 1; 7 | 125; 112 113 114; 130 |
+| 6, captured (category 11, S) | 26; held 28 | 16; 18 | 116 24; 130 |
 
 GU's part numbers sit in rec+0x3b2, so his tables of the ordinary flinch are picked by the part inside number 7.
 
