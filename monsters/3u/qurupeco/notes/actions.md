@@ -31,7 +31,7 @@ Slot 50 (0x69c29c), by category W+0xdf and number W+0xe0 (C):
 | 3 | 0x69f47c | moves in the air, area moves |
 | 4 | 0x69a364 | take-off, landing, falls |
 | 7 | 0x69b368 | attacks |
-| 10 | 0x69b844 | reactions: 0x82ef88 with his own tables for 23..30, 35, 93, 120, 122..124, 126, 127, 132 |
+| 10 | 0x69b844 | reactions, see Reactions below |
 | 11 | 0x8326dc | death, tables 0xc4fef8, 5: 0xc4ff10, 15: 0xc4ff48, 26: 0xc4ff60, 28: 0xc4ff78 |
 | 12 | 0x69ef64 | number 0 only |
 | 13 | 0x6a0194, 0x6a0758 | introduction scene |
@@ -66,23 +66,24 @@ An action ends in one of three ways: on the ground (0x82d1cc), in the air (0x82b
 | 16 | in the switch | runs at the target (motion 8) and brakes (9), without an attack |
 
 ## Category 3
-Read so far (0x69f47c):
+From 0x69f47c:
 
 | Number | Handler | What |
 |---|---|---|
-| 0 | 0x69ecd4 | |
-| 1 | 0x69ee3c | |
-| 2, 15, 16 | 0x69ef64 | (0, 1, 2), also 12/0 |
-| 3 | 0x69f118 | |
+| 0 | 0x69ecd4 | takes off and goes on: motion 0x2a on the ground, 0x44 rising with speed y from curve 0xc4fba0 (kept over his rest height by 0x839514), 0x1b turning by 0x100, then 3/2 |
+| 1 | 0x69ee3c | takes off: 0x2a, 0x44, ends landed (0x858b6c, the hover state) |
+| 2, 15, 16 | 0x69ef64 | flies his route (0x8509a0, 0x850a50, motion 0x1b) until 0x83369c says he is there, then comes down: 0x1b, 0x2e in the air, 0x41 on the ground. 15 sets W+0x7eb, 16 also the sleep flag. Also 12/0 |
+| 3 | 0x69f118 | flies to the target: motion 0x1b, speed 30, acceleration 0.5, at most 60, turns by 0x80 |
 | 4 | in the switch | hovers: motion 0x1f, leans into the turn (0x836c04) |
-| 5, 9 | 0x69f22c | (0, 1) |
-| 6, 13 | 0x69f8a8 | (0, 1) |
+| 5, 9 | 0x69f22c | flies to a point by sequence 0xb0b328 (0x847134), kept over his rest height. 5 ends in think 3/11 at the point. 9 ends in 3/10 in the area he wants (W+0xaec) and starts again elsewhere; with W+0x381 at 1 and 0x8565d8 true it breaks off into 3/8 once the point is within sqrt(0x4b742401) = 4000 units (0x585f30 = squared distance, S) |
+| 6, 13 | 0x69f8a8 | rises out of sight: motion 0x1b with speed y from curve 0xc50078, after two rounds 0x84d790 / 0x84d7e4; ends landed (hover) at the area's height (0x64325c) - 1000, at least 2000 over the ground; 13: 1600 over the target |
 | 7 | in the switch | hovers and turns to the target by 0x200: motion 0x1b |
-| 8 | 0x69fa60 | |
+| 8 | 0x69fa60 | dive to the target: 0x2d; 0x3d with the target 500 x size higher, turning by 0x100 until frame 30, then speed 5, acceleration 3, at most 70, turns by 0x80; 200 short of it 0x2d braking by 3.2, from frame 30 by 6.8; 0x1b once at his rest height |
 | 10 | in the switch | motion 0x2d, with W+0x7eb |
 | 11 | in the switch | motion 0x1f for 60 ticks, then thinks again |
-| 12 | 0x69feac | |
-| 14 | 0x6a0038 | |
+| 12 | 0x69feac | flies on after an area move: motion 0x3d, from frame 70 speed 5, acceleration 3, at most 90, then thinks again (3/11) |
+| 14 | 0x6a0038 | goes to the target's height: 95 % of the difference per tick, at most 60, until within 50 or 100 ticks; ends landed (hover) |
+| 17..21 | | 7, 3, 12, 1, 13 again with W+0x7eb and the sleep flag set (0x843c20) |
 
 ## Category 4
 | Number | Handler | What |
@@ -118,3 +119,84 @@ Attack = `attackEx(slot, record)` (0x844a38) with the record of his attack data.
 | 38 | in the switch | motion 0xe1 |
 
 Each spit, lunge and flight attack costs 12 stamina (0x8345f8(-12)).
+
+## Songs
+W+0xde holds the flint song that runs: 1/9 -> 1, 1/19 -> 2, 1/20 -> 3, 1/38 -> 4, 1/101 -> 5, 1/102 -> 6. Every action
+start clears it (slot 52 0x69dc80, all C):
+- **Finished** (1/18 starts): 0x846928(this, area, kind) works on every living monster in his area, himself too.
+- **Broken off by a flinch of the throat** (part 5): slot 63 answers 1 for it while he sings, so 0x84f2c0 starts 10/93
+  (0x854134: 0x58 + part, on the ground) in place of an ordinary flinch. The hunters in his area get the song instead
+  (0x893224); of songs 5 and 6 the monsters of other species fall asleep.
+
+| Song | Monsters | Hunters, when broken off |
+|---|---|---|
+| 1 | + 3 % of their full health (0x8394a8) | + 50 health |
+| 2 | W+0xa30 = 2700 ticks: every hitzone value 15 lower, at least 0 (0x983be0, 0x983ec0); his tail pattern is lit by the same timer | defence + 20 for 5400 ticks (0x8d5694) |
+| 3 | + 600 rage points to all but himself (0x8457ec = GU 0xbcc04) | attack up for 5400 ticks (0x8d5044) |
+| 4 | large ones: + 100 stamina, or 900 ticks off their exhaustion | stamina does not drop for 5400 ticks |
+| 5 | all fall asleep, 150..450 ticks (0x82ce50, 0x84cbd8) | - |
+| 6 | the same, but not his own species | - |
+
+Songs 5 and 6 also put the hunters (0x893224 kind 4 -> 0x8cd520, 240..540 ticks) and their companions (0x65c668 kind 11)
+to sleep when finished, and start a timer of 3600 ticks (this+0x1ea0, AI query 11). Both monsters' tables have them, in
+one script: g1 s79.
+
+## What the class hooks do
+| 3U slot | Function | What (C) |
+|---|---|---|
+| 48 | 0x69bf34 | spawn: joint callbacks (the sway), an effect at joint 4, sets bit 15 of W+0x8b6 |
+| 49 | 0x69c064 | per frame: counts down this+0x1e8c, +0x1e9c, +0x1ea0; at the end of motion 205 starts the next without a blend |
+| 51 | 0x69c9fc | changes the action asked for: enraged, or rank above 1: calls 8 13..17 33 34 39..64 104 106 become their fast twins (25..30 35 36 65..90 105 107); enraged: walks 2/0 8 10 become 2/3 9 11. Any call sets this+0x1e9c = 900 |
+| 52 | 0x69dc80 | action start: which monster a call is for (this+0x1e84, small ones +0x1e88), the songs above, 2/6 and 1/22 keep him in the area (W+0x3ac at least 2700 / 900), 3/9 sets W+0xf6 |
+| 53 | 0x69cfd8 | per frame: smoke of rage at the head (common effect 0x084 at joint 3, scale 0.8), the effects of his motions, dust and shakes at landings (0x82adcc 0.65, 0x82cd88) |
+| 55 | 0x69d584 | colours, looks.md |
+| 58 | 0x69e9a0 | first action when he comes into a running quest: from 5000 up, action 12/0 (0x834610) |
+| 59 | 0x69cf88 | area change: forgets the call, this+0x1e8c = 1350 |
+| 63 | 0x69e928 | does a flinch of this part break off what he does: 1 for part 5 while a flint song or motion 202 runs |
+| 64 | 0x69e72c | 1 on the ground |
+| 67 | 0x69ea2c | where to go: notes/areas.md |
+| 76 | 0x69d6c0 | AI queries, below |
+| 79 | 0x69d43c | motion effects that depend on the song: conditions 6..11 (no call, large, small, whose voice), 0x40 Qurupeco only, 0x41 Crimson only |
+
+## AI queries
+Instruction `6f 00 q` asks slot 76 (all C):
+
+| q | 1 when |
+|---|---|
+| 0 | a large monster can be called: its number (notes/call.md) |
+| 1 | a small one can: its number |
+| 2 | the monster he called is here |
+| 3 | he has walked to his singing place (2/6) |
+| 4 | on the ground, in map 1 area 3 or map 12 area 9, and W+0x142 & 0x7f is 1 |
+| 5 | he may call: this+0x1e8c has run out, one can come, and his health is 40..75 % or at most 30 % (Crimson 50..90 %, at most 40 %) |
+| 6 | 1 above 85 % health, 2 below 30 % (Crimson, or rank above 1: 95 %, 45 %) |
+| 7 | the byte W+0x8e8 is 3 or more |
+| 8 | W+0x10 is 2 or 3 |
+| 9 | bit 0x80 of W+0x140 is set, the ground he stands on (S) |
+| 10, 11 | the timers this+0x1e9c, +0x1ea0 have run out |
+
+## Reactions
+0x69b844 has tables for 33 numbers (23..30 35 93 120 122 123 124 126 127 132 141 142 159 160 168 169 175 182..188 191
+193), 0x8326dc for death; every other number of category 10 ends the action. The player is 3U 0x8326e0 = 4U 0x9197c0 =
+GU 0xa134c, the format 4U's (monsters/4u/delex/tools/react_delex.py).
+
+GU numbers reactions differently. The map comes from the tables of 12 monsters both games have (S; a motion counts as
+the same when its frames and loop are):
+
+| 3U | GU | |
+|---|---|---|
+| 23, 88 | 7, 27, 82, 148; 20 | flinches |
+| 24..27, 30 | 189, 190 | short flinches |
+| 28, 29, 93 | 210 | falls on his side |
+| 35, 169 | 8, 83, 90, 150 | shot down from the air |
+| 120, 168, 175 | 27, 82, 89 | |
+| 122, 123, 124 | 29, 30, 31 | asleep, and its end |
+| 126, 127 | 32 | |
+| 132 | 37 | |
+| 141, 142, 193 | 42, 43, 112, 169, 197 | |
+| 159, 160 | 68, 69, 188 | |
+| 182..188 | 96..102 | |
+| 191 | 110 | |
+| death: 5; 14; 15, 28; 26; the rest | 1; 6; 7, 18; 16; 0 | |
+
+GU also asks for 155, 161, 167, 171, 173 and 187 (mounting and what follows), which no 3U table has.
