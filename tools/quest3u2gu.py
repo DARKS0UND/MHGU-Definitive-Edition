@@ -244,8 +244,9 @@ def build(entry, folder, quests, items={}, raised={}):
             named = gu_id(em, qid)[0]
             role, nth = spec.get('rows', {}).get(em, (tpl_id, 2))       # 2: a tour's intruder
             b = DS.boss_records(DS.quest_data(R, role))[nth]
-            recs[slot] = struct.pack('<HBBBBBBBHBB', named, 0, 0, count, b[4], b[5], b[6], b[7], size,
-                                     *B.species_bytes(R, named, not village, qd[0x13]))
+            table, stamina = B.species_bytes(R, named, not village, qd[0x13])
+            if size != 100: table = 0                   # with a size table GU ignores the size % (0x684b4)
+            recs[slot] = struct.pack('<HBBBBBBBHBB', named, 0, 0, count, b[4], b[5], b[6], b[7], size, table, stamina)
             if 'starts' in spec:
                 gq, nth = spec['starts'][em]
                 files = quest4u.arc_files(R.read('/nativeNX/loc/arc/quest/q%07d.arc' % gq))
