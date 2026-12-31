@@ -1025,3 +1025,39 @@ Notes: monsters/4u/tigerstripe_zamtrios/notes/ (plan, phase1-variant-map, missin
   effects to GU's stage palette (rPec, per area, as GU's own dust) and soil_palette() writes a 4U map's soils into it, at 4U's
   brightness of 1.22 x soil (module/efx.c efx_soil_c raises GU's lerp factor for those maps). Call it after the PEL is
   final (a later record tail switches the palette off again).
+
+## Lessons from Qurupeco (the first MH3U port)
+Formats and readers: `notes/3u-formats.md`. His own notes are the worked example (`monsters/3u/qurupeco/notes/`).
+- **Model from the 3DS files, textures and sounds from the Wii U.** Both versions have the same bones and triangles, and
+  `tools/mod4u2gu.py` reads the 3DS's vertices; the Wii U's textures are 2 to 4 times larger. Wii U texture format 12 is
+  BC2, not BC3: read as BC3 the colours look right and only the transparency is wrong, so look at a feather or a fringe.
+- **The monsters both games have are the answer key.** Every 3U reader's selftest rebuilds GU's own files from 3U's for
+  them. What differs on one monster is Capcom's retuning; what differs on all of them is a mistake in the reader.
+- **Read 3U's tables from `quest3u.code()`.** Its static constructors write part of them at startup (start positions,
+  exits, spheres): they are zero in `mem.bin`, and a table read there looks valid but empty.
+- **One refused file drops the whole monster arc.** GU's arc loader (0xb39f58) gives the arc up when the loader of any
+  entry says no, and the monster then never appears. 3U's AI table only differed in its version (0x20110601; 0x52150
+  takes 0x20120804). In the log every `file .. -> 0` is missing: put them in the arc's entry order, the first one is
+  the culprit.
+- **3U's slots are not GU's.** Its monster class has 84 virtual functions, GU's 286. The pairs found so far (3U ->
+  GU): 48 -> 118 spawn, 49 -> 119 frame, 50 -> 125 actions, 51 -> 127 remap, 52 -> 129 action start, 58 -> 137, 59 ->
+  138 area change, 63 -> 143, 64 -> 145, 76 -> 133 AI queries, 79 -> 282 (S: matched on monsters both games have).
+- **3U's units.** Its monsters run at 30 steps a second with speed x dt x 0.5: timers x 2, speeds x 0.5, accelerations x
+  0.25, turns a step x 0.5 (`actions.md`, Units).
+- **Never copy 3U's reaction numbers as they are.** The reactions sit at other numbers in GU, and an action that never
+  ends freezes the AI: `actions.md`, Reactions, has the table. The same goes for a think that ends with nothing in GU's
+  AI language: an AI script needs a last line that starts something.
+- **AI scripts name maps by 3U's numbers.** `tools/emc3u.py` converts the language; the map cases are the port's work
+  (`ai_em094.py`). A new map gives its 3U number to those cases with `[stage] ai_stage` (0xf4 = the Sandy Plains).
+- **An area has two numbers in 3U**: its files' and the one the map draws (`routes3u.DRAWN`). GU uses the drawn one
+  everywhere, 3U's tables the files'. Mixing them up puts monsters into the wrong area without any error.
+- **A monster that waits for a call is GU's intruder.** GU's quests hold one of three back until a set minute; his name
+  one that never comes, and the call sets it to now (`call.md`). It loads then, so it comes a moment later.
+- **3U's sound requests** name a wave by bank group and key, not by its number, and their curves have other numbers in
+  GU (`tools/snd3u2gu.py`). Loudness was matched on the Misty Peaks, which both games have.
+- **Monsters 3U's quests name and GU lacks** are written down in `monsters/3u/qurupeco/notes/quests.md` ("Missing in
+  GU"), with the quest and the chance: a later port adds itself there.
+- **MHGU Recomp's test options save rounds** (its `runtime/hle/quickhunt.c`, `emtrace.c`, `dummy.c`): `MHGU_QUICKHUNT`
+  starts a quest by its number, `MHGU_SUMMON` puts the monster in front of the hunter, `emact` in the control file
+  starts any of his actions, `MHGU_EMTRACE` logs them. The refused arc and a map drawn at twice its size showed up
+  there.
