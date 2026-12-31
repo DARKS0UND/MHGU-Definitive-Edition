@@ -23,8 +23,8 @@ When one of them is ported:
 1. In its own `allocations.toml` entry, add the GU quest to `guest_in` and write a `[[monster.guest_add]]` for it: the
    first free intruder slot, `weight` = the chance above, `area` = the start area above. Qurupeco's quest file stays
    as shipped (`module/quest.c`, `port_guest_add`). Examples: Tigerstripe Zamtrios in 11370, Red Khezu in 11368.
-2. Take `record` from a GU quest of the same rank: 3U's stat rows mean nothing in GU's tables. 3U gives no start
-   position for either (0, 0, 0), only the area.
+2. Take `record` from a GU quest of the same star where a monster of its kind intrudes: 3U's stat rows are rows of 3U's
+   table (0xc384a0), not of GU's. It starts at the centre of its area ("In GU" below).
 3. Add its row to the monsters Qurupeco can call, `s_large` in `module/em094_song.c` (`s_small` for a small one): 3U's
    number, its two action numbers from the last table here, its GU ID. He plays its own roar.
 4. Update this file: take its line out of this table and its "not in GU" mark out of the quest tables.
@@ -41,11 +41,14 @@ They live in these quests (number of placements, and their areas). A later port 
 | Wroggi | 01605: 2 (area 7); 11306: 1 (area 7); 11612: 1 (area 7); 11732: 3 (area 2, 3) |
 | Giggi | 01303: 2 (area 11); 11105: 2 (area 11); 11616: 2 (area 11) |
 
-"Fish" are the schools in the water, not a monster to hunt. Of the four, Qurupeco can only call Wroggi.
+"Fish" are the schools in the water, not a monster to hunt. Of the four, Qurupeco can only call Wroggi. The quest
+builder (`tools/build_em094_quest.py`, `esl`) goes by GU's monster names and leaves these out: a port of one adds its
+name and ID to `ems` there, and builds these quests again.
 
 ## Quests to hunt him
 "Extra monster" is the one he calls: the game picks one from the list when the quest starts, among those the hunter
-rank allows.
+rank allows. In a village quest "HR" is the village's progress instead (0x62b724 reads +0xb9f2 of the player for quests
+1000 to 10999).
 
 | 3U quest | Name | Rank | Map | Hunt | Extra monster |
 |---|---|---|---|---|---|
@@ -84,7 +87,8 @@ Everyone else in these three is in GU or in the mod.
 
 ## How the extra monster works
 - (C) Six bytes of the quest header, +0x21f..+0x224: chance of an intruder, chance of the next one (S), 1, how many at
-  most (S), the number of the list, and 1 when the extra monster is Qurupeco's. That last byte is set on exactly 12
+  most (S), the number of the list, and 1 when the extra monster is Qurupeco's. A normal intruder is drawn once when the
+  quest starts, and comes after 2 minutes. That last byte is set on exactly 12
   quests of the 403: the 12 where he is the only large monster (the game tests that itself, 0x62f5e0).
 - (C) For those, 0x62b724 picks one monster of the list by weight at the quest start, among those whose minimum hunter
   rank the host has. 0x631014 creates it as type 3: loaded, but waiting and inactive.
@@ -146,6 +150,52 @@ Lagiacrus (33 / 35), but he is not in the list, so it is never picked.
 | Delex | 22 | mod | 94 |
 | Bullfango | 76 | yes | 95 |
 | Wroggi | 48 | **no** | 96 |
+
+## In GU
+Built by `tools/build_em094_quest.py`. A quest keeps its star and its rank class (High stays High, G stays G), and
+moves only when GU opens the map later: the Deserted Island is there from village 3, village 8 for High Rank, hub 2, hub
+5 for High Rank and G2.
+
+| 3U quest | GU quest | Board | Map | Stats like GU's |
+|---|---|---|---|---|
+| 01303 | 352 | village 3 | Deserted Island | 333 (Kut-Ku); Great Jaggi 327, Rathian 334 |
+| 01614 | 851 | village 8 | Deserted Island | 936; Deviljho 622, Rathian 801 |
+| 01906 | 952 | village 9 | Deserted Island | Azure Rathalos 936; Deviljho 622, Qurupeco 921 |
+| 11105 | 10240 | hub 2 | Deserted Island | 10222; Rathian 10201, Arzuros 10217 |
+| 11305 | 10453 | hub 4 | Misty Peaks | 10409; Rathian and Nargacuga 10403, Arzuros 10430 |
+| 11309 | 10587 | hub 5 | Deserted Island | Rathian 10532; Deviljho 10524, Qurupeco 10507 |
+| 20202 | 10588 | hub 5 | Deserted Island | 10542, at 40 % size |
+| 11640 | 11182 | hub G2 | Deserted Island | 11232; Deviljho 11210, Zinogre 11203, Savage Deviljho 11307 |
+| 11616 | 11183 | hub G2 | Deserted Island | Pink Rathian 11235; Zinogre and Qurupeco 11203 |
+
+- **Stats.** (C) A 3U quest names rows of one table of multipliers (0xc384a0, HP in %), and each of his one-target hunts
+  has the usual rows of its star (village 3: 12 / 5 / 3, port 1: 20 / 15 / 14, port 3: 37 / 52 / 34, port 6: 53 / 87 /
+  82). GU has the same table with its own rows per star (em_nando_tbl), so he takes those of the GU hunt named above:
+  the same place in the game, not the same number.
+- **20202 is two waves of two** (0x6309a8: the last byte of a monster's row is its wave), a Crimson and a normal one
+  each, all at 40 % size. GU's hunt-a-thon form (questData +0x10 = 5) does the same.
+- **01614** is GU's "until the time is up, or a Paw Pass Ticket" form, 11640 its "n one after the other".
+- **Who holds back the called monster:** GU's intruder slots, with a first minute of 255 (`call.md`).
+- **Start.** (C) 3U builds every monster at the centre (0, 0, 0) of its start area (0x5c66ac), here on GU's ground
+  there. The start point also has a kind, which picks his rounds (AI op 0x63): GU's quest files have no place for it, so
+  his class sets it (`em094.c` `spawn_setup`).
+- **Supply boxes** are 3U's. In High Rank it gives slots 0 to 7 (the maps) at the start and the rest later, at a time it
+  draws; 01614 gives the ticket after 2 Qurupeco (`quest/support/supp%03d.supp`, number at the header's `hfa` + 2, kind
+  at + 4). GU has the same three ways.
+- **Rewards** are 3U's two rows with their chances. The entry 3U always gives (chance 0) needs a chance in GU, whose
+  draw finds it with a roll of 0 (0x38211c): its own when 3U lists it twice, else 1 % of the likeliest one's.
+- **"Other monsters"** on the quest's page does not exist in 3U: as GU does, one grazer and one hunter of the quest.
+- **The village quests open late.** By the mod's own rule (`tools/quest_gates.py`) a village quest waits until every GU
+  monster in it has been met: 352 for Great Maccao and Rathian (so village 4), 851 for Deviljho and Rathian, 952 for
+  Rathalos and Deviljho.
+
+Differences from 3U:
+- In G Rank 3U gives nothing at the start, not even the maps. No GU box starts empty: the maps are there.
+- Torches (GU has no dark areas), and three reward items GU has nothing like (Cactus Flower, Bathycite Ore, the event's
+  own ticket) are left out; their chance goes to the likeliest item of the row. Bone Husk S and L are GU's Bone Husk.
+- 3U's rank or progress for each extra monster is only kept in the hub, for the ones that need more than the quest's own
+  star (Nargacuga in 10453, Savage Deviljho in 11182). GU's village quests have no such gate.
+- 3U's two Ludroth of the island's areas 7 and 8 have no place: GU's island does not have these areas.
 
 ## Open
 - When a list loses a monster (11306, 11612), either the others share its chance, so that he always has one to call as

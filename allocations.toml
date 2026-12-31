@@ -73,7 +73,8 @@ quests = [11491, 11492, 11493, 11494, 10790, 10791, 10792, 11495, 11496,   # che
           11274, 11275, 11276, 11277, 11278, 11279, 11280, 11281, 11282, 11283, 11284, 11285, 11286, 11287,
           11290, 11291, 11292, 11293, 11294, 11295, 11161, 11164, 11169, 11178, 11179, 11180, 11181, 10350,
           10575, 10568, 10572, 10579, 11162, 11167, 11168, 11174, 11288, 11299, 11159, 11172, 11297, 11298,
-          11156, 11170, 11171, 11175, 11289, 11296, 11158]
+          11156, 11170, 11171, 11175, 11289, 11296, 11158,
+          352, 851, 952, 10240, 10453, 10587, 10588, 11182, 11183]
                                         # entry; v1.0 RomFS); 107NN = Hub HR 7, 114NN = Hub G4 (the ID's digits decide
                                         # which hub loads it, the questData bytes the rank: plan.md Dalamadur 6.),
                                         # 10NN = village ★10 (Stygian Zinogre, 2026-10-28); 10780 / 11430 / 10781 /
@@ -1569,7 +1570,7 @@ ai_stage_maps = ["sunken_hollow", "heavens_mount", "dunes_night"]   # her 4U sta
                                         # 254 / 182) on both
                                         # aliases (module/stage_alias.c port_ai_stage, her em001_01.c condition 2)
                                         # + her 4U stage-18 cases (GU's 248, her cmdtbl holds them) on the night Dunes
-guest_in = [10797, 11493, 845, 750, 11253] # 845: Great Jaggi's 4U m00815 (caravan 8, Dunes), her 4U intruder entry
+guest_in = [10797, 11493, 845, 750, 11253, 11183] # 11183: Qurupeco's 3U 11616, its target; 845: Great Jaggi's 4U m00815 (caravan 8, Dunes), her 4U intruder entry
                                         # (weight 20, area 2; his builder names her by her stand-in Rathian 0x1, so GU's
                                         # Rathian comes while she is not installed). 10797: Azure Rathalos' 4U m10609 (guild 6, Heaven's Mount), his partner
                                         # there (another package: swapped in only while installed, else GU's Rathian
@@ -1676,7 +1677,7 @@ stage_alias_quests = [10796, 10797, 11396]   # ... for his Heaven's Mount quests
 quest_maps = [[10679, "tower_summit"]]  # 4U m10724 on Tower Summit (the Sanctuary 18 -> folder m34, 2026-12-13)
 ai_stage_maps = ["heavens_mount"]       # his 4U stage-5 cases (GU's 182) on the alias (module/stage_alias.c
                                         # port_ai_stage, the Rath class' condition-2 hook em001_01_cond2)
-guest_in = [10776, 11430]               # quests of other packages with him in 4U (monsters/4u/azure_rathalos/notes/
+guest_in = [10776, 11430, 952]          # 952: Qurupeco's 3U 01906, its target; quests of other packages with him in 4U (monsters/4u/azure_rathalos/notes/
                                         # quests.md "In other packages' quests"): Stygian Zinogre's 10776 (4U m10607,
                                         # wave 2: GU's Rathalos 0x2 stands there, swapped to him while installed, else
                                         # GU's Rathalos as shipped) and Black Gravios' 11430 (4U m10923: his intruder
@@ -2553,6 +2554,7 @@ quests = [235, 745, 10136, 10452, 236, 351, 845, 10137]   # 4U caravan m00208 "J
                                         # Not built: m00210 (its delivery item, Sulfur Crystal, is no GU item and the
                                         # Sunken Hollow drops it from its gathering points, C)
 quest_append = true                     # new quest list entries after GU's (module/quest.c)
+guest_in = [352]                        # Qurupeco's 3U 01303: he can call him
 stage_alias = [13, 31]                  # the Primal Forest (13) loads folder m31 = Sunken Hollow (maps/4u/sunken_hollow)
 stage_alias_quests = [236, 351]         # ... for his two Sunken Hollow quests; the others on GU's Steppe 11 / Dunes 5
 ai_stage_maps = ["sunken_hollow"]       # his 4U stage-2 cases (GU's 254, build_em093_arc.py STAGE_CASE) on the alias
@@ -2622,6 +2624,13 @@ name_entry = 284
 notes_entry = 152                       # past the save map: no save bit (module/notes.c)
 ui_icon = 229
 icon_3u = 21                            # his cell in 3U's icon sheet (row 3, column 4; tools/ui_icons.py)
+quests = [352, 851, 952, 10240, 10453, 10587, 11182, 11183]
+                                        # 3U's 01303, 01614, 01906 (village), 11105, 11305, 11309, 11640, 11616 (port),
+                                        # each on the board of its own star (monsters/3u/qurupeco/notes/quests.md)
+quest_append = true                     # new quest list entries after GU's (module/quest.c)
+board_after = [[952, 933], [11183, 11246]]  # with the quests of their targets, a Rathalos and a Rathian
+guest_in = [10588]                      # Crimson's quest with four of them (3U 20202)
+alt_in = [[10588, 0x4f]]                # ... where Yian Kut-Ku stands for Crimson, so Malfestio does for him
 items = [3228, 3240]                    # appended: 3U 482..494 (his scales, feathers, wings, beaks and flints; GU has
                                         # none of them; monsters/3u/qurupeco/tools/items_em094.py)
 
@@ -2643,6 +2652,8 @@ name_entry = 285
 notes_entry = 153
 ui_icon = 230
 icon_3u = 45                            # row 6, column 1
+quests = [10588]                        # 3U's event quest 20202 (monsters/3u/qurupeco/notes/quests.md)
+quest_append = true
 items = [3241, 3246]                    # appended after Qurupeco's: 3U 495..500 (his scales, wings and voltstones)
 
 [monster.append]

@@ -462,8 +462,8 @@ def check(reg=None, gu_main=paths.GU_MAIN):
             owners = owners_of(q)
             if len(owners) != 1 or owners[0] is m:
                 errs.append('%s: guest_in %d is no quest of another entry' % (m['name'], q))
-            elif owners[0].get('standin_id') == m.get('standin_id') or \
-                    q in owners[0].get('standin_alt', [0])[1:] and owners[0]['standin_alt'][0] == m.get('standin_id'):
+            elif q not in dict(m.get('alt_in', [])) and (owners[0].get('standin_id') == m.get('standin_id') or
+                    q in owners[0].get('standin_alt', [0])[1:] and owners[0]['standin_alt'][0] == m.get('standin_id')):
                 errs.append('%s: guest_in %d names the quest owner\'s own stand-in' % (m['name'], q))
         for q in m.get('guest_no_standin', []):     # another package's quests only: one package installs as a whole
             owners = owners_of(q)

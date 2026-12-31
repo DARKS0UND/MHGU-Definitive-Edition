@@ -2,7 +2,7 @@
 
   python3 monsters/3u/qurupeco/build.py [STEP ...]      default: every step, in order (--list: the steps)
 
-Outputs (monsters/3u/qurupeco/): romfs/ (his assets package: the monster arc em094_00),
+Outputs (monsters/3u/qurupeco/): romfs/ (his assets package: the monster arc em094_00, his quests),
   gen/qurupeco.bin (his data file, packed from the gen/*.sec sections, tools/portdata.py), tools/em094_00_manifest.json.
 Inputs: dump/3u (the 3DS and Wii U versions, notes/3u-formats.md) and the GU RomFS / main of tools/paths.py. One line per
   step on stdout, the step's own output in $BUILD_LOGS/<step>.log (tools/steps.py).
@@ -23,6 +23,8 @@ STEPS = [
     ('name', 'TXTA monsterName (3U names, 5 languages)', lambda: [py(os.path.join(T, 'name_em094.py'), NAME)]),
     ('items', 'TBLA + TXTA (13 materials and their category) + BUI1 / BUI2 / BUI4',
      lambda: [py(os.path.join(T, 'items_em094.py'), NAME)]),
+    ('quest', 'quests 352 / 851 / 952 / 10240 / 10453 / 10587 / 11182 / 11183 + QGAT',
+     lambda: [py(os.path.join(T, 'build_em094_quest.py'), NAME)]),
     ('pack', 'gen/*.sec -> gen/qurupeco.bin', lambda: [py('tools/portdata.py', 'pack', NAME)]),
 ]
 

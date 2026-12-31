@@ -62,14 +62,15 @@ def parse(d):
 
 
 def small(d, p=0):
-    """small monsters: [(em, count, area, (x, y, z), (rx, ry, rz))], of a quest_btl file or of an event quest from p"""
+    """small monsters: [(em, count, link, area, a, b, (x, y, z), yaw)] of a quest_btl file or of an event quest from p; the
+    four bytes are 4U's and GU's own (GU: link 0..11 or 255, a 1 / 3 / 5, b 0..2), count 255 = endless"""
     if d[p:p + 4] == b'QTDB':
         p += 8                                      # magic, version
     s = _Stream(d, p)
     out = []
     for _ in range(s.get('I')):
         em, count, _, _, b = s.get('i'), s.get('i'), s.get('b'), s.get('I'), s.get('8B')
-        out.append((em, count, b[1], s.get('3f'), s.get('3f')))
+        out.append((em, count) + b[:4] + (s.get('3f'), int(s.get('3f')[1]) & 0xffff))
     return out
 
 

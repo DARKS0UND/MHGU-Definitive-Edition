@@ -3,6 +3,7 @@
  * 7 -> 0x69b368, 10 -> 0x69b844, 11 -> 0x8326dc, 12 -> 0x69ef64; 5, 6, 8 and 9 are empty (C). */
 #include "game.h"
 #include "util.h"
+#include "port.h"
 #include "efx.h"
 #include "em094.h"
 
@@ -130,7 +131,11 @@ static void state_frame(void *self) { qp_frame(self); }
 #define fadeTo  FN(void (*)(float, float, void *), 0xbef30)          /* alpha, ticks [0x82bb34] */
 static void spawn_setup(void *self, uint32_t later)
 {
+    uint32_t map = port_ai_stage(self, FIELD(uint8_t, self, EN_STAGE)), area = AREA(self);
     applyPartsState(self, 0);
+    /* Which of his rounds he walks (AI op 0x63): 3U's start points say it (0xc38348, byte +12), 1 at the island's areas
+     * 10 and 5 (GU's 8 and 5) and at the Sandy Plains' 6. GU's quest files cannot: 0x3aadcc gives every monster 0 */
+    if (map == 6 ? area == 8 || area == 5 : map == 0xf4 && area == 6) FIELD(uint8_t, REC(self), 0x5cba) = 1;
     eyelids(self, 2, 1, -1);
     if (!later) return;
     fadeTo(0.0f, 0.0f, self);
