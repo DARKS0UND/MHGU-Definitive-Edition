@@ -23,7 +23,6 @@ typedef uint32_t (*map_segment_t)(void *, const float *, const float *, uint32_t
 #define EFX_SCALE   0x320                                                /* float[3], times its record's (0x327948) */
 
 #define S_KIND   (SHELL_FIELDS + 0x00)   /* u8 */
-#define S_OVER   (SHELL_FIELDS + 0x01)   /* u8 1 = waits for its effect to end */
 #define S_GROUP  (SHELL_FIELDS + 0x02)   /* u16 hit serial, 0xffff = its own */
 #define S_LIFE   (SHELL_FIELDS + 0x04)   /* float ticks left */
 #define S_EFX    (SHELL_FIELDS + 0x08)   /* void * the effect that follows it */
@@ -110,30 +109,22 @@ static int shell_setup(void *self, void *param)
     return 1;
 }
 
+/* 0x9d19c4: the spit's effect ends with it, at once: its glob is a model that would hang in the air (only other kinds let
+ * theirs run out, 0x2705a8) */
 static void shell_kill(void *self)
 {
-    void *e = FIELD(void *, self, S_EFX);
-    if (FIELD(uint8_t, self, S_OVER)) return;
     shell_slots_off(self);
-    if (!efx_alive(e)) { shellKill(self); return; }
-    efx_finish(e);                                               /* the effect reads the shell until it has ended */
-    FIELD(uint8_t, self, S_OVER) = 1;
-    FIELD(float, self, S_LIFE) = 300.0f;
+    efx_kill(FIELD(void *, self, S_EFX));
+    FIELD(void *, self, S_EFX) = 0;
+    shellKill(self);
 }
 
 static void shell_move(void *self)
 {
     void *owner = shell_owner(self);
     if (!efx_alive(FIELD(void *, self, S_EFX))) FIELD(void *, self, S_EFX) = 0;
-    if (FIELD(uint8_t, self, S_OVER)) {
-        if (FIELD(void *, self, S_EFX) && !shell_timer(self, VEC(self, S_LIFE))) return;
-        efx_kill(FIELD(void *, self, S_EFX));
-        FIELD(uint8_t, self, S_OVER) = 0;
-        shellKill(self);
-        return;
-    }
     shellMove(self);
-    if (!shell_live(self) || !owner || FIELD(uint8_t, self, S_OVER)) return;
+    if (!shell_live(self) || !owner) return;
     if (FIELD(uint8_t, self, S_KIND) <= SPIT_DOWN ? fly(self, owner) : !FIELD(uint8_t, self, SH_ATK0 + ATK_ACTIVE))
         shell_kill(self);
 }

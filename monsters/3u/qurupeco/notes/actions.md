@@ -252,7 +252,8 @@ record is in 1/60 s, as in GU (0x985eb4 counts it with the frame time).
 | wind | 0x63e180, class 3 kind 7 | 3/7: frames 0..10, power 0, capsule 500 | from 150 to 500 ahead x his size, 38 up; blows hunters away |
 
 - **Spit, start** (0x9d1ce8): own effect 003 follows it (both kinds) and quivers by keys of its own (0xc9d2e8), sound
-  0x1a. It hits for as long as it flies, 36 ticks, then it is gone without a trace. A wall in its way ends it.
+  0x1a. It hits for as long as it flies, 36 ticks, then it is gone without a trace, its effect too (0x9d19c4 kills it
+  at once: its glob is a model and would hang in the air). A wall in its way ends it.
 - **Spit, on a hunter** (0x9047d4): 30 off each of the five resistances for 120 s, the splash 10.
 - **Spit, end** (0x9c9a58): on a hunter effect 001, on a wall 001 and the splash, on the ground 000 and the splash; on
   water 005; Crimson on lava 025. Sound 0x1b.
