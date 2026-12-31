@@ -105,6 +105,20 @@ In practice:
   aimed at the Palico box, or at the box past piece 1999, at GU's addresses now hits other data. Cheats that patch
   GU's code elsewhere, and save editors, aren't affected.
 
+## Is this mod running?
+
+Every version after 6.3.1 exports `mhgu_de_is_enabled`. A Forge plugin imports it weakly, so it's null when the mod
+isn't there:
+
+```c
+bool mhgu_de_is_enabled(void) __attribute__((weak, visibility("default")));
+
+static bool de_active(void) { return mhgu_de_is_enabled && mhgu_de_is_enabled(); }
+```
+
+For older versions too, check that the folder `nativeNX/mhgu_de` exists in the RomFS. Please don't look for the mod's
+code at an address: it changes with the platform, and with the mod's size.
+
 ## Quest data for other mods
 
 The mod's quest files name GU monsters and maps as stand-ins, and the mod swaps in the real ones while the quest runs.

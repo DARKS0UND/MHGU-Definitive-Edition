@@ -65,6 +65,13 @@ void module_init(void)
     redirect("hunter's notes", 0x183ec4c, 0x162d9f0, (uint32_t *)notes_list);   /* 6 readers, entries 123.. */
 }
 
+/* for other mods, which import it weakly (COMPATIBILITY.md): exported, so its name stays. Always 1: the module has no
+ * off state, and without the mod the import is null */
+__attribute__((visibility("default"))) _Bool mhgu_de_is_enabled(void)
+{
+    return 1;
+}
+
 #ifdef TEST_SWAP
 /* test builds only: every large monster of a quest becomes ported monster TEST_SWAP_PORT (registry order, 0 =
  * the first; GOG_DEFINES="TEST_SWAP TEST_SWAP_PORT=1") */
