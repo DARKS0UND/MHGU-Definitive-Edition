@@ -203,8 +203,9 @@ QUESTS = [
 # guest_add, module/quest.c port_guest_add; rows from GU's G3 Rathian intruder q11308 slot 2, as Tigerstripe's m10830
 # Rathian). Checked by guest_checks (tools/quest4u.py guest_add_check).
 GUEST_ADD = [(11493, 'tigerstripe_zamtrios', 10821, (11308, 2))]
-GUEST_OTHER = [10797, 845]           # checked by their owners' builders (Azure Rathalos' build_em002_01_quest.py gu_of;
-                                     # 845 = Great Jaggi's m00815, his build_em093_quest.py through Brute's gu_of)
+GUEST_OTHER = [10797, 845, 11183]    # checked by their owners' builders (Azure Rathalos' build_em002_01_quest.py gu_of;
+                                     # 845 = Great Jaggi's m00815, his build_em093_quest.py through Brute's gu_of;
+                                     # 11183 = Qurupeco's 3U 11616, tools/quest3u2gu.py)
 _SETS = {}           # setEmMain name -> data over every quest built: one content per name, as GU's
 
 

@@ -199,6 +199,7 @@ QUESTS = [
 # guest_add_check).
 GUEST_SWAP = [(10776, 'stygian_zinogre', 10607)]
 GUEST_ADD = [(11430, 'black_gravios', 10923, (11463, 3))]
+GUEST_OTHER = [952]                  # Qurupeco's 3U 01906: checked by its builder (tools/quest3u2gu.py)
 _SETS = {}
 
 
@@ -271,7 +272,7 @@ def guest_checks(R):
                                  quest4u.spawn_4u_of(DS.quest_4u(num), EM_4U))
     for qid, owner, num, ref_ in GUEST_ADD:
         quest4u.guest_add_check(R, NAME, owner_arc(owner, qid), qid, DS.quest_4u(num), EM_4U, ref_)
-    assert sorted([q for q, *_ in GUEST_SWAP + GUEST_ADD]) == sorted(
+    assert sorted([q for q, *_ in GUEST_SWAP + GUEST_ADD] + GUEST_OTHER) == sorted(
         q for q in ALLOC.get('guest_in', [])), ('allocations.toml guest_in', ALLOC.get('guest_in'))
 
 
