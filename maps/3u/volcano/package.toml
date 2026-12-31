@@ -1,0 +1,124 @@
+# Volcano map package (maps/3u/volcano): MH3U's map 5 as a stage alias of GU stage 12, the Volcanic Hollow (which stays
+# untouched), with its Harvest Tours. GU has another map called Volcano, that of the older games. Notes: notes/volcano.md.
+name = "volcano"
+kind = "map"
+title = "Volcano (MH3U)"
+game = "3u"                # the game it is ported from: "4u" or "3u"
+version = "0.1.0"          # bump on every published change of the map's files
+requires_core = "6.4.0"    # 6.4.0: breakables held in areas 8 to 15 too ([stage] hold_kobj_areas)
+gu_stage = 12              # the GU stage it is an alias of (the Volcanic Hollow)
+folder = 40                # its own RomFS stage folder: m40
+stage_3u = 5               # MH3U's map 5: its pictures and area records
+board_name = {eng = "Volcano 3U", fre = "Volcan 3U", ger = "Vulkan 3U", ita = "Vulcano 3U", spa = "Volcán 3U"}
+
+[stage]                    # the Volcano as an alias of the Volcanic Hollow (module/stage_alias.c; tools/map3u.py)
+kinds = [49, 54, 55, 56, 58]   # arc paths -> m40: mapUI, map_com, language map_com, stage, area
+hold_kobj_areas = [1, 5]   # every area with breakables: MH3U starts with them whole, GU's quest start (command 0) would
+                           # break them
+maprec = [[4.0, 29, -16], [1.4, 9, -16], [2.8, -11, 0], [2.1, -94, -68], [2.2, -12, 15], [1.45, 19, -7],
+          [1.7, -3, 33], [1.1, -13, 17], [1.05, -7, 3], [2.4, -38, -10], [2.05, -10, 4]]
+                           # the area pictures' scale and place, worked out by tools/mapui3u.py
+wholemap_k = 1.2           # whole map: 60000 / 50000 (GU's width / MH3U's; tools/mapui3u.py, checked there)
+ways = [
+    [0, 1, [95, 155], [99, 158], [104, 157]],
+    [0, 2, [86, 145], [80, 148]],
+    [1, 2, [93, 132], [93, 123], [78, 123], [78, 133]],         # room for the camp's icon under it
+    [1, 3, [114, 121], [113, 117], [108, 117], [107, 122], [104, 125]],
+    [2, 4, [57, 134], [57, 130], [59, 128], [69, 130], [69, 127]],
+    [3, 4, [92, 102], [87, 102], [80, 109], [75, 109], [72, 106], [69, 106], [67, 108]],
+    [3, 5, [103, 102], [107, 96], [118, 96], [124, 90], [138, 90], [141, 87], [141, 79]],
+    [4, 7, [56, 99], [56, 97], [52, 93], [48, 93], [41, 100], [36, 100], [28, 108], [21, 108], [18, 105], [18, 95],
+     [26, 87]],
+    [5, 6, [105, 84], [104, 71], [97, 64], [89, 65], [89, 73], [91, 75]],
+    [5, 7, [117, 56], [115, 54], [108, 54], [104, 58], [76, 58], [72, 62], [71, 68]],
+    [5, 8, [124, 43], [122, 41], [119, 41], [116, 47]],
+    [6, 7, [65, 81], [59, 81], [55, 79]],
+    [7, 8, [43, 40], [45, 37], [51, 37], [56, 42], [56, 50], [58, 52], [65, 53]],
+    [8, 9, [70, 16], [65, 17], [63, 19], [63, 23], [59, 25]],
+    [9, 10, [32, 10], [32, 3], [36, 3], [40, 7]],
+    [10, 5, [65, 13], [114, 13], [129, 28], [130, 43]],      # the drop
+]
+ai_stage = 241             # GU's number for MH3U's map 5 in the AI tables of monsters that came from it (0xf1)
+links = [[1, 2], [1, 3], [2, 4], [3, 4], [3, 5], [4, 7], [5, 6], [5, 7], [5, 8], [5, 10], [6, 7], [7, 8], [8, 9], [9, 10]]
+                           # the ways between areas (MH3U's exits, both directions; the camp's left out), for the
+                           # direct-exit test (module/stage_alias.c stage_direct)
+ceiling_areas = []         # MH3U lets a flyer take off in all of them
+
+# The monsters that come here in this map's quests and tours, with 3U's own data for it (tools/routes3u.py map_files):
+# the area files of GU's five kinds, served in place of the host map's while a quest here runs (module/port.c route_c)
+[routes]
+em043_00 = ["area_link", "area_eat", "map_info", "area_select", "area_patrol"]   # Deviljho
+em045_00 = ["area_link", "area_eat", "map_info", "area_select", "area_patrol"]   # Uragaan
+em062_00 = ["area_link", "area_eat", "map_info", "area_select", "area_patrol"]   # Volvidon
+
+[monsters_3u]              # their numbers in 3U
+em043_00 = 7
+em045_00 = 9
+em062_00 = 44
+
+# where each sleeps and eats, from entry 64 of its class's table in 3U's code (0x852450 the way to bed, 0x854b10 the
+# hungry one); this map's area numbers, not those of 3U's files (tools/routes3u.py DRAWN). sleep_at, eat_at: the one of
+# its own points there that its scripts (group 0) walk to and, second, the one it turns to; eat_toward: a direction in
+# 256ths of a full turn
+[behaviour.em043_00]       # 0x6d0924, script 2. It goes after small monsters first: GU's own hunger does that
+sleep = [5]
+sleep_at = [2]
+eat = [3]
+eat_at = [5, 4]
+[behaviour.em045_00]       # 0x6e68cc, script 4: up the slope to its point 7 and back down to 4, so 15 lies ahead
+sleep = [6]
+sleep_at = [4, 15]
+eat = [4]                  # script 36 of group 1, at the end of its round: from 4 to 5
+eat_at = [5]
+eat_toward = 0x79
+[behaviour.em062_00]       # 0x7c2aa4, script 1
+sleep = [5]
+sleep_at = [9]
+eat = [4]
+eat_at = [5, 7]
+
+# ported monsters: copies of their own, started from their GU donors' files. Crimson Qurupeco needs no points: he runs
+# 3U's scripts
+[port_routes.em057_01]     # Stygian Zinogre 0x7ad7e8, script 2. He hunts small monsters in area 5 first: GU's own hunger
+routes = "em043_00"
+own = true
+donor = "em057_00"
+monster_3u = 72
+sleep = [8]
+sleep_at = [5]
+eat = [8]
+eat_at = [3, 9]
+[port_routes.em094_01]     # Crimson Qurupeco 0x69ea2c
+routes = "em043_00"
+own = true
+donor = "em008_00"
+monster_3u = 51
+sleep = [3]
+eat = [3]
+
+# MH3U's five Harvest Tours here (tools/quest3u2gu.py; allocations.toml [[map]] quests), each on the board GU has a tour
+# of its Volcano on, with that tour as template: 50 minutes, MH3U's text, supplies, rewards, small monsters and intruders
+[[tour]]
+quest = 451                # village 4*
+from_3u = "01501"          # village 5*: nothing large
+template = 401
+
+[[tour]]
+quest = 853                # village 8*, High Rank
+from_3u = "01801"          # village 8*, High Rank: Deviljho 50 %, Uragaan 50 %
+template = 824
+
+[[tour]]
+quest = 10351              # hub 3*
+from_3u = "11201"          # port 2*: nothing large
+template = 10301
+
+[[tour]]
+quest = 10590              # hub 5*, High Rank
+from_3u = "11402"          # port 4*, High Rank: Volvidon 70 %, Uragaan 30 %
+template = 10505
+
+[[tour]]
+quest = 11191              # hub G2
+from_3u = "11701"          # port 7*, G Rank: Uragaan 80 %, Volvidon 20 %
+template = 11223

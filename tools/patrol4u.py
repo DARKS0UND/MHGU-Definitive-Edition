@@ -41,7 +41,8 @@ its own table (`a6 ff`) cannot be bound without changing GU's own monster: that 
 the proof), GU's patrol stays there and the core logs it.
 
 Section PT4U: u32 n, n x {u16 em ID, u8 where (as leave4u.places), u8 GU area (leave4u.gu_area; 0xff = the place
-mark), u8 4U route index, u8 steps, u8 area it came from, u8 chance (both 0 but on a 3U map: tools/routes3u.py picks)}
+mark), u8 4U route index, u8 steps, u8 area it came from, u8 chance (both 0 but on a 3U map: tools/routes3u.py picks;
+0xff there: the last step is the point it must be within chance x 100 of)}
 + steps x {f32 x, y, z, radius, u8 far script, u8 arrive script, u8 4U own
 point, u8 0} (8 B + 20 B each). Each place of the entry has one mark (area 0xff, 0 steps): there every op 0x96 takes
 4U's routes only, and a (area, index) without one is 4U's "no route" (0x36 found none: 0x97 does nothing), never GU's

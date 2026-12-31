@@ -17,15 +17,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths                                        # noqa: E402
 sys.path.insert(0, paths.GU_PY)
 for p_ in ('brute_tigrex', 'desert_seltas'): sys.path.insert(0, os.path.join(paths.monster(p_), 'tools'))
-import alloc, gmd, items3u, quest3u, quest4u, quest_gates, routes3u, tour4u    # noqa: E402
+import alloc, gmd, items3u, quest3u, quest4u, quest_gates, routes3u, stage3u, tour4u    # noqa: E402
 import build_em032_01_quest as B, build_seltas_quest as DS      # noqa: E402  (GU readers of the 4U quest builders)
 from romfs import RomFS                             # noqa: E402
 from quest3u import GU_EM, PORTS                    # noqa: E402
 
 ICON_QUEST = {1: 409}                               # a GU quest that hunts this 3U em alone: its board icon
-# 3U quest map -> GU stage, 3U -> GU areas (5 = the Dunes, whose place the Sandy Plains take: stage_alias)
+# 3U quest map -> GU stage, 3U -> GU areas (5 = the Dunes, whose place the Sandy Plains take: stage_alias; 13 = the
+# Primal Forest, whose place the Flooded Forest takes; 12 = the Volcanic Hollow, whose place the Volcano takes)
 # 8 = the Land Arena, for which GU has another arena: a quest there takes GU's own `starts`
-MAPS = {1: (6, routes3u.ISLAND), 2: (5, routes3u.DRAWN[2]), 8: (9, {1: 1}), 13: (4, {a: a for a in range(1, 10)})}
+MAPS = {1: (6, routes3u.ISLAND), 2: (5, routes3u.DRAWN[2]), 3: (13, routes3u.DRAWN[3]), 5: (12, routes3u.DRAWN[5]),
+        8: (9, {1: 1}), 13: (4, {a: a for a in range(1, 10)})}
+NOT_HERE = {(3, 'Plesioth')}        # extra monsters GU has and the map has no way for: it swims from lake to lake
+LAKES = {3: {3, 6}}                    # 3U areas with small monsters that start in water our map closes
 HR_GU = {1: 1, 2: 2, 3: 4, 4: 5, 5: 6, 6: 8, 7: 9, 8: 10}   # 3U hunter rank -> the GU one that opens the same stars
 LANGS = ('eng', 'fre', 'ger', 'ita', 'spa')         # 3U's order of texts
 
@@ -117,12 +121,12 @@ def reward_rows(q, gu_item):
     return out
 
 
-def esl(small, ids, names, areas):
+def esl(small, ids, names, areas, lakes):
     """3U's small monsters -> (GU's emSetList, Counter of the names in it, names left out): the same record in both
     games (link = the herd's number); 255 = endless is GU's 99, the byte `a` is 1, 3 or 5 in GU (0 -> 1)"""
     blocks, kept, out = {}, collections.Counter(), set()
     for em, n, link, area, a, b, pos, ang in small:
-        if names[em] not in ids or area not in areas:
+        if names[em] not in ids or area not in areas or area in lakes and pos[1] < stage3u.SEA_BED:
             out.add(names[em] + (' (area %d)' % area if names[em] in ids else '')); continue
         if b > 2 or 11 < link < 255: raise ValueError('small monster %s: b %d link %d' % (names[em], b, link))
         blocks.setdefault(areas[area], []).append((ids[names[em]], 99 if n == 255 else n, link, a or 1, b, pos, ang))
@@ -189,8 +193,8 @@ def build(entry, folder, quests, items={}, raised={}):
     """writes the quest arcs of an allocations.toml entry whose package is `folder`; returns {village quest: gate
     conditions}. quests = {3U quest: dict(id = GU's, tpl = its template, set = its first setEmMain number (+ 1 for a
     second monster of a species), rows = {3U em: (GU quest, boss slot) whose stat rows it takes}, starts = {3U em: (GU
-    quest, boss slot) whose start it takes} where GU's map is another place)}, items = {3U item: GU item} that GU's names
-    don't give, raised = {(GU stage, area): height} where GU's ground lies above 3U's"""
+    quest, boss slot) whose start it takes} where GU's map is another place)}, items = {3U item: GU item} that GU's
+    names don't give, raised = {(GU stage, area): height} where GU's ground lies above 3U's"""
     R, exe, q3 = RomFS(paths.GU_ROMFS), quest3u.code(), quests_3u(quests)
     out = os.path.join(folder, 'romfs')
     names3, gu_ids = items3u.text_3u('eng')['Item00'], DS.gu_names(R)
@@ -230,7 +234,8 @@ def build(entry, folder, quests, items={}, raised={}):
         # the bosses, then the extra monster's candidates in GU's three intruder slots
         extra = quest3u.extras(exe, q['extra']) if q['extra'] else []
         gone = [em_names[e[0]] for e in extra if e[0] not in GU_EM and e[0] not in PORTS]
-        if any(n in ems for n in gone): raise ValueError('%s: tools/quest3u.py GU_EM lacks one of %s' % (no, gone))
+        if any(n in ems and (q['map'], n) not in NOT_HERE for n in gone):
+            raise ValueError('%s: tools/quest3u.py GU_EM lacks one of %s' % (no, gone))
         extra = [e for e in extra if em_names[e[0]] not in gone]
         rows = [(slot, r[0], r[1], r[3], r[8]) for slot, r in enumerate(q['monsters'])]
         rows += [(slot, e[0], e[1], 1, 100) for slot, e in zip(quest4u.INTRUDER_SLOTS, extra)]
@@ -277,7 +282,7 @@ def build(entry, folder, quests, items={}, raised={}):
         for i, lang in enumerate(quest4u.QLANGS):
             qd[0xDF + 20 * i:0xDF + 20 * (i + 1)] = ref(quest4u.T_GMD, '%s_%s' % (sid, lang))
 
-        esl_data, kept, no_gu = esl(small, ems, em_names, areas)
+        esl_data, kept, no_gu = esl(small, ems, em_names, areas, LAKES.get(q['map'], ()))
         esls = ['z_m%02dd_%d' % (stage, qid) if small else 'z_m00d_000', 'z_m00d_000', 'z_m00d_000']
         rems = ['rem_u%sa' % no, 'rem_u%sb' % no, 'rem_000000', 'rem_000000', 'rem_000000']
         tlink, tnames = DS.link_names(tpl, tpl_id)

@@ -33,8 +33,9 @@
  *     wrap to 0, phase 0): the arrive script runs once per step as in 4U. As GU's own: +0xba44 bit 3 cleared.
  *     The same hook answers kind 1 on an area-move leg with 4U's step script (module/area4u.c area4u_kind1).
  * On a map of 3U's a head also says when its round is walked: 3U's scripts name it by the area the monster came from
- * (op 0x22: W+0xaea, GU's +0x73f7) and by chance (op 0x02), anew after each round, where GU's tables always ask for
- * round 0 (chosen(); tools/routes3u.py picks).
+ * (op 0x22: W+0xaea, GU's +0x73f7), by how near it is to one of its own points (op 0x18: Rathian walks one from the end
+ * she is at) and by chance (op 0x02), anew after each round, where GU's tables always ask for round 0 (chosen();
+ * tools/routes3u.py picks).
  * Our route objects only; every other monster, map and call runs GU's code unchanged.
  * Multiplayer: op 0x96 / 0x97 run in the AI interpreter, on the controlling machine only (+0x7420, 4U W+0x1d9; the
  * same path as the other 4U lookups, area4u.c); the walk and the scripts' actions travel as GU's own (the target and
@@ -68,6 +69,8 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR, SP0 };
 #define FN_RAND       0x496f0u    /* a random number, op 0x02's */
 #define HEAD_SIZE     8           /* '<HBBBBBB' */
 #define FROM          6           /* its byte: the area the monster came from, 0 = any that no other round names */
+#define NEAR          0xff        /* there: walked while the monster is within CHANCE x 100 of the round's last step,
+                                   * which is that point and no step */
 #define CHANCE        7           /* its byte: percent; 0 = the round the think asks for */
 #define STEP_SIZE     20          /* '<4fBBBx' */
 #define MAX_STEPS     16
@@ -130,13 +133,24 @@ static int place(uint32_t id, uint32_t where, uint32_t area, uint32_t index, con
     return marked;
 }
 
+static int is_near(uint32_t en, const uint8_t *e)
+{
+    const uint8_t *p = e + HEAD_SIZE + (e[5] - 1) * STEP_SIZE;
+    const uint8_t *rec = FIELD(const uint8_t *, en, EN_RECORD);
+    float x = FIELD(float, rec, REC_POS_X) - FIELD(float, p, 0), r = 100.0f * e[CHANCE];
+    float z = FIELD(float, rec, REC_POS_X + 8) - FIELD(float, p, 8);
+    return x * x + z * z <= r * r;
+}
+
 static uint32_t chosen(uint32_t en, uint32_t id, uint32_t where, uint32_t area, uint32_t index)
 {
     uint32_t left = FIELD(uint8_t, en, EN_LEFT), from = 0, roll = ((uint32_t (*)(void))MAIN(FN_RAND))() % 100;
     const uint8_t *e;
     int in_area;
     for (uint32_t i = 0; place(id, where, area, i, &e, &in_area) && e; i++)
-        if (e[CHANCE] && e[FROM] == left) from = left;
+        if (e[FROM] == NEAR) {
+            if (is_near(en, e)) return i;
+        } else if (e[CHANCE] && e[FROM] == left) from = left;
     for (uint32_t i = 0; place(id, where, area, i, &e, &in_area) && e; i++) {
         if (!e[CHANCE] || e[FROM] != from) continue;
         index = i;
@@ -170,7 +184,7 @@ static struct route *slot_for(uint32_t en)
 
 static void fill(struct route *r, uint32_t en, const uint8_t *e)
 {
-    uint32_t n = e[5];
+    uint32_t n = e[5] - (e[FROM] == NEAR);
     uint8_t *h = (uint8_t *)r->head;
     for (int i = 0; i < 8; i++) r->head[i] = 0;
     h[4] = (uint8_t)((uint32_t (*)(uint32_t))FIELD(uint32_t, FIELD(uint32_t, en, 0), EN_MAP_FN))(en);

@@ -1,0 +1,119 @@
+# Flooded Forest map package (maps/3u/flooded_forest): MH3U's map 3 as a stage alias of GU stage 13, the Primal Forest
+# (which stays untouched), with its Harvest Tours. GU's hunters cannot swim: its two under-water areas and the deep
+# water of the others are closed. Notes: notes/flooded-forest.md.
+name = "flooded_forest"
+kind = "map"
+title = "Flooded Forest"
+game = "3u"                # the game it is ported from: "4u" or "3u"
+version = "0.1.0"          # bump on every published change of the map's files
+requires_core = "6.4.0"    # 6.4.0: breakables held in areas 8 to 15 too ([stage] hold_kobj_areas)
+gu_stage = 13              # the GU stage it is an alias of (the Primal Forest)
+folder = 39                # its own RomFS stage folder: m39
+stage_3u = 3               # MH3U's map 3: its pictures and area records
+board_name = {eng = "F. Forest", fre = "Forêt", ger = "Flutwald", ita = "Foresta", spa = "Bosque inun."}   # MH3U's own
+
+[stage]                    # the Flooded Forest as an alias of the Primal Forest (module/stage_alias.c; tools/map3u.py)
+kinds = [49, 54, 55, 56, 58]   # arc paths -> m39: mapUI, map_com, language map_com, stage, area
+hold_kobj_areas = [2, 8, 9, 10]    # every area with breakables: MH3U starts with them whole, GU's quest start (command
+                           # 0) would break them
+maprec = [[2.3, 23, -2], [1.55, 1, 8], [1.5, 3, -7], [1.0, 0, 0], [1.45, -10, 4], [1.0, 0, 0], [4.0, 56, -11],
+          [1.5, -4, 0], [1.55, 75, 25], [1.65, -2, 15], [1.95, -3, 16]]
+                           # the area pictures' scale and place, worked out by tools/mapui3u.py (3 and 5 are closed)
+wholemap_k = 1.071429      # whole map: 60000 / 56000 (GU's width / MH3U's; tools/mapui3u.py, checked there)
+# the ways between areas on the whole map: [from, to, corners in MH3U's picture of 160 pixels]
+ways = [
+    [1, 0, [23, 86], [25, 84]],
+    [1, 2, [32, 106], [17, 106], [13, 111], [13, 126], [19, 132]],
+    [1, 7, [63, 91]],
+    [1, 8, [45, 76], [38, 69], [30, 69], [25, 64], [25, 59]],
+    [2, 4, [54, 126], [69, 142], [88, 142]],
+    [4, 6, [118, 101], [129, 90]],
+    [7, 4, [88, 101], [104, 101]],
+    [7, 6, [95, 86], [129, 84]],                      # the drop
+    [7, 9, [77, 67], [82, 62], [107, 62], [111, 58], [136, 58], [139, 55], [139, 50]],
+    [8, 9, [48, 21], [53, 16], [67, 16], [74, 24], [84, 24], [93, 34], [103, 34], [108, 40]],
+    [10, 9, [121, 21], [124, 18], [127, 18]],
+]
+ai_stage = 243             # GU's number for MH3U's map 3 in the AI tables of monsters that came from it (0xf3)
+links = [[1, 2], [1, 7], [1, 8], [2, 4], [4, 6], [4, 7], [6, 7], [7, 9], [8, 9], [9, 10]]
+                           # the ways between areas (MH3U's exits, both directions; the camp's left out), for the
+                           # direct-exit test (module/stage_alias.c stage_direct)
+ceiling_areas = [9]        # MH3U makes a flyer walk out of this cave before it takes off
+
+# The monsters that come here in this map's quests and tours, with 3U's own data for it (tools/routes3u.py map_files):
+# the area files of GU's five kinds, served in place of the host map's while a quest here runs (module/port.c route_c)
+[routes]
+em001_00 = ["area_link", "area_eat", "map_info", "area_select", "area_patrol"]   # Rathian
+em043_00 = ["area_link", "area_eat", "map_info", "area_select", "area_patrol"]   # Deviljho
+em055_00 = ["area_link", "area_eat", "map_info", "area_select", "area_patrol"]   # Duramboros
+
+[monsters_3u]              # their numbers in 3U
+em001_00 = 1
+em043_00 = 7
+em055_00 = 46
+
+# where each sleeps and eats, from entry 64 of its class's table in 3U's code (0x852450 the way to bed, 0x854b10 the
+# hungry one); this map's area numbers, not those of 3U's files (tools/routes3u.py DRAWN). sleep_at, eat_at: the one of
+# its own points there that its scripts (group 0) walk to and, second, the one it turns to
+[behaviour.em001_00]       # 0x68d594, script 2 (the meal: script 15 of group 1)
+sleep = [10]
+sleep_at = [2]
+eat = [4]
+eat_at = [4]
+[behaviour.em043_00]       # 0x6d0924, script 2. It goes after small monsters first: GU's own hunger does that
+sleep = [10]
+sleep_at = [2]
+eat = [4]
+eat_at = [7, 6]
+[behaviour.em055_00]       # 0x7dcd4c, script 1
+sleep = [10]
+sleep_at = [4]
+eat = [2]
+eat_at = [12]
+
+# ported monsters: copies of their own, started from their GU donors' files. Crimson Qurupeco needs no points: he runs
+# 3U's scripts
+[port_routes.em001_01]     # Pink Rathian, Rathian's class
+routes = "em001_00"
+own = true
+donor = "em001_00"
+monster_3u = 62
+sleep = [10]
+sleep_at = [2]
+eat = [4]
+eat_at = [4]
+[port_routes.em094_01]     # Crimson Qurupeco 0x69ea2c
+routes = "em001_00"
+own = true
+donor = "em008_00"
+monster_3u = 51
+sleep = [10]
+eat = [4]
+
+# MH3U's five Harvest Tours here (tools/quest3u2gu.py; allocations.toml [[map]] quests), each on the board GU has a tour
+# of the Marshlands on, with that tour as template: 50 minutes, MH3U's text, supplies, rewards, small monsters and
+# intruders. Of these GU lacks the Great Wroggi and the Gobul, and Plesioth's ways here are all under water
+[[tour]]
+quest = 354                # village 3*
+from_3u = "01301"          # village 3*: nothing large
+template = 302
+
+[[tour]]
+quest = 852                # village 8*, High Rank
+from_3u = "01602"          # village 6*, High Rank: Great Wroggi 60 %, Plesioth 40 %
+template = 823
+
+[[tour]]
+quest = 10241              # hub 2*
+from_3u = "11104"          # port 1*: nothing large
+template = 10202
+
+[[tour]]
+quest = 10589              # hub 5*, High Rank
+from_3u = "11304"          # port 3*, High Rank: Rathian 60 %, Plesioth 40 %
+template = 10504
+
+[[tour]]
+quest = 11188              # hub G2
+from_3u = "11604"          # port 6*, G Rank: Great Wroggi 70 %, Gobul 30 %
+template = 11222

@@ -22,8 +22,8 @@ EXTRA_LISTS, STARTS = 0xC27900, 0xC38348
 MAPS = {1: 'Deserted Island', 2: 'Sandy Plains', 3: 'Flooded Forest', 4: 'Tundra', 5: 'Volcano', 6: 'Great Desert',
         7: 'Ruins', 8: 'Land Arena', 9: 'Land Arena', 10: 'Water Arena', 11: 'Sacred Land', 12: 'Water Arena',
         13: 'Misty Peaks', 14: 'Tower', 15: 'Tainted Sea'}
-GU_EM = {1: 0x1, 6: 0x7, 7: 0x2b, 41: 0x39, 42: 0x3c, 44: 0x3e, 46: 0x37, 59: 0x25, 71: 0x52b}     # 3U em -> GU's ID,
-                                                    # those used so far
+# 3U em -> GU's ID, those used so far
+GU_EM = {1: 0x1, 6: 0x7, 7: 0x2b, 9: 0x2d, 41: 0x39, 42: 0x3c, 44: 0x3e, 46: 0x37, 59: 0x25, 71: 0x52b}
 PORTS = {3: 'qurupeco', 12: 'great_jaggi', 51: 'crimson_qurupeco', 62: 'pink_rathian', 64: 'azure_rathalos',
          72: 'stygian_zinogre'}                     # 3U em -> the package that is it
 START_MAP = {13: 12, 25: 24}                        # the start table holds these maps under another number (0x631014)
@@ -50,8 +50,8 @@ class _Stream:
 
 def parse(d):
     """a quest file: {field: value}. `monsters`: (em, start point, type, count, seven stat bytes); `extra`: the list of
-    extra monsters, 0 = none; `extra_call`: 1 when the extra monster is held back for Qurupeco's call; `class`: 0 village
-    Low, 1 hub Low, 2 village High, 3 hub High, 4 G (0x637870, 0x5c547c)"""
+    extra monsters, 0 = none; `extra_call`: 1 when the extra monster is held back for Qurupeco's call; `class`:
+    0 village Low, 1 hub Low, 2 village High, 3 hub High, 4 G (0x637870, 0x5c547c)"""
     s, q = _Stream(d), {}
     assert s.get('4s') == b'QTDS' and s.get('I') == 5, 'not a 3U quest file (QTDS, version 5)'
     q['title'], q['number'], q['client'] = s.texts(), s.get('H'), s.texts()
@@ -71,8 +71,8 @@ def parse(d):
 
 
 def small(d, p=0):
-    """small monsters: [(em, count, link, area, a, b, (x, y, z), yaw)] of a quest_btl file or of an event quest from p; the
-    four bytes are 4U's and GU's own (GU: link 0..11 or 255, a 1 / 3 / 5, b 0..2), count 255 = endless"""
+    """small monsters: [(em, count, link, area, a, b, (x, y, z), yaw)] of a quest_btl file or of an event quest from p;
+    the four bytes are 4U's and GU's own (GU: link 0..11 or 255, a 1 / 3 / 5, b 0..2), count 255 = endless"""
     if d[p:p + 4] == b'QTDB':
         p += 8                                      # magic, version
     s = _Stream(d, p)

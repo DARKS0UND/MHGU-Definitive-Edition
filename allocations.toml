@@ -75,7 +75,11 @@ quests = [11491, 11492, 11493, 11494, 10790, 10791, 10792, 11495, 11496,   # che
           10575, 10568, 10572, 10579, 11162, 11167, 11168, 11174, 11288, 11299, 11159, 11172, 11297, 11298,
           11156, 11170, 11171, 11175, 11289, 11296, 11158,
           352, 851, 952, 10240, 10453, 10587, 10588, 11182, 11183, 353, 11184, 11185, 11187,
-          240, 754, 10133, 10454, 11186]
+          240, 754, 10133, 10454, 11186,
+          354, 852, 10241, 10589, 11188,
+          755, 10455, 11189,
+          451, 853, 10351, 10590, 11191,
+          11190]
                                         # entry; v1.0 RomFS); 107NN = Hub HR 7, 114NN = Hub G4 (the ID's digits decide
                                         # which hub loads it, the questData bytes the rank: plan.md Dalamadur 6.),
                                         # 10NN = village ★10 (Stygian Zinogre, 2026-10-28); 10780 / 11430 / 10781 /
@@ -535,7 +539,8 @@ em_id = 0x139                           # Zinogre (em 57) variant 1: GU's own cl
 registry_index = 143
 donor_index = 44                        # Zinogre em057_00 (GU pair 0x39 -> 44): its class, flags, records, map icon
 standin_id = 0x39                       # its quests name Zinogre (loader-visible), swapped to 0x139 at spawn
-guest_in = [11272]                      # the 4U quest batch (shared/4u/quests): an intruder of m10929
+guest_in = [11272, 11190]               # the 4U quest batch (shared/4u/quests): an intruder of m10929; Crimson Qurupeco's
+                                        # 3U 11732, he can call him
 file_ids = [0x108c0, 0x108ff]
 save_index = 110
 name_entry = 110                        # = save_index: the quest result names the size record by the save slot
@@ -1571,7 +1576,8 @@ ai_stage_maps = ["sunken_hollow", "heavens_mount", "dunes_night"]   # her 4U sta
                                         # 254 / 182) on both
                                         # aliases (module/stage_alias.c port_ai_stage, her em001_01.c condition 2)
                                         # + her 4U stage-18 cases (GU's 248, her cmdtbl holds them) on the night Dunes
-guest_in = [10797, 11493, 845, 750, 11253, 11183] # 11183: Qurupeco's 3U 11616, its target; 845: Great Jaggi's 4U m00815 (caravan 8, Dunes), her 4U intruder entry
+guest_in = [10797, 11493, 845, 750, 11253, 11183, 10455, 11189] # 11183: Qurupeco's 3U 11616, its target; 10455 and 11189:
+                                        # Crimson Qurupeco's 3U 11306 and 11612, he can call her; 845: Great Jaggi's 4U m00815 (caravan 8, Dunes), her 4U intruder entry
                                         # (weight 20, area 2; his builder names her by her stand-in Rathian 0x1, so GU's
                                         # Rathian comes while she is not installed). 10797: Azure Rathalos' 4U m10609 (guild 6, Heaven's Mount), his partner
                                         # there (another package: swapped in only while installed, else GU's Rathian
@@ -2699,7 +2705,13 @@ name_entry = 285
 notes_entry = 153
 ui_icon = 230
 icon_3u = 45                            # row 6, column 1
-quests = [10588, 11187]                 # 3U's event quest 20202, 11805 (monsters/3u/qurupeco/notes/quests.md)
+quests = [10588, 11187, 755, 10455, 11189, 11190]    # 3U's event quest 20202, 11805; 01605, 11306 and 11612 (Flooded
+                                        # Forest), 11732 (Volcano), each on the board of its own star
+                                        # (monsters/3u/qurupeco/notes/quests.md)
+stage_alias = [13, 39]                  # the Primal Forest (13) loads folder m39 = the Flooded Forest (maps/3u/flooded_forest)
+stage_alias_quests = [755, 10455, 11189]
+quest_maps = [[11190, "volcano"]]       # the Volcanic Hollow (12) loads folder m40 = the Volcano (maps/3u/volcano)
+ai_stage_maps = ["flooded_forest", "volcano"]   # his 3U cases for maps 3 and 5 (ai_em094.py: GU's 243, 241) on them
 quest_append = true
 items = [3241, 3246]                    # appended after Qurupeco's: 3U 495..500 (his scales, wings and voltstones)
 
@@ -2823,6 +2835,25 @@ append = {stage_name = 1}               # its own data file (maps/3u/sandy_plain
                                         # "Sandy Plains" (TXTA)
 bgm_ids = [0x914]                       # its own battle theme, 3U quest.stq request 81 (MQ_FIGHT02), for monsters
                                         # without a theme of their own (module/bgm.c map_theme), as Qurupeco
+
+[[map]]
+name = "flooded_forest"                 # maps/3u/flooded_forest (3U m03 without its under-water areas; stage alias of GU's
+                                        # Primal Forest, stage 13, folder m39), for Crimson Qurupeco's quests
+quests = [354, 852, 10241, 10589, 11188]    # its Harvest Tours, on the boards GU has the Marshlands' on: 3U 01301 ->
+                                        # village 3*, 01602 -> village 8*, 11104 -> hub 2*, 11304 -> hub 5*, 11604 -> G2
+append_after = "crimson_qurupeco"       # after the Sandy Plains' tours
+append = {stage_name = 1}               # its own data file (maps/3u/flooded_forest/gen/flooded_forest.bin): the board
+                                        # name "Flooded Forest" (TXTA)
+bgm_ids = [0x915]                       # its own battle theme, 3U quest.stq request 82, as the Sandy Plains'
+
+[[map]]
+name = "volcano"                        # maps/3u/volcano (3U m05; stage alias of GU's Volcanic Hollow, stage 12, folder
+                                        # m40), for Crimson Qurupeco's quest
+quests = [451, 853, 10351, 10590, 11191]    # its Harvest Tours, on the boards GU has its Volcano's on: 3U 01501 ->
+                                        # village 4*, 01801 -> village 8*, 11201 -> hub 3*, 11402 -> hub 5*, 11701 -> G2
+append_after = "crimson_qurupeco"       # after the Flooded Forest's tours
+append = {stage_name = 1}               # its own data file (maps/3u/volcano/gen/volcano.bin): the board name (TXTA)
+bgm_ids = [0x916]                       # its own battle theme, 3U quest.stq request 84, as the Sandy Plains'
 
 [[shared]]
 name = "frenzy"                         # shared/4u/frenzy: 4U's frenzy quests of GU-native monsters (notes/frenzy-apex.md

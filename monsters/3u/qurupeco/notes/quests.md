@@ -12,12 +12,12 @@ Sources, all (C): the 365 quest files of the game and the 38 event quests (loade
 
 ## Missing in GU: what a later port adds
 ### Large monsters
-Only two are missing from his quests:
+Only two are missing from his quests, both on the Flooded Forest:
 
-| Monster | 3U em | 3U quest | Chance | From | 3U stat rows | Size | Start area | Start position |
-|---|---|---|---|---|---|---|---|---|
-| Great Wroggi | 45 | 11306 | 30 % | HR 3 | 40 / 61 / 34 | 100 | 5 | 4612, 110, 4308 |
-| Green Nargacuga | 60 | 11612 | 10 % | HR 7 | 51 / 89 / 82 | 100 | 7 | -1245.4, -2.5, -1404.3 |
+| Monster | 3U em | 3U quest | GU quest | Chance | From | 3U stat rows | Size | Start area | Start position |
+|---|---|---|---|---|---|---|---|---|---|
+| Great Wroggi | 45 | 11306 | 10455 | 30 % | HR 3 | 40 / 61 / 34 | 100 | 2 | 4612, 110, 4308 |
+| Green Nargacuga | 60 | 11612 | 11189 | 10 % | HR 7 | 51 / 89 / 82 | 100 | 7 | -1245.4, -2.5, -1404.3 |
 
 When one of them is ported:
 1. In its own `allocations.toml` entry, add the GU quest to `guest_in` and write a `[[monster.guest_add]]` for it: the
@@ -32,7 +32,8 @@ When one of them is ported:
 `port_guest_add` refuses a quest that has no other extra monster. Both quests keep two others, so it works for both.
 
 ### Small monsters
-They live in these quests (number of placements, and their areas). A later port of one adds it to each of them:
+They live in these quests (number of placements, and their areas as MH3U's files number them; the game's map has other
+numbers, `tools/routes3u.py` DRAWN). A later port of one adds it to each of them:
 
 | Monster | 3U quests |
 |---|---|
@@ -156,7 +157,8 @@ Lagiacrus (33 / 35), but he is not in the list, so it is never picked.
 ## In GU
 Built by `tools/build_em094_quest.py` (rules: the repo's `tools/quest3u2gu.py`). A quest keeps its star and its rank
 class (High stays High, G stays G), and moves only when GU opens the map later: the Deserted Island is there from
-village 3, village 8 for High Rank, hub 2, hub 5 for High Rank and G2.
+village 3, village 8 for High Rank, hub 2, hub 5 for High Rank and G2. Village 6 is Low Rank in GU, so 01605 is one star
+higher. The maps this mod adds open with the quests on them.
 
 | 3U quest | GU quest | Board | Map | Stats like GU's |
 |---|---|---|---|---|
@@ -173,6 +175,10 @@ village 3, village 8 for High Rank, hub 2, hub 5 for High Rank and G2.
 | 11616 | 11183 | hub G2 | Deserted Island | Pink Rathian 11235; Zinogre and Qurupeco 11203 |
 | 20315 | 11185 | hub G2 | Sandy Plains | 11235; Savage Deviljho 11307 |
 | 11805 | 11187 | hub G3 | GU's Arena | 11348 (one of two targets), both |
+| 01605 | 755 | village 7 | Flooded Forest | 709; Deviljho 622, Duramboros 701 |
+| 11306 | 10455 | hub 4 | Flooded Forest | 10415; Deviljho 10415, Pink Rathian 10403 |
+| 11612 | 11189 | hub G1 | Flooded Forest | 11107; Duramboros and Pink Rathian 11117 |
+| 11732 | 11190 | hub G2 | Volcano | 11232; Stygian Zinogre 11203 |
 
 - **Stats.** (C) A 3U quest names rows of one table of multipliers (0xc384a0, HP in %), and each of his one-target hunts
   has the usual rows of its star (village 3: 12 / 5 / 3, port 1: 20 / 15 / 14, port 3: 37 / 52 / 34, port 6: 53 / 87 /
@@ -196,7 +202,8 @@ village 3, village 8 for High Rank, hub 2, hub 5 for High Rank and G2.
 - **"Other monsters"** on the quest's page does not exist in 3U: as GU does, one grazer and one hunter of the quest.
 - **The village quests open late.** By the mod's own rule (`tools/quest_gates.py`) a village quest waits until every GU
   monster in it has been met: 353 for Great Maccao only, so it is the first of his quests a new save can play; 352 for
-  Great Maccao and Rathian (so village 4), 851 for Deviljho and Rathian, 952 for Rathalos and Deviljho.
+  Great Maccao and Rathian (so village 4), 755 for Deviljho and Duramboros, 851 for Deviljho and Rathian, 952 for
+  Rathalos and Deviljho.
 
 Differences from 3U:
 - In G Rank 3U gives nothing at the start, not even the maps. No GU box starts empty: the maps are there.
@@ -208,9 +215,10 @@ Differences from 3U:
   records for that map in their area files, so he needs none.
 - 3U's rank or progress for each extra monster is only kept in the hub, for the ones that need more than the quest's own
   star (Nargacuga in 10453, Savage Deviljho in 11182). GU's village quests have no such gate.
-- 3U's two Ludroth of the island's areas 7 and 8 have no place: GU's island does not have these areas.
+- 3U's two Ludroth of the island's areas 7 and 8 have no place: GU's island does not have these areas. Nor do those
+  that start in the closed lakes of the Flooded Forest.
+- 10455 and 11189 keep the chance of the monster GU lacks empty, as the MH4U ports do: there Crimson has nobody to call
+  in 30 % and 10 % of the hunts, until its port takes the free slot.
 
 ## Open
-- When a list loses a monster (11306, 11612), either the others share its chance, so that he always has one to call as
-  in MH3U, or it stays empty at that chance, as in the MH4U ports. To be decided when the quests are built.
 - MH3U's Moga Woods is a free hunt, not a quest file: whether he calls there from another list is not looked at.

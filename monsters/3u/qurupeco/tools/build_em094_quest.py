@@ -13,8 +13,8 @@ sys.path.insert(0, HERE)
 import alloc, items_em094, paths, portdata, quest3u2gu, quest_gates     # noqa: E402
 
 RAISED = {(4, 8): 89}                               # the top of a mound GU has at 3U's start point of that area
-# id = GU quest, tpl = its template, rows = {3U em: (GU quest, boss slot) whose stat rows it takes}, starts = the same for
-# where it starts: 11805's Land Arena is not GU's Arena, and MH3U's points lie under GU's stands there
+# id = GU quest, tpl = its template, rows = {3U em: (GU quest, boss slot) whose stat rows it takes}, starts = the same
+# for where it starts: 11805's Land Arena is not GU's Arena, and MH3U's points lie under GU's stands there
 QUESTS = {
     'qurupeco': {
         '01303': dict(id=352, tpl=333, rows={3: (333, 0), 12: (327, 2), 1: (334, 2)}),
@@ -32,9 +32,14 @@ QUESTS = {
     'crimson_qurupeco': {
         '20202': dict(id=10588, tpl=10542, rows={3: (10542, 0), 51: (10542, 0)}),
         '11805': dict(id=11187, tpl=11365, rows={3: (11348, 1), 51: (11348, 1)}, starts={3: (639, 0), 51: (639, 1)}),
+        '01605': dict(id=755, tpl=709, rows={51: (709, 0), 7: (622, 4), 46: (701, 2)}),
+        '11306': dict(id=10455, tpl=10415, rows={51: (10415, 0), 7: (10415, 4), 62: (10403, 2)}),
+        '11612': dict(id=11189, tpl=11107, rows={51: (11107, 0), 46: (11117, 2), 62: (11117, 2)}),
+        '11732': dict(id=11190, tpl=11235, rows={51: (11232, 1), 72: (11203, 4)}),
     },
 }
-SETS = 40                           # setEmMain numbers b_mSSemNNN_VV: 40 + 2 * quest, + 1 for a second one of a species
+SETS = 41                           # setEmMain numbers b_mSSemNNN_VV: 41 + 2 * quest, + 1 for a second one of a species
+                                    # (names no quest of GU's has: the builder stops at one)
 
 
 def main():
