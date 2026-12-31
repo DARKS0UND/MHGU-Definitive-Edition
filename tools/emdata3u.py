@@ -213,6 +213,13 @@ TUNE_GATE = {0x74: 0x102, 0x88: 0x106, 0x98: 0x114, 0x9C: 0x115, 0xA0: 0x116, 0x
 WEIGHTS = struct.pack('<7I', 100, 0, 0, 0, 0, 0, 0)
 
 
+def ailments(bits):
+    """a hunter's ailments, 3U's word (W+0x704) -> GU's (+0x2850): the blights keep their bits 0..9, all resistances
+    down (weak, strong) go from 24 and 25 to 10 and 11, slimeblight's stages (21..23) have none (GU's Brachydios)"""
+    if bits & ~0x3E003FF: raise ValueError('no GU bit known for the ailments %#x' % bits)
+    return bits & 0x3FF | (bits >> 24 & 3) << 10
+
+
 def tune(em, donor, extracts, blast):
     """GU dttune from the 3U status file. From the donor: what 3U does not have (mounting, the second half of the rage
     row, a fourth trap time, GU's scalars at +0xe0). extracts: the kinsect extract of each of the 8 parts, 0 = part not
@@ -233,9 +240,10 @@ def tune(em, donor, extracts, blast):
     ranges = [r for r in (s['88'][:16], s['88'][16:]) if any(r)]
     weights = None
     if s.get('11c', WEIGHTS) != WEIGHTS:
-        w = struct.unpack('<3iIiIi', s['11c'])          # [3], [5]: hunter status bits
-        weights = [([(None,), (None,), (struct.pack('<4iQiIii', *(x // 2 for x in w[:3]), 0, w[3], w[4] // 2, w[5],
-                                                    w[6] // 2, 0),)],), (None,), (None,)]
+        w = struct.unpack('<3iIiIi', s['11c'])          # [4]: added for a hunter with one of the ailments [3], [6]: [5]
+        by = 2 if w[1] else 1                           # Capcom's: Rathian and Rathalos halved, Barioth and Zinogre not
+        weights = [([(None,), (None,), (struct.pack('<4iQiIii', *(x // by for x in w[:3]), 0, ailments(w[3]), w[4],
+                                                    ailments(w[5]), w[6], 0),)],), (None,), (None,)]
     limp = [s['b8'][i:i + 2] for i in (2, 4, 6)]            # Low, High, G
     focus = s['f8'][:4] + s['f8'][8:20] + bytes(20)
     traps = [b''.join(struct.pack('<H', 2 * t) for t in (struct.unpack('<3H', s[k]) if k in s else default))
