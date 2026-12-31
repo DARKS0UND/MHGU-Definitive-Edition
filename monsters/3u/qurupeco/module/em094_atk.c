@@ -140,7 +140,7 @@ static void qp_6a2b14(void *self, uint32_t kind, uint32_t chain, int early)
         else qp_fx_at(self, 8, kind == 1 && early ? 25.0f : 0.0f, 320.0f, 200.0f);
     }
     if (!isMotionEnd(self)) return;
-    FIELD(uint8_t, self, QP_LEFT) = (uint8_t)(3 - kind);
+    PARAM(self) = (uint8_t)(3 - kind);
     qp_chain(self, 7, chain);
 }
 
@@ -250,7 +250,7 @@ static const float s_lunge[] = { 0, 0, 1, 18, 8, 9, 18, 7, 32, 2, 40, 0, -1, 0 }
 
 static void qp_6a3484(void *self, int turn, int leap, int early)
 {
-    uint8_t *step2 = &FIELD(uint8_t, REC(self), REC_STEP1), *left = &FIELD(uint8_t, self, QP_LEFT);
+    uint8_t *step2 = &FIELD(uint8_t, REC(self), REC_STEP1), *left = &PARAM(self);
     float k;
 
     if (STEP(self) == 0) {

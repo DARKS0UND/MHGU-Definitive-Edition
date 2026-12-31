@@ -25,7 +25,6 @@
 #define QP_BUSY     0xcac4   /* u16 action serial + 1 of the running handler (the AI does not think) */
 #define QP_LASTACT  0xcac6   /* u16 last logged action */
 #define QP_STRIKES  0xcac8   /* u8 [3U this+0x1e6c] rounds of the flint strike done (7/35) */
-#define QP_LEFT     0xcafc   /* u8 [3U W+0xe1] flint lunges left; 1 from the spawn on and between two series */
 #define QP_SONG     0xcac9   /* u8 [this+0x1e78] flint song asked for, 0..5 */
 #define QP_SONGRUN  0xcaca   /* u8 [3U W+0xde] flint song that runs, 1..6; every action start clears it */
 #define QP_CALLED   0xcacb   /* u8 [this+0x1e85] he has called */
@@ -55,6 +54,8 @@
 #define MODE(self)   FIELD(uint8_t, REC(self), REC_MODE)           /* W+0xdd, 4U W+0x1c9 */
 #define STATE(self)  FIELD(uint8_t, REC(self), 0x1ba)              /* W+0xdc: 0 ground, 1 air, 2 water, 3 */
 #define TIMER(self)  FIELD(float, REC(self), 0x1bc)                /* W+0x28 */
+#define PARAM(self)  FIELD(uint8_t, REC(self), 0x5ccb)             /* W+0xe1, an action's parameter: AI op 0x60 sets
+    it (0x84dd4; 3U 0x847c5c), GU sends it online with the action. 1 = the long song; the flint lunges left */
 #define POS(self)    ((float *)(REC(self) + REC_POS_X))            /* W+0x38 */
 #define VEL(self)    ((float *)(REC(self) + REC_VEL))              /* W+0x260 */
 #define ACC(self)    ((float *)(REC(self) + REC_ACCEL))            /* W+0x270 */

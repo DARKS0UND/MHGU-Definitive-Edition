@@ -101,9 +101,9 @@ static void log_action(void *self, int known)
     if (FIELD(uint16_t, self, QP_LASTACT) == a) return;
     FIELD(uint16_t, self, QP_LASTACT) = a;
     if (++s_n <= 600)
-        logf("quru: %x action %u/%u%s state %u mode %u motion %x pos %d %d %d area %u here %u", (uint32_t)self, ACT(self),
-             NUM(self), known ? "" : " NOT HANDLED", STATE(self), MODE(self), curMotion(self), (int)POS(self)[0],
-             (int)POS(self)[1], (int)POS(self)[2], AREA(self), FIELD(uint8_t, self, EN_CONTROLLED));
+        logf("quru: %x action %u/%u%s param %u state %u mode %u motion %x pos %d %d %d area %u here %u", (uint32_t)self,
+             ACT(self), NUM(self), known ? "" : " NOT HANDLED", PARAM(self), STATE(self), MODE(self), curMotion(self),
+             (int)POS(self)[0], (int)POS(self)[1], (int)POS(self)[2], AREA(self), FIELD(uint8_t, self, EN_CONTROLLED));
 }
 
 static void act_run(void *self)
@@ -184,7 +184,6 @@ static void *ctor(void *self)
     FIELD(uint32_t, self, 0) = (uint32_t)&s_vt[2];
     FIELD(uint32_t, self, EN_WORK) = FIELD(uint32_t, self, EN_RECORD) + 96;
     for (uint32_t o = SIZE_uFestaEnemy + 4; o < QP_SIZE; o++) FIELD(uint8_t, self, o) = 0;
-    FIELD(uint8_t, self, QP_LEFT) = 1;           /* 3U 0x829a50 */
     for (uint32_t i = 0; i < 3; i++) FIELD(uint8_t, self, QP_COLOURS + i) = 255;             /* his fan [0x69c580] */
     return self;
 }

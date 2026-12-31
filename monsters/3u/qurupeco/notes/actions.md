@@ -57,7 +57,11 @@ An action ends in one of three ways: on the ground (0x82d1cc), in the air (0x82b
 | 37, 100 | 0x6a1dac | motion 0x11 until its end or 65535 ticks (100: 20) |
 | 97 98 99 | in the switch | 1 / 5 / 3-like with W+0x7eb or W+0x958 set: motions 0x12, 0x14, 1 |
 
-"Long" (0x69ec38): 0x69e750 or one of 1/9 19 20 38, with the action's parameter W+0xe1 at 1.
+"Long" (0x69ec38): 0x69e750 or one of 1/9 19 20 38, with the action's parameter W+0xe1 at 1. The scripts of his calls
+(g1 s2, s8, s10, s53) set it with op 0x60: 1 once his beak is broken (question 7 below), else 0, so a broken beak gives
+more time to stop him: 5.7 s instead of 3.3 for a fast call, 8.8 instead of 5.8 for a flint song (measured in GU, High
+Rank). The flint series counts its lunges in the same byte. GU has both, the op (0x84dd4) and the byte (rec+0x5ccb), and
+sends it to the other players with every action (0xcb330, 0xcc154).
 
 ## Category 2
 | Number | Handler | What |

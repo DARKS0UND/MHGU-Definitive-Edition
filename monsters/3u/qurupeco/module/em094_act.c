@@ -22,13 +22,13 @@ int qp_cat0(void *self, uint32_t num)
     return 1;
 }
 
-/* 0x69ec38: he sings long: a large monster's call runs, or one of the flint songs 1/9 19 20 38, while no flint lunges
- * are left over (W+0xe1 at 1) */
+/* 0x69ec38: he sings long: a large monster's call runs, or one of the flint songs 1/9 19 20 38, and his AI asked for the
+ * long one (his calls' scripts do once his beak is broken) */
 int qp_sings_long(void *self)
 {
     uint32_t n = NUM(self);
     if (!qp_large_call(self) && !(ACT(self) == 1 && (n == 9 || n == 19 || n == 20 || n == 38))) return 0;
-    return FIELD(uint8_t, self, QP_LEFT) == 1;
+    return PARAM(self) == 1;
 }
 
 /* at High Rank and above he sings at 1.2, whatever his own motion speed, and as much shorter */
