@@ -802,6 +802,10 @@ PLUGIN_CHECKED = {
         0x04EB540, 0x04EEAA4, 0x0523030, 0x0524040, 0x0548B7C, 0x05490FC, 0x054A57C, 0x054AAE4, 0x0638424,
         0x064AF2C, 0x0712204, 0x0887660, 0x0B49E78, 0x0B7F988, 0x0B839A8, 0x0BCAD18, 0x11A03A8, 0x11A72BC, 0x11A75F8,
         0x11A7968, 0x11A7A8C, 0x11A8BBC, 0x11A8BFC, 0x11A8E00, 0x11A9034, 0x11A9680, 0x11A96EC)},
+    # Purple-lib r43: the 8 bytes each of its hooks replaces
+    **{f: 8 for f in (
+        0x3DDF1C, 0x5AA968, 0x5AB7C0, 0x5ABABC, 0x66ED24, 0x66F0A8, 0x66F868, 0x66FD7C, 0x674DA0, 0x674E7C, 0x6786D0,
+        0x6793D0, 0x7918D8, 0x792490, 0x792728, 0xBAADE4)},
 }
 
 
@@ -981,7 +985,7 @@ HOOKS += [('result_new', 0x3839E4),   # uUIResult's constructor's vptr store: a 
           ('result_save', 0x6A2270),  # the result scene's save step before it opens "Save?": yes after a skip (MID_EXIT)
           ('quest_wait', 0x6A11C8)]   # the quest scene's wait before the results (entry): L + R + + ends it
 # "Quest End Skip", a row of GU's Options > Game list (options.c)
-HOOKS += [('options_new', 0x5E6F3C)]  # cUIOOptionWindowForGame's newInstance's vptr store: a vtable copy with our row
+HOOKS += [('options_new', 0x5E6F3C)]  # cUIOOptionWindowForGame's newInstance's vptr store: our row into its vtable
 HOOKS += [('saved_town', 0x5105DC)]   # the town the save opens in: a hub stays a hub, replaced (main.c)
 # a Hunting Horn's melodies on the quest HUD (melody_hud.c)
 HOOKS += [('hud_new', 0x6656D4)]      # uUIHud's in-place constructor's vptr store: a vtable copy whose setup adds GU's list

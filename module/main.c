@@ -15,7 +15,6 @@ void items_init(void);                        /* items.c */
 void wystone_ui_init(void);                   /* wystone_ui.c */
 void itembox_init(void);                      /* itembox.c */
 void resultskip_init(void);                   /* resultskip.c */
-void options_init(void);                      /* options.c */
 void melody_hud_init(void);                   /* melody_hud.c */
 void hd_init(void);                           /* hd.c */
 
@@ -61,7 +60,6 @@ void module_init(void)
     wystone_ui_init();
     itembox_init();
     resultskip_init();
-    options_init();
     melody_hud_init();
     hd_init();
     redirect("hunter's notes", 0x183ec4c, 0x162d9f0, (uint32_t *)notes_list);   /* 6 readers, entries 123.. */

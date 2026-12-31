@@ -5,8 +5,11 @@
  * page, so the last page has 3: L Stick Controls and the two resets. Ours goes above the resets (the maintainer,
  * 2026-12-30), which GU still sees at their own rows; no .gui changes. Slot 26 fills a row's record, 27 reads its
  * value, 29 writes it at each left / right (B writes the old one back), 30 sets GU's defaults (both resets), 36 draws
- * the page and its help text. A row of kind 8 shows its record's own choice texts. Its newInstance 0x5e6efc, the one
- * place that sets this vtable, gets a copy at its vptr store 0x5e6f3c (r1 = GU's vptr).
+ * the page and its help text. A row of kind 8 shows its record's own choice texts.
+ *
+ * Ours go into GU's table itself, not a copy: Purple-lib knows the window by GU's vptr and refuses its Mod Options on
+ * another (its window.rs window()). And only once GU makes the first window (newInstance 0x5e6efc, at its vptr store
+ * 0x5e6f3c), not in module_init: Purple-lib starts in between and wants GU's own slots 24 and 36 then (build()).
  *
  * The value is a byte of the character (sUserInfo's reserved block, notes/save-store.md), saved with it: 0 = On, so a
  * save from before the row, or a new character, has the skip. */
@@ -22,7 +25,6 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR };
 #define QUEST_SKIP   0x369au      /* after wystone_ui.c's pairs */
 
 #define GAME_VT      0x1772c88u
-#define GAME_SLOTS   41
 #define GU_ROWS      27
 #define OUR_PAGE     3            /* 0-based, 8 rows a page */
 #define OUR_ROW      1
@@ -60,9 +62,6 @@ typedef void (*ui_t)(void *ui);
 
 /* our texts (lang/ [ui]); On and Off are GU's */
 static const struct { const char *name, *no_banner, *help; } s_text[LANG_N] = UI_OPTIONS;
-
-static uint32_t s_vt[2 + GAME_SLOTS];     /* offset-to-top, RTTI, the slots */
-static int s_vt_ok;
 
 static uint8_t *value(void) { return *(uint8_t **)MAIN(USERINFO) + QUEST_SKIP; }
 static int ours(uint32_t page, uint32_t row) { return page == OUR_PAGE && row == OUR_ROW; }
@@ -133,22 +132,19 @@ static void draw(void *ui)
 /* newInstance's vptr store */
 int options_new_c(uint32_t *regs)
 {
-    if (s_vt_ok && regs[R1] == MAIN(GAME_VT)) regs[R1] = (uint32_t)(uintptr_t)&s_vt[2];
+    uint32_t *vt = (uint32_t *)MAIN(GAME_VT);
+    (void)regs;
+    if (vt[26] == (uint32_t)(uintptr_t)row_fill) return 0;
+    if (vt[26] != MAIN(0x5e7558)) {
+        logf("mhgu-de: options: slot 26 is %x, not GU's row fill: no Quest End Skip row", vt[26]);
+        return 0;
+    }
+    vt[24] = (uint32_t)(uintptr_t)rows;
+    vt[26] = (uint32_t)(uintptr_t)row_fill;
+    vt[27] = (uint32_t)(uintptr_t)row_get;
+    vt[29] = (uint32_t)(uintptr_t)row_set;
+    vt[30] = (uint32_t)(uintptr_t)defaults;
+    vt[36] = (uint32_t)(uintptr_t)draw;
+    logf("mhgu-de: options: Quest End Skip row added");
     return 0;
-}
-
-/* module_init, before any menu */
-void options_init(void)
-{
-    const uint32_t *gu = (const uint32_t *)MAIN(GAME_VT - 8);
-    for (int k = 0; k < 2 + GAME_SLOTS; k++) s_vt[k] = gu[k];
-    s_vt_ok = s_vt[2 + 26] == MAIN(0x5e7558);
-    s_vt[2 + 24] = (uint32_t)(uintptr_t)rows;
-    s_vt[2 + 26] = (uint32_t)(uintptr_t)row_fill;
-    s_vt[2 + 27] = (uint32_t)(uintptr_t)row_get;
-    s_vt[2 + 29] = (uint32_t)(uintptr_t)row_set;
-    s_vt[2 + 30] = (uint32_t)(uintptr_t)defaults;
-    s_vt[2 + 36] = (uint32_t)(uintptr_t)draw;
-    logf("mhgu-de: options vtable copy at %x: %s", (uint32_t)(uintptr_t)&s_vt[2],
-         s_vt_ok ? "ok" : "NOT used (GU's slot 26 is not its row fill: no Quest End Skip row)");
 }
