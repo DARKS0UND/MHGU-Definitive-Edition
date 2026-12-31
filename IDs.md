@@ -58,19 +58,24 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 
 ## Maps
 
-| Map | Stage folder | Runs on GU stage |
-| --- | --- | --- |
-| Battlequarters | m28 | 26 |
-| Speartip Crag | m29 | 18 |
-| Heaven's Mount | m30 | 24 |
-| Sunken Hollow | m31 | 13 |
-| Dunes (Night) | m32 | 5 |
-| Great Desert | m33 | 26 |
-| Tower Summit | m34 | 18 |
-| Everwood | m35 | 24 |
-| Everwood (Oroshi Kirin) | m36 | 24 |
-| Everwood (White Monoblos) | m37 | 24 |
-| Sandy Plains | m38 | 5 |
+| Map | Stage folder | Runs on GU stage | Stage in AI tables |
+| --- | --- | --- | --- |
+| Battlequarters | m28 | 26 |  |
+| Speartip Crag | m29 | 18 |  |
+| Heaven's Mount | m30 | 24 | 182 |
+| Sunken Hollow | m31 | 13 | 254 |
+| Dunes (Night) | m32 | 5 | 248 |
+| Great Desert | m33 | 26 |  |
+| Tower Summit | m34 | 18 | 249 |
+| Everwood | m35 | 24 |  |
+| Everwood (Oroshi Kirin) | m36 | 24 | 250 |
+| Everwood (White Monoblos) | m37 | 24 |  |
+| Sandy Plains | m38 | 5 | 244 |
+| Flooded Forest | m39 | 13 | 243 |
+| Volcano (MH3U) | m40 | 12 | 241 |
+
+The stage in AI tables is GU's number for a map of an earlier game in its monsters' scripts, where one of them has a
+case for it.
 
 ## Music
 
@@ -97,6 +102,8 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 0x912 | Great Jaggi |
 | 0x913 | Tower Summit |
 | 0x914 | Sandy Plains |
+| 0x915 | Flooded Forest |
+| 0x916 | Volcano (MH3U) |
 
 ## Quests
 
@@ -114,11 +121,13 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 351 | Rhenoplos Slayer | Great Jaggi |
 | 352 | Trapping a Trickster | Qurupeco |
 | 353 | Playing with Fire | Qurupeco |
+| 354 | Harvest Tour: Flooded Forest | Flooded Forest |
 | 430 | Advanced: Amphibiphobia | Frenzy |
 | 431 | Advanced: Khezu Chaos | Frenzy |
 | 444 | (dropped, ID kept) | MH4U Quests |
 | 445 | (dropped, ID kept) | MH4U Quests |
 | 450 | (dropped, ID kept) | MH4U Quests |
+| 451 | Harvest Tour: Volcano | Volcano (MH3U) |
 | 524 | (dropped, ID kept) | MH4U Quests |
 | 525 | Advanced: Miner Issues | Frenzy |
 | 526 | King of the Skies | MH4U Quests |
@@ -160,6 +169,7 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 752 | (dropped, ID kept) | MH4U Quests |
 | 753 | Dance of a Thousand Blades | MH4U Quests |
 | 754 | Harvest Tour: Sandy Plains | Sandy Plains |
+| 755 | Bye-Bye, Bloom | Crimson Qurupeco |
 | 841 | Harvest Tour: Heaven's Mount | Heaven's Mount |
 | 842 | Snowbound Showdown | Red Khezu |
 | 843 | In the Pink | Pink Rathian |
@@ -171,6 +181,8 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 849 | Hunt-a-thon: Najarala | MH4U Quests |
 | 850 | Nocturnal Commission | MH4U Quests |
 | 851 | Siren's Song | Qurupeco |
+| 852 | Harvest Tour: Flooded Forest | Flooded Forest |
+| 853 | Harvest Tour: Volcano | Volcano (MH3U) |
 | 912 | Hunt-a-thon: Gravios | MH4U Quests |
 | 944 | (dropped, ID kept) | MH4U Quests |
 | 952 | Azure Attack | Qurupeco |
@@ -224,6 +236,7 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 10238 | (dropped, ID kept) | MH4U Quests |
 | 10239 | The Poogie King | MH4U Quests |
 | 10240 | Playing with Fire | Qurupeco |
+| 10241 | Harvest Tour: Flooded Forest | Flooded Forest |
 | 10336 | (dropped, ID kept) | MH4U Quests |
 | 10337 | (dropped, ID kept) | MH4U Quests |
 | 10338 | (dropped, ID kept) | MH4U Quests |
@@ -239,6 +252,7 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 10348 | (dropped, ID kept) | MH4U Quests |
 | 10349 | Hunters' Heaven | MH4U Quests |
 | 10350 | Sand Blasted | Dah'ren Mohran |
+| 10351 | Harvest Tour: Volcano | Volcano (MH3U) |
 | 10435 | Dastardly Duo | MH4U Quests |
 | 10436 | (dropped, ID kept) | MH4U Quests |
 | 10437 | Operation Catch-a-Kecha | MH4U Quests |
@@ -254,6 +268,7 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 10452 | Pack Attack | Great Jaggi |
 | 10453 | Noisy Neighbor | Qurupeco |
 | 10454 | Harvest Tour: Sandy Plains | Sandy Plains |
+| 10455 | Bye-Bye, Bloom | Crimson Qurupeco |
 | 10547 | Harvest Tour: Heaven's Mount | Heaven's Mount |
 | 10548 | Fan Club: Two-Toned Titans | Frenzy |
 | 10549 | The Red Menace | Red Khezu |
@@ -296,6 +311,8 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 10586 | Bonus: Code White | MH4U Quests |
 | 10587 | Reel in a Rathian | Qurupeco |
 | 10588 | Gathering of Songbirds | Crimson Qurupeco |
+| 10589 | Harvest Tour: Flooded Forest | Flooded Forest |
+| 10590 | Harvest Tour: Volcano | Volcano (MH3U) |
 | 10672 | Advanced: Approaching Storm | Frenzy |
 | 10673 | Advanced: Eerie Aerie | Frenzy |
 | 10674 | Advanced: Bug Bite | Frenzy |
@@ -406,6 +423,10 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | 11185 | An Ominous Cry | Qurupeco |
 | 11186 | Harvest Tour: Sandy Plains | Sandy Plains |
 | 11187 | Qurupeco Two-step | Crimson Qurupeco |
+| 11188 | Harvest Tour: Flooded Forest | Flooded Forest |
+| 11189 | Bye-Bye, Bloom | Crimson Qurupeco |
+| 11190 | [Advanced] Crimson Crisis | Crimson Qurupeco |
+| 11191 | Harvest Tour: Volcano | Volcano (MH3U) |
 | 11251 | Hunger Games | MH4U Quests |
 | 11252 | Death and Taxidermy | MH4U Quests |
 | 11253 | Royal Assassination | MH4U Quests |
@@ -1876,6 +1897,8 @@ The model numbers the hunter gear claims.
 | questMessage | 127 | Everwood | Everwood (Oroshi Kirin) |
 | questMessage | 128 | Everwood | Everwood (White Monoblos) |
 | questMessage | 129 | S. Plains | Sandy Plains |
+| questMessage | 130 | F. Forest | Flooded Forest |
+| questMessage | 131 | Volcano 3U | Volcano (MH3U) |
 
 ## Records added to GU's tables
 

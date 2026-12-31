@@ -113,9 +113,11 @@ def page():
                '(OUTBREAK,\nApex) and %d (OUTBREAK, frenzy) belong to no monster.\n' % (
         alloc.ICON_PAGE2, alloc.ICON_OUTBREAK_APEX, alloc.ICON_OUTBREAK))
 
-    out.append('\n## Maps\n\n' + table(['Map', 'Stage folder', 'Runs on GU stage'], sorted(
-        ((t['title'], 'm%02d' % t['folder'], t['gu_stage']) for t in map(paths.package_toml, paths.maps())),
-        key=lambda r: r[1])))
+    out.append('\n## Maps\n\n' + table(['Map', 'Stage folder', 'Runs on GU stage', 'Stage in AI tables'], sorted(
+        ((t['title'], 'm%02d' % t['folder'], t['gu_stage'], t['stage'].get('ai_stage', ''))
+         for t in map(paths.package_toml, paths.maps())), key=lambda r: r[1])))
+    out.append("The stage in AI tables is GU's number for a map of an earlier game in its monsters' scripts, where one "
+               'of them has a\ncase for it.\n\n')
     out.append('## Music\n\n' + table(['ID', 'From'], sorted(
         ('%#x' % b, title(e)) for e in owners for b in e.get('bgm_ids', []))))
     out.append('## Quests\n\n' + table(['ID', 'Title', 'From'], quests(text)))
