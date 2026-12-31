@@ -125,8 +125,8 @@ static void act_run(void *self)
 
 static void state_frame(void *self) { qp_frame(self); }
 
-/* GU slot 118 [3U slot 48, 0x69bf34]: his whole mesh, his eyelids (states 1 shut, 2 open, as Barioth's 0xe680b0), and a
- * short fade when he comes later than the quest's start. The drool 3U attaches here is GU's own (0xa4274) */
+/* GU slot 118 [3U slot 48, 0x69bf34]: his whole mesh, his eyelids (states 1 shut, 2 open, as Barioth's 0xe680b0), what
+ * sways on him, and a short fade when he comes later than the quest's start. The drool is GU's own (0xa4274) */
 #define eyelids FN(void (*)(void *, int32_t, int32_t, int32_t), 0x71454)
 #define fadeTo  FN(void (*)(float, float, void *), 0xbef30)          /* alpha, ticks [0x82bb34] */
 static void spawn_setup(void *self, uint32_t later)
@@ -137,6 +137,7 @@ static void spawn_setup(void *self, uint32_t later)
      * 10 and 5 (GU's 8 and 5) and at the Sandy Plains' 6. GU's quest files cannot: 0x3aadcc gives every monster 0 */
     if (map == 6 ? area == 8 || area == 5 : map == 0xf4 && area == 6) FIELD(uint8_t, REC(self), 0x5cba) = 1;
     eyelids(self, 2, 1, -1);
+    qp_sway_setup(self);
     if (!later) return;
     fadeTo(0.0f, 0.0f, self);
     fadeTo(1.0f, T30(10), self);

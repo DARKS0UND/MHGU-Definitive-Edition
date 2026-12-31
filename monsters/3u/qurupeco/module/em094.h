@@ -45,6 +45,8 @@
 #define QP_LEANMOT  0xcafd   /* u8 [3U this+0x1ea5] which lean motion layer 1 plays */
 #define QP_FISHFX   0xcaf4   /* void * the fish in his beak, an effect without an end of its own */
 #define QP_T_FISH   0xcaf8   /* float how long he holds it */
+#define QP_SWAY     0xcb00   /* struct sway x 2 (em094_fx.c), 56 bytes: his crest and the tip of his beak */
+#define QP_T_FRAME  0xcb38   /* float time not spent on 3U's frames yet */
 #define QP_SIZE     (SIZE_uFestaEnemy + 0x80)
 
 /* ---- 3U's monster work in GU's record ---- */
@@ -82,6 +84,8 @@
 #define spinWindow(self, f0, f1, angle) \
     FN(void (*)(void *, int32_t, float, float), 0x76e8c)(self, angle, f0, f1)                /* [0x830d24] */
 #define sizeFactor     FN(float (*)(void *), 0xbecf0)                                        /* [0x83db3c] */
+#define jointMtx       FN(void (*)(void *, uint32_t, float *), 0xc1660)                      /* [0x199bac] rows x, y, z,
+                                                                                         * position */
 #define qp_stop        FN(void (*)(void *), 0x7a8a0)                                         /* [0x839968] */
 #define posStep        FN(void (*)(void *), 0x7b5f8)                                         /* [0x82b268] */
 #define rotateVelFloor FN(int (*)(void *, const void *, uint32_t, float), 0x7d8cc)           /* [0x839514] */
@@ -179,4 +183,5 @@ void qp_flash_light(void *self, float x, float y, float z);                  /* 
 void qp_flash(void *self, float x, float y, float z, float radius);          /* 0x5c8c5c */
 void qp_bite(void *self, uint32_t ticks);                                    /* 0x1663e0 */
 void qp_song_fx(void *self, void *em, uint32_t kind);                        /* 0x16206c: what a song shows on a monster */
+void qp_sway_setup(void *self);
 void qp_frame(void *self);                                                   /* once per tick */

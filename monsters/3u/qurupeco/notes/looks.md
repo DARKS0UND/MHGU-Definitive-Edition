@@ -42,7 +42,8 @@ Groups 5 and 10 lie in the same plane as the body and the fan, so they have the 
 get a colour map without alpha: GU draws its transparent texels black, and the fan's lie under the scales' gaps.
 
 ## Colours his class changes
-Slot 55 (0x69d584, values from 0x6a4598), once per 30 FPS tick (C). GU ticks at 60: half steps.
+Slot 55 (0x69d584, values from 0x6a4598), once per frame of 3U, 1/30 s (C). `qp_frame` counts these frames out of GU's
+time, for the colours and for the sway below.
 
 - **Fan** (material type 3), 0x10 per tick and channel: enraged (1.0, 0.35, 0.35), else exhausted (0.4, 0.5, 1.0), else
   white.
@@ -62,6 +63,18 @@ Slot 55 (0x69d584, values from 0x6a4598), once per 30 FPS tick (C). GU ticks at 
 | 218 | 0: 0, 56: 0, 64: 255, 184: 255, 198: 0 | 0 |
 | 220 | 0: 255, 46: 0 | 0 |
 | 225 | 0: 0, 24: 0, 58: 255, 112: 255, 150: 0 | 0 |
+
+## What sways
+Two of his joints run after a point on a spring (joint kind 2, species row +0x94; C): the crest of his back (130,
+carried by the chest 2) and the tip of his beak (137, by the head 3). 0x5a24d8 per 3U frame, for a joint at A with the up axis Y
+of the joint that carries it:
+
+    tip += velocity;   goal = A + Y * 30 * size;   tip no farther than 50 * size from goal
+    tip = A + 30 * direction(tip - A);   velocity = (velocity + (goal - tip) * pull) * keep
+
+pull / keep are 0.25 / 0.2 and 0.3 / 0.5 (records 0xc43b72, rows 0xc43cfc). The joint then turns about its own x axis by
+the angle of the tip in the carrier's y-z plane (0x5a2300). GU has nothing like it (Great Maccao's crest is a chain
+file), so `em094_fx.c` does the same through GU's joint callback (this+0xb740, slot 6).
 
 ## Effects
 3U starts a motion's effects from a sequence file (`tools/efl3u2gu.py` `esq`), GU from a PSL and a PEL
@@ -83,6 +96,10 @@ Slot 55 (0x69d584, values from 0x6a4598), once per 30 FPS tick (C). GU ticks at 
 | 227 | 48 | 007, x 0.8 | model (25, 120, 175) |
 | 238 | 54 | Crimson 021, x 1.1 | model (0, 0, -200), 70 degrees |
 | 5, 28, 43 | from the start, every 16 | Crimson common 081, 082 | head |
+
+## Music
+Neither has a battle theme: 3U's choice (0x31e5d0) gives em 3 and 51 the map's (table 0xb02ed0 by stage), and so does
+GU's (0x4e60d4) for every monster number outside 12..88 (C).
 
 ## Sounds
 - Both have the Wii U's waves (48 kHz). Crimson's bank holds everything he uses, his thunder and flash sounds included.

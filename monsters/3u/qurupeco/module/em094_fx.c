@@ -11,6 +11,8 @@
 #define EM_MGR        (*(void **)MAIN(0x1851fe0))
 #define matOfType     FN(void *(*)(void *, uint32_t, uint32_t *), 0x72cc4)            /* first material of a type */
 #define flashAdd      FN(void (*)(float, void *, const float *, uint32_t, int32_t), 0x5bb88)   /* [0x5c8c5c] */
+#define EN_JOINT_CB   0xb740                                   /* what its joints call: vtable, .., +0x60 the monster */
+#define jointCall     FN(void (*)(void *, void *), 0x94d770)   /* a joint, its callback (GU 0xa7ff8) */
 #define camShakeJoint FN(void (*)(void *, int32_t, uint32_t, uint32_t), 0xc24d8)      /* [0x82cd88] same kinds (S) */
 
 void qp_fx_at(void *self, uint32_t file, float x, float y, float z)
@@ -163,19 +165,26 @@ static void shows(void *self, uint32_t group, int on)
     *vis = on ? *vis | 1u << group : *vis & ~(1u << group);
 }
 
-/* 0x6a4598: fan, pattern on it and throat, 0x10, 0x20 and 0x40 per tick of 3U; mesh groups 1 / 2 beak, 5 red throat,
- * 6 / 7 and 8 / 9 the flints of his wings, whole and broken (3U's species row +0x90) */
-static void looks(void *self)
+/* 0x6a4598: fan, pattern on it and throat */
+static void colours(void *self)
 {
     static const uint8_t fan[3][3] = { { 255, 255, 255 }, { 255, 89, 89 }, { 102, 127, 255 } };
     uint8_t *c = &FIELD(uint8_t, self, QP_COLOURS);
-    uint16_t *off = &FIELD(uint16_t, REC(self), REC_OFF);
     const uint8_t *goal = fan[isEnraged(self) ? 1 : isExhausted(self) ? 2 : 0];
+
+    for (uint32_t i = 0; i < 3; i++) c[i] = towards(c[i], goal[i], 0x10);
+    c[6] = towards(c[6], qp_tough(self) ? 255 : 0, 0x20);
+    c[7] = towards(c[7], throat(self), 0x40);
+}
+
+/* Mesh groups 1 / 2 beak, 5 red throat, 6 / 7 and 8 / 9 the flints of his wings, whole and broken (3U's species row
+ * +0x90) */
+static void looks(void *self)
+{
+    uint8_t *c = &FIELD(uint8_t, self, QP_COLOURS);
+    uint16_t *off = &FIELD(uint16_t, REC(self), REC_OFF);
     int beak = partBreaks(self, 6) >= 3, left = partBreaks(self, 1) >= 1, right = partBreaks(self, 2) >= 1;
 
-    for (uint32_t i = 0; i < 3; i++) c[i] = towards(c[i], goal[i], 0x10 / 2);
-    c[6] = towards(c[6], qp_tough(self) ? 255 : 0, 0x20 / 2);
-    c[7] = towards(c[7], throat(self), 0x40 / 2);
     *off = c[7] < 128 ? *off | 0x8000 : *off & 0x7fff;       /* 0x69d584: the sphere of his swollen throat */
     tint(self, 3, (float)c[0] / 255.0f, (float)c[1] / 255.0f, (float)c[2] / 255.0f, 1.0f);
     tint(self, 4, 1.0f, 1.0f, 1.0f, (float)c[6] / 255.0f);
@@ -189,11 +198,85 @@ static void looks(void *self)
     shows(self, 9, right);
 }
 
+/* ---- his crest (joint 130, on the chest) and the tip of his beak (137, on the head) sway: 3U 0x5a24d8, type 1 ----
+ * A point 30 over the joint runs after the place 30 (times his size) over it, by the axes of the joint that carries it,
+ * and the joint leans to the point about its own x axis (tables 0xc43b72, 0xc43cfc; rest direction 0xa52a44). GU has
+ * nothing like it: Great Maccao's crest is a chain file. */
+struct sway { float tip[3], vel[3]; int16_t was, is; };
+static const struct { uint8_t joint, base; float pull, keep; } s_sway[2] = {
+    { 130, 2, 0.25f, 0.2f }, { 137, 3, 0.3f, 0.5f },
+};
+
+static float dot(const float *a, const float *b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+
+static void sway_step(void *self, uint32_t k)
+{
+    static const float zero[3];
+    struct sway *s = &FIELD(struct sway, self, QP_SWAY) + k;
+    float m[16], at[4], goal[3], d[3], size = sizeFactor(self), up, far, len;
+
+    jointMtx(self, s_sway[k].base, m);
+    jointPos(self, s_sway[k].joint, at);
+    up = 30.0f * size / qp_dist(zero, m + 4);
+    for (uint32_t i = 0; i < 3; i++) {
+        s->tip[i] += s->vel[i];
+        goal[i] = at[i] + m[4 + i] * up;
+    }
+    far = qp_dist(goal, s->tip);
+    if (far > 50.0f * size)
+        for (uint32_t i = 0; i < 3; i++) s->tip[i] = goal[i] + (s->tip[i] - goal[i]) * 50.0f * size / far;
+    len = qp_dist(at, s->tip) + 1e-6f;           /* never 0 */
+    for (uint32_t i = 0; i < 3; i++) {
+        d[i] = (s->tip[i] - at[i]) / len;
+        s->tip[i] = at[i] + d[i] * 30.0f;
+        s->vel[i] = (s->vel[i] + (goal[i] - s->tip[i]) * s_sway[k].pull) * s_sway[k].keep;
+    }
+    s->was = s->is;
+    s->is = (int16_t)(int32_t)(atan2f_gu(dot(d, m + 8), dot(d, m + 4)) * 10430.378f);
+}
+
+/* the joints' own callback, after GU's (0xab1a0: it turns the joints a monster looks with) [0x5a2300] */
+static void sway_joint(uint8_t *cb, uint8_t *joint, void *model)
+{
+    FN(void (*)(void *, void *, void *), 0xab1a0)(cb, joint, model);
+    void *self = *(void **)(cb + 0x60);
+    for (uint32_t k = 0; self && k < 2; k++) {
+        if (joint[0x93] != s_sway[k].joint) continue;
+        const struct sway *s = &FIELD(struct sway, self, QP_SWAY) + k;
+        float a = (float)s->was + (float)(int16_t)(s->is - s->was) * FIELD(float, self, QP_T_FRAME) / 2.0f;
+        float *m = (float *)(joint + 0x10), sn = sinf_gu(a * 9.58738e-05f), cs = cosf_gu(a * 9.58738e-05f);
+        for (uint32_t i = 0; i < 3; i++) {
+            float y = m[4 + i], z = m[8 + i];
+            m[4 + i] = cs * y + sn * z;
+            m[8 + i] = cs * z - sn * y;
+        }
+    }
+}
+
+void qp_sway_setup(void *self)
+{
+    static uint32_t vt[2 + 12];                  /* uEnemy's joint callback, slot 6 replaced */
+    const uint32_t *gu = (const uint32_t *)MAIN(0x173474c) - 2;
+    for (uint32_t i = 0; i < 2 + 12; i++) vt[i] = gu[i];
+    vt[2 + 6] = (uint32_t)&sway_joint;
+    FIELD(uint32_t, self, EN_JOINT_CB) = (uint32_t)&vt[2];
+    uint8_t *j = FIELD(uint8_t *, self, 0x494);
+    for (uint32_t n = FIELD(uint32_t, self, 0x490); n--; j += 0xa0)
+        if (j[0x93] == s_sway[0].joint || j[0x93] == s_sway[1].joint)
+            jointCall(j, (uint8_t *)self + EN_JOINT_CB);
+}
+
 void qp_frame(void *self)
 {
     static const uint16_t timers[] = { QP_T_CALL, QP_T_9C, QP_T_A0, QP_T_FISH };
     for (uint32_t i = 0; i < sizeof timers / sizeof timers[0]; i++)
         timerDown(self, &FIELD(float, self, timers[i]), 1.0f);
+    float *t = &FIELD(float, self, QP_T_FRAME);
+    for (*t += FIELD(float, self, EN_DT); *t >= 2.0f; *t -= 2.0f) {                          /* 3U's frames of 1/30 s */
+        colours(self);
+        sway_step(self, 0);
+        sway_step(self, 1);
+    }
     qp_call_frame(self);
     fish(self);
     own_effects(self);

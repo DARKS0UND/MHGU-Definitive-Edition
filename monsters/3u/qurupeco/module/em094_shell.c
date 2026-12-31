@@ -12,7 +12,6 @@
 static const struct shell_family s_family[2] = { { QP_SHELL_FILE, 175, "quru" }, { QP_SHELL_FILE_01, 175, "quru" } };
 enum { SPIT, SPIT_DOWN, SPLASH, BLAST, BLAST_01, WIND, LANDING };
 
-#define jointMtx    FN(void (*)(void *, uint32_t, float *), 0xc1660)     /* [0x199bac] rows x, y, z, position */
 typedef uint32_t (*map_segment_t)(void *, const float *, const float *, uint32_t, float *, void *, uint32_t, uint32_t);
 #define mapSegment  FN(map_segment_t, 0x1838fc)                          /* [0x957338] */
 #define COL_MGR     (*(void **)MAIN(0x21270e0))
