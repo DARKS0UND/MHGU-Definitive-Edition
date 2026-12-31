@@ -108,15 +108,13 @@ void itembox_loaded(void)
  * Receiving. GU's handler for a member's player-data packet (0x202894, a Prowler's 0x2036d0; r1 = the packet, its
  * equipment at +8, r2 = the member) stores it in the member's slot (0x274400, a raw copy) and recomputes the stats, but
  * nothing tells the member's hunter its look changed. Before the handler runs:
- * - same weapon type and body: the changed worn pieces' bits go in the hunter's change mask (+0x2480), as the
- *   equipment's set-entry functions do for the hunter that wears it (0x2861c4, called at 0x26ea6c / 0x26ec58). The
- *   base hunter update (uPlayerBase_vt9 0x27b9c8, reached from every class's) then swaps each piece (0x2861f0 ->
- *   0x2899c4) through its part loaders (0x288954), which keep the old model on show until the new one is loaded:
- *   GU's own path for the local hunter's box changes. A part loader that is not idle refuses a new model (0x2899fc).
- *   The colours go to the loaded parts through 0x289ae0, as GU's own colour screens do;
- * - another weapon type or body, a part still loading, a Prowler's pieces: GU's in-place rebuild 0x27697c re-creates
- *   the hunter from the packet (kill, store, 0x275a68, the old hunter's state copied). GU rebuilds the same way when
- *   its own hunter changes weapon type (0x2861f0 -> vt+0x160 = 0x27c718). */
+ * - another look: GU's in-place rebuild 0x27697c re-creates the hunter from the packet (kill, store, 0x275a68, the old
+ *   hunter's state copied), as GU does when its own hunter changes weapon type (0x2861f0 -> vt+0x160 = 0x27c718), the
+ *   old one kept on screen until the new one shows (keep_old). Swapping only the changed pieces, as GU does for its own
+ *   hunter (the change mask +0x2480 -> 0x2861f0 -> 0x2899fc), hides the whole hunter until they are loaded: the request
+ *   clears its ready bit (0x289a9c), and a hunter that is not ready is not drawn (0x27c2a0, 0x27bdd8). Seen in game
+ *   (2026-12-31) as a flash at each armor change;
+ * - only other colours: 0x289ae0 puts them on the loaded parts, as GU's own colour screens do. */
 #define PLAYERS      0x1885b58u   /* sPlayer (GOT 0x1838d80): +0x1c + 4 x member = its hunter */
 #define PALICOES     0x1885468u   /* sOtomo (GOT 0x1838bbc): +0x1c its Palicoes, +0x15ac the members' slots */
 #define NET          0x18843f0u   /* the net manager (GOT 0x1838d7c) */
@@ -126,7 +124,7 @@ void itembox_loaded(void)
 #define PL_MEMBER    0x1051       /* a hunter's member index */
 #define PL_EQUIP     0x13c4       /* a hunter's equipment: for a member, its slot or 0 */
 #define PL_KIND      0x13c8       /* 1 = a member's hunter (0x275a68) */
-#define PL_PARTS     0x2384       /* its 9 part loaders (0 = none): state +0x1378, idle <= 1, model +0x137c */
+#define PL_PARTS     0x2384       /* its 9 part loaders (0 = none): state +0x1378, idle <= 1, model +0x1380 */
 #define PL_CHANGED   0x2480       /* its change mask: bit k = worn entry k */
 #define PL_SHOW      0x272d       /* 0 until its owner's answer (0x204130), then +0x272e = on screen (0x28cdcc) */
 #define PL_ON_SCREEN 0x272e
@@ -170,11 +168,14 @@ static uint8_t *member_palico(int m)
     return 0;
 }
 
-static int entry_differs(const uint8_t *a, const uint8_t *b, int k)
+/* what a worn entry's model is picked with: its type and ID (0x13f03c), the look ID (0xdb09c), an Insect Glaive's
+ * kinsect (0x28752c). A jewel or an upgrade shows nothing */
+static int piece_differs(const uint8_t *a, const uint8_t *b, int k)
 {
-    for (int i = 4; i < 0x28; i++)
-        if (a[WORN(k) + i] != b[WORN(k) + i]) return 1;
-    return 0;
+    a += WORN(k);
+    b += WORN(k);
+    return ((a[4] ^ b[4]) & 31) || FIELD(uint32_t, a, 6) != FIELD(uint32_t, b, 6) ||
+           ((a[4] & 31) == 20 && a[0x10] != b[0x10]);
 }
 
 /* the bytes the models are picked with besides the worn gear (0x276478, 0x276610, 0x289f5c): a Prowler's coat, the
@@ -262,14 +263,19 @@ static void old_update(void *unit)
 
 static void keep_old(int m, uint8_t *h, const uint8_t *cur)
 {
+    uint32_t now = systick(0) | 1;
+    if (!h[PL_ON_SCREEN]) {      /* changed again before it showed: the kept one stays for the next */
+        if (s_old[m].since) s_old[m].since = now;
+        return;
+    }
     /* a kept one lives 5 s at most; one that went with its area never freed its place */
-    if (!h[PL_ON_SCREEN] || (s_old[m].since && (systick(0) | 1) - s_old[m].since < 6 * TICKS_S)) return;
+    if (s_old[m].since && now - s_old[m].since < 6 * TICKS_S) return;
     s_old[m].gu_vt = FIELD(uint32_t, h, 0);
     const uint32_t *vt = (const uint32_t *)(uintptr_t)s_old[m].gu_vt - 2;
     for (int k = 0; k < 2 + PL_VT_SLOTS; k++) s_old[m].vt[k] = vt[k];
     s_old[m].vt[2 + 9] = (uint32_t)(uintptr_t)old_update;
     for (int i = 0; i < EQ_SIZE; i++) s_old[m].eq[i] = cur[i];
-    s_old[m].since = systick(0) | 1;
+    s_old[m].since = now;
     FIELD(uint32_t, h, 0) = (uint32_t)(uintptr_t)&s_old[m].vt[2];
     FIELD(uint8_t *, h, PL_EQUIP) = s_old[m].eq;
     FIELD(uint8_t *, *(uint8_t **)MAIN(PLAYERS), 0x1c + 4 * m) = 0;
@@ -289,18 +295,14 @@ static void gear_refresh(int m, const uint8_t *p, int prowler)
     if (!cur) return;
     uint32_t changed = 0;
     for (int k = 0; k < 6; k++)   /* entry 6, the talisman, has no model */
-        if (entry_differs(eq, cur, k)) changed |= 1u << k;
-    int body = eq[EQ_WEAPON] != cur[EQ_WEAPON] || body_differs(eq, cur), colours = colours_differ(eq, cur);
-    int idle = parts_idle(h);
-    if (!body && (!changed || (!prowler && idle))) {
-        FIELD(uint32_t, h, PL_CHANGED) |= changed;
-        if (colours && idle) {     /* a part still loading takes them from the slot (0x288af8) */
-            for (int i = 0; i < 9; i++)    /* the slot, which the handler fills with the same next */
-                FIELD(uint32_t, cur, EQ_COLOURS + 4 * i) = FIELD(uint32_t, eq, EQ_COLOURS + 4 * i);
-            FN(unit_fn_t, 0x289ae0)(h);
-        }
-        if (changed || colours)
-            logf("mhgu-de: net gear: member %d's pieces %x change in place%s", m, changed, colours ? ", colours" : "");
+        if (piece_differs(eq, cur, k)) changed |= 1u << k;
+    int colours = colours_differ(eq, cur);
+    if (!changed && eq[EQ_WEAPON] == cur[EQ_WEAPON] && !body_differs(eq, cur) && (!colours || parts_idle(h))) {
+        if (!colours) return;
+        for (int i = 0; i < 9; i++)    /* the slot, which the handler fills with the same next */
+            FIELD(uint32_t, cur, EQ_COLOURS + 4 * i) = FIELD(uint32_t, eq, EQ_COLOURS + 4 * i);
+        FN(unit_fn_t, 0x289ae0)(h);
+        logf("mhgu-de: net gear: member %d's colours change in place", m);
         return;
     }
 #ifndef GEAR_KEEP_OLD_OFF
@@ -321,7 +323,7 @@ int net_gear_recv_cat_c(uint32_t *regs)
     uint8_t *palicoes = *(uint8_t **)MAIN(PALICOES);
     const uint8_t *eq = (const uint8_t *)regs[R1] + 8, *cur = palicoes + 0x15ac + EQ_SIZE * m;
     int differs = (FIELD(uint32_t, eq, EQ_PALICO) ^ FIELD(uint32_t, cur, EQ_PALICO)) & 1;
-    for (int k = 0; k < 3; k++) differs |= entry_differs(eq, cur, k);
+    for (int k = 0; k < 3; k++) differs |= piece_differs(eq, cur, k);
     if (!differs && !body_differs(eq, cur) && !colours_differ(eq, cur)) return 0;
     FN(palico_kill_t, 0x25a01c)(palicoes, m);
     ask_owner(m);
@@ -364,21 +366,26 @@ static void state_send(uint8_t *obj, uint32_t state)
 int net_state_recv_c(uint32_t *regs)
 {
     int m = (int)regs[R2];
-    return m >= 0 && m < 4 && FIELD(uint32_t, regs[R1], 0xc) == STATE_DE &&
-           FIELD(uint32_t, *(uint8_t **)MAIN(NET), NET_MEMBER + 4 * m) == 1;
+    int ours = m >= 0 && m < 4 && FIELD(uint32_t, regs[R1], 0xc) == STATE_DE &&
+               FIELD(uint32_t, *(uint8_t **)MAIN(NET), NET_MEMBER + 4 * m) == 1;
+#ifdef NET_GEAR_LOG
+    logf("mhgu-de: net gear: state %u from member %d, flags %x%s", FIELD(uint32_t, regs[R1], 8), m,
+         FIELD(uint32_t, regs[R1], 0xc), ours ? ": left out" : "");
+#endif
+    return ours;
 }
 
 /* every part loaded, no change waiting: the screen shows what it wears */
 static int settled(uint8_t *u) { return unit_ready(u) && !FIELD(uint32_t, u, PL_CHANGED) && parts_idle(u); }
 
-/* the models its part loaders hold, its colours, its weapon type and gender (each has its own model files); u 0 = no
- * Palico out */
+/* the models its part loaders hold (+0x137c is only the one asked for, -1 once loaded: 0x289844), its colours, its
+ * weapon type and gender (each has its own model files); u 0 = no Palico out */
 static void look_of(const uint8_t *u, uint32_t *out)
 {
     const uint8_t *eq = u ? FIELD(const uint8_t *, u, PL_EQUIP) : 0;
     for (int i = 0; i < 9; i++) {
         const uint8_t *loader = u ? FIELD(const uint8_t *, u, PL_PARTS + 4 * i) : 0;
-        out[i] = loader ? FIELD(uint32_t, loader, 0x137c) : 0;
+        out[i] = loader ? FIELD(uint32_t, loader, 0x1380) : 0;
         out[9 + i] = eq ? FIELD(uint32_t, eq, EQ_COLOURS + 4 * i) : 0;
     }
     out[18] = eq ? eq[EQ_WEAPON] | (uint32_t)eq[EQ_GENDER] << 8 : 0;
