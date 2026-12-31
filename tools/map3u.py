@@ -11,6 +11,7 @@ builders' own rules (maps/4u/heavens_mount, sunken_hollow, dunes_night).
 FF = the package's `folder`. Our entries keep the host stage's internal paths, which GU asks for by path hash. Areas are
 numbered as on 3U's map (routes3u.DRAWN), not as its files.
 """
+import collections
 import functools
 import itertools
 import json
@@ -56,6 +57,7 @@ import build_heavens_mount as hm                     # noqa: E402
 T_MOD, T_MRL, T_TEX, T_SDL, T_SBC, T_SIS = s4.T_MOD, s4.T_MRL, s4.T_TEX, s4.T_SDL, s4.T_SBC, s4.T_SIS
 T_STQR, T_REL, T_REVERB = s4.T_STQR, s4.T_REL, stage3u.T_REVERB
 T_AREA_INFO = 0x2a8800ee                            # the moving sand of GU's Dunes
+T_FOOTSTEPS = 0x58072136
 # The filter every area takes: GU's own of Misty Peaks area 1, which Capcom converted from a 3U area (m12a01)
 FILTER = 'arc/stage/m04d/a01.arc', 'stage\\m04d\\m04a01d\\sdl\\m04a01d-f'
 # GU light: (3U light, its strength in GU, GU's direction kept). Strengths = GU's / 3U's values on the 18 areas Capcom
@@ -531,6 +533,27 @@ def koware_set(cfg, k, slot, d3, record, request):
     return sdl.build(s)
 
 
+def footsteps(cfg):
+    """GU's list of the footstep sounds each area loads (C: 0x4e98ac): five {ground type, its bank}, the first one also
+    for a type left out. Here the area's grounds by their surface; a wall to climb counts with the first ones"""
+    out = struct.pack('<fI', 8.0, host_areas(cfg))
+    for a in range(host_areas(cfg)):
+        size = collections.Counter()
+        for kind in ('g00', 'w00') if a in cfg.files else ():
+            s = sbc.parse(collision(cfg, a, kind))
+            verts, tris, groups = (np.frombuffer(s[k], t).reshape(-1, n) for k, t, n in (
+                ('verts', '<f4', 4), ('tris', '<u2', 16), ('groups', '<u4', 8)))
+            for p in s['parts']:
+                _, _, t0, n, v0, _ = p['pairs']
+                x, y, z = (verts[v0 + tris[t0:t0 + n, i], :3] for i in (6, 7, 8))
+                types = groups[tris[t0:t0 + n, 9], 1] & 0xFF
+                for k, surface in zip(types.tolist(), abs(np.cross(y - x, z - x)[:, 1])):
+                    size[k] += surface if kind == 'g00' else math.inf
+        kinds = [k for k, _ in size.most_common() if k]
+        out += b''.join(struct.pack('<BI', k, k) for k in (kinds + [0] * 5)[:5])
+    return out
+
+
 def build_stage_arc(cfg, streams, rep):
     """entries of the stage's own arc: the host's with 3U's breakables, gathering points (drawn from one model by mesh
     group), ground colours and the given stream list"""
@@ -554,7 +577,7 @@ def build_stage_arc(cfg, streams, rep):
     pm, pr, pt, _ = s4.convert_prop('stage\\%sd\\%s-item\\%s-item' % ((cfg.s3,) * 3), solid_alpha=True)
     models.append((item, pr, set_passes(s4.regroup_model(pm, ITEM_GROUPS), lambda x, name: SCENERY), pt))
     colours = {cfg.areas[f]: c for f, c in stage3u.ground_colours(cfg.m).items()}
-    ents = [(p, t, streams if t == T_STQR else echoes(cfg) if t == T_REVERB else
+    ents = [(p, t, streams if t == T_STQR else echoes(cfg) if t == T_REVERB else footsteps(cfg) if t == T_FOOTSTEPS else
              efl4u2gu.soil_palette(d, colours) if t == efl4u2gu.T_PEC else d) for p, t, d in ents]
     out, r['dropped_textures'] = hm.ordered(ents, drop, hm.models_textures(models), models, sets)
     return keep_alpha(out)

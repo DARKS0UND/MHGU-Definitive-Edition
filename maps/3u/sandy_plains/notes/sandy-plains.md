@@ -49,17 +49,21 @@ have none in 3U either. The nine breakables play the sound 3U gives each (`stage
 bank, as GU does (0x4ef334): with the Dunes' numbers those of areas 1, 4 and 8 would be silent. Levels are measured on
 the Misty Peaks, which both games have (`tools/snd3u2gu.py`).
 
+Footsteps: every ground has the sound of its name in 3U (sand, cracked soil, wet sand, planks ..; GU has no cracked
+soil: rock). Each area loads those of its own grounds: with the Dunes' list, some ground in ten of the twelve areas
+sounded like another one.
+
 Echo: both games give an area the reverb preset of its number. Ours are GU's own from the Misty Peaks, matched by how
 wet 3U's is: the caves (5, 6, 7 and 11) and the camp's zone echo, the open areas hardly do.
 
 ## 5. Map screens
 Drawn in GU's way (`tools/mapui3u.py`, `tools/mapstyle.py`), as Capcom drew MH3U's Misty Peaks for GU (DEVIATION:
 MH3U's have thin grey ways, darker colours and smaller numbers):
-- Whole map: MH3U's own picture from the Wii U at 0.8 (256 x 256, GU's size: the corner map cuts it by its own pixels, so
-  a larger picture shows the wrong part). Areas a quarter brighter except the sand, dotted ways in the areas' colours,
-  GU's numbers next to MH3U's places. The corners of the ways are in `package.toml` (`ways`); the drop 10 -> 11 and the
-  climb 11 -> 10 are two one-way lines, as in MH3U. No way runs behind an area, a number or the camp's icon (the tool
-  stops at one): 1 - 2 goes round the icon, which MH3U has on it.
+- Whole map: MH3U's own picture from the Wii U at 0.8 (256 x 256, GU's size: the corner map cuts it by its own pixels,
+  so a larger picture shows the wrong part). Areas a quarter brighter except the sand, dotted ways in the areas'
+  colours, GU's numbers next to MH3U's places. The corners of the ways are in `package.toml` (`ways`); the drop
+  10 -> 11 and the climb 11 -> 10 are two one-way lines, as in MH3U. No way runs behind an area, a number or the camp's
+  icon (the tool stops at one): 1 - 2 goes round the icon, which MH3U has on it.
 - One area: MH3U has no such picture. It is the ground that can be walked, in the whole map's colours, with GU's arrows,
   numbers and camp icons.
 

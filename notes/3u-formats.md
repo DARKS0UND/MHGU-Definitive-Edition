@@ -174,6 +174,10 @@ exits and breakables.
   their bank in `arc/sound/se/map/NN`, the echo presets and footsteps of the map in `arc/sound/se/map/map_NN.arc`. The
   Wii U has more of them than the 3DS; those it replaced are still listed, switched off. The code plays the breakables'
   (0x2d3894, by map, area and breakable) and picks the echo (0xbeb900: the preset of the drawn area number).
+- (C) The type of a ground (collision group word 2, low byte) is the number of a footstep bank, `snd_FSnn_<name>` in
+  that `map_NN.arc`. GU's (word 1, low byte) are too, with its own numbers: `arc/player/com/fs/NN.arc`. `stage3u.GROUND`
+  matches them by name. GU loads five banks an area, by the list `table\snd_fs_aseNN` in the stage's arc (0x4e98ac): a
+  type the list lacks sounds like its first one, so a map needs its own list (`map3u.footsteps`), not its host's.
 
 ## Event (DLC) quests
 - (C) A 3U save (`system`, `user1`, `user2`) is plain and holds no quest file: downloaded quests live in extdata.
