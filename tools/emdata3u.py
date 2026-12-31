@@ -27,7 +27,7 @@ the Wii U ones hold the same data, big-endian. 4U's twin is tools/emdata4u.py.
 """
 import os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import arcpack, emdata4u, gu_schema, guemu, paths  # noqa: E402
+import arcpack, emdata4u, gu_schema, guemu, paths, quest3u  # noqa: E402
 
 T_BDD, T_HTD, T_HTS = 0x1AC7B52D, 0x0C6016B9, 0x5653C1B0
 # hunter reactions, 3U number -> GU number: the switch groups of the two reaction functions (3U 0x8f509c, GU 0x2ee534)
@@ -280,8 +280,7 @@ SPECIES, CARVES = 0xC1C008, 0xC21D98    # tables by monster number (set at 0x5bf
 
 def species(em):
     """(read(address, n), address of the monster's species row) in 3U's code"""
-    with open(os.path.join(paths.DUMP_3DS, 'exefs', 'mem.bin'), 'rb') as f:
-        code = f.read()
+    code = quest3u.code()
 
     def read(at, n):
         return code[at - CODE:at - CODE + n]

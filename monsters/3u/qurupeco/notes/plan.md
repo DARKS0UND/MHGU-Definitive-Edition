@@ -40,6 +40,11 @@ The registry and file pools of `[pools]` grow with the entries (registry_index p
 - (C) Sounds: `arc/sound/se/em/em003/snd_em003.arc` and `snd_em051.arc` hold MADP waves, one SREQ and one or two SNDB,
   4U's types; the Wii U arcs are four times larger.
 
+## Loot
+`python3 tools/items3u.py 3 51` prints both monsters' carves, shiny drops and rewards by rank. `tools/items_em094.py`
+and `tools/hagi_em094.py` write them for GU, with 3U's chances (C). Differences: 3U's reward for a monster that came into
+the quest has no place in GU's files, and Crimson gives nothing at Low Rank, where 3U only has placeholders for him.
+
 ## Quests
 `quests.md`: 14 quests to hunt one of them and 3 where he intrudes, with the other monsters of each. Only the two
 Qurupeco are ported now; the monsters GU lacks are listed there for later ports (maintainer, 2026-12-30).

@@ -7,13 +7,17 @@ monsters 0x62b724 (they are not in the quest file: its `extra` byte picks a list
 from the extdata of dump/3u/extdata (notes/3u-formats.md). They and the arena challenges (6xxxx) hold their small
 monsters in the quest file, then the arena's five fixed equipment sets, which are not read here.
 """
-import glob, os, struct, sys
+import functools, glob, os, struct, sys
+
+import unicorn
+from unicorn import arm_const
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arcpack, paths                               # noqa: E402
 
 ROMFS = os.path.join(paths.DUMP_3U, '3ds', 'romfs')
 CODE, BASE = os.path.join(paths.DUMP_3U, '3ds', 'exefs', 'mem.bin'), 0x100000
+CTORS, STACK = range(0xAFE2B8, 0xAFF5D0, 4), 0x8000000    # the constructors, each as its distance from the word
 EXTRA_LISTS, STARTS = 0xC27900, 0xC38348
 MAPS = {1: 'Deserted Island', 2: 'Sandy Plains', 3: 'Flooded Forest', 4: 'Tundra', 5: 'Volcano', 6: 'Great Desert',
         7: 'Ruins', 8: 'Land Arena', 9: 'Land Arena', 10: 'Water Arena', 11: 'Sacred Land', 12: 'Water Arena',
@@ -94,9 +98,25 @@ def event_quests():
                 yield d[o + 0x2000:o + 0x2010].split(b'\0')[0].decode()[2:7], d[o:o + 0x2000]
 
 
+@functools.cache
 def code():
+    """3U's exe (byte 0 = BASE) as its static constructors leave it: they write values that are zero in the file, such
+    as every start position and the offsets of the monsters' spheres. System calls are skipped, the tables need none"""
     with open(CODE, 'rb') as f:
-        return f.read()
+        m = f.read()
+    uc = unicorn.Uc(unicorn.UC_ARCH_ARM, unicorn.UC_MODE_ARM)
+    uc.mem_map(BASE, 0xF00000)
+    uc.mem_write(BASE, m)
+    uc.mem_map(STACK, 0x10000)
+    uc.reg_write(arm_const.UC_ARM_REG_C1_C0_2, 0xF << 20)          # VFP on
+    uc.reg_write(arm_const.UC_ARM_REG_FPEXC, 1 << 30)
+    uc.hook_add(unicorn.UC_HOOK_INTR, lambda *a: None)
+    for at in CTORS:
+        uc.reg_write(arm_const.UC_ARM_REG_SP, STACK + 0x10000)
+        uc.reg_write(arm_const.UC_ARM_REG_LR, STACK)
+        uc.emu_start(at + struct.unpack_from('<i', m, at - BASE)[0], STACK, count=2000000)
+        if uc.reg_read(arm_const.UC_ARM_REG_PC) != STACK: raise ValueError('3U constructor %#x does not end' % at)
+    return bytes(uc.mem_read(BASE, len(m)))
 
 
 def extras(m, n):
@@ -109,12 +129,13 @@ def extras(m, n):
     return out
 
 
-def start_area(m, em, stage, point):
-    """the area of a large monster's start point on a map, None where the game has none"""
+def start_point(m, em, stage, point):
+    """(area, (x, y, z)) of a large monster's start point on a map, None where the game has none"""
     p = struct.unpack_from('<I', m, STARTS + 4 * em - BASE)[0]
     while p and m[p - BASE] != 0xFF:
         if m[p - BASE] == START_MAP.get(stage, stage):
-            return m[struct.unpack_from('<I', m, p + 4 - BASE)[0] + 56 * point + 9 - BASE]
+            r = struct.unpack_from('<I', m, p + 4 - BASE)[0] + 56 * point - BASE
+            return m[r + 9], struct.unpack_from('<3f', m, r + 16)
         p += 8
 
 
@@ -138,6 +159,7 @@ def main():
     if not want:
         sys.exit(__doc__.strip())
     m, names = code(), monster_names()
+    area = lambda *at: (start_point(m, *at) or [None])[0]
     for src in (rom_quests, event_quests):
         for no, d in src():
             q = parse(d)
@@ -145,11 +167,12 @@ def main():
             if not want & {r[0] for r in q['monsters'] + ex}:
                 continue
             print('%s  stars %d  rank %d  %s  hunt: %s' % (no, q['stars'], q['rank'], MAPS[q['map']], ', '.join(
-                '%s (%d) x%d, area %s' % (names[r[0]], r[0], r[3], start_area(m, r[0], q['map'], r[1]))
+                '%s (%d) x%d, area %s' % (names[r[0]], r[0], r[3], area(r[0], q['map'], r[1]))
                 for r in q['monsters'])))
             for em, point, _, weight, hr, _ in ex:
-                print('       extra: %s (%d) %d %%, HR %d, area %s%s' % (names[em], em, weight, hr, start_area(
-                    m, em, q['map'], point), ', held for the call' if q['extra_call'] else ''))
+                print('       extra: %s (%d) %d %%, HR %d, area %s%s' % (
+                    names[em], em, weight, hr, area(em, q['map'], point),
+                    ', held for the call' if q['extra_call'] else ''))
 
 
 if __name__ == '__main__':

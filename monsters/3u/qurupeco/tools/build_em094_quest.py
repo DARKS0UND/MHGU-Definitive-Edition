@@ -25,9 +25,7 @@ from quest3u import GU_EM, PORTS                    # noqa: E402
 
 ICON_QUEST = {1: 409}                               # a GU quest that hunts this 3U em alone: its board icon
 MAPS = {1: (6, routes3u.ISLAND), 13: (4, {a: a for a in range(1, 10)})}  # 3U quest map -> GU stage, 3U -> GU areas
-GROUND = {(6, 5): 5, (6, 7): 2, (6, 8): 68, (6, 6): 0, (6, 3): 188, (6, 2): 0, (4, 6): 0, (4, 7): 20, (4, 8): 0,
-          (4, 5): 56, (4, 4): 0}    # GU's ground at the centre of a start area: 3U builds every monster at (0, 0, 0) of
-                                    # its area (0x5c66ac; none of the 381 start points of 0xc38348 has a position)
+RAISED = {(4, 8): 89}                               # the top of a mound GU has at 3U's start point of that area
 # id = GU quest, tpl = its template, rows = {3U em: (GU quest, boss slot) whose stat rows it takes}
 QUESTS = {
     'qurupeco': {
@@ -50,12 +48,13 @@ LANGS = ('eng', 'fre', 'ger', 'ita', 'spa')         # 3U's order of texts
 
 # reward items: 3U names that GU writes another way, the ones another port brings, and those GU has nothing like
 RENAMED = {91: 99, 92: 99,          # Bone Husk S, L -> Bone Husk
+           184: 279,                # Cactus Flower -> Gloamgrass Root
            241: 349, 242: 350, 244: 352}            # Hrd / Hvy / Tru Armor Sphere -> Hard / Heavy / True
 RENAMED.update((k, alloc.monster('pink_rathian')['items'][0] + i)
                for k, i in ((579, 1), (578, 2), (580, 3)))      # P.Rath Carapace, P.Rathian Shard, Cortex
 RENAMED.update((k, alloc.monster('azure_rathalos')['items'][0] + i)
                for k, i in ((602, 0), (604, 1), (608, 3)))      # A.Rath Scale+, Carapace, A.Rathalos Wing
-NO_GU = {184, 226, 1366}            # Cactus Flower, Bathycite Ore, the event quest's own ticket (no name in the game)
+NO_GU = {226, 1366}                 # Bathycite Ore, the event quest's own ticket (no name in the game)
 NO_GU_SUPPLY = {'Torch'}            # GU has no dark areas
 SUPPLY_GU = dict(quest4u.SUPP_GU_NAME, **{'Recov S Lv1': 'Recover S Lv1'})
 
@@ -219,6 +218,7 @@ def build(name):
         if k in mat.other or k in dict(mat.items): return mat.gu_item(k)
         return gu_ids[names3[k].strip()][0]
 
+    B.MON = paths.monster(name)                                 # other_sets() leaves out this package's last build
     order, others, gates, ref = [no for d in QUESTS.values() for no in d], B.other_sets(R), {}, quest4u.ref
     for no, spec in QUESTS[name].items():
         (q, small), qid, tpl_id, sid = q3[no], spec['id'], spec['tpl'], '%07d' % spec['id']
@@ -249,9 +249,10 @@ def build(name):
             b = DS.boss_records(DS.quest_data(R, role))[nth]
             recs[slot] = struct.pack('<HBBBBBBBHBB', named, 0, 0, count, b[4], b[5], b[6], b[7], size,
                                      *B.species_bytes(R, named, not village, qd[0x13]))
-            area = areas[quest3u.start_area(exe, em, q['map'], point)]
+            area, (x, y, z) = quest3u.start_point(exe, em, q['map'], point)
+            area = areas[area]
             wave = waves[slot] - waves[0] if len(waves) > 2 else 0
-            data = struct.pack('<fIII4f', 1.0, 1, wave, area, 0.0, 0.0, GROUND[stage, area], 0.0)
+            data = struct.pack('<fIII4f', 1.0, 1, wave, area, 0.0, x, RAISED.get((stage, area), y), z)
             twin = any(r[0] < slot and r[1] == em for r in rows)
             refs[slot] = 'b_m%02dem%03d_%02d' % (stage, named & 0xff, SETS + 2 * order.index(no) + twin)
             path = 'quest\\boss\\setEmMain\\' + refs[slot]

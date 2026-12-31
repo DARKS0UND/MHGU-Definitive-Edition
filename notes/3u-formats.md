@@ -8,6 +8,10 @@ What a 3U port starts from. Every line is marked: (C) confirmed on the EUR ROM, 
 - (C) Code: compressed `.code` in the ExeFS, ARMv6K like 4U. Segments: text 0x100000 (0x9ff5d0 bytes), rodata
   0xb00000 (0x834f0), data 0xb84000 (0x1351a8). `tools/setup.py 3u_exefs 3u_asm` writes `dump/3u/3ds/exefs/mem.bin`
   (flat from 0x100000), `dump/3u/3ds/mh3u.elf` and `dump/3u/3ds/mh3u.asm`; `tools/dis4u.py --3u ADDR` reads it.
+- (C) The data is not complete in the file. 1,222 static constructors (words 0xafe2b8..0xaff5cc, each the function's
+  distance from its word) write the rest at startup: every start position of monsters and hunters, the areas' exits and
+  centres, some offsets of the monsters' spheres. In the file these are zero. `quest3u.code()` runs the constructors
+  under unicorn (0.2 s) and returns the finished image: read tables at 0xb84000 and up from it, not from `mem.bin`.
 - (C) Ghidra: `dump/3u/3ds/ghidra` (project `mh3u`, program `mh3u.elf`), seeded with the 19,835 `push {.., lr}` of
   `mh3u.asm` (`tools/ghidra_names.py project`, 558 s): 25,873 functions. No names or types are applied to it yet.
   The analysis logs 1,371 "function body repair failed due to overlap" errors (4U's: none): some 3U seeds start

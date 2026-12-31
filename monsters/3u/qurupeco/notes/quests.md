@@ -14,17 +14,17 @@ Sources, all (C): the 365 quest files of the game and the 38 event quests (loade
 ### Large monsters
 Only two are missing from his quests:
 
-| Monster | 3U em | 3U quest | Chance | From | 3U stat rows | Size | Start area |
-|---|---|---|---|---|---|---|---|
-| Great Wroggi | 45 | 11306 | 30 % | HR 3 | 40 / 61 / 34 | 100 | 5 |
-| Green Nargacuga | 60 | 11612 | 10 % | HR 7 | 51 / 89 / 82 | 100 | 7 |
+| Monster | 3U em | 3U quest | Chance | From | 3U stat rows | Size | Start area | Start position |
+|---|---|---|---|---|---|---|---|---|
+| Great Wroggi | 45 | 11306 | 30 % | HR 3 | 40 / 61 / 34 | 100 | 5 | 4612, 110, 4308 |
+| Green Nargacuga | 60 | 11612 | 10 % | HR 7 | 51 / 89 / 82 | 100 | 7 | -1245.4, -2.5, -1404.3 |
 
 When one of them is ported:
 1. In its own `allocations.toml` entry, add the GU quest to `guest_in` and write a `[[monster.guest_add]]` for it: the
-   first free intruder slot, `weight` = the chance above, `area` = the start area above. Qurupeco's quest file stays
+   first free intruder slot, `weight` = the chance, `area` and `pos` = the start above. Qurupeco's quest file stays
    as shipped (`module/quest.c`, `port_guest_add`). Examples: Tigerstripe Zamtrios in 11370, Red Khezu in 11368.
 2. Take `record` from a GU quest of the same star where a monster of its kind intrudes: 3U's stat rows are rows of 3U's
-   table (0xc384a0), not of GU's. It starts at the centre of its area ("In GU" below).
+   table (0xc384a0), not of GU's.
 3. Add its row to the monsters Qurupeco can call, `s_large` in `module/em094_song.c` (`s_small` for a small one): 3U's
    number, its two action numbers from the last table here, its GU ID. He plays its own roar.
 4. Update this file: take its line out of this table and its "not in GU" mark out of the quest tables.
@@ -95,7 +95,9 @@ Everyone else in these three is in GU or in the mod.
 - (S) Only his call brings it in (`call.md`): the other code that wakes waiting monsters is other monsters' own calls
   and the stages' scripted scenes.
 - (C) A list is 30-byte records, closed by a 0: em, stats (+2..+12), start point (+14), type (+16), weight (+20),
-  minimum hunter rank (+28). Start points: 0xc38348, per monster and map.
+  minimum hunter rank (+28). Start points: 0xc38348, per monster and map, 56 bytes each: area (+9), kind (+12),
+  position (+16). The positions are zero in the exe: a static constructor writes them at startup (`tools/quest3u.py`
+  `code()` runs the constructors, `start_point()` reads a point).
 
 ## Monsters he can call
 (C) His own two lists (0xc50348, 0xc5038a) and the action (category 1) that calls each: normal, and 1.5 times faster
@@ -176,9 +178,10 @@ moves only when GU opens the map later: the Deserted Island is there from villag
   each, all at 40 % size. GU's hunt-a-thon form (questData +0x10 = 5) does the same.
 - **01614** is GU's "until the time is up, or a Paw Pass Ticket" form, 11640 its "n one after the other".
 - **Who holds back the called monster:** GU's intruder slots, with a first minute of 255 (`call.md`).
-- **Start.** (C) 3U builds every monster at the centre (0, 0, 0) of its start area (0x5c66ac), here on GU's ground
-  there. The start point also has a kind, which picks his rounds (AI op 0x63): GU's quest files have no place for it, so
-  his class sets it (`em094.c` `spawn_setup`).
+- **Start.** (C) Every monster starts at its 3U start point. GU's ground has the same height there within 14 units;
+  only in the Misty Peaks' area 8 GU has a mound, 89 high, and the monster stands on it. The start point also has a
+  kind, which picks his rounds (AI op 0x63): GU's quest files have no place for it, so his class sets it (`em094.c`
+  `spawn_setup`).
 - **Supply boxes** are 3U's. In High Rank it gives slots 0 to 7 (the maps) at the start and the rest later, at a time it
   draws; 01614 gives the ticket after 2 Qurupeco (`quest/support/supp%03d.supp`, number at the header's `hfa` + 2, kind
   at + 4). GU has the same three ways.
@@ -191,8 +194,9 @@ moves only when GU opens the map later: the Deserted Island is there from villag
 
 Differences from 3U:
 - In G Rank 3U gives nothing at the start, not even the maps. No GU box starts empty: the maps are there.
-- Torches (GU has no dark areas), and three reward items GU has nothing like (Cactus Flower, Bathycite Ore, the event's
-  own ticket) are left out; their chance goes to the likeliest item of the row. Bone Husk S and L are GU's Bone Husk.
+- Torches (GU has no dark areas), and two reward items GU has nothing like (Bathycite Ore, the event's own ticket) are
+  left out; their chance goes to the likeliest item of the row. Bone Husk S and L are GU's Bone Husk, Cactus Flower its
+  Gloamgrass Root.
 - 3U's rank or progress for each extra monster is only kept in the hub, for the ones that need more than the quest's own
   star (Nargacuga in 10453, Savage Deviljho in 11182). GU's village quests have no such gate.
 - 3U's two Ludroth of the island's areas 7 and 8 have no place: GU's island does not have these areas.
