@@ -20,13 +20,12 @@ World -> map transform (notes/port-checklist.md "Arena 4", Map UI bullet):
   => GU (map / 2 + 64) == 4U (u, v) when the GU record holds the 4U scale and offsets and the GU texture is the 4U
      picture at 2x: no re-fit needed. module/stage_alias.c (stage_maprec) swaps the record while the alias runs.
 
-Image: 4U atlas lyt\\quest\\m19\\m19aNN_ID left 128x128 at 2x (nearest). Exit labels: 4U glyphs (digits of the atlas
-top row, rects from ui299aNN; camp = 4U cmn_icon cell of pane uiNNN_camp) next to every exit of OUR converted SIS
-(map_com m28.arc, target = alias area number). Deviation: 4U's own label / arrow panes (ui299 l_area, suji, l_yaji)
-are placed by runtime layout logic not decoded -> labels here sit 13 4U px outside each exit, no arrows.
+Image: 4U atlas lyt\\quest\\m19\\m19aNN_ID left 128x128 at 2x (nearest), with the arrows and numbers of 4U's layout
+ui299aNN at the exits of OUR converted SIS (map_com m28.arc, target = alias area number) as GU draws them
+(tools/mapstyle.py).
 GUI: the Fortress GUIs (same internal paths -> same file IDs) with: Tex_areaNN highlight overlays (a00) moved onto our
 labels, unused ones and the fort HP icon players (AnimP_fort*) moved off-screen, HD_gmk_m26 (Fortress gimmick icons
-Tex_k*) blanked. Values from code / data, nothing by eye except the label distance.
+Tex_k*) blanked. Values from code / data, nothing by eye.
 """
 import os, struct, sys
 import numpy as np
@@ -36,7 +35,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import paths
 sys.path.insert(0, paths.GU_PY)
-import arcpack, sis, tex
+import arcpack, mapstyle, sis, tex
 import hdtex                      # HD_TEX: upscaled textures (hd-textures branch test)
 
 GU_ROMFS = paths.GU_ROMFS
@@ -52,12 +51,9 @@ STAGE4U = 19
 MAPTAB4U = 0xeebe0c                     # 0x5a5f40 literal: 0x18-byte entries per 4U stage, +0xc = record array
 # = maps/4u/battlequarters/package.toml [stage] maprec, which the module applies (both checked by main())
 MAPREC = {0: (1.8, 17, 11), 1: (2.0, 0, -8), 2: (1.1, 0, -1)}
-GLYPH = {1: (128, 0, 8, 16), 2: (136, 0, 12, 16), 3: (148, 0, 12, 16)}   # ui299a00_1 / ui299a01_2 / ui299a00_3 UVs
-CAMP = (192, 127, 16, 16)               # ui299a01_camp UV (0.75, 0.248, 0.0625, 0.03125) on 4U cmn_icon 256x512
 # big area number baked into the atlas: 4U a03 shows '3', the alias calls the arena area 2 -> 4U a02's big '2'
 # (4U area, seed box of the white digit pixels, source atlas area, its seed box); a01's '1' already matches
 BIGNUM = {3: (2, (95, 0, 128, 40), (10, 88, 40, 118))}
-LABEL_DIST = 13                         # G: 4U px from the exit point outward (label centre)
 # The new area 3 = 4U m19 area 2 (2026-12-13; always built since 2026-12-15, before the build switch BQ_AREA3). GU has
 # no area-3 map of stage 26 (its record pointer is 0, C: table 0x1774dec): the arc is area 1's with the GUI and its
 # picture renamed to m26a03dn (same lengths), the core gives the record and maps the GUI file IDs it names
@@ -87,12 +83,6 @@ def arc4u(name):
 
 def atlas4u(a4):
     return tex.decode(arc4u('m19a%02d_map.arc' % a4)['lyt\\quest\\m19\\m19a%02d_ID' % a4])
-
-
-def camp_icon():
-    t = arc4u('core_common.arc')['eng\\lyt\\common\\texture\\cmn_icon_GSM_NOMIP']
-    x, y, w, h = CAMP
-    return tex.decode(t)[y:y + h, x:x + w]
 
 
 def exits(area):
@@ -139,46 +129,12 @@ def compose(area, a4, rec):
         sx0, sy0, sx1, sy1 = glyph_blob(s, srcbox)
         cx, cy = (x0 + x1) // 2 - (sx1 - sx0) // 2, (y0 + y1) // 2 - (sy1 - sy0) // 2
         img[cy:cy + sy1 - sy0, cx:cx + sx1 - sx0] = s[sy0:sy1, sx0:sx1]
-    alpha = img[:, :, 3] > 0
-    ys, xs = np.nonzero(alpha)
-    cx, cy = xs.mean(), ys.mean()
     scale, ox, oy = rec
     k = scale * 128 / 20000
-    labels = []
-    for x, z, dst in exits(area):
-        u, v = ox + 64 + x * k, oy + 64 + z * k
-        iu, iv = int(round(u)), int(round(v))
-        ring = alpha[max(iv - 6, 0):iv + 7, max(iu - 6, 0):iu + 7]
-        if ring.size and ring.all():
-            continue                    # interior point (a02's under-floor exit (0, -3250, 0)): no label
-        d = np.array([u - cx, v - cy]); d /= max(np.linalg.norm(d), 1e-6)
-        glyph = camp_icon() if dst == 0 else atlas[GLYPH[dst][1]:GLYPH[dst][1] + 16,
-                                                   GLYPH[dst][0]:GLYPH[dst][0] + GLYPH[dst][2]]
-        labels.append([u + d[0] * LABEL_DIST, v + d[1] * LABEL_DIST, glyph, dst])
-    for _ in range(50):                 # push overlapping labels apart (axis of least overlap)
-        moved = False
-        for i in range(len(labels)):
-            for j in range(i + 1, len(labels)):
-                a, b = labels[i], labels[j]
-                wx = (a[2].shape[1] + b[2].shape[1]) / 2 + 1 - abs(a[0] - b[0])
-                wy = (a[2].shape[0] + b[2].shape[0]) / 2 + 1 - abs(a[1] - b[1])
-                if wx > 0 and wy > 0:
-                    ax = 0 if wx < wy else 1
-                    s = 1 if a[ax] >= b[ax] else -1
-                    a[ax] += s * min(wx, wy) / 2; b[ax] -= s * min(wx, wy) / 2
-                    moved = True
-        if not moved: break
-    out = []
-    for lx, ly, g, dst in labels:
-        h, w = g.shape[:2]
-        lx = min(max(lx, w / 2 + 1), 127 - w / 2); ly = min(max(ly, h / 2 + 1), 127 - h / 2)
-        x0, y0 = int(round(lx - w / 2)), int(round(ly - h / 2))
-        reg = img[y0:y0 + h, x0:x0 + w]
-        m = g[:, :, 3:4].astype(np.float32) / 255
-        reg[:] = (g * m + reg * (1 - m)).astype(np.uint8)
-        reg[:, :, 3] = np.maximum(reg[:, :, 3], g[:, :, 3])
-        out.append((x0 + w / 2, y0 + h / 2, dst))
-    return img.repeat(2, 0).repeat(2, 1), out
+    # a02's under-floor exit (0, -3250, 0) has no arrow in 4U's layout: it gets none
+    img, labels = mapstyle.area4u(img, arc4u('m19a%02d_map.arc' % a4)['eng\\lyt\\quest\\m19\\ui299a%02d' % a4],
+                                  [(ox + 64 + x * k, oy + 64 + z * k, dst) for x, z, dst in exits(area)], dict(AREAS))
+    return img.repeat(2, 0).repeat(2, 1), labels
 
 
 # ---------------------------------------------------------------- GU GUI (0x22948394, header 72 x u32)
@@ -298,7 +254,7 @@ def wholemap_image():
     cx, cy = (b2[0] + b2[2]) // 2 - w // 2, (b2[1] + b2[3]) // 2 - h // 2
     m = three[:, :, 3] > 0
     img[cy:cy + h, cx:cx + w][m] = three[m]
-    return img
+    return mapstyle.colour_ways(img)
 
 
 def bc1_punch(img):

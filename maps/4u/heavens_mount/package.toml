@@ -64,9 +64,9 @@ ai_stage = 182             # GU's number for 4U stage 5 in GU's AI tables (em001
                            # core's build only: no map file changes, the version stays)
 hold_kobj_areas = [6]      # area 6: the four hit-breakable rocks (GU's quest-start command 0 would break them);
                            # area 8's s00 scheduler has no action 0 (ids 3..14), and the core's mask holds areas 0..7
-maprec = [[2.8, 0, 0], [1.6, 4, -12], [1.8, 0, 10], [1.3, -4, 16]]   # area maps 0..3: 4U m05 records {k, x, y}
-                           # (4U table 0xeebe0c + 0x18 * 5, checked by tools/build_heavens_mount_ui.py); the core
-                           # holds 4: areas 4..8 keep GU's m24 records, their pictures are resampled to them
+maprec = [[2.8, 0, 0], [1.6, 4, -12], [1.8, 0, 10], [1.3, -4, 16], [1.8, -6, 0], [1.7, -6, 0], [1.3, -10, 4],
+          [1.8, -6, -4], [2.0, 0, 0]]     # area maps 0..8: 4U m05 records {k, x, y} (4U table 0xeebe0c + 0x18 * 5,
+                           # checked by tools/build_heavens_mount_ui.py)
 wholemap_k = 1.0           # whole map: GU dims[24] / 4U m05 W = 60000 / 60000 (build_heavens_mount_ui.py)
 links = [[1, 2], [1, 3], [1, 5], [2, 6], [3, 4], [3, 5], [3, 8], [4, 5], [4, 6], [4, 8], [5, 6], [6, 7]]
                            # the exits monsters use: 4U m05's SIS exits made two-way (the alias' point_pos gives each

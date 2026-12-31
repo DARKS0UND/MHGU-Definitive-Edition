@@ -143,7 +143,8 @@ How it was found:
   128 x 128 pane on the same spot holding m06d_a01_ID / m06d_a02_ID, the ship pictures; no area highlight panes, no
   exit labels. S: layer 01 in area 1, layer 02 in area 2 (the layer switch is not traced; found: table 0xed16c0 has
   (0, 0) for stage 6, the names ui256_l_map01 / 02 sit in a second list at 0xed1760 whose user was not found).
-  GU: each area map = 4U's picture at 2x with the 4U whole-map transform as its record (package.toml maprec
+  GU: each area map = 4U's picture at 2x, its sand with the black edge and darker rim GU's areas have (DEVIATION), and
+  the 4U whole-map transform as its record (package.toml maprec
   [k = 20000 / W = 0.6667, off = off4U * 128 / W]: area 0 (54, 2), areas 1 / 2 (0, 0)), so the icons sit where 4U
   draws them. Area 0 (camp, no picture of its own): layer 01's picture, because all six camp info points land on it
   with the camp offset and none on layer 02's (checked by the builder; S that 4U shows layer 01 there). GU's Fortress

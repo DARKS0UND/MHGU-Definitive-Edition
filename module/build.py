@@ -1575,7 +1575,7 @@ def stage_alias_of(mp):
     assert all(48 <= k < 80 for k in st['kinds']) and all(0 <= a < 16 for a in st.get('hold_kobj_areas', [])), st
     assert (49 in st['kinds']) == bool(st.get('maprec')) and len(st.get('maprec', [])) <= PORT_STAGE_AREAS, st
     assert (55 in st['kinds']) == bool(st.get('wholemap_k')), st
-    nodes = st.get('wholemap_nodes', [])     # the whole-map icon point per area (port.h node_x / node_y, 4U px)
+    nodes = st.get('wholemap_nodes', [])     # the whole-map icon point per area (port.h node_x / node_y, of 128 px)
     assert not nodes or 55 in st['kinds'] and len(nodes) <= PORT_STAGE_AREAS and \
         all(len(n) == 2 and all(isinstance(v, int) and 0 <= v < 128 for v in n) for n in nodes), st
     assert isinstance(paths.package_toml(mp).get('gu_stage'), int), (mp, 'no gu_stage')

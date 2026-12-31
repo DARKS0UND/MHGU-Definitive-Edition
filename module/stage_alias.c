@@ -1018,15 +1018,16 @@ int stage_wholerec_c(uint32_t *regs)
     return 0;
 }
 
-/* Whole-map icons on a node diagram (Everwood, maps/4u/everwood/tools/build_everwood_ui.py). 4U draws the Everwood's
- * whole map as a START -> GOAL diagram and puts every icon on its area's node, not at its world position (0xb832ac ->
- * 0x5a7ca0: table 0xeec0f0 + 8 * area, s16 x, y in 4U px of the 128 picture, C). GU's whole-map icon point
+/* Whole-map icons on one point per area (Everwood, maps/4u/everwood/tools/build_everwood_ui.py). 4U draws the
+ * Everwood's whole map as a START -> GOAL diagram and puts every icon on its area's node, not at its world position
+ * (0xb832ac -> 0x5a7ca0: table 0xeec0f0 + 8 * area, s16 x, y in 4U px of the 128 picture, C); our map shows the areas'
+ * shapes, placed where they fit, so the icons go to their middles in the same way. GU's whole-map icon point
  * 0x61bde8(this, const vec *world, vec *out, area) (this +0xe0 = the whole-map record, +0x94 = the stage; every caller
  * passes the icon's own area byte in r3: the players' +0x1054, the monsters' and markers' bytes, C) computes out =
  * (world + area offset) * scale + 2 * record offset in HD px from the 256 texture's centre. Hook stage_wholeicon
  * @0x61be10 (`ldr r1, [r0]; mov r0, sp`: r2 = world, r3 = area, r4 = out, r5 = this; the frame is set up; past the
  * function's first 0x20 bytes, which third-party plugins check before they hook, module/build.py MID_EXIT): for an area
- * listed in the alias's [stage] wholemap_nodes, out = 2 * (node - 64) (the 4U picture at 2x), then 0x61bde8's own
+ * listed in the alias's [stage] wholemap_nodes, out = 2 * (node - 64) (the picture's 128 px at 2x), then 0x61bde8's own
  * epilogue (MID_EXIT 0x61be7c). Display only: it writes the caller's output vector and nothing else, so nothing a
  * peer sees changes (multiplayer-safe). */
 int stage_wholeicon_c(uint32_t *regs)

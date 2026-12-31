@@ -255,7 +255,7 @@ Quest 11494 keeps stage 18; both halves at 4U's spawn (area 1, (0, 0, 0), rotati
 - The stage-18 view colour above; pec_m18d, snd_m18d, snd_fs_ase18 stay GU's.
 - Spawn height: the arena floor under the origin is y -1884 (floor 12; y 493 above). 4U keeps the object at the
   origin; whether GU pulls an enemy down is not traced: the D1 place log (obj y every 300 frames) shows it.
-- Camp labels at 13 4U px outside the exit (as Battlequarters); no arrows.
+- The camp's map has 4U's arrow and number, drawn as GU's (tools/mapstyle.py).
 
 ### Verification (goal E)
 - Log: `port: dalamadur stage path kind 54/56/58/49/55 area N -> m29`, `area map record area N -> k ...`, `whole map

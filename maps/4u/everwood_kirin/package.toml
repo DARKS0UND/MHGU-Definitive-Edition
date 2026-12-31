@@ -47,8 +47,15 @@ ai_stage = 250             # GU's number for 4U stage 13 in GU's AI tables (op 0
 maprec = [[2.0, -4, 24], [1.0, 0, 0], [1.2, 0, 6], [1.0, 0, 0], [1.5, 4, -4]]   # area maps 0..4: the 4U record of
                            # each area's piece (pieces 0 / 7 / 2 / 4 / 5; asserted by build_everwood_ui.py)
 wholemap_k = 1.0           # whole map: unused for the chain's areas (their icons sit on wholemap_nodes)
-wholemap_nodes = [[25, 121], [21, 74], [56, 91], [91, 73], [54, 51]]   # 4U's whole-map icon points of areas 0..4
-                           # (0xeec0f0, as everwood)
+wholemap_nodes = [[12, 66], [30, 96], [66, 68], [104, 38], [44, 20]]   # the middle of each area's shape on the
+                           # whole map (128 px): the core puts the whole-map icons there (stage_alias.c
+                           # stage_wholeicon), as 4U puts them on the circles of its diagram (0xeec0f0, 0x5a7ca0, C)
+ways = [                   # the ways between the shapes: [from, to, [x, y] ..], the corners between the two exits
+    [0, 1, [14, 54], [20, 54], [20, 88]],
+    [1, 2, [56, 93], [59, 90]],
+    [2, 3, [88, 68], [98, 58]],
+    [3, 4, [74, 39], [65, 48], [35, 48]],
+]
 links = [[1, 2], [2, 3], [3, 4]]   # the exits monsters use: the chain's links (4U's stage-13 hop table is the straight
                            # line |a - b|, 0x68cbc4 -> 0x1004b5c, C)
 ceiling_areas = []         # no ceiling area: Kirin walks (no flight on an area move: uEm034 / GU uEm011_00)

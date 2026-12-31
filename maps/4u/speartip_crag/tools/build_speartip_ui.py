@@ -9,16 +9,17 @@ Same route as Battlequarters (tools/mapui4u2gu.py, whose GUI / texture helpers t
 module/stage_alias.c): the GU map record of an area holds the 4U record (package.toml [stage] maprec, checked here
 against 4U's table) and the GU picture is the 4U one at 2x, so GU map px = 2 * (4U px - 64) from the texture centre.
   area maps: 4U lyt\\quest\\m08\\m08a0N_ID, left 128x128 (pane map1 UV (0,0)-(0.5,1)) at 2x into HD_m18a0Ndn (BC3,
-    256x256); exit labels from OUR area info (build_speartip.py m29.arc, 4U m08's): the camp's exit to area 1 gets
-    the atlas '1' (rect of pane ui288a00_1) 13 4U px outside it (G, as Battlequarters: 4U places its label panes at
-    run time); the arena's only exit is the under-floor fall volume (interior: no label; its big '1' is baked in).
+    256x256), with the arrow and number of 4U's layout at the camp's exit to area 1 as GU draws them
+    (tools/mapstyle.py); the arena's only exit is the under-floor fall volume (interior: no label; its big '1' is
+    baked in).
     GUI m18a00dn: the exit highlight Tex_area01 onto the '1'. m18a01dn: the Sanctuary's breakable icons (AnimP_k01..03,
     HD_gmk_m18) off-screen / blank: 4U draws its own breakables (ui288a01 koware01..03, atlas right half) as overlays
     that go with the breaks (goal D: pane UVs in monsters/4u/dalamadur/notes/speartip-crag.md section 7).
   whole map: 4U m08d_ID, pane ui258_map shows its top-left 58x64 px, centred in the 128 px frame of the 4U icon
     transform (0xb832ac: u = (x + off + W / 2) / W * 128, W 30000; checked: every SIS point of both areas lands on
-    the art); 2x into HD_map_18dn (BC3). GUI map18dn: the arena highlight area01 = 4U ui258_area01 (pos read as minus
-    the frame pixel, as ui269 for m19: G), size 44 * scale * 2. The area offsets are build_speartip.py's (m29.arc).
+    the art), its way in GU's colours (tools/mapstyle.py); 2x into HD_map_18dn (BC3). GUI map18dn: the arena highlight
+    area01 = 4U ui258_area01 (pos read as minus the frame pixel, as ui269 for m19: G), size 44 * scale * 2. The area
+    offsets are build_speartip.py's (m29.arc).
 """
 import argparse, os, struct, sys
 import numpy as np
@@ -31,14 +32,12 @@ import paths                                         # noqa: E402
 sys.path.insert(0, paths.GU_PY)
 import arcpack, sis, tex, tomllib                    # noqa: E402
 import hdtex                      # HD_TEX: upscaled textures (hd-textures branch test)
-import mapui4u2gu as mu                              # noqa: E402
+import mapstyle, mapui4u2gu as mu                    # noqa: E402
 
 GUX = os.path.join(ROOT, 'dump', 'gu_stage', 'nativeNX')
 LANGS = mu.LANGS
 STAGE4U, G, FOLDER = 8, 'm18', 29
 MAPTAB4U = mu.MAPTAB4U
-GLYPH1 = (128, 0, 8, 16)                 # ui288a00_1 UV (0.5, 0, 0.031, 0.125) on the 256x128 atlas
-LABEL_DIST = mu.LABEL_DIST
 OFFSCREEN = mu.OFFSCREEN
 WMAP_W4U, WMAP_WGU = 30000, 40000        # 4U aMap08 W (build_speartip.py AMAP08_WMAP), GU dims[18] (0x5058d0)
 WMAP_PANE = (0, 0, 58, 64)               # ui258_map UV (0, 0, 0.453, 0.5) on m08d_ID 128x128
@@ -99,32 +98,14 @@ def gu_arc(rel):
 
 
 def compose_area(area, rec, mc):
-    """4U area picture (128 px) with the exit labels -> (2x RGBA, [(label u, v, target)])"""
-    atlas = tex.decode(arc4u('m08a%02d_map.arc' % area)['lyt\\quest\\m08\\m08a%02d_ID' % area])
-    img = atlas[:128, :128].copy()
-    alpha = img[:, :, 3] > 0
-    ys, xs = np.nonzero(alpha)
-    cx, cy = xs.mean(), ys.mean()
+    """4U's area picture with its arrow and number at our exit -> (2x RGBA, [(label u, v, target)])"""
+    f = arc4u('m08a%02d_map.arc' % area)
     k = rec[0] * 128 / 20000
-    labels = []
-    for x, z, dst, y in sis_points(area, mc)['exits']:
-        if y < PASSAGE_Y: continue       # the arena's under-floor fall volume back to camp: no passage, no label
-        u, v = rec[1] + 64 + x * k, rec[2] + 64 + z * k
-        assert dst == 1, ('Speartip passages lead to area 1 (the camp exit)', area, dst)
-        d = np.array([u - cx, v - cy]); d /= max(np.linalg.norm(d), 1e-6)
-        x0, y0, w, h = GLYPH1
-        labels.append((u + d[0] * LABEL_DIST, v + d[1] * LABEL_DIST, atlas[y0:y0 + h, x0:x0 + w], dst))
-    out = []
-    for lx, ly, g, dst in labels:
-        h, w = g.shape[:2]
-        lx = min(max(lx, w / 2 + 1), 127 - w / 2); ly = min(max(ly, h / 2 + 1), 127 - h / 2)
-        x0, y0 = int(round(lx - w / 2)), int(round(ly - h / 2))
-        reg = img[y0:y0 + h, x0:x0 + w]
-        m = g[:, :, 3:4].astype(np.float32) / 255
-        reg[:] = (g * m + reg * (1 - m)).astype(np.uint8)
-        reg[:, :, 3] = np.maximum(reg[:, :, 3], g[:, :, 3])
-        out.append((x0 + w / 2, y0 + h / 2, dst))
-    return img.repeat(2, 0).repeat(2, 1), out
+    img, labels = mapstyle.area4u(tex.decode(f['lyt\\quest\\m08\\m08a%02d_ID' % area]),
+                                  f['eng\\lyt\\quest\\m08\\ui288a%02d' % area],
+                                  [(rec[1] + 64 + x * k, rec[2] + 64 + z * k, dst)
+                                   for x, z, dst, y in sis_points(area, mc)['exits'] if y >= PASSAGE_Y])
+    return img.repeat(2, 0).repeat(2, 1), labels
 
 
 def wholemap_image():
@@ -134,7 +115,7 @@ def wholemap_image():
     img = np.zeros((128, 128, 4), np.uint8)
     ox, oy = (128 - w) // 2, (128 - h) // 2
     img[oy:oy + h, ox:ox + w] = src[y0:y0 + h, x0:x0 + w]
-    return img, (ox, oy)
+    return mapstyle.colour_ways(img), (ox, oy)
 
 
 def wholemap_check(img, mc):

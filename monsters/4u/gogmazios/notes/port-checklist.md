@@ -1527,17 +1527,18 @@ notes/stage.md sections 10-15. Additional facts:
   ETC1A4: map ~100 px + area numbers, digits, arrows) placed by 4U lyt 0x15302ef4 ui299aNN.
 - Built: tools/mapui4u2gu.py -> module/romfs/nativeNX/<lang>/arc/stage/mapUI/m28d/a0N_ui_<lang>.arc (Fortress arcs with
   the same internal paths -> the record's GUI file IDs still resolve): HD_m26a0Ndn = 4U m19a00 / a01 / a03 atlas left
-  128x128 at 2x; exit labels = 4U glyphs (atlas digit row, rects from ui299aNN; camp = 4U cmn_icon cell of pane
-  ui299a01_camp) 13 4U px outside every exit of the alias SIS (map_com m28.arc, alias numbers; a02's interior exit (0,
-  -3250, 0) skipped); a03's baked '3' replaced by 4U a02's big '2'. GUI m26a0Ndn: a00 Tex_area01 / Tex_area02 (exit
+  128x128 at 2x, with 4U's arrows and numbers as GU draws them (tools/mapstyle.py) at every exit of the alias SIS
+  (map_com m28.arc, alias numbers; a02's interior exit (0, -3250, 0) skipped); a03's baked '3' replaced by 4U a02's big
+  '2'. GUI m26a0Ndn: a00 Tex_area01 / Tex_area02 (exit
   highlights, cmn_icon ring) moved onto the '1' / '2' labels, Tex_area01a + AnimP_fort1/2 (fort HP icon players) moved
   off-screen (new floats appended to the float pool, header offsets shifted); HD_gmk_m26 (Fortress gimmick icons
   Tex_k01..04) blanked. module/stage.c: STAGE_ALIAS_UI default on (kind 49 -> m28 while the alias runs) + hook
   stage_maprec @0x61c394 (build.py HOOKS): Fortress record copy with the 4U k / offsets (logs "gogport: area map
   record").
-- Deviations: 4U label / arrow panes (ui299 l_area, suji, l_yaji, positions far outside the picture) are moved by
-  runtime layout code not decoded -> labels placed from SIS exits (13 px, not verified), no arrows; labels use alias
-  numbers (arena = 2, as GU's HUD calls it) instead of 4U's 3. Verified in game: the corner minimap.
+- A pane's place in 4U's layouts (ui299): centre = minus its position, plus (200, 120) for the panes outside the group
+  that stands there (the camp's icon, all numbers of a camp's own map; tools/mapstyle.py labels4u).
+- Deviation: labels use alias numbers (arena = 2, as GU's HUD calls it) instead of 4U's 3. Verified in game: the corner
+  minimap.
 
 ### Map UI: whole map
 - 4U transform: icon branch 0xb832ac ([this+0x129] = 0): 0x6c40e0 adds s32 per-area offsets (stage obj [0xfcf45c]

@@ -163,8 +163,8 @@ game rule, 1 x 1 grid, first BVH kept, a guess).
   (module/stage_alias.c stage_name hooks, tools/stage_name_em057_01.py, allocations.toml append.stage_name). The board's
   detail panel reads table 0x1634c00 (hook stage_name_board @0x613410; the first two hooks alone do not reach it).
   Deviation: the board's stage picture (words 0 / 1 of 0x1634c00 / 0x1634804) stays the Ruined Pinnacle's.
-- Deviation: area maps 4..8 use GU's records (core limit, section 5): pictures resampled x0.75..1.23 of 2x; a06's label
-  "7" falls outside the frame. GU exit highlight overlays hidden, no arrows; a02's second picture (map2) unused.
+- Area maps: 4U's records for all nine areas (`maprec` in package.toml), 4U's arrows and numbers drawn as GU's
+  (tools/mapstyle.py). GU's exit highlight overlays are hidden; a02's second picture (map2) unused.
 - Guess: kod vital 100 for the four rocks (4U keeps mLevel 1, no vital); what breaks them in GU = the same class's hit
   spheres (inferred). k01's 4U model Draw 0 is forced to 1 like every converted kobj (stage4u2gu rule).
 - Guess: a08 k00 (mId 8): its 4U trigger is not traced; GU's quest-start command 0 finds no action 0 (ids 3..14), so it

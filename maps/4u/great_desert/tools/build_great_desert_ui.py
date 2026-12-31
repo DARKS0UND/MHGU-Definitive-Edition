@@ -25,6 +25,7 @@ GU (route of tools/mapui4u2gu.py, transforms in module/stage_alias.c): GU's HUD 
     on layer 01's picture (the ship's stern) and none on layer 02's (checked here), so its GU map takes layer 01's
     picture with that offset (S: which layer 4U shows in the camp is not traced).
   - areas 1 / 2: layer 01 / 02 (every area-info point of the area on its picture, checked here).
+  - both pictures get GU's black edge, area 1's sand also the darker rim every GU area has inside it (framed()).
   - GUI m26aNNdn: GU's exit highlights, the fort / gimmick icon players and the gimmick icons (HD_gmk_m26 blanked)
     off-screen: 4U's ui256 has none of them.
   whole map: GU has one whole-map picture per stage, 4U two layers by area: the picture is area 1's (layer 01, the
@@ -43,7 +44,7 @@ import paths                                         # noqa: E402
 import hdtex                      # HD_TEX: upscaled textures (hd-textures branch test)
 sys.path.insert(0, paths.GU_PY)
 import arcpack, sis, tex, tomllib                    # noqa: E402
-import mapui4u2gu as mu                              # noqa: E402
+import mapstyle, mapui4u2gu as mu                    # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, 'maps', '4u', 'heavens_mount', 'tools'))
 import build_heavens_mount_ui as hmu                 # noqa: E402  (generic map helpers)
 
@@ -56,6 +57,7 @@ UI_WHOLE = 'ui256'                                   # 4U lyt of m06_map.arc
 LAYERS = {1: 'm06d_a01_ID', 2: 'm06d_a02_ID'}        # ui256 layer l_map0N -> its picture
 PICS = {0: 1, 1: 1, 2: 2}                            # area -> the layer whose picture its area map takes
 WHOLE_LAYER = 1                                      # GU's single whole-map picture (DEVIATION, see above)
+RIM = (151, 100, 0)                                  # the sand's rim in layer 02's picture (measured)
 AMAP06_WMAP = 0x656b8c                               # aMap06's {records, W} literals (build_great_desert.py, C)
 WMAP_WGU = 60000                                     # GU dims[26] (0x5058d0, C; = mapui4u2gu.WMAP_WGU)
 OFFSCREEN, T_GUI = mu.OFFSCREEN, mu.TYPE_GUI
@@ -112,6 +114,17 @@ def on_art(img, area, mc, w, offs):
     return out
 
 
+def framed(img, n):
+    """the picture of 4U's layer n with GU's edge around the land: 2 black pixels (4U: one around area 2, none around
+    area 1's sand) and inside them the darker rim, which area 1's sand takes from area 2's picture"""
+    out, opaque = img.copy(), img[:, :, 3] > 0
+    land = np.zeros_like(opaque)
+    land[max(mapstyle.pieces(opaque), key=lambda p: len(p[0]))] = True
+    if n == 1: out[land & mapstyle.spread(~land, 2), :3] = RIM
+    out[mapstyle.spread(land, 3 - n) & ~opaque] = (0, 0, 0, 255)
+    return out
+
+
 def gui_offscreen(d, prefixes):
     _, items = mu.gui_items(d)
     e = {k: (OFFSCREEN, -OFFSCREEN) for k in items if k.startswith(prefixes) and 'PosX' in items[k]}
@@ -153,6 +166,7 @@ def main():
     camp_on = [n for n, img in layers.items() if all(p[2] for p in on_art(img, 0, mc, w, offs))]
     assert camp_on == [1], ('the camp points lie on layer(s) %s, not on 01 only' % camp_on)
     # --- area maps
+    layers = {n: framed(img, n) for n, img in layers.items()}
     for area in range(NGU):
         img = layers[PICS[area]].repeat(2, 0).repeat(2, 1)
         print('area %d: record k %.4f off (%d, %d), 4U %s at 2x' % (area, recs[area][0], recs[area][1],

@@ -38,6 +38,7 @@ DOT = (5, 68, 182, 12, 12)                           # before the arrow of a one
 WHOLE = ((118, 110, 9, 8), (99, 75, 6, 12), (64, 95, 10, 12), (81, 64, 10, 12), (109, 9, 10, 12), (82, 20, 10, 12),
          (47, 114, 10, 12), (27, 68, 10, 12), (16, 102, 10, 12), (27, 43, 10, 12), (43, 3, 14, 12), (10, 2, 12, 12))
 HEADS = ((5, 9, 57, 7, 4), (14, 78, 76, 6, 6))
+GLOW = 34                                               # how much wider its mark of the hunter's area is than the area
 
 _rom = RomFS(paths.GU_ROMFS)
 _dunes = {}
@@ -252,6 +253,39 @@ def draw_way(img, points, one_way=False):
         part, solid = img[y:y + g.shape[0], x:x + g.shape[1]], g[:, :, 3] > 128
         part[solid] = g[solid]
     return path
+
+
+def hidden(path, ground):
+    """does a way (draw_way()) run behind this ground? Its last pixels lie in the areas it joins"""
+    return any(ground[y, x] for x, y in path[3:-3])
+
+
+def shrunk(img, f, at):
+    """(an area's picture without arrows as GU's whole maps have one, its ground): f times smaller, its middle at the
+    pixel `at`, the commonest colour of each cell, a darker rim, a black edge"""
+    lit = (img[:, :, 3] > 128) & (img[:, :, :3].max(2) > 40)                    # not the picture's own black edge
+    mid = np.argwhere(lit).mean(0) + 0.5
+    out = np.zeros((N, N, 4), np.uint8)
+    for y in range(N):
+        for x in range(N):
+            j, i = [int(round(m + (q - c) * f)) for m, q, c in zip(mid, (y, x), at[::-1])]
+            if min(j, i) < 0: continue
+            solid, ground = [q[j:int(round(j + f)), i:int(round(i + f))] for q in (img[:, :, 3] > 128, lit)]
+            if solid.size < int(f) ** 2 or solid.mean() < 0.5 or not ground.any(): continue
+            cell = img[j:int(round(j + f)), i:int(round(i + f))][ground]
+            out[y, x] = (*collections.Counter(tuple(int(v) for v in c[:3]) for c in cell).most_common(1)[0][0], 255)
+    ground = out[:, :, 3] > 0
+    rim = ground & around(~ground)
+    out[rim, :3] = out[rim, :3] * 0.72
+    out[around(ground) & ~ground] = (0, 0, 0, 255)
+    return out, ground
+
+
+def highlight(ground):
+    """(position, size) of GU's mark of the hunter's area around this ground of a whole map, in its 256 pixels"""
+    y, x = np.nonzero(ground)
+    lo, hi = 2 * np.array([x.min(), y.min()]), 2 * np.array([x.max() + 1, y.max() + 1])
+    return (lo + hi) / 2 - 128, hi - lo + GLOW
 
 
 def colour_ways(img):

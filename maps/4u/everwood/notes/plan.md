@@ -193,16 +193,16 @@ MP: the chain is the map package's fixed build, chosen by the quest ID (quest_ma
   docstring holds every rule and address). C: per area the piece's side pictures shown by 0x6a005c (side 1 always,
   plus the gate-in and gate-out sides), from 4U's pane lists in mem.bin (0xeec15c / 0xeec190 / 0xeec1f8 / 0xeec22c,
   pieces 11 / 12 permuted), the gate-in arrow (+180) and gate-out arrow at the angles of 0xeec260, the breakable
-  marks (0x5a6e48..), no area digits, no exit labels, no box (the camp has 4U's tent only); map record per piece
-  (`[stage] maprec`); the whole map is 4U's START -> GOAL diagram (ui300: fixed node slots, GOAL on the chain's last
-  node, path bars), GU's area01..04 highlights on nodes 2..5, and the icons on the nodes' icon points (0xeec0f0 +
-  8 * area, `[stage] wholemap_nodes`, core hook stage_wholeicon). Measured on 4U's own data: the exits lie 0.5 .. 16
-  px past the pictures (corridor ends), piece 11 up to 23.5 (its record 1.2 / -7 / 0 is wider than its pictures; 4U
-  reads the same record, S that 4U looks the same). Open: the arrow rotation pivot (centre used, G; the pane anchor
-  sits at the exit: C); GU's icon anchor vs 4U's (G); whether GU's map mask cuts the diagram's corners (G, look in
-  game); 4U reveals the nodes as they are visited (session +0x2f88, S) and the area01 (START) highlight, the GU
-  picture shows the chain's 5 nodes from the start and GU has no area00 highlight (DEVIATIONS: the nodes are baked
-  into one picture, the icon hook cannot hide them).
+  marks (0x5a6e48..), no area digits, no exit labels, no box (the camp has 4U's tent only). DEVIATION since the maps
+  are drawn in GU's way (tools/mapstyle.py): both arrows point outwards and stand off the ground, with the number of
+  the area they lead to, and each area shows its own number. Map record per piece (`[stage] maprec`). Measured on 4U's
+  own data: the exits lie 0.5 .. 16 px past the pictures (corridor ends), piece 11 up to 23.5 (its record 1.2 / -7 / 0
+  is wider than its pictures; 4U reads the same record, S that 4U looks the same). Open: GU's icon anchor vs 4U's (G).
+- Whole map: DEVIATION, chosen by the maintainer (2026-12-31): the shapes of the chain's areas, as on GU's maps, joined
+  by ways between their exits (`[stage] ways`), in the place of 4U's START -> GOAL diagram (circles joined by bars,
+  ui300). The icons go to the middle of each shape (`[stage] wholemap_nodes`, core hook stage_wholeicon), as 4U puts
+  them on its circles (0xeec0f0 + 8 * area). 4U reveals the circles as they are visited (session +0x2f88, S); here the
+  whole chain shows from the start, and the camp isn't highlighted (GU has no highlight for area 0).
 - Filters `-f01..-f03` of the pieces: their trigger (time of day / weather?) is not traced (G); only `-f` is used.
 - SIS point kinds 7 / 2311 (pieces 7 / 12) and 8 (piece 9): meaning not traced, kept verbatim (G).
 - What 4U's exit +00 gate number is used for (G); GU code for +00 = 1.0 (climbing exit) is S, not traced.
@@ -224,5 +224,5 @@ All three chains hold 4U's soil colour of each piece in the dust palette instead
 (maps/4u/dunes_night/notes/dunes-night.md, Dust colours; the user's wish).
 
 HUD map (2026-12-20): 4U starts on the area map here (its constructor 0xb95200 on quest bit 30, C) and the button still
-shows the START -> GOAL diagram (0xb8975c, C). GU starts on the whole map, so the core sets the area map once per quest
-(module/stage_alias.c stage_nearmap). Tested in game (1076, MHGU Recomp, 2026-12-22).
+shows the whole map (4U's START -> GOAL diagram, 0xb8975c, C). GU starts on the whole map, so the core sets the area map
+once per quest (module/stage_alias.c stage_nearmap). Tested in game (1076, MHGU Recomp, 2026-12-22).

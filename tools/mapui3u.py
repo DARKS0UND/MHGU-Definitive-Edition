@@ -32,7 +32,6 @@ ART_PX, ART_X = 160, 3                               # its pixels over the map's
 GU_WIDTH = 60000.0                                   # a GU whole map (0x505858): 256 pixels
 CELL = 50.0                                          # the ground's grid
 EDGE, FADE, REACH = 2, 7, 17                         # pixels: black edge, fade at an exit, room for an arrow
-GLOW = 34                                            # how much wider GU's highlights are than the areas (its Dunes)
 
 # the camp's tent and boxes by the kind of SIS point (stage3u.SPOTS), cut as mapstyle's glyphs
 CAMP = {0: TO[0], 1: (0, 148, 152, 22, 20), 2: (0, 108, 96, 22, 20)}
@@ -188,7 +187,7 @@ def whole_map(a, ways, centres):
         out[on, :3], out[on, 3] = colours[flat[sy, sx][on]], 255
         out[pat, :3] = colours[group[ty, tx][pat]]
         for f, t, path in paths:
-            if any(on[y, x] for x, y in path[3:-3]): sys.exit('[stage] ways: %d - %d runs behind area %d' % (f, t, k))
+            if mapstyle.hidden(path, on): sys.exit('[stage] ways: %d - %d runs behind area %d' % (f, t, k))
     # 3U's numbers and camp icon: each belongs to the area it is nearest to
     marks = pieces(mapstyle.around((a[:, :, 3] > 128) & (a[:, :, :3].min(2) > 215)))
     far = sorted((np.hypot(p[0][:, None] - q[0], p[1][:, None] - q[1]).min(), n, k)
@@ -270,14 +269,15 @@ def picture(k, area, rec, img, width, centre):
 def highlights(img, tables, g, n, k_whole):
     """{GU's highlight of an area on the whole map: (position, size)}, in its 256 pixels"""
     out = {}
-    parts = pieces(coloured(img))
+    img = img[::2, ::2]
+    parts = [p for p in pieces(coloured(img)) if len(p[0]) > 15]
     info = tables['stage\\%sd\\%sd' % (g, g), 0x6ff78212]
     centres = {k: struct.unpack_from('<2i', info, 8 + 20 * k) for k in range(n)}
     for k, c in centres.items():
-        v, u = [c[i] * k_whole * 256 / GU_WIDTH + 128 for i in (1, 0)]
-        rows, cols = min(parts, key=lambda q: np.hypot(q[0] - v, q[1] - u).min() if len(q[0]) > 60 else 1e9)
-        lo, hi = np.array([cols.min(), rows.min()]), np.array([cols.max() + 1, rows.max() + 1])
-        out['area%02d' % k] = (lo + hi) / 2 - 128, hi - lo + GLOW
+        v, u = [c[i] * k_whole * N / GU_WIDTH + N / 2 for i in (1, 0)]
+        ground = np.zeros((N, N), bool)
+        ground[min(parts, key=lambda q: np.hypot(q[0] - v, q[1] - u).min())] = True
+        out['area%02d' % k] = mapstyle.highlight(ground)
     return out
 
 

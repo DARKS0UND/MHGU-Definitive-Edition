@@ -9,33 +9,32 @@
 
 4U draws no fixed Everwood map (maps/4u/everwood/notes/plan.md "In-quest maps"; all C unless marked):
   area maps: each piece's map is up to 4 "side" pictures (lyt\\quest\\m13\\aPP_1..4_ID, panes of eng lyt ui293aPP) plus
-    one arrow at the gate in (pointing in) and one at the gate out (pointing out). Which panes: 4U's per-piece pointer
-    tables read from mem.bin, never the lyt names (pieces 11 / 12 have permuted lists): 0xeec15c sides 0..3,
-    0xeec190 arrows (gate - 1), 0xeec1f8 extras by side (piece 6's tsuta), 0xeec22c breakable marks (count 8, 7 for
-    piece 11, 1 for piece 12: 0x5a64e8, asserted on the asm), 0xeec260 8 s16 arrow angles per piece.
+    one arrow at the gate in and one at the gate out. Which panes: 4U's per-piece pointer tables read from mem.bin,
+    never the lyt names (pieces 11 / 12 have permuted lists): 0xeec15c sides 0..3, 0xeec190 arrows (gate - 1),
+    0xeec1f8 extras by side (piece 6's tsuta), 0xeec22c breakable marks (count 8, 7 for piece 11, 1 for piece 12:
+    0x5a64e8, asserted on the asm), 0xeec260 8 s16 arrow angles per piece.
     Shown sides (0x6a005c): area 0 -> side 1 only; else side[in - 1] | side[out - 1] | side 1 (SIDE = 0xfbf00a; the out
     side also on the last area). Gate in 0x6a0154 (camp -> none), gate out 0x6a00c0 (camp -> 1, last area -> none).
-    Arrows (0x5a6d74): arrow i only for i == in - 1 or out - 1, rotation angle[i] (+ 180 for the gate in), clockwise
-    from up in the y-down frame (the glyph points up; checked here: every out arrow points out of its piece, S for
-    the pivot: centre, G). Breakable marks (0x5a6e48..): shown while 0x6bc724 says 0, which it always does on a
-    <= 6-area chain (S: 4U passes the area where its table keys pieces), piece 11's first mark only with side 2.
-    No area digits, no exit labels (suuji_1 / _2 set up hidden and never shown, C for the four stage-13 map
-    functions), no supply box (the camp picture has the tent only, picture data).
+    Breakable marks (0x5a6e48..): shown while 0x6bc724 says 0, which it always does on a <= 6-area chain (S: 4U passes
+    the area where its table keys pieces), piece 11's first mark only with side 2.
+    Arrows (0x5a6d74): arrow i only for i == in - 1 or out - 1, rotation angle[i], clockwise from up in the y-down
+    frame (checked here: it points out of the piece). DEVIATION: drawn as on GU's maps (tools/mapstyle.py): off the
+    ground at the exits of OUR area info, both outwards (4U turns the one at the gate in by 180), with the number of
+    the area they lead to, and the area's own number (4U shows neither on its random chains: suuji_1 / _2 set up
+    hidden, C for the four stage-13 map functions; ours is a fixed one).
+    No supply box (the camp picture has the tent only, picture data).
     Placement: a pane's top-left in the 128-px frame = (200 - pos.x, 120 - pos.y) (flags 0x70110), the centre for
     flags 0x71110; asserted here: every side picture sits at its own UV corner (so parts compose by pasting).
     Map record per piece (0xeebe0c + 0x18 * 13, +0xc): package.toml [stage] maprec holds the chain's (asserted),
     the module swaps GU's per-area record (stage_alias.c stage_maprec), picture at 2x into HD_m24aNNdn (BC3 256 x 256).
     GUI m24aNNdn: GU's exit highlights and animated players off-screen (GU's camp bed / box icons and exit labels are
     baked into GU's picture, which is replaced). GU areas 5..9: no arc (GU's, unreachable).
-  whole map: 4U's START -> GOAL diagram (m13_map.arc m13d_ID, lyt ui300, draw 0x5a5a1c): fixed node slots (centre =
-    (200, 120) - group pos of map_0N), node 1 START, the chain's last node GOAL (0x5a5b94), the rest circles; path bar
-    michi_0N from node N toward node N - 1 (lyt rotation = that direction, asserted within 4 deg; pivot at node N: S).
-    2x into HD_map_24dn (BC3). GUI map24dn: GU area01..04 = 4U ui300_area02..05 (pos = minus the pane pos, size 44 *
-    0.8 * 2), area05..09 off-screen; 4U's area01 (START) has no GU instance (GU has no area00): DEVIATION.
-    Icons: 4U pins them to the node's icon point (0xeec0f0, 0x5a7ca0) instead of the world position; package.toml
-    [stage] wholemap_nodes holds these points (asserted here) and the core places the whole-map icons there
-    (stage_alias.c stage_wholeicon). DEVIATION: 4U reveals nodes as they are visited (session +0x2f88, S); the GU
-    picture shows the chain's nodes from the start.
+  whole map: DEVIATION, drawn as GU's (tools/mapstyle.py): the areas' own shapes at the scale of GU's whole maps (60000
+    units wide, an area map 20000) with their middles on package.toml [stage] wholemap_nodes, where the core puts the
+    icons (stage_alias.c stage_wholeicon), and [stage] ways between their exits. 4U shows a START -> GOAL diagram there,
+    circles joined by bars (m13_map.arc m13d_ID, lyt ui300, draw 0x5a5a1c), its icons on the circles too (0xeec0f0,
+    0x5a7ca0), and reveals them as they are visited (session +0x2f88, S). Picture at 2x into HD_map_24dn (BC3). GUI
+    map24dn: GU's marks of the hunter's area on areas 1..4, area05..09 off-screen; the camp has none in GU.
 """
 import argparse, math, os, re, struct, sys
 import numpy as np
@@ -49,7 +48,7 @@ import paths                                         # noqa: E402
 import hdtex                      # HD_TEX: upscaled textures (hd-textures branch test)
 sys.path.insert(0, paths.GU_PY)
 import arcpack, sis, tex, tomllib                    # noqa: E402
-import mapui4u2gu as mu                              # noqa: E402
+import mapstyle, mapui4u2gu as mu                    # noqa: E402
 import build_everwood as bew                         # noqa: E402  (parses --map from argv: the chain)
 sys.path.insert(0, os.path.join(ROOT, 'maps', '4u', 'heavens_mount', 'tools'))
 import build_heavens_mount_ui as hmu                 # noqa: E402  (gu_arc)
@@ -60,9 +59,7 @@ LANGS, OFFSCREEN, T_GUI = mu.LANGS, mu.OFFSCREEN, mu.TYPE_GUI
 T_LYT = 0x15302ef4
 MEM = open(mu.MEM4U, 'rb').read()
 TAB_SIDES, TAB_ARROWS, TAB_EXTRAS, TAB_MARKS, TAB_ANGLES = 0xeec15c, 0xeec190, 0xeec1f8, 0xeec22c, 0xeec260
-TAB_ICONS = 0xeec0f0                                 # whole-map icon point per area, s16 x, y (0x5a7ca0)
 SIDE_TAB = 0xfbf00a                                  # gate -> side, 8 bytes (0x6a005c)
-GOAL_V = 0.46875                                     # 0x5a5b94: the maru of index count - 1 takes UV v 0.46875 (GOAL)
 # 4U px. 4U's exits lie past the drawn pictures (corridor ends): measured over all pieces 0.5 .. 16 px from their own
 # side, piece 11 up to 23.5 (its record 1.2 / -7 / 0 is wider than its pictures: the lyt's arrows fit about 0.86 /
 # 3 / 8, S that 4U shows the same, it reads the same record); the arrow panes' anchors (lyt position) 1 .. 13 px from
@@ -86,29 +83,6 @@ def arc4u(name):
 
 
 # ---------------------------------------------------------------- 4U lyt
-
-def lyt_panes(lyt):
-    """{name: pane} of every pane / group record (+4 name offset, +8 record size, +0xc pos x, y); picture panes (0x6c)
-    also w / h, scale, UV, rotation (+0x48, 65536 = 360), flags (+0x54), texture index (+0x58), file offset (draw
-    order); and the lyt's texture paths in header order"""
-    out = {}
-    for m in re.finditer(rb'([A-Za-z]\w+)\0', lyt):
-        no = m.start()
-        for o in range(0, no, 4):
-            if struct.unpack_from('<I', lyt, o + 4)[0] != no: continue
-            sz = struct.unpack_from('<I', lyt, o + 8)[0]
-            if sz < 0x40 or o + sz > len(lyt): continue
-            p = {'off': o, 'size': sz, 'pos': struct.unpack_from('<2f', lyt, o + 0xc)}
-            if sz == 0x6c:
-                p.update(wh=struct.unpack_from('<2f', lyt, o + 0x18), scale=struct.unpack_from('<2f', lyt, o + 0x20),
-                         uv=struct.unpack_from('<4f', lyt, o + 0x28),
-                         rot=struct.unpack_from('<f', lyt, o + 0x48)[0] * 360 / 65536,
-                         flags=struct.unpack_from('<I', lyt, o + 0x54)[0], tex=struct.unpack_from('<I', lyt, o + 0x58)[0])
-            out[m.group(1).decode()] = p
-            break
-    texs = [s.decode() for s in re.findall(rb'((?:eng\\)?lyt\\[\w\\]+)\0', lyt)]
-    return out, texs
-
 
 def top_left(p):
     """the pane's top-left in the 128-px frame (flags 0x70110: corner; 0x71110: centre origin)"""
@@ -189,22 +163,6 @@ def paste(img, src, x0, y0, clip=False):
     reg[:, :, :3] = rgb.astype(np.uint8)
 
 
-def paste_rot(img, src, pivot_dst, pivot_src, deg):
-    """alpha-over src rotated clockwise (y-down frame) by deg about pivot_src, which lands on pivot_dst (nearest)"""
-    t = math.radians(deg)
-    c, s = math.cos(t), math.sin(t)
-    H, W = img.shape[:2]
-    ys, xs = np.mgrid[0:H, 0:W]
-    dx, dy = xs + 0.5 - pivot_dst[0], ys + 0.5 - pivot_dst[1]
-    sx = c * dx + s * dy + pivot_src[0]                # inverse rotation
-    sy = -s * dx + c * dy + pivot_src[1]
-    ix, iy = np.floor(sx).astype(int), np.floor(sy).astype(int)
-    ok = (ix >= 0) & (iy >= 0) & (ix < src.shape[1]) & (iy < src.shape[0])
-    s4 = np.zeros((H, W, 4), np.uint8)
-    s4[ok] = src[iy[ok], ix[ok]]
-    paste(img, s4, 0, 0)
-
-
 def rect(texture, uv, wh):
     """the pane's texel rect (UV in units of the 128 texture)"""
     x, y = int(round(uv[0] * texture.shape[1])), int(round(uv[1] * texture.shape[0]))
@@ -216,7 +174,7 @@ def rect(texture, uv, wh):
 def piece_data(piece):
     f = arc4u('m13a%02d_map.arc' % piece)
     lyt = f['eng\\lyt\\quest\\m13\\ui293a%02d' % piece]
-    panes, texs = lyt_panes(lyt)
+    panes, texs = mapstyle.lyt_panes(lyt)
     want = ['eng\\lyt\\common\\texture\\cmn_icon_GSM_NOMIP'] + \
         ['lyt\\quest\\m13\\a%02d_%d_ID' % (piece, i) for i in range(1, 5) if 'lyt\\quest\\m13\\a%02d_%d_ID' % (piece, i) in f] + \
         ['lyt\\common\\texture\\cmn_win00_ID']
@@ -291,79 +249,48 @@ def compose_area(k, entry, rec, mc, log):
             PROBLEMS.append(('exit not at a shown side', MAP, k, piece, (round(u, 1), round(v, 1)), to, s,
                              round(ds[s], 1)))
     ys, xs = np.nonzero(sides_only[:, :, 3] > 0)
-    cx, cy = xs.mean(), ys.mean()
-    arrows = []
-    for g, inward, to in ((gi, True, k - 1), (go, False, k + 1)):
+    land = np.stack([xs, ys], 1) + 0.5
+    labels = []
+    for g, to in ((gi, k - 1), (go, k + 1)):
         if g is None: continue
-        nm = cl['arrows'][g - 1]
-        assert nm, (piece, 'no arrow pane for gate', g)
-        p = panes[nm]
-        glyph, _, _ = rect(tx[p['tex']], p['uv'], p['wh'])
-        x0, y0 = top_left(p)
-        w, h = p['wh']
-        ctr = (x0 + w / 2, y0 + h / 2)                # centre pivot (G)
-        ang = cl['angles'][g - 1] + (180 if inward else 0)
-        paste_rot(img, glyph, ctr, (w / 2, h / 2), ang)
-        tip = (math.sin(math.radians(ang)), -math.cos(math.radians(ang)))   # the glyph points up at 0
-        # the pane's anchor (its lyt position, the unrotated top-left: C) sits at its gate's exit, whatever the pivot
-        near = [(math.hypot(u - x0, v - y0), u, v) for u, v, t in ex if t == to]
-        other = [round(math.hypot(u - x0, v - y0), 1) for u, v, t in ex if t != to]
-        assert near, (MAP, k, 'no exit for the arrow of gate', g, to)
-        dist, u, v = min(near)
-        if dist > ARROW_NEAR or other and min(other) <= dist:    # near its own exit, nearer than the other link's
-            PROBLEMS.append(('arrow not at its exit', MAP, k, piece, g, round(dist, 1), other))
-        out_dir = (u - cx, v - cy)
-        dot = tip[0] * out_dir[0] + tip[1] * out_dir[1]
-        assert (dot < 0) == inward, ('arrow points the wrong way', MAP, k, piece, g, inward, round(dot, 1))
-        arrows.append('%s %s %d deg (anchor %.1f px from its exit)' % ('in' if inward else 'out', nm.split('_', 1)[1],
-                                                                        ang % 360, dist))
-    log.append('area %d piece %d: sides %s, arrows %s, marks %d, exits to %s at %s px from a shown side'
-               % (k, piece, [n for _, n in shown], arrows or 'none', marks, [t for _, _, t in ex], gap))
-    return img
+        # the anchor of 4U's arrow pane (its lyt position, the unrotated top-left: C) sits at its gate's exit
+        x0, y0 = top_left(panes[cl['arrows'][g - 1]])
+        (dist, t, u, v), *_ = sorted((math.hypot(u - x0, v - y0), t, u, v) for u, v, t in ex)
+        if dist > ARROW_NEAR or t != to: PROBLEMS.append(('arrow not at its exit', MAP, k, piece, g, round(dist, 1), t))
+        ang = math.radians(cl['angles'][g - 1])      # outwards, clockwise from up
+        d = np.array([math.sin(ang), -math.cos(ang)])
+        assert d @ ((u, v) - land.mean(0)) > 0, ('arrow points the wrong way', MAP, k, piece, g)
+        labels.append((land[np.argmin(np.hypot(*(land - (u, v)).T))], d, False, None, to))
+    log.append('area %d piece %d: sides %s, marks %d, exits to %s at %s px from a shown side'
+               % (k, piece, [n for _, n in shown], marks, [t for _, _, t in ex], gap))
+    return img, labels
 
 
 # ---------------------------------------------------------------- whole map
 
-def wholemap(n):
-    f = arc4u('m13_map.arc')
-    lyt = f['eng\\lyt\\quest\\m13\\ui300']
-    panes, texs = lyt_panes(lyt)
-    assert texs == ['eng\\lyt\\quest\\m13\\m13d_ID', 'lyt\\common\\texture\\cmn_win00_ID'], texs
-    atlas = tex.decode(f['eng\\lyt\\quest\\m13\\m13d_ID'])
-    node = {i: (200 - panes['ui300_map_%02d' % i]['pos'][0], 120 - panes['ui300_map_%02d' % i]['pos'][1])
-            for i in range(1, 8)}
-    circle = panes['ui300_maru_02']['uv'][1]
-    assert panes['ui300_maru_07']['uv'][1] == GOAL_V and circle not in (0.0, GOAL_V), circle
-    img = np.zeros((128, 128, 4), np.uint8)
-    for i in range(7, 0, -1):                        # lyt order: map_07 .. map_01
-        if i > n: continue
-        if i > 1:
-            p = panes['ui300_michi_%02d' % i]
-            bar, _, _ = rect(atlas, p['uv'], p['wh'])
-            dx, dy = node[i - 1][0] - node[i][0], node[i - 1][1] - node[i][1]
-            want = math.degrees(math.atan2(dx, -dy)) % 360
-            assert abs((p['rot'] - want + 180) % 360 - 180) < 4, ('path bar rotation', i, p['rot'], want)
-            w, h = p['wh']
-            paste_rot(img, bar, node[i], (w / 2, h), p['rot'])   # pivot at node i (S), the bar toward node i - 1
-        p = panes['ui300_maru_%02d' % i]
-        uv = list(p['uv'])
-        if i == n: uv[1] = GOAL_V                    # 0x5a5b94: the chain's last node shows GOAL
-        elif i == 1: assert uv[1] == 0.0, uv         # START (maru_01's own UV)
-        else: uv[1] = circle                         # a circle (maru_02's own UV; maru_07's default is GOAL)
-        mark, _, _ = rect(atlas, uv, p['wh'])
-        w, h = p['wh']
-        paste(img, mark, int(round(node[i][0] - w / 2)), int(round(node[i][1] - h / 2)), clip=True)   # node 2: x -1
-    hl = {}
-    for i in range(1, 8):
-        p = panes['ui300_area%02d' % i]
-        hl[i] = ((-p['pos'][0], -p['pos'][1]), (p['wh'][0] * p['scale'][0], p['wh'][1] * p['scale'][1]))
-    return img, node, hl
-
-
-def icon_points(n):
-    """4U's whole-map icon point per area (0x5a7d2c: table 0xeec0f0 + 8 * area, s16 x, y read), the chain's n areas"""
-    assert u32(0x5a7d50) == TAB_ICONS, hex(u32(0x5a7d50))
-    return [list(struct.unpack_from('<2h', MEM, TAB_ICONS + 8 * a - 0x100000)) for a in range(n)]
+def wholemap(areas, st):
+    """the whole map (128 px) and GU's marks of the areas on it. areas: [(picture without labels, its labels)]"""
+    img, small, at = np.zeros((128, 128, 4), np.uint8), [], []
+    for (pic, labels), rec, node in zip(areas, st['maprec'], st['wholemap_nodes']):
+        f = rec[0] * 60000 / 20000
+        small.append(mapstyle.shrunk(pic, f, node))
+        ys, xs = np.nonzero(small[-1][1])
+        mid = np.argwhere((pic[:, :, 3] > 128) & (pic[:, :, :3].max(2) > 40)).mean(0)[::-1] + 0.5
+        at.append({})
+        for p, _, _, _, to in labels:                # its exits on the shape
+            n = np.argmin(np.hypot(*(np.stack([xs, ys], 1) + 0.5 - (p - mid) / f - node).T))
+            at[-1][to] = int(xs[n]), int(ys[n])
+    assert [w[:2] for w in st['ways']] == [[k, k + 1] for k in range(len(areas) - 1)], st['ways']
+    for a, b, *points in st['ways']:
+        path = mapstyle.draw_way(img, [at[a][b], *(tuple(q) for q in points), at[b][a]])
+        for k, (_, ground) in enumerate(small):
+            assert not mapstyle.hidden(path, ground), ('way behind an area', a, b, k)
+    for pic, _ in small: img[pic[:, :, 3] > 0] = pic[pic[:, :, 3] > 0]
+    taken = img[:, :, 3] > 0
+    for k, node in enumerate(st['wholemap_nodes']):
+        g = mapstyle.whole_glyph(k)
+        mapstyle.put(img, g, *mapstyle.free_spot(taken, g, node), taken)
+    return mapstyle.colour_ways(img), {k: mapstyle.highlight(small[k][1]) for k in range(1, len(areas))}
 
 
 # ---------------------------------------------------------------- GU arcs
@@ -403,11 +330,11 @@ def write_wholemap(out, img, hl, preview):
         from PIL import Image
         Image.fromarray(img2).save(os.path.join(preview, 'm%02d_wholemap.png' % FOLDER))
     pos, size = {}, {}
-    for K in range(1, 10):                           # GU areaK = 4U node K + 1 (area0(K+1)); past the chain off-screen
-        if K < NA:
-            (x, y), (w, h) = hl[K + 1]
-            pos['area%02d' % K] = {'PosX': 2 * (x - 64), 'PosY': 2 * (y - 64)}
-            size['area%02d' % K] = {'Size': (2 * w, 2 * h, 0.0, 0.0)}
+    for K in range(1, 10):                           # past the chain off-screen
+        if K in hl:
+            (x, y), (w, h) = hl[K]
+            pos['area%02d' % K] = {'PosX': x, 'PosY': y}
+            size['area%02d' % K] = {'Size': (w, h, 0.0, 0.0)}
         else:
             pos['area%02d' % K] = {'PosX': OFFSCREEN, 'PosY': -OFFSCREEN}
     tex_img = tex.encode_gu(img2, 'bc3', mips=1)
@@ -445,15 +372,14 @@ def main():
     want = [[round(r4[chain[k][1]][0], 4), r4[chain[k][1]][1], r4[chain[k][1]][2]] for k in range(NA)]
     assert [list(r) for r in st['maprec']] == want, ('package.toml maprec differs from 4U\'s piece records', want)
     assert st.get('wholemap_k') == 1.0, st.get('wholemap_k')
-    nodes = icon_points(NA)
-    assert [list(r) for r in st.get('wholemap_nodes', [])] == nodes, ('package.toml wholemap_nodes', nodes)
+    assert len(st['wholemap_nodes']) == NA, st['wholemap_nodes']
     for k in (49, 55): assert k in st['kinds'], st['kinds']
     mc = {(p, t): d for p, t, d in arcpack.read(open(os.path.join(paths.map_romfs(MAP), 'nativeNX', 'loc', 'arc',
                                                                     'stage', 'map_com', 'm%02d.arc' % FOLDER),
                                                        'rb').read())[1]}
-    log, imgs = [], {}
-    for k in range(NA):
-        imgs[k] = compose_area(k, chain[k], r4[chain[k][1]], mc, log)
+    log = []
+    areas = [compose_area(k, chain[k], r4[chain[k][1]], mc, log) for k in range(NA)]
+    imgs = {k: mapstyle.labelled(pic, labels, k)[0] for k, (pic, labels) in enumerate(areas)}
     for line in log: print(line)
     if a.preview:                                    # 4x on a dark ground, our exits as red rings
         from PIL import Image, ImageDraw
@@ -469,9 +395,7 @@ def main():
             im.save(os.path.join(a.preview, 'check_a%02d.png' % k))
     assert not PROBLEMS, PROBLEMS
     write_area_maps(a.out, imgs, a.preview)
-    img, node, hl = wholemap(NA)
-    print('whole map: %d nodes %s, GOAL on node %d, icon points %s' % (NA, [node[i] for i in range(1, NA + 1)], NA,
-                                                                       nodes))
+    img, hl = wholemap(areas, st)
     print('whole map highlights', write_wholemap(a.out, img, hl, a.preview))
     print('wrote <lang>/arc/stage/mapUI/m%02dd/a00..a%02d_ui_<lang>.arc and map_com/m%02d_<lang>.arc for %s' % (
         FOLDER, NA - 1, FOLDER, ' '.join(LANGS)))
