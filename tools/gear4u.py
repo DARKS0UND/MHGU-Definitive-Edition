@@ -17,7 +17,8 @@ GU tables (file formats, MHGU_Editor docs/07 + this tool's checks; every new rec
   armorSeriesData (resident.arc, 127 B): +0 u32 ID, +4 u16 sort, +6 5 x enabled part, +11 u16 model, +13 male,
     female, Blademaster, Gunner, +17 u32 price, +21 unique resist flag / ID, +23 5 x s8 resist F W T I D,
     +28 5 parts x 5 x {u16 skill tree, s8 points}, +103 rarity - 1, +104 max level, +105 levels past the limit,
-    +106 defense, +107 defense-growth table, +108 5 x slots, +113.. colours / sound types (14 B).
+    +106 defense, +107 defense-growth table, +108 5 x slots, +113.. colours (14 B), sound types +120 male, +123
+    female (GU's mSeTypeMale .. mUniqueSeTypeIdFemale).
   armorSeriesData_<lang> GMD: 10 strings per series = 5 part names, then 5 descriptions (4U's, via EXP_4U).
   armorCreateA00..A04 (blacksmith.arc, 42 B, one per part): +0 4 x u16 armor ID, +8 u16, +10 4 x {u16 item, u8 count,
     u8 flag}, +26 provision {u16 group, u8 value}, +30 scraps given {u16 item, u8 count}.
@@ -68,13 +69,14 @@ def exp_4u(exe, table, k):
     return struct.unpack_from('<H', exe, table - EXE_BASE + 2 * k)[0]
 
 
-def gu_item_names(R, materials):
-    """GU item name -> ID (DUMMY slots left out), plus our materials (items4u.Materials list) by their 4U names"""
+def gu_item_names(R, materials, game_names=None):
+    """GU item name -> ID (DUMMY slots left out), plus our materials (items4u.Materials list) by their names in the
+    game they come from (game_names, its item names; default 4U's)"""
     it = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\itemData_eng'])
     names = {it[2 * i]: i for i in range(len(it) // 2) if it[2 * i] not in ('DUMMY', '')}
     for m in materials:
         for i, (k4, _) in enumerate(m.items):            # DUMMY in the RomFS
-            names[text4u('eng')['itemName'][k4]] = m.gu_first + i
+            names[(game_names or text4u('eng')['itemName'])[k4]] = m.gu_first + i
     return names
 
 
@@ -84,6 +86,21 @@ def armor_4u(exe, ptab_index, k):
     return dict(rare=r[5] + 1, defense=r[7], price=struct.unpack_from('<I', r, 8)[0],
                 res=list(struct.unpack_from('5b', r, 12)), slots=r[17], colour=r[19],
                 skills=[(r[30 + 2 * j], struct.unpack_from('b', r, 31 + 2 * j)[0]) for j in range(5) if r[30 + 2 * j]])
+
+
+class MH4U:
+    """MH4U as armors() reads it; tools/gear3u.py has MH3U"""
+    def __init__(self, exe=None):
+        self.exe = exe or open(EXE, 'rb').read()
+
+    def text(self, lang):
+        return text4u(lang)         # looked up at each call: Dah'ren Mohran's gear tool puts its own in its place
+
+    def armor(self, part, k):
+        return armor_4u(self.exe, dict(PARTS)[part], k)
+
+    def armor_exp(self, part, k):
+        return exp_4u(self.exe, EXP_4U[part], k)
 
 
 def cnt(d):
@@ -108,7 +125,7 @@ def armor(spec, R=None, exe=None):
     return armors(spec['name'], spec['materials'], [spec], R, exe)
 
 
-def armors(name, materials, specs, R=None, exe=None):
+def armors(name, materials, specs, R=None, exe=None, game=None):
     """the same for several series pairs: specs = [the per-pair keys of armor's spec (template, model, parts,
     defense, tree, recipes, level_swap, template_word, colour)], IDs in list order (pair s = first + 2 s);
     one TBLA block per table (allocations.toml armor_series = 2 x pairs, armor_create = pairs).
@@ -118,14 +135,15 @@ def armors(name, materials, specs, R=None, exe=None):
     ID], recipes = [head recipe] (fewer than 4 items: the rest item 0, count 0). Singles come after every pair (IDs
     first + 2 x pairs + j); armor_series = 2 x pairs + singles, armor_create = pairs, armor_create_head = singles (its
     rows go to A00 only; A00's base also counts the earlier entries' armor_create_head). Without a single spec every
-    byte is as before."""
+    byte is as before.
+    game: where the sets come from (default MH4U)."""
     a = alloc.data_entry(name)['append']
     R = R or RomFS(GU_ROMFS)
-    exe = exe or open(EXE, 'rb').read()
+    game = game or MH4U(exe)
     res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
     bs = gu_arc(R.read('/nativeNX/arc/facility/blacksmith.arc'))
-    names = gu_item_names(R, materials)
-    st4 = text4u('eng')['skillType']
+    names = gu_item_names(R, materials, game.text('eng')['itemName'])
+    st4 = game.text('eng')['skillType']
     series = res['table\\armorSeriesData']
     first = cnt(series) + alloc.offset(name, 'armor_series')
     singles = [s for s in specs if s.get('single')]
@@ -144,7 +162,7 @@ def armors(name, materials, specs, R=None, exe=None):
         spec, f = specs[s], first + 2 * s
         tpl_ids = spec['template']
         r = bytearray(series[8 + 127 * tpl_ids[g]: 8 + 127 * (tpl_ids[g] + 1)])
-        p = [armor_4u(exe, pt, k0 + g) for (_, pt), k0 in zip(PARTS, spec['parts'])]
+        p = [game.armor(part, k0 + g) for (part, _), k0 in zip(PARTS, spec['parts'])]
         assert all(x['rare'] == p[0]['rare'] and x['price'] == p[0]['price'] and x['defense'] == p[0]['defense'] and
                    (spec.get('colour_majority') or x['colour'] == p[0]['colour']) for x in p), p
         colour = p[0]['colour']
@@ -172,12 +190,14 @@ def armors(name, materials, specs, R=None, exe=None):
         r[106] = spec['defense'][p[0]['defense']]
         if spec.get('colour', '4u') == '4u':        # default dye of both colour slots = 4U's tint (COLOUR notes)
             r[116] = r[119] = colour
+        if 'sound' in p[0]:         # MH3U's (mSeTypeMale, mSeTypeFemale, no unique one); 4U's: the template's stay
+            r[120:126] = bytes([p[0]['sound'][0], 0, 0, p[0]['sound'][1], 0, 0])
         r[108:113] = bytes(x['slots'] for x in p)
         recs.append(bytes(r))
     for j, spec in enumerate(singles):                  # opt-in: one head-only series for both classes (docstring)
         r = bytearray(series[8 + 127 * spec['template']: 8 + 127 * (spec['template'] + 1)])
         assert list(r[6:11]) == [1, 0, 0, 0, 0] and list(r[13:17]) == [1, 1, 1, 1], 'template is no single head'
-        x = armor_4u(exe, 33, spec['parts'][0])
+        x = game.armor('Head', spec['parts'][0])
         struct.pack_into('<I', r, 0, first_single + j)
         struct.pack_into('<H', r, 4, first_single + j)
         struct.pack_into('<H', r, 11, spec['model'])
@@ -200,13 +220,12 @@ def armors(name, materials, specs, R=None, exe=None):
     # ---- names: 10 strings per series (Blademaster then Gunner: 5 names, 5 descriptions), 5 languages
     text = []
     for lang in LANGS:
-        t = text4u(lang)
+        t = game.text(lang)
         strs = []
         for spec in specs:
             for g in range(2):
                 strs += [t[part + 'Name'][k0 + g] for (part, _), k0 in zip(PARTS, spec['parts'])]
-                strs += [t[part + 'Exp'][exp_4u(exe, EXP_4U[part], k0 + g)]
-                         for (part, _), k0 in zip(PARTS, spec['parts'])]
+                strs += [t[part + 'Exp'][game.armor_exp(part, k0 + g)] for (part, _), k0 in zip(PARTS, spec['parts'])]
         strs = [gu_str(s) for s in strs]
         if singles:                 # opt-in: the head's 4U name / description, the other parts' strings the template's
             g = gmd(gu_arc(R.read('/nativeNX/%s/arc/resident_%s.arc' % (lang, lang)))
@@ -214,7 +233,7 @@ def armors(name, materials, specs, R=None, exe=None):
         for spec in singles:
             fill, k0 = g[10 * spec['template']: 10 * spec['template'] + 10], spec['parts'][0]
             strs += [gu_str(t['HeadName'][k0])] + fill[1:5] + \
-                [gu_str(t['HeadExp'][exp_4u(exe, EXP_4U['Head'], k0)])] + fill[6:10]
+                [gu_str(t['HeadExp'][game.armor_exp('Head', k0)])] + fill[6:10]
         text.append(strs)
     texts.append(('armorSeriesData', first * 10, text))
 
@@ -234,9 +253,9 @@ def armors(name, materials, specs, R=None, exe=None):
             for k in range(4):
                 nm, c = spec['recipes'][part][k]
                 struct.pack_into('<HB', r, 10 + 4 * k, names[nm], c)       # the flag byte (+13 on the first) stays
-            rare = armor_4u(exe, PARTS[0][1], spec['parts'][0])['rare']     # the series' (asserted equal above)
-            struct.pack_into('<HB', r, 30, weapons4u.gear_scrap(name, rare, spec['recipes'][part], names.__getitem__),
-                             weapons4u.SCRAP_NUM)
+            rare = game.armor('Head', spec['parts'][0])['rare']     # the series' (asserted equal above)
+            scrap = weapons4u.gear_scrap(name, rare, spec['recipes'][part], names.__getitem__)
+            struct.pack_into('<HB', r, 30, scrap, weapons4u.SCRAP_NUM if scrap else 0)
             recs.append(bytes(r))
         base = n + off
         if part == 0:               # A00 also holds the earlier entries' single head rows (0 before Great Jaggi)
@@ -252,7 +271,7 @@ def armors(name, materials, specs, R=None, exe=None):
             for k in range(4):
                 nm, c = rec[k] if k < len(rec) else (None, 0)
                 struct.pack_into('<HB', r, 10 + 4 * k, names[nm] if nm else 0, c)
-            rare = armor_4u(exe, 33, spec['parts'][0])['rare']     # scraps as the pairs' (the head's rarity)
+            rare = game.armor('Head', spec['parts'][0])['rare']     # scraps as the pairs' (the head's rarity)
             struct.pack_into('<HB', r, 30, weapons4u.gear_scrap(name, rare, rec, names.__getitem__),
                              weapons4u.SCRAP_NUM)
             recs.append(bytes(r))

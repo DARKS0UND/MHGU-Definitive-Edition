@@ -403,7 +403,8 @@ def check(reg=None, gu_main=paths.GU_MAIN):
                 errs.append('%s: ai_stage_maps %r: the map gives no [stage] ai_stage (GU\'s AI-table number for its '
                             '4U stage, no GU stage: 28..255)' % (m['name'], mp))
         for key, models in (('armor model', m.get('armor_models', [])),
-                            *(('w%s model' % c[1:], [v]) for c, v in m.get('weapon_models', {}).items())):
+                            *(('w%s model' % c[1:], v if isinstance(v, list) else [v])
+                              for c, v in m.get('weapon_models', {}).items())):
             for v in models:
                 if (key, v) in seen and seen[key, v] != m['name']:
                     errs.append('%s: %s %d already taken by %s' % (m['name'], key, v, seen[key, v]))

@@ -84,6 +84,8 @@ tools/                ~60 Python scripts (shared by every port):
                       sis.py (stage area info) mrl_build mrl_check mrl_anim (GU material lists from templates)
   sound               snd_bgm.py (BGM -> Opus + STQR) snd_area.py (area sounds)
   4U data readers     quest4u items4u weapons4u gear4u emdata4u notes4u extdata4u (DLC quests)
+  3U                  readers quest3u items3u gear3u emdata3u emc3u (AI) routes3u (walks); converters snd3u2gu
+                      efl3u2gu stage3u map3u mapui3u quest3u2gu (notes/3u-formats.md; the rest are 4U's)
   tour4u.py           a map's Harvest Tours from 4U's (maps/<game>/<map>/package.toml [[tour]], allocations.toml
                       [[map]])
   board_order.py      each ported quest's place on its star board, from GU's own block order (module/build.py

@@ -2640,10 +2640,49 @@ guest_in = [10588]                      # Crimson's quest with four of them (3U 
 alt_in = [[10588, 0x4f]]                # ... where Yian Kut-Ku stands for Crimson, so Malfestio does for him
 items = [3228, 3240]                    # appended: 3U 482..494 (his scales, feathers, wings, beaks and flints; GU has
                                         # none of them; monsters/3u/qurupeco/tools/items_em094.py)
+armor_models = [570, 571, 572, 573, 567, 569, 25, 26]   # 3U's 177 178 (U), 92 93 (X), 157 158 (Z), 25 26 (his first two
+                                        # sets; free in GU, the others' numbers are not); tools/gear_em094.py
 
 [monster.append]
 items = 13
 item_categories = 3                     # his own material category, Crimson's too (tools/items4u.py OWN_CATEGORY)
+armor_series = 10                       # Qurupeco, S, U, X, Z (Blademaster + Gunner each; U and Z are Crimson's)
+armor_create = 5                        # rows per part table
+armor_process = 40                      # the templates' level rows (GU Kut-Ku 9, S 11, X 6, Lagiacrus S 9, X 5)
+
+[monster.append.weapons]                # BaseData / MsgData / LevelData rows per class (tools/gear_weapons_em094.py)
+w01 = 5
+w02 = 12
+w04 = 6
+w08 = 6
+w09 = 6
+w10 = 5
+w12 = 5
+
+[monster.append.weapon_lines]           # create rows: his lines, and the later weapons with a recipe of their own
+w01 = 2
+w02 = 3
+w04 = 2
+w08 = 2
+w10 = 2
+
+[monster.append.weapon_levels]          # LevelData rows past one per weapon: its trees' levels (tools/weapons4u.py)
+w01 = 3
+w02 = 8
+w04 = 4
+w08 = 4
+w09 = 4
+w10 = 3
+w12 = 3
+
+[monster.weapon_models]                 # GU's numbers for 3U's models, which clash with GU's or a 4U port's: the ones
+w01 = [63, 64]                          # this package converts (monsters/3u/qurupeco/build.py WEAPONS)
+w02 = [70, 71, 7, 45]
+w04 = [2, 27]
+w08 = [18, 46]
+w09 = [7, 61]
+w10 = [46, 47]
+w12 = [58, 59]
 
 [[monster]]
 name = "crimson_qurupeco"               # 3U em051, run by 3U's Qurupeco class uEm003 (monsters/3u/qurupeco/notes/plan.md);

@@ -271,6 +271,11 @@ SCRAP_VARIANT = {'dalamadur': (('S.Dalamadur', 'shah_dalamadur'),),  # the 4U Sh
                  'star_knight': (('Zinogre', 'zinogre'), ('Tigrex', 'tigrex'))}
 
 
+# Gear of a game without Palico gear (MH3U): GU has no scrap of its monsters, and gives none for 264 weapons and 591
+# armor pieces of its own
+NO_SCRAP = ('qurupeco',)
+
+
 def scrap_family(name):
     """{'+' / 'H': GU item ID, or the English name of one} of the scraps entry `name`'s weapons give"""
     sys.path.insert(0, os.path.join(paths.shared_dir('palico'), 'tools'))
@@ -288,8 +293,9 @@ def scrap_id(fam, rare, item):
 
 def gear_scrap(name, rare, recipe, item):
     """GU item ID of the scrap a ported piece of entry `name` gives (scrap_id): the entry's family, or its variant's
-    (SCRAP_VARIANT) where the piece's recipe [(item name, count)] holds the variant's material; tools/gear4u.py's
-    armor too"""
+    (SCRAP_VARIANT) where the piece's recipe [(item name, count)] holds the variant's material; 0 for NO_SCRAP;
+    tools/gear4u.py's armor too"""
+    if name in NO_SCRAP: return 0
     var = [fam for word, fam in SCRAP_VARIANT.get(name, ()) if any(nm.startswith(word) for nm, _ in recipe)]
     return scrap_id(scrap_family(var[0] if var else name), rare, item)
 
@@ -304,7 +310,7 @@ def create_record(no, recipe, item, scrap):
         c.update({'mItem[%d]' % j: item(nm) if nm else 0, 'mNum[%d]' % j: cnt, 'mKey[%d]' % j: 2 if j == 0 else 0})
     for j in range(3):
         c['mPiece[%d]' % j] = c['mPieceNum[%d]' % j] = 0
-    c['mPiece[0]'], c['mPieceNum[0]'] = scrap, SCRAP_NUM
+    c['mPiece[0]'], c['mPieceNum[0]'] = scrap, SCRAP_NUM if scrap else 0
     return c
 
 
@@ -471,6 +477,33 @@ def recipes_4u(exe, t4, ctype, ids4u, nn, first_upgrade=False):
     return out
 
 
+class MH4U:
+    """MH4U as build() reads it; tools/gear3u.py has MH3U"""
+    def __init__(self):
+        self.exe = open(EXE, 'rb').read()
+
+    def text(self, lang):
+        return text4u(lang)
+
+    def weapon(self, nn, i):
+        return weapon_4u(self.exe, nn, CLASS_INFO[nn][2], i)
+
+    def exp(self, nn, i):
+        return exp_4u(self.exe, EXP_4U[nn], i)
+
+    def kire(self, i):
+        return KIRE.dec(self.exe[KIRE_4U + 14 * i - EXE_BASE:][:14])
+
+    def recipes(self, nn, ids, first_upgrade=False):
+        return recipes_4u(self.exe, text4u('eng'), CLASS_INFO[nn][3], ids, nn, first_upgrade)
+
+    def notes(self, n):
+        return self.exe[NOTES_4U - EXE_BASE:][:n]
+
+    def carry(self, item):
+        return self.exe[ITEM_TABLE_4U - EXE_BASE + 20 * item + 3]
+
+
 # ---- GU main: table classes
 _P = None
 def gu_class(name, version):
@@ -581,21 +614,23 @@ def merge_lines(entries):
 
 
 def build(spec, exact=None):
-    """exact = a list: each weapon whose 4U entry has a kire_near row gets (class, weapon ID, level, that GU row,
-    the 4U entry's 7 mSlash) appended, its own sharpness for sections(..., exact)"""
+    """the tables, texts, hooks, summary, log and sharpness rows of a monster's weapons. spec `game`: where they come
+    from (default MH4U; "4U" below is that game). exact = a list: each weapon whose 4U entry has a kire_near row gets
+    (class, weapon ID, level, that GU row, the 4U entry's 7 mSlash) appended, its own sharpness for sections(..., exact)
+    """
     name, classes, status = spec['name'], spec['classes'], spec['status']
     kire_4u, subst = list(spec['kire_4u']), spec.get('substitutes', {})
     m_alloc = alloc.data_entry(name)
     prior = alloc.data_entries()[:[m['name'] for m in alloc.data_entries()].index(name)]   # shared ones too
     R = RomFS(GU_ROMFS)
-    exe = open(EXE, 'rb').read()
+    game = spec.get('game') or MH4U()
     res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
     bs = gu_arc(R.read('/nativeNX/arc/facility/blacksmith.arc'))
     lres = {lang: gu_arc(R.read('/nativeNX/%s/arc/resident_%s.arc' % (lang, lang))) for lang in LANGS}
-    t4 = {lang: text4u(lang) for lang in LANGS}
+    t4 = {lang: game.text(lang) for lang in LANGS}
     it_gu = gmd(lres['eng']['eng\\table\\itemData_eng'])
     mats = spec['materials']
-    our = gu_item_names(R, list(mats) if isinstance(mats, (list, tuple)) else [mats])
+    our = gu_item_names(R, list(mats) if isinstance(mats, (list, tuple)) else [mats], t4['eng']['itemName'])
     misses, tables, texts, hooks, summary, log = [], [], [], [], [], []
 
     def gu_item(nm):
@@ -614,7 +649,7 @@ def build(spec, exact=None):
     kire_row = {}
     if spec.get('kire_reuse'):
         for i in list(kire_4u):
-            v = KIRE.dec(exe[KIRE_4U + 14 * i - EXE_BASE:][:14])
+            v = game.kire(i)
             if v in kire_gu:
                 kire_row[i] = kire_gu.index(v)
                 kire_4u.remove(i)
@@ -624,7 +659,7 @@ def build(spec, exact=None):
         kire_row[i] = row
         kire_4u.remove(i)
         log.append('sharpness 4U entry %s -> GU row %d %s (%s)' % (
-            tuple(KIRE.dec(exe[KIRE_4U + 14 * i - EXE_BASE:][:14]).values()), row, tuple(kire_gu[row].values()),
+            tuple(game.kire(i).values()), row, tuple(kire_gu[row].values()),
             'no row left: the 4U row itself in KIRX, this GU row the fallback' if exact is not None else
             'deviation: no row left'))
     assert kn + len(kire_4u) <= 256, ('sharpness rows past 255: mKireType is a byte', kn, kire_4u)
@@ -640,7 +675,6 @@ def build(spec, exact=None):
     rn += alloc.offset(name, 'rapidshot')
     rapid_new = []                              # this monster's rapidshotData rows, appended at rn
     squat_gu = table(res['table\\squatshotData'], SQUAT)[1]
-    carry_4u = lambda item: exe[ITEM_TABLE_4U - EXE_BASE + 20 * item + 3]
 
     # rows of this monster's earlier lines of the same class (a class may hold several lines: one class spec each, in
     # order; allocations.toml [monster.append.weapons] counts all their weapons, [monster.append.weapon_lines] the
@@ -658,8 +692,8 @@ def build(spec, exact=None):
         off = alloc.offset(name, 'weapons', wkey) + own            # rows of the earlier monsters' and lines' weapons
         lv_off = off + alloc.offset(name, 'weapon_levels', wkey) + done_levels.get(nn, 0)   # and their trees' levels
         lines = sum(weapon_lines(m, wkey) for m in prior) + own_lines   # one create row per line
-        w4 = [weapon_4u(exe, nn, ptab, i) for i in ids4u]
-        rec4 = recipes_4u(exe, t4['eng'], ctype, ids4u, nn, cs.get('first_upgrade', False))
+        w4 = [game.weapon(nn, i) for i in ids4u]
+        rec4 = game.recipes(nn, ids4u, cs.get('first_upgrade', False))
         for k, (r, plan) in enumerate(zip(rec4, cs.get('recipes', ()))):     # optional cross-check
             if dict(r) != plan or len(r) != len(plan):
                 sys.exit('%s %d: 4U recipe %s != the spec\'s %s' % (short, ids4u[k], r, plan))
@@ -695,7 +729,7 @@ def build(spec, exact=None):
                 if left:
                     log.append('%s: loadable 4U ammo without a GU shell (4U index: count) %s: left out' % (
                         wname, ['%d: %d' % (a, w['ammo'][a]) for a in left]))
-                uniq = [(shell_gu(a, g_rank), carry_4u(SPECIAL_4U[a][0]), w['ammo'][a]) for a in sorted(SPECIAL_4U)
+                uniq = [(shell_gu(a, g_rank), game.carry(SPECIAL_4U[a][0]), w['ammo'][a]) for a in sorted(SPECIAL_4U)
                         if (w['loadable'] >> a) & 1 and w['ammo'][a]]
                 assert len(uniq) <= 5, (wname, uniq)
                 uniq += [(SHELL_NONE, 0, 0)] * (5 - len(uniq))
@@ -712,7 +746,7 @@ def build(spec, exact=None):
                         fire.append(row[0])
                         fire_sh.append(sh)
                         continue
-                    a4, power, shots, wait = struct.unpack_from('<IfBB', exe, RAPID_4U + 12 * e - EXE_BASE)
+                    a4, power, shots, wait = struct.unpack_from('<IfBB', game.exe, RAPID_4U + 12 * e - EXE_BASE)
                     q = dict(shell=shell_gu(a4, g_rank), shots=shots, power=round(100 * power), wait=wait)
                     fire_sh.append(q['shell'])
                     row = [j for j, x in enumerate(rapid_gu) if (x['shell'], x['shots']) == (q['shell'], shots)]
@@ -767,7 +801,7 @@ def build(spec, exact=None):
                 r.update(mKireType=kire_row[w['sharp']] if w['sharp'] in kire_row else kn + kire_4u.index(w['sharp']),
                          mKireLevel=2 * w['kire'])
                 if exact is not None and w['sharp'] in near:
-                    slash = tuple(KIRE.dec(exe[KIRE_4U + 14 * w['sharp'] - EXE_BASE:][:14]).values())
+                    slash = tuple(game.kire(w['sharp']).values())
                     gu_row = tuple(kire_gu[r['mKireType']].values())
                     assert all(a <= b for a, b in zip(slash, slash[1:])) and r['mLevel'] == 1, (short, ids[k], slash)
                     if slash[6] < 450:
@@ -785,7 +819,7 @@ def build(spec, exact=None):
                     else:
                         own_kire.append((k, r['mKireType'], slash))
                 if nn == 11:
-                    elem2, val2 = db_second_4u(exe, w, status)
+                    elem2, val2 = db_second_4u(game.exe, w, status)
                     b.update(mElement1=elem, mElement2=elem2)
                     r.update(mElementValue1=val, mElementValue2=val2)
                 else:
@@ -810,7 +844,7 @@ def build(spec, exact=None):
                     r['mFueMusicType'] = cs['hh'][1]
                 elif nn == 12:
                     fue = res['table\\fueMusicData']
-                    assert exe[NOTES_4U - EXE_BASE:][:len(fue) - 8] == fue[8:] and w['extra'] < (len(fue) - 8) // 3
+                    assert game.notes(len(fue) - 8) == fue[8:] and w['extra'] < (len(fue) - 8) // 3
                     r['mFueMusicType'] = w['extra']
                 elif nn == 13:
                     assert w['extra'] == cs.get('insect_4u', 0), w   # 0 Cutting (default), 1 Impact
@@ -828,7 +862,7 @@ def build(spec, exact=None):
                 h.update(mMaxLv=min(size[k], max(2, size[k] - 1)), mMaxLvForLimit=int(size[k] > 2))
             kids = [(ids4u[k + 1], ids[k + 1])] if k + 1 < len(ids) and size[k + 1] else []
             if i4 in cs.get('links', {}):                # 4U children in another package, in 4U's slot order
-                order = children_4u(exe, nn, i4)
+                order = children_4u(game.exe, nn, i4)
                 kids = sorted(kids + cs['links'][i4], key=lambda x: order.index(x[0]))
             for _, cg in kids:
                 j = [h['mDeriveID[%d]' % j] for j in range(5)].index(0)
@@ -856,7 +890,7 @@ def build(spec, exact=None):
             ln_ = struct.unpack_from('<I', g, 0x24)[0]
             if g[0x28:0x28 + ln_] != b'weapon%02dMsgData' % nn or len(gmd(g)) != 6 * n:
                 sys.exit('weapon%02dMsgData_%s: name %r, %d strings != 6 x %d' % (nn, lang, g[0x28:0x28 + ln_], len(gmd(g)), n))
-            text = [[t4[lang][txt + 'Name'][i], t4[lang][txt + 'Exp'][exp_4u(exe, EXP_4U[nn], i)]] for i in ids4u]
+            text = [[t4[lang][txt + 'Name'][i], t4[lang][txt + 'Exp'][game.exp(nn, i)]] for i in ids4u]
             named = []
             for k, own_text in enumerate(text):
                 last = k + max(size[k], 1) - 1
@@ -871,11 +905,7 @@ def build(spec, exact=None):
         c = create_record(ids[0], rec4[0], gu_item, gear_scrap(name, w4[0]['rare'], rec4[0], gu_item))
         crows = [CREATE.enc(c)]
         for i4 in too:                                   # create_too: the 4U create recipe of a later weapon
-            hit = [a for a in range(CREATE_4U[0], CREATE_4U[1], 24)
-                   if struct.unpack_from('<HH', exe, a + 4 - EXE_BASE) == (ctype, i4)]
-            assert len(hit) == 1, (ctype, i4, hit)
-            v = struct.unpack_from('<8H', exe, hit[0] + 8 - EXE_BASE)
-            cr = [(t4['eng']['itemName'][it], n_) for it, n_ in zip(v[0::2], v[1::2]) if it]
+            cr = game.recipes(nn, [i4])[0]
             k2 = ids4u.index(i4)
             c = create_record(place(k2)[0], cr, gu_item, gear_scrap(name, w4[k2]['rare'], cr, gu_item))
             crows.append(CREATE.enc(dict(c, mLv=place(k2)[1])))
@@ -884,7 +914,8 @@ def build(spec, exact=None):
         assert len(ptpl) == 1
         up0 = []
         if cs.get('upgrade_4u'):                         # upgraded from its 4U parent too (another package's link)
-            v = struct.unpack_from('<8H', exe, u32(exe, UPGRADE_4U + 4 * (ctype - 7)) + 24 * ids4u[0] - EXE_BASE)
+            v = struct.unpack_from('<8H', game.exe, u32(game.exe, UPGRADE_4U + 4 * (ctype - 7)) + 24 * ids4u[0] -
+                                   EXE_BASE)
             up0 = [(t4['eng']['itemName'][it], c) for it, c in zip(v[0::2], v[1::2]) if it]
         pout = []
         for k in range(len(ids)):
@@ -896,7 +927,8 @@ def build(spec, exact=None):
             for j in range(3):
                 p['mPiece[%d]' % j] = p['mPieceNum[%d]' % j] = 0
             if mats:                                     # GU: no scraps on a level-1 record without materials
-                p['mPiece[0]'], p['mPieceNum[0]'] = gear_scrap(name, w4[k]['rare'], mats, gu_item), SCRAP_NUM
+                scrap = gear_scrap(name, w4[k]['rare'], mats, gu_item)
+                p['mPiece[0]'], p['mPieceNum[0]'] = scrap, SCRAP_NUM if scrap else 0
             pout.append(PROCESS.enc(p))
         tables.append(('table\\weaponCreateW%02d' % nn, None, CREATE.size, cn + lines, crows))
         tables.append(('table\\weaponProcessW%02d' % nn, None, PROCESS.size, pn + off, pout))
@@ -915,7 +947,7 @@ def build(spec, exact=None):
     for k, t in enumerate(tables):
         if t[1] is None:
             tables[k] = (t[0], cc if 'Create' in t[0] else pc) + t[2:]
-    kire = [KIRE.dec(exe[KIRE_4U + 14 * i - EXE_BASE:][:14]) for i in kire_4u]
+    kire = [game.kire(i) for i in kire_4u]
     assert all(k['mSlash[6]'] <= 450 for k in kire)
     if kire:
         tables.append(('table\\kireajiData', cls('rKireajiData', kd[:4], 'gear_kireaji'), KIRE.size, kn,

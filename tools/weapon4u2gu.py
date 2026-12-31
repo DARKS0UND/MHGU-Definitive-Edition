@@ -5,7 +5,7 @@
                                             4U DIR4U/pl_<pfx>NNN.arc whose MOD part GU also has (same class and
                                             number, same bones / bounding box / material names)
   weapon4u2gu.py convert NN IN.arc OUT.arc IDX.pkl [--model M] [--alpha-test-4u] [--anim-4u] [--shield-bone0]
-                 [--opaque-4u]
+                 [--opaque-4u] [--oil-from Z]
                                             --alpha-test-4u: templates keep the 4U alpha test (pick_template;
                                             off = the Gogmazios / Tigerstripe builds, byte-identical)
                                             --opaque-4u (with --alpha-test-4u): an opaque 4U material on a non-exact
@@ -15,6 +15,8 @@
                                             (anim_4u), not its own copy; off = byte-identical as above
                                             --shield-bone0: an SnS shield whose bones share bone 0's bind gets every
                                             vertex on bone 0, as GU's own shields (shield_bone0); off = as above
+                                            --oil-from: an SnS blade of another game: its own oil shell above height
+                                            Z (OIL_OWN_SHELL and OIL_GU_SHELL go by 4U's model numbers)
   weapon4u2gu.py check OUT.arc              parse every entry back (armor4u2gu.check + MOD/MRL material cover)
 
 Rules, each checked on the 4U -> GU weapon pairs Capcom made (GU keeps 4U weapon model numbers: GS 56/62 same-number
@@ -486,7 +488,7 @@ def shell_1weight(gmod):
     return bytes(gmod)
 
 
-def convert(nn, src, idx, model=None, log=print, alpha=False, anim=False, shield0=False, opaque=False):
+def convert(nn, src, idx, model=None, log=print, alpha=False, anim=False, shield0=False, opaque=False, oil_from=None):
     pf = PFX[nn]
     n4 = int(re.search(r'pl_%s(\d+)\.arc$' % pf, src).group(1))
     model = n4 if model is None else model
@@ -625,12 +627,13 @@ def convert(nn, src, idx, model=None, log=print, alpha=False, anim=False, shield
         rb = 0 if shield0 and nn == 1 and mp.split('\\')[-1].startswith('sld') and shield_bone0(md2) else None
         if rb is not None: log('  %s: every vertex on bone 0 (--shield-bone0: all bones share its bind)' % mp)
         if oil:
-            if n4 not in OIL_GU_SHELL and n4 not in OIL_OWN_SHELL:
+            gu, z0 = (OIL_GU_SHELL.get(n4), OIL_OWN_SHELL.get(n4)) if oil_from is None else (None, oil_from)
+            if gu is None and z0 is None:
                 raise SystemExit('%s: no oil shell for this SnS blade: add %d to OIL_GU_SHELL or OIL_OWN_SHELL' % (mp, n4))
-            v, tris = gu_shell(OIL_GU_SHELL[n4]) if n4 in OIL_GU_SHELL else own_shell(md2, OIL_OWN_SHELL[n4])
+            v, tris = own_shell(md2, z0) if gu is None else gu_shell(gu)
             md2 = add_shell(md2, oil_name, v, tris)
-            log('  %s: oil shell, %d vertices, %s' % (mp, len(v), 'GU blade %d\'s' % OIL_GU_SHELL[n4] if n4 in OIL_GU_SHELL
-                                                     else 'its own proxy\'s above z %g' % OIL_OWN_SHELL[n4]))
+            log('  %s: oil shell, %d vertices, %s' % (mp, len(v), 'its own proxy\'s above z %g' % z0 if gu is None
+                                                     else 'GU blade %d\'s' % gu))
         gmod = mod4u2gu.convert(md2, vcolour=True, edges=True, rebind=rb)
         if oil: gmod = shell_1weight(gmod)
         gmod, changed = drawmodes(gmod, out[-1][2])
@@ -687,8 +690,10 @@ if __name__ == '__main__':
     elif cmd == 'convert':
         a = sys.argv[2:]
         mdl = int(a[a.index('--model') + 1]) if '--model' in a else None
+        oil_from = float(a[a.index('--oil-from') + 1]) if '--oil-from' in a else None
         data = convert(int(a[0]), a[1], pickle.load(open(a[3], 'rb')), model=mdl, alpha='--alpha-test-4u' in a,
-                       anim='--anim-4u' in a, shield0='--shield-bone0' in a, opaque='--opaque-4u' in a)
+                       anim='--anim-4u' in a, shield0='--shield-bone0' in a, opaque='--opaque-4u' in a,
+                       oil_from=oil_from)
         open(a[2], 'wb').write(data)
         print(len(data), 'bytes ->', a[2])
     elif cmd == 'check':
