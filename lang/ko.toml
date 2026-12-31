@@ -65,7 +65,7 @@ everwood_wmonoblos = { board = "미지의 삼림" }
 "options.help" = { text = "L, R 그리고 +를 눌러 퀘스트 완료 후 대기 시간을 스킵합니다.\r\n배너 없음: 카운트다운을 숨기지만, 스킵은 여전히 작동합니다.\r\nOFF: 카운트다운을 숨기고, 스킵도 비활성화합니다.", en = "b593dfaa" }
 "options.name" = { text = "퀘스트 종료 스킵", en = "83ea6df0" }
 "options.no_banner" = { text = "배너 없음", en = "38f2d66b" }
-"quest_banner.text" = { text = "#초 뒤에 돌아가거나, <ICON PAD_L>+<ICON PAD_R>+<ICON PAD_START>를 눌러 스킵", en = "2862b9cf" }
+"quest_banner.text" = { text = "#초 후 귀환, <ICON PAD_L>+<ICON PAD_R>+<ICON PAD_START> 눌러 스킵", en = "2862b9cf" }
 "resultskip.hint" = { text = "집회소로 돌아가기", en = "b8ba0bac" }
 "wystone_prowler.focus_bonus" = { text = "서포트 게이지가 더 빨리 채워집니다.", en = "ce36f731" }
 "wystone_prowler.focus_malus" = { text = "충전 속도가 1.5배 느려집니다.", en = "d14b7a2a" }
