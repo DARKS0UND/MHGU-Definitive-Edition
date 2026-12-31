@@ -5,7 +5,7 @@
 
 /* 0x69ec38: he sings long: a large monster's call runs, or one of the flint songs 1/9 19 20 38, while no flint lunges
  * are left over (W+0xe1 at 1) */
-static int sings_long(void *self)
+int qp_sings_long(void *self)
 {
     uint32_t n = NUM(self);
     if (!qp_large_call(self) && !(ACT(self) == 1 && (n == 9 || n == 19 || n == 20 || n == 38))) return 0;
@@ -27,7 +27,7 @@ static void qp_6a18b8(void *self)
         qp_begin(self);
         setTargetMode(self, 0);
         setMotion(self, MO(200), 4.0f, 0.0f);
-        TIMER(self) = T30(sings_long(self) ? 300.0f : 150.0f);
+        TIMER(self) = T30(qp_sings_long(self) ? 300.0f : 150.0f);
         sing_at_rank(self);
     } else if (STEP(self) == 1 && qp_timer(self)) {
         qp_chain(self, 1, 21);
@@ -43,7 +43,7 @@ static void qp_6a19e4(void *self, int fast)
         setTargetMode(self, 0);
         setMotion(self, MO(200), 4.0f, 0.0f);
         if (fast) setMotionSpeed(self, 1.5f / motionSpeed(self));
-        TIMER(self) = T30(110.0f) * (sings_long(self) ? 2.0f : 1.0f) / motionSpeed(self);
+        TIMER(self) = T30(110.0f) * (qp_sings_long(self) ? 2.0f : 1.0f) / motionSpeed(self);
         return;
     case 1:
         if (!motionCheck(self, 1, 0, 68.0f, 0.0f)) return;
@@ -65,7 +65,7 @@ static void qp_6a1bb8(void *self, uint32_t song)
         qp_begin(self);
         setTargetMode(self, 0);
         setMotion(self, MO(203), 6.0f, 0.0f);
-        TIMER(self) = T30(sings_long(self) ? 315.0f : 210.0f);
+        TIMER(self) = T30(qp_sings_long(self) ? 315.0f : 210.0f);
         sing_at_rank(self);
     } else if (STEP(self) == 1 && qp_timer(self)) {
         qp_chain(self, 1, 18);

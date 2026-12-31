@@ -21,11 +21,9 @@ sys.path.insert(0, HERE)
 import alloc, gmd, items_em094, items3u, portdata, quest3u, quest4u, quest_gates, routes3u, tour4u    # noqa: E402
 import build_em032_01_quest as B, build_seltas_quest as DS      # noqa: E402  (GU readers of the 4U quest builders)
 from romfs import RomFS                             # noqa: E402
+from quest3u import GU_EM, PORTS                    # noqa: E402
 
-GU_EM = {1: 0x1, 7: 0x2b, 41: 0x39, 42: 0x3c, 46: 0x37, 59: 0x25, 71: 0x52b}    # 3U em -> GU ID
 ICON_QUEST = {1: 409}                               # a GU quest that hunts this 3U em alone: its board icon
-PORTS = {3: 'qurupeco', 12: 'great_jaggi', 51: 'crimson_qurupeco', 62: 'pink_rathian', 64: 'azure_rathalos',
-         72: 'stygian_zinogre'}                     # 3U em -> the package that is it
 MAPS = {1: (6, routes3u.ISLAND), 13: (4, {a: a for a in range(1, 10)})}  # 3U quest map -> GU stage, 3U -> GU areas
 GROUND = {(6, 5): 5, (6, 7): 2, (6, 8): 68, (6, 6): 0, (6, 3): 188, (6, 2): 0, (4, 6): 0, (4, 7): 20, (4, 8): 0,
           (4, 5): 56, (4, 4): 0}    # GU's ground at the centre of a start area: 3U builds every monster at (0, 0, 0) of

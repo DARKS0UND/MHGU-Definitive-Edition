@@ -205,7 +205,7 @@
   }
  ],
  "notes": [
-  "em051 sound: 83 waves, 126 requests (without a wave in 3U, left out: [73, 74, 76, 77, 201, 202, 203, 204, 205, 206, 207, 208, 1000, 1001, 1002, 1003]), 239 sound call records; commands GU lacks, left out: [('0x160', 5), ('0x160', 28), ('0x160', 43), ('0x161', 200), ('0x161', 202)]",
+  "em051 sound: 97 waves, 166 requests (without a wave in 3U, left out: [73, 74, 76, 77, 201, 202, 203, 204, 205, 206, 207, 208, 500, 501, 1000, 1001, 1002, 1003]), 239 sound call records; commands GU lacks, left out: []",
   "em094_01, reachability on 4U stage 6 / GU stage 6: every 4U action reached but 2/0 (the walk to the opening of a cave); GU-only reached: [(1, 110), (1, 111)]",
   "em094_01, reachability on 4U stage 244 / GU stage 244: every 4U action reached but none; GU-only reached: [(1, 110), (1, 111)]",
   "em094_01, reachability on 4U stage 243 / GU stage 243: every 4U action reached but 2/0 (the walk to the opening of a cave); GU-only reached: [(1, 110), (1, 111)]",

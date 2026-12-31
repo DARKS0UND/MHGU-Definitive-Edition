@@ -1,6 +1,6 @@
 # Where he goes, traced in MH3U
 
-(C) confirmed, (S) strong, (G) guess. 3U addresses are the EUR 3DS code's; the Wii U code is not compared yet. `this`
+(C) confirmed, (S) strong, (G) guess. 3U addresses are the EUR 3DS code's; the Wii U code does the same. `this`
 is the monster, W its work ([this+0x1a48]). Crimson Qurupeco runs the same code; his files differ in one own point
 (Flooded Forest area 3, point 2).
 
@@ -33,3 +33,14 @@ The same function decides, in this order: limping, eating, another monster, the 
   form).
 - (S) After his introduction scene (action 13/1 sets this+0x1e8a) he notices nobody and goes to Sandy Plains area 4
   (reason 10).
+
+## In GU
+GU's engine has 3U's routing in a newer form: `tools/routes3u.py` writes his areas, ways, stay times, own points and
+patrols into GU's files, with 3U's numbers. The Misty Peaks have the same area numbers in both games. The Deserted
+Island was reshaped:
+
+| 3U area | 1 | 2 | 3 | 4 | 5 | 6 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| GU area | 1 | 3 | 2 | 7 | 5 | 9 | 6 | 8 | 4 | 10 |
+
+3U's areas 7 and 8, both under water, are gone. How he takes off, crosses and lands is GU's engine.

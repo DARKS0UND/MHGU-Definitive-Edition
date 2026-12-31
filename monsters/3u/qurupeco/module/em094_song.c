@@ -332,6 +332,27 @@ static int on_ledge(void *self)
            GROUND(self) > 1500.0f;
 }
 
+/* GU slot 282 [3U slot 79, 0x69d43c]: the conditions of a motion's sounds. 53 and 54 are in 3U's shared part
+ * (0x84d8e0), GU's (0xb1d1c) has neither. From 0x10000 up they are ours (build_em094_arc.py voice_calls): he cries with
+ * the voice of the monster he calls, whose ID is the low half */
+uint32_t qp_sound_cond(void *self, uint32_t var)
+{
+    uint32_t kind = var >> 16, id = var & 0xffff, small = 0;
+    int large = qp_large_call(self);
+    for (uint32_t i = 0; i < COUNT(s_small); i++) small |= ACT(self) == 1 && NUM(self) == s_small[i].act;
+    switch (var) {
+    case 6: return !large && !small;
+    case 7: return large;
+    case 8: return small;
+    case 53: return !CRIMSON(self);
+    case 54: return CRIMSON(self);
+    }
+    if (kind == 3) return small && FIELD(uint16_t, self, QP_CALL_SM) == id;
+    if (kind && (!large || FIELD(uint16_t, self, QP_CALL_EM) != id)) return 0;
+    if (kind) return kind == 4 || (kind == 1) == qp_sings_long(self);
+    return FN(uint32_t (*)(void *, uint32_t), 0xb1d1c)(self, var);
+}
+
 int qp_cond(void *self, uint32_t id)
 {
     float hp = health(self);

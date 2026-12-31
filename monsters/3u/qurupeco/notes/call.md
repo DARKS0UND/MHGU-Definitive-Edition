@@ -1,6 +1,6 @@
 # Qurupeco's call, traced in MH3U and in GU
 
-(C) confirmed, (S) strong, (G) guess. 3U addresses are the EUR 3DS code's; the Wii U code is not compared yet. `this`
+(C) confirmed, (S) strong, (G) guess. 3U addresses are the EUR 3DS code's; the Wii U code does the same. `this`
 is the monster, W its work ([this+0x1a48] in 3U, [this+0x1428] in GU). Both monsters share all of it.
 
 ## What a player sees
@@ -26,7 +26,7 @@ list: `quests.md` has every quest, its extra monsters and the ones GU lacks.
   or +0x1e88 (small).
 - (C) Large calls run 0x6a19e4, small ones 0x6a18b8: motion 200, 202, then action 1/22 (small: 1/21).
 - (C) Each large call has a twin 1.5 times faster. 0x69c9fc swaps it in when he is nearly dead (0x82c4c8: his HP is at
-  or below the share he limps from) or the quest rank (manager +0x4044) is 2 or more.
+  or below the share he limps from) or from High Rank on (manager +0x4044, actions.md Rank).
 - (C) The cry is the called monster's own: sound call commands 0x15f / 0x161 play from the sound slot in this+0x1e68
   (play function 0x2cee78, flag 4), which 0x8580e0 loads for that monster.
 
@@ -44,4 +44,8 @@ list: `quests.md` has every quest, its extra monsters and the ones GU lacks.
   variant included, where 3U goes by em number.
 - (C) GU's shared "next area" function 0xb8568 reads the mark first, with the same reason 6 (this+0x73f5): every large
   monster that uses it comes, no class needs a change.
-- Open: GU's spawn of a waiting monster, and playing another monster's sound bank from his own sound call.
+- (C) The monster a quest holds back is GU's intruder. GU picks one of up to three when the quest starts (0x3ab588, kept
+  in quest object +0x165d) and brings it at the minute in +0x165f, once fewer than two large monsters live (0x3a08e8). His
+  quests name a minute that never comes, and his call sets it to now (`em094_song.c` `release`).
+- Difference from 3U: GU loads that monster only then, so it arrives some seconds after the call.
+- Its voice: looks.md, Sounds.

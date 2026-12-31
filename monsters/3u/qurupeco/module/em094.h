@@ -139,6 +139,8 @@ int qp_react(void *self, uint32_t cat, uint32_t num);   /* 10, 11 and 12 (em094_
 
 /* ---- em094_song.c ---- */
 int  qp_large_call(void *self);                  /* 0x69e750 == 1: a large monster's call runs */
+int  qp_sings_long(void *self);                  /* 0x69ec38 */
+uint32_t qp_sound_cond(void *self, uint32_t var);        /* slot 282 */
 int  qp_cond(void *self, uint32_t id);           /* slot 133 */
 int  qp_tough(void *em);                         /* the defence song works on this monster [3U W+0xa30 > 0] */
 void qp_tough_reset(void);

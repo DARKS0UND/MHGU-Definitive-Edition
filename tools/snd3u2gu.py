@@ -11,16 +11,18 @@ Formats, all big-endian. Every field's width was read off 58 monsters against th
   format, ..., s16 coef[16] @0x3c), data @0x80.
 - bank: SBKR 0x15d782fb v2 -> GU's v4 of the same type, as 4U's but in GU's field order already. Group flags are the 4U
   word's fields from the top bit down (1 bit, count 10 bits, category 4 bits, the bit 4U and GU call 0x8000 / 0x800).
-- request: SRQR 0x1bcc4966 v5 = GU's version and entry; its header lacks GU's word 7. A request names its wave by the key
-  (byte 2) alone. w4's low half is 10 on most of a GU monster's own requests, 0 in all of 3U's.
+- request: SRQR 0x1bcc4966 v5 = GU's version and entry; its header lacks GU's word 7. A request names its wave by the
+  bank group (u16 at 30: right for 3012 of 3068 requests in 3U, 18531 of 19094 in GU) and the key (byte 2). w4's low
+  half is 10 on most of a GU monster's own requests, 0 in all of 3U's.
 - distance curves (w14 / w15) index a game-wide table (3U sound/initial.scsr, GU sound\\initial): CURVE.
 - level: Rathian is about 5 dB louder in GU than in 3U (medians of wave + bank + request + curve: voices -13.2 / -18.8,
   the rest -13.9 / -17.8): LEVEL_DB.
 - sound call: MSS 0x6e171a6e v0x20110404 -> GU 0x10ebe843. 3U: 2048-entry motion table, records numbered by motion (000,
   100, 200 = the three motion lists); GU: 512 entries, record key = list * 1000 + motion. A command = u8[2] id, u8 count, u8
-  0, count x u32 argument type, the arguments (ARG bytes each).
+  0, count x u32 argument type, the arguments (ARG bytes each). (C, 0x424cb4) 0x160 = request, joint, a flag for a
+  random second request; GU's 0x163 with mode 2 does the same without it.
 """
-import os, struct, sys
+import math, os, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -31,8 +33,9 @@ MSS_V3 = 0x20110404
 LEVEL_DB = 5.0
 # 3U curve set -> (GU set, dB): GU's closest curve over 0..25000 units among the sets its monsters use, and the gain that
 # lines them up. Where they fade out, 3U / GU: 0x38 10000 / 10000, 0x39 15000 / 13000, 0x3a 9000 / 8000, 0x4d 20000 /
-# 18000, 0x19f (the part break, one request) 12000 / 6000
-CURVE = {0x38: (0x3F, -1.3), 0x39: (0x2F, -3.3), 0x3A: (0x2E, -1.3), 0x4D: (0x42, 1.2), 0x19F: (0x2A, -0.6)}
+# 18000, 0x19f (the part break, one request) 12000 / 6000, 4 (small monsters) 15000 / 13000
+CURVE = {4: (0x2F, 2.4), 0x38: (0x3F, -1.3), 0x39: (0x2F, -3.3), 0x3A: (0x2E, -1.3), 0x4D: (0x42, 1.2),
+         0x19F: (0x2A, -0.6)}
 # the Wii U's own bank groups: 200 = a subwoofer layer on the footsteps' keys, 100 = the roar's four surround channels
 SPEAKER_GROUPS = (100, 200)
 ARG = {1: 1, 2: 1, 3: 2, 6: 2, 7: 4, 0xB: 4}
@@ -74,7 +77,8 @@ def bank_parse(d):
     for _ in range(nent):
         e = d.index(b'\0', p)
         a = _swap(d[e + 5:e + 81], BANK_FIELDS)
-        assert struct.unpack_from('>I', d, e + 1)[0] == T3['WAVE'] and a[2] in (0, 8, 10) and a[74:] == b'\0\0', a.hex()
+        assert struct.unpack_from('>I', d, e + 1)[0] == T3['WAVE'], a.hex()
+        assert a[2] in (0, 2, 8, 10) and a[74:] == b'\0\0', a.hex()
         ents.append((d[p:e].decode('ascii'), a[:2] + b'\0' + a[3:])); p = e + 81
     assert p + 8 * x == len(d), 'bank: size'
     return dict(recs=recs, ents=ents, tail=[struct.unpack_from('>f', d, p + 8 * i)[0] for i in range(x)])
@@ -149,6 +153,29 @@ def call_parse(d):
     return out
 
 
+def command(cid, *args):
+    """a sound call command: its id, (argument type, value) .."""
+    return struct.pack('<HBB%dI' % len(args), cid, len(args), 0, *(t for t, _ in args)) + b''.join(
+        v.to_bytes(ARG[t], 'little') for t, v in args)
+
+
+def play(request, joint):
+    return command(0x163, (3, request), (6, joint), (3, 2))
+
+
+def when(var, value, n):
+    """runs the next n - 1 commands when the monster's condition `var` (GU slot 282) is `value`, else skips them"""
+    return command(0x140, (11, var), (11, value), (7, n))
+
+
+def arguments(c):
+    """(id, values) of a command"""
+    out, a = [], 4 + 4 * c[2]
+    for t in struct.unpack_from('<%dI' % c[2], c, 4):
+        out.append(int.from_bytes(c[a:a + ARG[t]], 'little')); a += ARG[t]
+    return c[0] | c[1] << 8, out
+
+
 def call_build(recs):
     """3U records -> a GU sound call, and the commands GU has no handler for: [(motion, frame, command)]"""
     lost, out = [], []
@@ -156,6 +183,8 @@ def call_build(recs):
         keep = {}
         for f, cmds in frames.items():
             for c in cmds:
+                cid, a = arguments(c)
+                if cid == 0x160 and not a[2]: c = play(a[0], a[1])
                 if (c[0], c[1]) in GU_CALLS: keep.setdefault(f, []).append(c)
                 else: lost.append((k, f, c))
         out.append((k // 100 * 1000 + k % 100, w6, keep))
@@ -165,37 +194,76 @@ def call_build(recs):
     return S.call_bytes(head, out), lost
 
 
+def level(b, cat):
+    """a bank's level for a category: they stand at its end, in the categories' order"""
+    return b['tail'][sorted({v >> 24 for _, _, _, v in b['recs']}).index(cat)]
+
+
+def lend(b, r, F, voices):
+    """adds requests of other monsters' sound arcs to a parsed bank and request list, and their waves to F. The waves go
+    into the bank's voices (category 1), the other bank's level into the request's volume.
+    voices = {new request number: (sound arc, its request)}"""
+    arcs, keys = {}, {}
+    free = sorted({*range(128)} - {a[71] for _, a in b['ents']} - {e[2] for e in r['ents']})    # r names lost waves too
+    j = next(i for i, g in enumerate(b['recs']) if g[3] >> 24 == 1)
+    for new, (arc, rid) in sorted(voices.items()):
+        if arc not in arcs:
+            with open(arc, 'rb') as f: arcs[arc] = arcpack.read(f.read())[1]
+        vb = bank_parse(next(d for _, t, d in arcs[arc] if t == T3['BANK']))
+        vr = req_parse(next(d for _, t, d in arcs[arc] if t == T3['REQ']))
+        e = bytearray(next(e for e in vr['ents'] if struct.unpack_from('>H', e, 0)[0] == rid))
+        _, f, start, v = next(g for g in vb['recs'] if g[0] == struct.unpack_from('>H', e, 30)[0])
+        path, a = next(x for x in vb['ents'][start:start + (f & 0x7FF) // 2] if x[1][71] == e[2])
+        gid, n, first, own = b['recs'][j]
+        if path not in keys:
+            if not free: raise SystemExit('%s: no key left in the bank for %s' % (arc, path))
+            key = keys[path] = free.pop(0)
+            b['ents'].insert(first + (n & 0x7FF) // 2, (path, a[:71] + bytes([key] * 3) + a[74:]))
+            b['recs'][j] = gid, n + 2, first, own
+            b['recs'][j + 1:] = [(g, f, s + 1, v) for g, f, s, v in b['recs'][j + 1:]]
+            F[path, T3['WAVE']] = next(d for p, t, d in arcs[arc] if (p, t) == (path, T3['WAVE']))
+        struct.pack_into('>HB', e, 0, new, keys[path])
+        struct.pack_into('>H', e, 30, gid)
+        for o in (36, 40):
+            db = struct.unpack_from('>f', e, o)[0]
+            if db > -96.0: struct.pack_into('>f', e, o, db + 20 * math.log10(level(vb, v >> 24) / level(b, 1)))
+        r['ents'].append(bytes(e))
+
+
 def monster_entries(spec, log):
     """GU arc entries of a 3U monster's sounds: call, waves, bank, request. spec: name (log), snd (its Wii U sound arc),
-    call (the bytes of its Wii U sound call), bank (3U bank path the requests use), pg_wave / pg_bank / pg_call (GU
-    paths)."""
+    call (the records of its Wii U sound call, call_parse), bank (3U bank path the requests use), pg_wave / pg_bank /
+    pg_call (GU paths), voices (`lend`, optional)."""
     src = arcpack.read(open(spec['snd'], 'rb').read())[1]
     F = {(p, t): d for p, t, d in src}
     rename = lambda p: spec['pg_wave'] + p.rsplit('\\', 1)[1]
     b = bank_parse(F[(spec['bank'], T3['BANK'])])
-    bank = bank_build(b, rename)
     req = [d for (p, t), d in F.items() if t == T3['REQ']]
     assert len(req) == 1, spec['snd']
     r = req_parse(req[0])
+    lend(b, r, F, spec.get('voices', {}))
+    bank = bank_build(b, rename)
     own = r['strs'].index(spec['bank'])
-    keys = {a[71] for _, _, a in S.bank_parse(bank)['ents']}
+    parts = S.bank_parse(bank)
+    keys = {(g, a[71]) for g, f, s, _ in parts['recs'] for _, _, a in parts['ents'][s:s + (f & 0x7FF) // 2]}
     ents, dropped = [], []
     for e in r['ents']:
-        rid, key, idx = struct.unpack_from('>H', e, 0)[0], e[2], struct.unpack_from('>i', e, 84)[0]
+        rid, idx = struct.unpack_from('>H', e, 0)[0], struct.unpack_from('>i', e, 84)[0]
+        key = struct.unpack_from('>H', e, 30)[0], e[2]
         if key not in keys: dropped.append(rid); continue
         assert idx in (own, 0, -1), (rid, idx)
         g = bytearray(req_ent_gu(e))
         struct.pack_into('<I', g, 84, 0)        # GU string 0 = his own bank, whatever 3U bank the request named
         ents.append(bytes(g))
     strs = [spec['pg_bank'], S.PG_COMMON]
-    call, lost = call_build(call_parse(spec['call']))
+    call, lost = call_build(spec['call'])
     waves = []
-    for p, _, _ in S.bank_parse(bank)['ents']:
+    for p, _, _ in parts['ents']:
         if p not in waves: waves.append(p)
     W = {rename(p): d for (p, t), d in F.items() if t == T3['WAVE']}
     out = [(spec['pg_call'], S.TG['CALL'], call)] + [(p, S.TG['WAVE'], S.gu_wave(wave_parse(W[p]))) for p in waves]
     out += [(spec['pg_bank'], S.TG['BANK'], bank), (spec['pg_bank'], S.TG['REQ'], S.req_file(ents, strs))]
     log.append('%s sound: %d waves, %d requests (without a wave in 3U, left out: %s), %d sound call records; commands GU '
-               'lacks, left out: %s' % (spec['name'], len(waves), len(ents), dropped, len(call_parse(spec['call'])),
+               'lacks, left out: %s' % (spec['name'], len(waves), len(ents), dropped, len(spec['call']),
                                         sorted({('%#x' % (c[0] | c[1] << 8), k) for k, _, c in lost})))
     return out

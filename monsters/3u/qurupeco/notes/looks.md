@@ -25,7 +25,7 @@ the specular mask.
 | 10 | tail fan's scales, with gaps cut out by the texture | always |
 | 11 | the whole fan under them | always |
 | 12 | the pattern glowing on the fan | additive, black when off |
-| 100 | shadow proxies | never drawn |
+| 100 | shadow proxies | drawn into his shadow only, so the group must be on |
 
 ## Materials
 Each has a GU material that Capcom made of a 3U one with the same settings (C).
@@ -46,7 +46,7 @@ Slot 55 (0x69d584, values from 0x6a4598), once per 30 FPS tick (C). GU ticks at 
 
 - **Fan** (material type 3), 0x10 per tick and channel: enraged (1.0, 0.35, 0.35), else exhausted (0.4, 0.5, 1.0), else
   white.
-- **Pattern** (type 4), 0x20 per tick: full while the timer at W+0xa30 runs, else 0. Which timer that is: to be read.
+- **Pattern** (type 4), 0x20 per tick: full while the timer at W+0xa30 runs, else 0. It is the defence song's, 90 s.
 - **Red throat** (type 2, group 5), 0x40 per tick, towards a curve of the motion's frame. At 0 the group is hidden.
   Frame: alpha, straight lines between, the last value holds before the first and after the last frame:
 
@@ -86,11 +86,17 @@ Slot 55 (0x69d584, values from 0x6a4598), once per 30 FPS tick (C). GU ticks at 
 
 ## Sounds
 - Both have the Wii U's waves (48 kHz). Crimson's bank holds everything he uses, his thunder and flash sounds included.
-- 12 requests have no wave in 3U either and are left out, 16 for Crimson.
-- Left out for now, to be read: sound commands 0x160 (motions 5, 28, 43) and 0x161 (motions 200, 202).
-- Slot 38 (0x69c410) starts requests of bank 7 with his own effects 012 (24), 013 (260), 014 (22), 016 (260) and
-  Crimson's 027 (260).
+- 14 requests have no wave in 3U either, or only one of the Wii U's subwoofer, and are left out; 18 for Crimson.
+- **He calls with the called monster's own voice** (motion 200 a small one, 202 a large one). 3U plays requests 201..204,
+  in a long song 206..209, from that monster's bank (0x8580e0, 0x88db98), which 3U made for him: the waves of the small
+  ones are named `peri_mane`, "Peco imitation". In GU that monster is not there yet when he cries, so his own bank holds
+  these waves for the monsters of his quests (`CALLED` in `tools/build_em094_arc.py`). A port that adds one of the
+  monsters of `quests.md` adds it there too; any other gets the cry 3U keeps for a voice that is not loaded.
+- Sounds that go with one of his effects (slot 38, 0x69c410, asked for effects of the sequence file only) are in his PTS
+  list: 25, 28 and GU's nearest common sounds for 3U's bank 7 (012, 013, 014, 016 and Crimson's 027).
 
 ## Differences from 3U
-- Ground dust is GU's.
+- Ground dust is GU's, and so is the blur of Crimson's roar, at 1.1 of his size.
+- The effects of a broken part are GU's.
+- The notes of a song keep the last colour of the ramp 3U runs them through (0xb0b380).
 - The Wii U's subwoofer and surround layers have no GU counterpart.

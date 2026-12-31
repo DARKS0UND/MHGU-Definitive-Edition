@@ -21,9 +21,10 @@ s). 3U's timers count 30 per second, motion frames 60 in every game. So for GU:
 | motion frame | as it is |
 
 ## Rank (C)
-[0xc1bff8]+0x4044, set from the quest's rank byte by 0x5c547c: Low 0, High 1, G 2 (bytes 2 and 3), 3 for byte 4 and up.
-- Above 1: songs 1/7.. and 1/9.. play at 1.2 (timer x 0.8333).
-- At 3 only: the spits, the flint strikes and lunges (7/2 9 10 11 13 14 17 20 21 23..26 34) play at 1.2.
+[0xc1bff8]+0x4044, set by 0x5c547c from a byte of the quest (file struct +0xf7, `quest3u.parse` field `class`: village
+Low 0, hub Low 1, village High 2, hub High 3, G 4): 0 and 1 Low, 2 High, 3 G. GU's 0x3a8d68 answers 1, 3 and 5.
+- High and G: songs 1/7.. and 1/9.. play at 1.2 (timer x 0.8333), and his calls become their fast twins (slot 51).
+- G: the spits, the flint strikes and lunges (7/2 9 10 11 13 14 17 20 21 23..26 34) play at 1.2.
 
 ## Dispatcher
 Slot 50 (0x69c29c), by category W+0xdf and number W+0xe0 (C):
@@ -65,7 +66,7 @@ An action ends in one of three ways: on the ground (0x82d1cc), in the air (0x82b
 | 3, 9, 11 | 0x6a0958 | the same with motion 7 |
 | 1, 14 | in the switch | turn sequence 0xb0b268 (14 sets W+0x7eb) |
 | 2, 12, 15 | in the switch | turn sequence 0xb0b2a8 (15 sets W+0x7eb) |
-| 4, 5 | 0x69bbf4 | leaps back into the air: motion 0xd6 on the ground, 0xd7 in the air with speed curve 0xc50178, then 0x1b slowing by 0.5; 5 stays in the air, 4 hovers twice and lands (0xd8, 0xd9). At rank 3 at 1.2 |
+| 4, 5 | 0x69bbf4 | leaps back into the air: motion 0xd6 on the ground, 0xd7 in the air with speed curve 0xc50178, then 0x1b slowing by 0.5; 5 stays in the air, 4 hovers twice and lands (0xd8, 0xd9). In G Rank at 1.2 |
 | 6 | 0x6a0a50 | walks with motion 0xd0, 0xd4 / 0xd5 blended in by how hard he turns (0x836c04), turns by 0x100, stops with 0xda |
 | 7 | 0x6a0c88 | leaps back and turns: motion 0xcf, speed -15.5 x motion speed x 2 along his facing until frame 78, turns 0x4000 over frames 60..84 and again over 84..96; then motion 0xdb, drops an item at frame 32 (0x829620, kind 100) (S), then 0x6b |
 | 16 | in the switch | runs at the target (motion 8) and brakes (9), without an attack |
@@ -154,9 +155,9 @@ one script: g1 s79.
 | 39 | 0x69ccd8 | effects placed by code: 4 scaled by his size; 7 only while not exhausted (Crimson: only in actions 0x13 and 0x20), with sound 28; 0x10 shows the notes of the song that runs (0xb0b380[this+0x1e78]); Crimson's 0x21 becomes 0x22 on water, 0x26 needs lava; 0x81 and 0x82 are Crimson's |
 | 45, 46 | 0x69a92c, 0x69e9ec | load and free his effect files: 16, Crimson 23 |
 | 47 | 0x69c580 | clears his own fields |
-| 48 | 0x69bf34 | spawn: joint callbacks (the sway), an effect at joint 4, sets bit 15 of W+0x8b6 |
+| 48 | 0x69bf34 | spawn: joint callbacks (the sway), a short fade-in when he comes later than the quest's start, the drool of his exhaustion at joint 4 |
 | 49 | 0x69c064 | per frame: counts down this+0x1e8c, +0x1e9c, +0x1ea0; at the end of motion 205 starts the next without a blend |
-| 51 | 0x69c9fc | changes the action asked for: nearly dead (0x82c4c8, at or below the HP share he limps from) or rank above 1: calls 8 13..17 33 34 39..64 104 106 become their fast twins (25..30 35 36 65..90 105 107); nearly dead: walks 2/0 8 10 become 2/3 9 11. Any call sets this+0x1e9c = 900 |
+| 51 | 0x69c9fc | changes the action asked for: nearly dead (0x82c4c8, at or below the HP share he limps from) or High Rank and up: calls 8 13..17 33 34 39..64 104 106 become their fast twins (25..30 35 36 65..90 105 107); nearly dead: walks 2/0 8 10 become 2/3 9 11. Any call sets this+0x1e9c = 900 |
 | 52 | 0x69dc80 | action start: which monster a call is for (this+0x1e84, small ones +0x1e88), the songs above, 2/6 and 1/22 keep him in the area (W+0x3ac at least 2700 / 900), 3/9 sets W+0xf6. At his death every monster still waiting for his call comes to his area, when [0xc3b978]+0x191 is 1 (meaning not read) |
 | 53 | 0x69cfd8 | per frame: smoke of rage at the head (common effect 0x084 at joint 3, scale 0.8), the effects of his motions, dust and shakes at landings (0x82adcc 0.65, 0x82cd88) |
 | 55 | 0x69d584 | colours, looks.md |
@@ -166,7 +167,7 @@ one script: g1 s79.
 | 64 | 0x69e72c | 1 on the ground |
 | 67 | 0x69ea2c | where to go: notes/areas.md |
 | 76 | 0x69d6c0 | AI queries, below |
-| 79 | 0x69d43c | motion effects that depend on the song: conditions 6..11 (no call, large, small, whose voice), 0x40 Qurupeco only, 0x41 Crimson only |
+| 79 | 0x69d43c | the conditions of his motions' sounds: 6 no call runs, 7 a large one, 8 a small one; in motions 200 and 202 also 9 the called monster's voice is not loaded, 10 it is and the song is long, 11 it is and the song is not. 53 (Qurupeco) and 54 (Crimson) are in 3U's shared part (0x84d8e0) |
 
 ## AI queries
 Instruction `6f 00 q` asks slot 76 (all C):
@@ -178,12 +179,15 @@ Instruction `6f 00 q` asks slot 76 (all C):
 | 2 | the monster he called is here |
 | 3 | he has walked to his singing place (2/6) |
 | 4 | on the ground, in map 1 area 3 or map 12 area 9, and W+0x142 & 0x7f is 1 |
-| 5 | he may call: this+0x1e8c has run out, one can come, and his health is 40..75 % or at most 30 % (Crimson 50..90 %, at most 40 %) |
-| 6 | 1 above 85 % health, 2 below 30 % (Crimson, or rank above 1: 95 %, 45 %) |
-| 7 | the byte W+0x8e8 is 3 or more |
-| 8 | W+0x10 is 2 or 3 |
-| 9 | bit 0x80 of W+0x140 is set, the ground he stands on (S) |
+| 5 | he may call: this+0x1e8c has run out, one can come, and his health is between 40 and 75 % or at most 30 % (Crimson 50 and 90 %, 40 %) |
+| 6 | 1 above 85 % health, 2 below 30 % (Crimson, or High Rank and up: 95 %, 45 %) |
+| 7 | his beak is broken: 3 breaks of part 6 (W+0x8e8) |
+| 8 | the kind of his start point (W+0x10, also AI op 0x63) is 2 or 3; his are 0 and 1 |
+| 9 | bit 0x80 of W+0x140 is set, the ground he stands on (S); no script of his asks |
 | 10, 11 | the timers this+0x1e9c, +0x1ea0 have run out |
+
+Two questions are ours: 12, his spit still works on the hunter he is after (3U's own op `4b` 0x0c), and 13, which ends
+his stay where 3U's g1 s57 ends without a next think, as GU's scripts must not.
 
 ## Reactions
 0x69b844 has tables for 33 numbers, 0x8326dc for death; every other number of category 10 ends the action. The player is
@@ -243,6 +247,38 @@ record is in 1/60 s, as in GU (0x985eb4 counts it with the frame time).
 | flint blast | 0x63ce98, class 10 kind 0, Crimson 1 | 10/0: frames 4..14, power 50, sphere 190; 10/1: capsule 260 | a point in front of him, given by the action |
 | wind | 0x63e180, class 3 kind 7 | 3/7: frames 0..10, power 0, capsule 500 | from 150 to 500 ahead x his size, 38 up; blows hunters away |
 
-- **Spit, start** (0x9d1ce8): own effect 003 (kind 0x23: 023) follows it, sound 0x1a. It hits for as long as it flies.
+- **Spit, start** (0x9d1ce8): own effect 003 follows it (both kinds) and quivers by keys of its own (0xc9d2e8), sound
+  0x1a. It hits for as long as it flies, 36 ticks, then it is gone without a trace. A wall in its way ends it.
+- **Spit, on a hunter** (0x9047d4): 30 off each of the five resistances for 120 s, the splash 10.
 - **Spit, end** (0x9c9a58): on a hunter effect 001, on a wall 001 and the splash, on the ground 000 and the splash; on
   water 005; Crimson on lava 025. Sound 0x1b.
+
+## In GU
+`module/em094*.c`; the comment of each function names its 3U one. His class overrides these slots (S, matched by what
+calls them):
+
+| 3U | 48 | 49 | 50 | 51 | 52 | 58 | 59 | 63 | 64 | 76 | 79 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| GU | 118 | 119 | 125 | 127 | 129 | 137 | 138 | 143 | 145 | 133 | 282 |
+
+- **Songs** use GU's functions for each effect: health 0x2a4804, attack 0x301e90, defence 0x301f2c, stamina 0x2a70d0,
+  sleep as a hit gives it (0x2f3eac), rage 0xbcc04. Song 2 has none: `quru_tough_row_c` takes the 15 off the hitzone
+  row GU reads (0xbab74).
+- **The spit's state on a hunter** is still in GU, both strengths (hunter +0x3244 the 30, +0x3242 the 10, 0x2f38f8),
+  with its icon. GU's hits only give the weaker one, so his shells set them.
+- **Left to GU's engine:** the breath of his rage and the drool of his exhaustion (0xa4274), broken part effects, dust.
+- **Flash bombs** use the angle of his status file: Crimson's is 0, he is never blinded.
+- **Start point's kind** (AI op 0x63): 3U's table names it per point, a GU quest has no place for it. `spawn_setup` sets
+  1 in the areas whose point has it.
+- **Mounting** is newer than 3U. He takes GU's reactions in his own motions, picked the way GU's Barioth uses its own;
+  while ridden he bucks with actions 1/110 and 1/111. A Kinsect gets Yian Kut-Ku's extracts from the same parts, and
+  blastblight works on him as on GU's other monsters from 3U.
+
+Differences from 3U:
+- On a monster toughened by song 2 a hit that lands on a soft part still stops the blade for a moment (3U 0x9840c0).
+- Crimson's open tail fan turns away shots (GU counts volumes with flag 0x8000 for that, slot 198). In 3U the same
+  sphere (0x9843bc) stops blades too.
+- The wind of his leap back starts 38 over the floor he stands on. 3U's starts at height 38 of the map, where its
+  floors are.
+- 3/4 (hovers, leaning into his turns) is not there: no script of either monster starts it.
+- He leaves an area in the middle of a fight one action later than in 3U: GU asks between two actions.

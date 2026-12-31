@@ -18,6 +18,9 @@ EXTRA_LISTS, STARTS = 0xC27900, 0xC38348
 MAPS = {1: 'Deserted Island', 2: 'Sandy Plains', 3: 'Flooded Forest', 4: 'Tundra', 5: 'Volcano', 6: 'Great Desert',
         7: 'Ruins', 8: 'Land Arena', 9: 'Land Arena', 10: 'Water Arena', 11: 'Sacred Land', 12: 'Water Arena',
         13: 'Misty Peaks', 14: 'Tower', 15: 'Tainted Sea'}
+GU_EM = {1: 0x1, 7: 0x2b, 41: 0x39, 42: 0x3c, 46: 0x37, 59: 0x25, 71: 0x52b}    # 3U em -> GU's ID, those used so far
+PORTS = {3: 'qurupeco', 12: 'great_jaggi', 51: 'crimson_qurupeco', 62: 'pink_rathian', 64: 'azure_rathalos',
+         72: 'stygian_zinogre'}                     # 3U em -> the package that is it
 START_MAP = {13: 12, 25: 24}                        # the start table holds these maps under another number (0x631014)
 
 
@@ -42,7 +45,8 @@ class _Stream:
 
 def parse(d):
     """a quest file: {field: value}. `monsters`: (em, start point, type, count, seven stat bytes); `extra`: the list of
-    extra monsters, 0 = none; `extra_call`: 1 when the extra monster is held back for Qurupeco's call"""
+    extra monsters, 0 = none; `extra_call`: 1 when the extra monster is held back for Qurupeco's call; `class`: 0 village
+    Low, 1 hub Low, 2 village High, 3 hub High, 4 G (0x637870, 0x5c547c)"""
     s, q = _Stream(d), {}
     assert s.get('4s') == b'QTDS' and s.get('I') == 5, 'not a 3U quest file (QTDS, version 5)'
     q['title'], q['number'], q['client'] = s.texts(), s.get('H'), s.texts()
@@ -54,7 +58,7 @@ def parse(d):
     q['chance'], q['chance2'], q['b221'], q['extra_max'], q['extra'], q['extra_call'] = s.get('6B')
     pairs = [(s.get('HBB'), s.get('HBB')) for _ in range(32)]
     q['items1'], q['items2'] = [a for a, _ in pairs], [b for _, b in pairs]
-    q['money'], q['rank'], q['bf5'] = s.get('5i'), s.get('B'), s.get('3B')
+    q['money'], (q['rank'], q['bf6'], q['class'], q['bf8']) = s.get('5i'), s.get('4B')
     q['hfa'], q['i10c'], q['h11c'] = s.get('8H'), s.get('4I'), s.get('6H')
     q['i124'], q['h12c'], q['goals'] = s.get('2I'), s.get('H'), [s.get('IHH') for _ in range(2)]
     q['tail'], q['end'] = s.get('2H4IB'), s.p

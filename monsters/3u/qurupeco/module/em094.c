@@ -227,6 +227,7 @@ void em094_register_class(void)
     s_vt[2 + 143] = (uint32_t)&breaks_off;
     s_vt[2 + 145] = (uint32_t)&on_ground;
     s_vt[2 + 198] = (uint32_t)&turns_away;
+    s_vt[2 + 282] = (uint32_t)&qp_sound_cond;
 
     for (int i = 0; i < 2 + 3; i++) s_dti_vt[i] = base_dvt[i - 2];
     s_dti_vt[2 + 2] = (uint32_t)&new_instance;

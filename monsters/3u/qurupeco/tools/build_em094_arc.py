@@ -17,7 +17,7 @@ sys.path.insert(0, paths.GU_PY)
 sys.path.insert(0, os.path.join(ROOT, 'monsters', '4u', 'dalamadur', 'tools'))
 sys.path.insert(0, HERE)
 import ai4u, alloc, arcdiff, arcpack, efl3u2gu, efl4u2gu, emc, emc3u, emdata3u, emdata4u, lmt, mod4u2gu   # noqa: E402
-import mod as modlib, mrl_build, portdata, routes3u, snd3u2gu, tex, xfs     # noqa: E402
+import mod as modlib, mrl_build, portdata, quest3u, routes3u, snd3u2gu, tex, tour4u, xfs    # noqa: E402
 from snd4u2gu import TG                             # noqa: E402
 import ai_em094, build_dalamadur_arc as DA, hagi_em094      # noqa: E402  (DA: GU's file ID and monster file tables)
 
@@ -346,11 +346,56 @@ def numbers(em, donor):
             33: emdata3u.tune(n, donor[33], EXTRACTS, BLAST), 34: emdata3u.parts(n, donor[34], {1: 1, 2: 2}, 1)}
 
 
-def sound(em, gu, wiiu, log):
+# the monsters of his quests he can call, large and small, by 3U em (notes/quests.md): he cries with their voices
+CALLED = {'em003': ((1, 7, 12, 41, 42, 59, 62, 64, 71), (10, 11, 17, 22, 29, 31, 76)),
+          'em051': ((7, 46, 62, 72), (17, 21, 29, 31, 76))}
+
+
+def voice_arc(em):
+    """the sound arc 3U plays monster em from (C, 0x2cf428: rows em, base, 1 = the base's own | 2 = in its folder)"""
+    m, folder, p = quest3u.code(), em, 0xB02F08 - quest3u.BASE
+    while (row := struct.unpack_from('<3i', m, p))[0] >= 0:
+        if row[0] == em and row[2]: folder, em = row[1], row[1] if row[2] == 1 else em
+        p += 12
+    return os.path.join(paths.DUMP_WIIU, 'base/content/nativeCafe/arc/sound/se/em/em%03d/snd_em%03d.arc' % (folder, em))
+
+
+def voice_calls(recs, em, rom):
+    """(his sound call, the requests it borrows: {number: (sound arc, 3U request)}). In 3U the command 0x161 plays from
+    the bank of the monster he calls (0x8580e0). In GU that monster is not loaded yet, so his own bank gets its waves,
+    and each 0x161 a line per monster; em094_song.c qp_sound_cond knows whom he calls. 3U's conditions: 8 a small one,
+    10 and 11 a large one in a long and a normal song, 9 a large one without a voice (one that is not in CALLED)"""
+    ems, names, lent, out = tour4u.gu_ems(rom), quest3u.monster_names(), {}, []
+    large = [(quest3u.GU_EM.get(k) or alloc.monster(quest3u.PORTS[k])['em_id'], voice_arc(k)) for k in CALLED[em][0]]
+    small = [(ems.get(names[k]) or alloc.monster(names[k].lower())['em_id'], voice_arc(k)) for k in CALLED[em][1]]
+    number = {}
+    for motion, w6, frames in recs:
+        new = {}
+        for frame, cmds in frames.items():
+            todo, done = list(cmds), new.setdefault(frame, [])
+            while todo:
+                cid, a = snd3u2gu.arguments(todo[0])
+                if cid == 0x140 and a[0] in (8, 10, 11) and snd3u2gu.arguments(todo[1])[0] == 0x161:
+                    request, joint = snd3u2gu.arguments(todo[1])[1][:2]
+                    for gu_id, arc in small if a[0] == 8 else large:
+                        n = number.setdefault((arc, request), 600 + len(number))
+                        lent[n] = arc, request
+                        done += [snd3u2gu.when({10: 1, 11: 2, 8: 3}[a[0]] << 16 | gu_id, 1, 2), snd3u2gu.play(n, joint)]
+                    todo = todo[3 if a[0] == 10 else 2:]        # 10 is followed by an "else", command 1
+                elif cid == 0x140 and a[0] == 9:
+                    done += [snd3u2gu.when(4 << 16 | g, 0, len(large) - i + 1) for i, (g, _) in enumerate(large)]
+                    todo = todo[1:]
+                else: done.append(todo.pop(0))
+        out.append((motion, w6, new))
+    return out, lent
+
+
+def sound(em, gu, wiiu, rom, log):
     """the arc entries of the sounds. Crimson's own bank holds all of Qurupeco's he uses."""
+    call, lent = voice_calls(snd3u2gu.call_parse(wiiu[('sound\\call\\em\\em003', snd3u2gu.T3['CALL'])]), em, rom)
     return snd3u2gu.monster_entries(dict(
         name=em, snd=os.path.join(paths.DUMP_WIIU, 'base/content/nativeCafe/arc/sound/se/em/em003/snd_%s.arc' % em),
-        call=wiiu[('sound\\call\\em\\em003', snd3u2gu.T3['CALL'])], bank='sound\\se\\em\\em003\\snd_' + em,
+        call=call, voices=lent, bank='sound\\se\\em\\em003\\snd_' + em,
         pg_wave='sound\\se\\em\\%s\\wav\\' % gu, pg_bank='sound\\se\\em\\%s\\snd_%s' % (gu, gu),
         pg_call='sound\\call\\em\\' + gu), log)
 
@@ -392,7 +437,7 @@ def main(name):
     lists, stem = motions(em, gu, wiiu), 'enemy\\%s\\%s\\' % (gu[:5], gu)
     files, records, code = effects(em, gu, rom, n3ds, wiiu, lists)
     ents = model(em, gu, rom, n3ds, wiiu) + list(lists.values()) + [k + (d,) for k, d in files.items()] + \
-        sound(em, gu, wiiu, notes)
+        sound(em, gu, wiiu, rom, notes)
     mod_, = (d for p, t, d in ents if t == T['MOD'] and p == stem + 'mod\\' + gu)
     own = {0: (stem + 'mod\\' + gu, T['MOD']), 12: ('sound\\call\\em\\' + gu, TG['CALL']),
            13: ('sound\\se\\em\\%s\\snd_%s' % (gu, gu), TG['REQ']), 15: (PTS % gu, T_PTS),

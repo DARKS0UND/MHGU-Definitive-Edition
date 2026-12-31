@@ -44,4 +44,5 @@ The registry and file pools of `[pools]` grow with the entries (registry_index p
 `quests.md`: 14 quests to hunt one of them and 3 where he intrudes, with the other monsters of each. Only the two
 Qurupeco are ported now; the monsters GU lacks are listed there for later ports (maintainer, 2026-12-30).
 
-GU has the Deserted Island (map 6), the Misty Peaks (map 4) and the Volcano, not the Sandy Plains or the Flooded Forest.
+GU has the Deserted Island (map 6) and the Misty Peaks (map 4), not the Sandy Plains or the Flooded Forest. Its Volcano
+is another map than MH3U's.
