@@ -4,6 +4,11 @@ tools/release.py puts the section of the core version being packaged into the re
 groups, **New** (something added) and **Fixed** (what works now, not what was broken), one short plain line each,
 written for players; write the section before `release.py package`.
 
+## v6.3.1
+**Fixed**
+- Purple-lib's Mod Options opens again, instead of the game's own Options.
+- "Bad Hair Day: Iodrome" and three more High Rank quests from MH4U pay High Rank materials, not G-rank ones.
+
 ## v6.3.0
 **New**
 - Korean: with the [Korean fan patch](https://github.com/ZellD-0371/MHGU-KoreanPatch), the mod's own text shows in

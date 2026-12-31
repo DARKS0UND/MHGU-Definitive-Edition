@@ -9,7 +9,8 @@ name = "quests"
 kind = "utility"           # a shared package (shared/<game>/<name>): the installer's Utility kind
 title = "MH4U Quests"
 game = "4u"                # the game it is ported from: "4u" or "3u"
-version = "0.2.0"          # bump on every published change of its quests or gear
+version = "0.2.1"          # bump on every published change of its quests or gear
+                           # 0.2.1 (2026-12-31, 6.3.1): 1082, 1086, 1088 and 1090 pay High Rank items;
                            # 0.2.0 (2026-12-30, 6.2.0): 11163 "USJ: Tigrex 3D" is back; the two USJ quests give 4U's
                            # passes and tickets; the Star Knight set and sword (#126, its star_knight entry);
                            # 0.1.2 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);

@@ -3,7 +3,8 @@
 # version (tools/release.py). Bump on every published change of the module or of any data file.
 name = "core"
 title = "MHGU Definitive Edition core"
-version = "6.3.0"          # 6.3.0: the quest-end skip in GU's Options, the Korean text beside the Korean fan patch
+version = "6.3.1"          # 6.3.1: the Quest End Skip row in GU's own table, for Purple-lib (#134);
+                           # 6.3.0: the quest-end skip in GU's Options, the Korean text beside the Korean fan patch
                            #        (#128), skill tree 206 and skill 328 in GU's skill pages, 4U's walks through a
                            #        wall and a walk held at one given up, the Sunken Hollow's take-offs and ceiling
                            #        moves, Red Khezu's crackle, one snore for three ports (#88);
