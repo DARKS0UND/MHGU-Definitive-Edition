@@ -273,9 +273,11 @@ def build_order():
 def pack_reads(p):
     """the other packages whose built monster arcs the pack step of package p reads: patrol4u / route4u read the built
     AI table (actions.table) of each monster its entries carry 4U moves for (leave4u.places), and a map carries ports
-    that require it (the Battlequarters: Apex, Rusted Kushala Daora)"""
-    import actions, leave4u
+    that require it (the Battlequarters: Apex, Rusted Kushala Daora). An MH3U map compares its rounds with the AI table
+    of every monster that comes to it (routes3u.patrols), ports of MH4U's among them (the Sandy Plains: Great Jaggi)"""
+    import actions, leave4u, routes3u
     ems = {em for e in p['data'] for em, _, _, _ in leave4u.places(e['name'])}
+    ems |= {em for e in p['data'] for em, em3, _, _ in routes3u._visits(e['name']) if em3 not in routes3u.OWN_SCRIPTS}
     return {alloc.package(m) for m in map(actions.entry_of, ems) if m} - {p['name']}
 
 
