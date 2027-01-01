@@ -24,10 +24,11 @@ Layout (same in both games, decoded on 4U em089.mrl and GU em049_00 / em080_00):
   kind 3  u32 texture slot state word (tAlbedoMap, tExtendMap), u8 3, u8 nkeys, u16 0, nkeys x {u32 frame,
           u32 texture index}: no variable word (both games: 4U em019 / em078 / em093, GU em013_01 nkeys 4 =
           frames 0, 29, 30, 60, each track ends where the next starts; C). Parsed with var 0.
-  kind 4  3U only (its maps' water, sand and clouds): 4 slots of 80 B, one per texture layer, {u32 period << 8 | on,
-          f32 du, dv, 17 more that never change}, a steady scroll by (du, dv) per period; the entry's length is a
-          common multiple of the periods. Parsed as the kind-6 track of the first slot that is on: Capcom moves the
-          material's one picture with it (Misty Peaks, Deserted Island: 37 of 37 with slot 0 on, 24 of 25 with slot 1).
+  kind 4  3U's maps (water, sand and clouds), a few files of 4U (map 1, village 0) and GU (maps 4 and 11, leg armor 72):
+          4 slots of 80 B, one per texture layer, {u32 period << 8 | on, f32 du, dv, 17 more that never change}, a
+          steady scroll by (du, dv) per period; the entry's length is a common multiple of the periods. Parsed as the
+          kind-6 track of the first slot that is on: Capcom moves the material's one picture with it (Misty Peaks,
+          Deserted Island: 37 of 37 with slot 0 on, 24 of 25 with slot 1).
   An entry without tracks on a constant buffer has cb list offset 0 (4U Rajang em019's texture-swap entries):
   ntracks comes from the flags.
           loop bit: 4U Solid/Liquid/Gas 0x11, transitions 0x10, Small/Large 5, SmalltoLarge 4; GU 8/9
