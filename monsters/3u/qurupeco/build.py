@@ -44,7 +44,8 @@ def weapons():
     for nn, models in WEAPONS.items():
         for model, gu in models.items():
             yield steps.weapon(ROMFS, nn, '%s%03d' % (PREFIX[nn], model), '%03d' % gu, '--model', gu, '--alpha-test-4u',
-                               '--anim-4u', '--shield-bone0', *(('--oil-from', 36) if nn == 1 else ()), src=GEAR)
+                               '--anim-4u', '--shield-bone0', '--hd-game', '3u',
+                               *(('--oil-from', 36) if nn == 1 else ()), src=GEAR)
 
 
 def sounds():

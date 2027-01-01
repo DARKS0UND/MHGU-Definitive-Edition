@@ -5,7 +5,7 @@
                                             4U DIR4U/pl_<pfx>NNN.arc whose MOD part GU also has (same class and
                                             number, same bones / bounding box / material names)
   weapon4u2gu.py convert NN IN.arc OUT.arc IDX.pkl [--model M] [--alpha-test-4u] [--anim-4u] [--shield-bone0]
-                 [--opaque-4u] [--oil-from Z]
+                 [--opaque-4u] [--oil-from Z] [--hd-game GAME]
                                             --alpha-test-4u: templates keep the 4U alpha test (pick_template;
                                             off = the Gogmazios / Tigerstripe builds, byte-identical)
                                             --opaque-4u (with --alpha-test-4u): an opaque 4U material on a non-exact
@@ -17,6 +17,8 @@
                                             vertex on bone 0, as GU's own shields (shield_bone0); off = as above
                                             --oil-from: an SnS blade of another game: its own oil shell above height
                                             Z (OIL_OWN_SHELL and OIL_GU_SHELL go by 4U's model numbers)
+                                            --hd-game: an arc of another game: GAME goes before its textures' names
+                                            in the HD sources (tools/hdtex.py): MH3U and MH4U each have an axe021
   weapon4u2gu.py check OUT.arc              parse every entry back (armor4u2gu.check + MOD/MRL material cover)
 
 Rules, each checked on the 4U -> GU weapon pairs Capcom made (GU keeps 4U weapon model numbers: GS 56/62 same-number
@@ -488,7 +490,8 @@ def shell_1weight(gmod):
     return bytes(gmod)
 
 
-def convert(nn, src, idx, model=None, log=print, alpha=False, anim=False, shield0=False, opaque=False, oil_from=None):
+def convert(nn, src, idx, model=None, log=print, alpha=False, anim=False, shield0=False, opaque=False, oil_from=None,
+            hd_game=None):
     pf = PFX[nn]
     n4 = int(re.search(r'pl_%s(\d+)\.arc$' % pf, src).group(1))
     model = n4 if model is None else model
@@ -511,7 +514,8 @@ def convert(nn, src, idx, model=None, log=print, alpha=False, anim=False, shield
     for p in own:
         # HD: Monkbreh's HD Textures rule for gear: albedo (_BM) of 128 px and up 2x, the rest and +A as they are
         src = tex.decode(tex4[p])
-        img = hdtex.get(src, p, scale=2) if p.endswith('_BM') and src.shape[1] >= 128 else src
+        key = hd_game + '\\' + p if hd_game else p
+        img = hdtex.get(src, key, scale=2) if p.endswith('_BM') and src.shape[1] >= 128 else src
         gtex.append((gpath(p), tex.encode_gu(img, 'bc3')))
         a = src[..., 3:4].repeat(4, -1)
         gtex.append((gpath(p) + '+A', tex.encode_gu(np.ascontiguousarray(a), 'bc4')))
@@ -691,9 +695,10 @@ if __name__ == '__main__':
         a = sys.argv[2:]
         mdl = int(a[a.index('--model') + 1]) if '--model' in a else None
         oil_from = float(a[a.index('--oil-from') + 1]) if '--oil-from' in a else None
+        hd_game = a[a.index('--hd-game') + 1] if '--hd-game' in a else None
         data = convert(int(a[0]), a[1], pickle.load(open(a[3], 'rb')), model=mdl, alpha='--alpha-test-4u' in a,
                        anim='--anim-4u' in a, shield0='--shield-bone0' in a, opaque='--opaque-4u' in a,
-                       oil_from=oil_from)
+                       oil_from=oil_from, hd_game=hd_game)
         open(a[2], 'wb').write(data)
         print(len(data), 'bytes ->', a[2])
     elif cmd == 'check':
