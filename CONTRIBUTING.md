@@ -378,8 +378,8 @@ package.)
 2. Bump the versions: `module/core.toml` (core), the `package.toml` of each changed package (`requires_core` too when
    it needs the new core), and `installer/Cargo.toml` to the same version (the workflow refuses a tag that does not
    match it). Build the installer once so `installer/Cargo.lock` follows (CI builds `--locked`), and commit all of it.
-3. `python3 tools/release.py all --hd <pack>`: builds everything without test switches, checks it and packages
-   `dump/release/v<version>/` (the all-in-one zip or its parts, the update zips, the HD zip, the icons zip,
+3. `python3 tools/release.py all --hd <pack> --previews <dir>`: builds everything without test
+   switches, checks it and packages `dump/release/v<version>/` (the all-in-one zip or its parts, the update zips, the HD zip, the icons zip,
    `manifest.json`, `NOTES.md`: the release's text). The update zips are made against the `manifest.json` of each earlier release in
    `dump/release/`.
    Test that folder in game through the installer (`MHGU_DE_RELEASES`, above), on MHGU Recomp and on Ryujinx, with
@@ -389,6 +389,8 @@ package.)
    The HD texture pack comes first: `tools/hdtex.py pack <upscaled> <pack>` (from the maintainer's upscaled textures,
    see `tools/hdtex.py`). It becomes `Zip-MHGU-Definitive-Edition-HD-<version>.zip`: a mod folder of its own for
    players who extract by hand, files of the mod's folder for the installer.
+   `<dir>` holds the six pictures of the installer's HD Project page (`release.py`'s help names them), made from the
+   game without and with each of Monkbreh's packs; they change only when that page's packs do.
 4. Tag `main`: `git tag v<version> && git push origin v<version>`. The Installer workflow builds the .exe and the
    AppImage for x86_64 and arm64, starts each on its system (Windows, Windows 11 on ARM, Linux, Linux on ARM) and
    drafts the release "MHGU Definitive Edition <version>" here.
@@ -398,9 +400,9 @@ package.)
    nothing to install from it.
 6. Check the draft, then publish it: it becomes this repository's Latest release, which the installer installs.
 
-Pre-releases: `release.py all --hd <pack> --pre N` (version `<core>-pre.N`), published as GitHub pre-releases; the installer
-offers them only when its Settings switch is on. Take one that is never published out of the bug report form's list: the
-next release would make an update zip from it.
+Pre-releases: `release.py all --hd <pack> --previews <dir> --pre N` (version `<core>-pre.N`), published as GitHub
+pre-releases; the installer offers them only when its Settings switch is on. Take one that is never published out of
+the bug report form's list: the next release would make an update zip from it.
 
 ## Human note and AI notes
 

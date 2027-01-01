@@ -17,6 +17,9 @@ main).
                              folder `tools/hdtex.py pack` wrote, zipped as its own mod folder 'MHGU Definitive
                              Edition HD' for players who extract by hand; the installer (manifest.json `hd`) puts its
                              files into the mod's folder, and a release without them would take them out of every place
+  --previews DIR (package, all)   needed: the pictures of the installer's HD Project page (installer/gui/src/packs.rs),
+                             DIR/hd_{gear,monsters,menus}_{sd,hd}.webp: the same 16:9 picture of the game without and
+                             with each pack. They are the game's, so they ship in the icons zip, never in the installer
   release.py publish [DIR] [--yes]
                              REPO's draft v<release> (drafted by .github/workflows/installer.yml on the tag, with the
                              installer's files) gets DIR's zip(s), update zips, icons zip, manifest.json and mod.json
@@ -556,19 +559,28 @@ def first_shipped(out_dir):
     return out
 
 
-def write_icons(path):
+PREVIEWS = ['hd_%s_%s.webp' % (pack, side) for pack in ('gear', 'monsters', 'menus') for side in ('sd', 'hd')]
+
+
+def write_icons(path, previews):
     """Zip-icons-<release>.zip: <package>.png per monster and shared package (tools/ui_icons.py package_icons) and per map
-    (its minimap: map_icons), deterministic"""
+    (its minimap: map_icons), and the folder `previews`' PREVIEWS, deterministic. Returns the packages with an icon"""
     from PIL import Image
+    members = []
+    for name, img in sorted({**ui_icons.package_icons(), **ui_icons.map_icons()}.items()):
+        b = io.BytesIO()
+        Image.fromarray(img, 'RGBA').save(b, 'PNG', optimize=True)
+        members.append((name + '.png', b.getvalue()))
+    icons = [name[:-4] for name, _ in members]
+    for name in PREVIEWS:
+        with open(os.path.join(previews, name), 'rb') as f:
+            members.append((name, f.read()))
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_STORED) as z:
-        for name, img in sorted({**ui_icons.package_icons(), **ui_icons.map_icons()}.items()):
-            b = io.BytesIO()
-            Image.fromarray(img, 'RGBA').save(b, 'PNG', optimize=True)
-            zi = zipfile.ZipInfo(name + '.png', date_time=(2026, 1, 1, 0, 0, 0))
+        for name, data in members:
+            zi = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
             zi.external_attr = 0o644 << 16
-            z.writestr(zi, b.getvalue())
-    with zipfile.ZipFile(path) as z:
-        return sorted(n[:-4] for n in z.namelist())
+            z.writestr(zi, data)
+    return icons
 
 
 MIGRATIONS = os.path.join(ROOT, 'migrations.toml')
@@ -726,10 +738,13 @@ def mod_json(rel):
                 description='Monster Hunter Generations Ultimate, the birthday opus we all deserved')  # the repo's
 
 
-def package(out, pre, hd):
+def package(out, pre, hd, previews):
     hd_rf = os.path.join(hd, 'romfs')
     if not os.path.isfile(os.path.join(hd_rf, 'nativeNX', 'mhgu_de', 'hd_files.lst')):
         sys.exit('--hd %s: no romfs/nativeNX/mhgu_de/hd_files.lst (tools/hdtex.py pack HD %s)' % (hd, hd))
+    gone = [n for n in PREVIEWS if not os.path.isfile(os.path.join(previews, n))]
+    if gone:
+        sys.exit('--previews %s: no %s' % (previews, ', '.join(gone)))
     bad = check()
     if bad:
         sys.exit('not releasable:\n  ' + '\n  '.join(bad))
@@ -767,7 +782,7 @@ def package(out, pre, hd):
         upd = ex.submit(write_updates, out, rel, [m for ms in by.values() for m in ms], files)
         zips = write_all_in_one(out, rel, [m for ms in by.values() for m in ms])
         updates = upd.result()
-    icons = write_icons(os.path.join(out, ICONS % rel))
+    icons = write_icons(os.path.join(out, ICONS % rel), previews)
     hd_members = [(HD_FOLDER + '/romfs/' + os.path.relpath(os.path.join(d, f), hd_rf).replace(os.sep, '/'),
                    os.path.join(d, f)) for d, _, fs in os.walk(hd_rf) for f in fs]
     write_zip(os.path.join(out, HD_ZIP % rel), hd_members)
@@ -936,6 +951,11 @@ def main():
         i = a.index('--hd')
         hd = a[i + 1]
         del a[i:i + 2]
+    previews = None
+    if '--previews' in a:
+        i = a.index('--previews')
+        previews = a[i + 1]
+        del a[i:i + 2]
     jobs = None
     if '-j' in a:
         i = a.index('-j')
@@ -947,6 +967,8 @@ def main():
     if a[0] in ('package', 'all') and not hd:
         sys.exit('release.py %s needs --hd PACK (tools/hdtex.py pack): without the HD textures, the installer takes '
                  'them out of every place that has them' % a[0])
+    if a[0] in ('package', 'all') and not previews:
+        sys.exit("release.py %s needs --previews DIR: the pictures of the installer's HD Project page" % a[0])
     if a[0] in ('build', 'all'):
         build(jobs)
     if a[0] == 'check':
@@ -954,7 +976,7 @@ def main():
         print('releasable' if not bad else 'not releasable:\n  ' + '\n  '.join(bad))
         sys.exit(1 if bad else 0)
     if a[0] in ('package', 'all'):
-        package(a[1] if len(a) > 1 else default_out, pre, hd)
+        package(a[1] if len(a) > 1 else default_out, pre, hd, previews)
     if a[0] == 'publish':
         publish(a[1] if len(a) > 1 and not a[1].startswith('--') else default_out, '--yes' in a)
 
