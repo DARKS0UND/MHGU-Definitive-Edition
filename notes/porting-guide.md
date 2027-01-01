@@ -1066,6 +1066,8 @@ Formats and readers: `notes/3u-formats.md`. His own notes are the worked example
   GU (`tools/snd3u2gu.py`). Loudness was matched on the Misty Peaks, which both games have.
 - **Monsters 3U's quests name and GU lacks** are written down in `monsters/3u/qurupeco/notes/quests.md` ("Missing in
   GU"), with the quest and the chance: a later port adds itself there.
+- **Being hit is not proof that his attacks work.** His blows landed and none of his shots did: 3U's joint 1000 (the
+  shot itself) is 255 in GU. Try every attack once with the hunter standing in it (`MHGU_ATKTRACE=1` logs each hit).
 - **Send every monster of the map through every exit**, called ones too, and not only the ported one: the exits' far
   points and the reasons an exit is for are the map's, and a mistake there shows with one monster and not another.
 - **MHGU Recomp's test options save rounds** (its `runtime/hle/quickhunt.c`, `emtrace.c`, `dummy.c`): `MHGU_QUICKHUNT`

@@ -286,6 +286,8 @@ calls them):
 - **Mounting** is newer than 3U. He takes GU's reactions in his own motions, picked the way GU's Barioth uses its own;
   while ridden he bucks with actions 1/110 and 1/111. A Kinsect gets Yian Kut-Ku's extracts from the same parts, and
   blastblight works on him as on GU's other monsters from 3U.
+- **Only Crimson roars** (C): attack record 16, the one that makes hunters cover their ears, is his alone, in 1/0, 3/10
+  and 3/13. Qurupeco's same three actions have none, in 3U too.
 
 Differences from 3U:
 - Songs 5 and 6 put a Palico to sleep for GU's own 11 s (0x1157814). Cha-Cha and Kayamba slept 8 to 18 s.

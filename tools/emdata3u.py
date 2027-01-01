@@ -73,7 +73,10 @@ def attackdata(d):
 
 
 def size_row(r, word=bytes(2)):
-    return r[:10] + word + r[12:28] + bytes(4) + r[28:] + bytes(4)
+    """3U's joint 1000 is the object itself, 255 in GU (0x16e038), which would look for a joint of that number; 1001,
+    its second point, is the same in both (0x16e02c)"""
+    joint, = struct.unpack_from('<H', r)
+    return struct.pack('<H', 255 if joint == 1000 else joint) + r[2:10] + word + r[12:28] + bytes(4) + r[28:] + bytes(4)
 
 
 def hts(groups):

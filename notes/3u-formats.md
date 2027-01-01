@@ -26,7 +26,8 @@ What a 3U port starts from. Every line is marked: (C) confirmed on the EUR ROM, 
 - (C) A monster arc holds no sound bank (4U's SNDB / SREQ); the sounds are under `arc/sound`.
 - (C) `tools/emdata3u.py` turns the attack table (HTD), hit sizes (HTS) and body volumes (BDD) into GU's, checked by
   rebuilding GU's own files of 18 monsters (`selftest`). What an attack does to the hunter is numbered differently in
-  the two games: a copied number gives another reaction.
+  the two games: a copied number gives another reaction. Joint 1000 of a hit size is the thing itself (every shot's);
+  GU's number for it is 255 (`0x16e038`), and with 1000 the shot flies through the hunter.
 - (C) The status file (EMS) and the species row in 3U's code (table `0xc1c008`, [em][variant]) are 4U's etd and emd in
   an older form; `tune()` and `base()` in `tools/emdata3u.py` write GU's dttune and dtbase from them. 3U reads the file
   as `status()` does (`0x29c744`, equal on all 85 files) and uses it through `0x84d3d0`; GU's twin is `0x71078`.
