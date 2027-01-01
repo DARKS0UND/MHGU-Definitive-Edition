@@ -72,7 +72,7 @@ Apex) and 244 (OUTBREAK, frenzy) belong to no monster.
 | Everwood (White Monoblos) | m37 | 24 |  |
 | Sandy Plains | m38 | 5 | 244 |
 | Flooded Forest | m39 | 13 | 243 |
-| Volcano (MH3U) | m40 | 12 | 241 |
+| Volcano | m40 | 12 | 241 |
 
 The stage in AI tables is GU's number for a map of an earlier game in its monsters' scripts, where one of them has a
 case for it.
@@ -103,7 +103,7 @@ case for it.
 | 0x913 | Tower Summit |
 | 0x914 | Sandy Plains |
 | 0x915 | Flooded Forest |
-| 0x916 | Volcano (MH3U) |
+| 0x916 | Volcano |
 
 ## Quests
 
@@ -127,7 +127,7 @@ case for it.
 | 444 | (dropped, ID kept) | MH4U Quests |
 | 445 | (dropped, ID kept) | MH4U Quests |
 | 450 | (dropped, ID kept) | MH4U Quests |
-| 451 | Harvest Tour: Volcano | Volcano (MH3U) |
+| 451 | Harvest Tour: Volcano | Volcano |
 | 524 | (dropped, ID kept) | MH4U Quests |
 | 525 | Advanced: Miner Issues | Frenzy |
 | 526 | King of the Skies | MH4U Quests |
@@ -182,7 +182,7 @@ case for it.
 | 850 | Nocturnal Commission | MH4U Quests |
 | 851 | Siren's Song | Qurupeco |
 | 852 | Harvest Tour: Flooded Forest | Flooded Forest |
-| 853 | Harvest Tour: Volcano | Volcano (MH3U) |
+| 853 | Harvest Tour: Volcano | Volcano |
 | 912 | Hunt-a-thon: Gravios | MH4U Quests |
 | 944 | (dropped, ID kept) | MH4U Quests |
 | 952 | Azure Attack | Qurupeco |
@@ -252,7 +252,7 @@ case for it.
 | 10348 | (dropped, ID kept) | MH4U Quests |
 | 10349 | Hunters' Heaven | MH4U Quests |
 | 10350 | Sand Blasted | Dah'ren Mohran |
-| 10351 | Harvest Tour: Volcano | Volcano (MH3U) |
+| 10351 | Harvest Tour: Volcano | Volcano |
 | 10435 | Dastardly Duo | MH4U Quests |
 | 10436 | (dropped, ID kept) | MH4U Quests |
 | 10437 | Operation Catch-a-Kecha | MH4U Quests |
@@ -312,7 +312,7 @@ case for it.
 | 10587 | Reel in a Rathian | Qurupeco |
 | 10588 | Gathering of Songbirds | Crimson Qurupeco |
 | 10589 | Harvest Tour: Flooded Forest | Flooded Forest |
-| 10590 | Harvest Tour: Volcano | Volcano (MH3U) |
+| 10590 | Harvest Tour: Volcano | Volcano |
 | 10672 | Advanced: Approaching Storm | Frenzy |
 | 10673 | Advanced: Eerie Aerie | Frenzy |
 | 10674 | Advanced: Bug Bite | Frenzy |
@@ -426,7 +426,7 @@ case for it.
 | 11188 | Harvest Tour: Flooded Forest | Flooded Forest |
 | 11189 | Bye-Bye, Bloom | Crimson Qurupeco |
 | 11190 | [Advanced] Crimson Crisis | Crimson Qurupeco |
-| 11191 | Harvest Tour: Volcano | Volcano (MH3U) |
+| 11191 | Harvest Tour: Volcano | Volcano |
 | 11251 | Hunger Games | MH4U Quests |
 | 11252 | Death and Taxidermy | MH4U Quests |
 | 11253 | Royal Assassination | MH4U Quests |
@@ -1898,7 +1898,7 @@ The model numbers the hunter gear claims.
 | questMessage | 128 | Everwood | Everwood (White Monoblos) |
 | questMessage | 129 | S. Plains | Sandy Plains |
 | questMessage | 130 | F. Forest | Flooded Forest |
-| questMessage | 131 | Volcano 3U | Volcano (MH3U) |
+| questMessage | 131 | Volcano | Volcano |
 
 ## Records added to GU's tables
 

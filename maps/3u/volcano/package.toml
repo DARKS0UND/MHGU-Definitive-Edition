@@ -1,15 +1,15 @@
 # Volcano map package (maps/3u/volcano): MH3U's map 5 as a stage alias of GU stage 12, the Volcanic Hollow (which stays
-# untouched), with its Harvest Tours. GU has another map called Volcano, that of the older games. Notes: notes/volcano.md.
+# untouched), with its Harvest Tours. GU has another map called Volcano, that of the older games: they share the name. Notes: notes/volcano.md.
 name = "volcano"
 kind = "map"
-title = "Volcano (MH3U)"
+title = "Volcano"
 game = "3u"                # the game it is ported from: "4u" or "3u"
 version = "0.1.0"          # bump on every published change of the map's files
 requires_core = "6.4.0"    # 6.4.0: breakables held in areas 8 to 15 too ([stage] hold_kobj_areas)
 gu_stage = 12              # the GU stage it is an alias of (the Volcanic Hollow)
 folder = 40                # its own RomFS stage folder: m40
 stage_3u = 5               # MH3U's map 5: its pictures and area records
-board_name = {eng = "Volcano 3U", fre = "Volcan 3U", ger = "Vulkan 3U", ita = "Vulcano 3U", spa = "Volcán 3U"}
+board_name = {eng = "Volcano", fre = "Volcan", ger = "Vulkan", ita = "Vulcano", spa = "Volcán"}
 
 [stage]                    # the Volcano as an alias of the Volcanic Hollow (module/stage_alias.c; tools/map3u.py)
 card = "maps/3u/volcano/card.png"   # its quest card picture (own art; card_hd.png beside it: HD UI's size)

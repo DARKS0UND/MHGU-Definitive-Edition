@@ -22,7 +22,7 @@ STEPS = [
     ('ui', 'its area maps + whole map (after stage)', lambda: [py('tools/mapui3u.py', 'volcano', flags=('-B',))]),
     ('tours', 'Harvest Tours 451 853 10351 10590 11191 (MH3U 01501 01801 11201 11402 11701)',
      lambda: [py('tools/quest3u2gu.py', 'volcano', flags=('-B',))]),
-    ('stagename', 'board name "Volcano 3U" (TXTA)',
+    ('stagename', 'board name "Volcano" (TXTA)',
      lambda: [py('tools/stage_name_map.py', 'volcano', flags=('-B',))]),
     ('pack', 'gen/*.sec -> gen/volcano.bin', lambda: [py('tools/portdata.py', 'pack', 'volcano')]),
 ]

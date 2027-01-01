@@ -49,7 +49,7 @@ everwood_kirin = { board = "미지의 삼림" }
 everwood_wmonoblos = { board = "미지의 삼림" }
 sandy_plains = { board = "모래 평원" }
 flooded_forest = { board = "수몰된 숲" }   # not checked against a Korean release yet
-volcano = { board = "화산 3U" }   # GU's own word for its Volcano + 3U
+volcano = { board = "화산" }   # GU's own word for its Volcano
 
 [classes]                  # the patch's own names of GU's monster classes, for the installer
 "Fanged Beast" = "아수종"
@@ -1741,7 +1741,7 @@ volcano = { board = "화산 3U" }   # GU's own word for its Volcano + 3U
 "questMessage.128" = { text = "미지의 삼림", en = "7145d126" }
 "questMessage.129" = { text = "모래 평원", en = "fefc7488" }
 "questMessage.130" = { text = "수몰된 숲", en = "c919dff3" }
-"questMessage.131" = { text = "화산 3U", en = "443fc81a" }
+"questMessage.131" = { text = "화산", en = "8ea2c5b5" }
 "skillData.656" = { text = "속성해방", en = "a06174c2" }
 "skillData.657" = { text = "무기에 잠든 속성을 해방하고\r\n속성 공격과 상태 이상 공격을 강화한다.", en = "546db951" }
 "skillTypeData.412" = { text = "속성해방", en = "d60d2102" }
