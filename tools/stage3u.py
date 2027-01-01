@@ -106,6 +106,8 @@ EDGE = 0x40000437                    # 3U: the monsters' drop edge above a ledge
 CLIMB, RIM = (60, 400), 200          # see mark_edges: heights of a step, of GU's walls one jumps off
 # 3U's walls where a ground drops off into deep water: one turns back who walks (it faces the land), one who swims
 SHORE, SWIMMERS = 0x40000491, 0x40000451
+# beside the vines, 50 in front of them: it holds only a hunter who climbs (bit 8 of 3U's hunter masks, 0x8b24a0)
+CLIMBERS = 0x4000053D
 
 
 def _number(w):
@@ -142,6 +144,8 @@ def wall_words(w):
         return W0 | 0x4F7, 0, 0x10001
     if w[0] == SWIMMERS:                                 # nobody swims in GU: it holds no one
         return W0 | 0x7F, 0, 1
+    if w[0] == CLIMBERS:                                 # Capcom's word there (C: m01a11, GU's Deserted Island m06a04)
+        return W0 | 0x1007F, 0, 1
     kind = 0x408 if w[1] & 8 else 0x10000000 if w[1] & 0x100 else 1
     who = w[0] & 0x3F | (w[0] >> 10 & 1) << 6 | (w[0] >> 11 & 1) << 18 | (w[0] >> 12 & 1) << 9
     return W0 | who, _number(w) | (GROUND[w[2] & 0xFF] if w[1] & 8 else 0), kind

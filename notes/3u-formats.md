@@ -213,7 +213,9 @@ exits and breakables.
   belongs to; 0x644e4c drops the group when it breaks. GU drops a whole part instead (0x4ffdc4), 2n - 1 while
   breakable n stands: `stage3u.split_parts`.
 - (C) Walls 40000491 / 40000451 (the two faces) follow the edge where the deep water begins: who walks stops there,
-  who swims does not (masks at 0x8b24a0).
+  who swims does not (the hunter's masks, 0x8b24a0). Their bit 8 is for a hunter who is not climbing: 4000053d, a strip
+  on both sides of a vine and 50 in front of it, holds only who climbs. Capcom's is 0201007f on GU's Deserted Island
+  (m01a11, m06a04).
 - (C) Word 0 of a collision group, its low bits, says who passes: 0 the camera, 1 hunters, 2 monsters, 5 companions,
   10 projectiles (GU's bit 6), for walls and floors: some floors are the monsters' only, over the hunters'. Two more for
   walls, from the mask of a monster (0x846878, GU 0xbd814): 11 every monster but the species with flag 0x100, Gobul, in

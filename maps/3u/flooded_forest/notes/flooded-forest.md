@@ -34,6 +34,8 @@ stands inside the walls of a giant tree in 3U too.
 ## 3. Steps, cliffs and rocks
 Found and built as on the Sandy Plains (its section 3):
 - steps to climb in the camp, in 1 (one is the way up to 8), in 9 (the way up to 10) and in 10;
+- vines in 8, up to its ledge, the way back to 1: A takes hold of them, as of the Deserted Island's; the strips beside
+  them hold only who climbs, as in 3U;
 - one cliff to jump off, the east side of 7;
 - six breakables: one in 2, two in 8, one in 9, two in 10.
 
