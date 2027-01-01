@@ -115,9 +115,10 @@ typedef void (*tgt_update_t)(void *, const float *, float *, uint8_t *, uint8_t 
 
 /* the quest's rank class: 0, 1 low, 3 high, 5 G [3U *(0xc1bff8)+0x4044: 0, 1 low, 2 high, 3 G] */
 #define questRank()    FN(int32_t (*)(void *), 0x3a8d68)(*(void **)MAIN(0x188ad90))
-/* a move over several areas is not over yet: GU's copy of its destination (0xb5e74) [W+0xaec] */
 #define camEvent     FN(void (*)(void *, uint32_t, uint32_t, uint32_t, float), 0xaa418)       /* (self, kind, 255, 0, 0) */
-#define qp_leaves(self) (FIELD(uint8_t, self, 0x73f9) != AREA(self))
+/* a move over several areas is not over yet [W+0xaec is not his area]: GU's arrival puts its destination to 255
+ * (0xb5e8c). Not the copy +0x73f9: it keeps the old one where module/area4u.c ends a move in an area on the way */
+#define qp_leaves(self) (FIELD(uint8_t, self, 0x73f6) != 255)
 
 /* a flight (3U 0x84704c, 0x847134): the motion he glides on, the one that gains speed, two for his turns, and speeds */
 typedef struct { seq_entry glide, beat; uint16_t lean_l, lean_r; float top, least; } fly_rec;
