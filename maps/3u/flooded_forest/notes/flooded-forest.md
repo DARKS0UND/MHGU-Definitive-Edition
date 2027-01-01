@@ -65,8 +65,8 @@ Rathian, Pink Rathian, Deviljho, Duramboros, Crimson Qurupeco, with 3U's areas, 
   `monsters/3u/qurupeco/notes/quests.md`.
 - Rathian and Pink Rathian walk the round of area 2 from the end they are at, as in 3U (`module/patrol4u.c` NEAR). At
   one stop each in 1, 4 and 7 they do not walk over to look at a spot: GU's table has other scripts under those numbers.
-- The walls across areas 1 and 4 (40000c33) hold Gobul alone, as in 3U (bit 11, `stage3u.wall_words`): Deviljho's round
-  in area 4 and his way to 7 lead through them.
+- The walls across areas 1 and 4 (40000c33) hold Gobul alone in 3U, and nobody here (`stage3u.wall_words`): the rounds
+  of Deviljho, Rathian, Pink Rathian and Crimson in area 4 and Deviljho's way to 7 lead through them.
 - Leaving area 4, Crimson picks one of five areas with equal odds in 3U. GU's record holds four: he does not turn
   straight back to the one he came from, and from elsewhere the last one (10) is out (`routes3u._four`).
 

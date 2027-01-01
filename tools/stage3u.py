@@ -135,10 +135,12 @@ def ground_words(w):
 
 
 def wall_words(w):
-    """GU's words 0..2 of a 3U wall group. Word 0: who passes (bit 0 camera, 1 hunters, 2 monsters, 5 companions: the
-    masks of 0x9578a4, 0x95777c, 0x957730; projectiles 3U bit 10, monster shell 0x9f4918, 4U and GU bit 6, 4U 0x9aad8c;
-    of a monster's mask, 3U 0x846878 and GU 0xbd814: every one but Gobul in posture 4, 3U bit 11, GU 18, and the large
-    ones, not in actions of category 11, 3U bit 12, GU 9).
+    """GU's words 0..2 of a 3U wall group. Word 0: who passes (bit 0 camera, 1 hunters, 2 large and 3 small monsters,
+    5 companions: the masks of 0x9578a4, 0x95777c, 0x957730; projectiles 3U bit 10, monster shell 0x9f4918, 4U and GU
+    bit 6, 4U 0x9aad8c; large monsters, not in actions of category 11, 3U bit 12, GU 9: a monster's mask is made in 3U
+    0x846878, GU 0xaa29c and 0xbd814).
+    3U's bit 11 opens a wall to every monster but Gobul in posture 4. GU's masks have the same monsters in bit 18, but
+    its bits 16 to 19 close a wall (the tests: 3U 0x16e66c, GU 0x181358), so they get bits 2 and 3, Gobul with them.
     3U's word 1: 8 = hunters climb it (0x959f00), 0x100 = a horn gets stuck in it (0x762b2c)"""
     if w[0] == EDGE:
         return W0 | 0x4F7, 0, 0x10001
@@ -147,7 +149,7 @@ def wall_words(w):
     if w[0] == CLIMBERS:                                 # Capcom's word there (C: m01a11, GU's Deserted Island m06a04)
         return W0 | 0x1007F, 0, 1
     kind = 0x408 if w[1] & 8 else 0x10000000 if w[1] & 0x100 else 1
-    who = w[0] & 0x3F | (w[0] >> 10 & 1) << 6 | (w[0] >> 11 & 1) << 18 | (w[0] >> 12 & 1) << 9
+    who = w[0] & 0x3F | (w[0] >> 10 & 1) << 6 | (w[0] >> 11 & 1) * 0xC | (w[0] >> 12 & 1) << 9
     return W0 | who, _number(w) | (GROUND[w[2] & 0xFF] if w[1] & 8 else 0), kind
 
 

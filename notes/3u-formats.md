@@ -223,9 +223,13 @@ exits and breakables.
 - (C) Word 0 of a collision group, its low bits, says who passes: 0 the camera, 1 hunters, 2 monsters, 5 companions,
   10 projectiles (GU's bit 6), for walls and floors: some floors are the monsters' only, over the hunters'. Two more for
   walls, from the mask of a monster (0x846878, GU 0xbd814): 11 every monster but the species with flag 0x100, Gobul, in
-  posture 4 (GU's bit 18), 12 the large ones, not in actions of category 11 (GU's bit 9). 40000411 is the invisible wall
-  around the ground one walks on, 40001411 the same where large monsters come and go (the Volcano), 40000c33 one for
-  Gobul (the Flooded Forest); Capcom never marked one as a step.
+  posture 4, 12 the large ones, not in actions of category 11 (GU's bit 9). 40000411 is the invisible wall around the
+  ground one walks on, 40001411 the same where large monsters come and go (the Volcano), 40000c33 one for Gobul (the
+  Flooded Forest); Capcom never marked one as a step.
+- (C) The games test that word against a mask in two ways: in 3U (0x16e66c) any bit they share opens the wall, in 4U
+  (0x2b9f48) and GU (0x181358) bits 0 to 15 open it and 16 to 19 close it, whatever else is shared. GU's masks have 3U's
+  bit 11 as bit 18, so GU can hold every monster but one species, not that species alone: `stage3u.wall_words` opens
+  such a wall to all monsters.
 - (C) Word 1 of a ground group is its kind, GU's is word 2 (`stage3u.ground_words`):
 
   | 3U | GU | |
