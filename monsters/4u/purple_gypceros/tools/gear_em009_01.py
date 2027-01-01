@@ -13,8 +13,6 @@ XR). Every piece's dye is 41 (one per series, as GU's).
 Choices (the rules of Monoblos' armor, listed for review):
   - Template: GU Gypceros Helm S / Cap S (313 / 314, HR) for Gypceros U, GU Gypceros Helm X / Cap X (815 / 816, G) for
     Gypceros Z: max level, limit levels, defense table, sound, look.
-  - Defense: 4U defense x the GU / 4U ratio of the plain set of the same tier: 4U Gypceros S (200 / 201) -> GU Gypceros S;
-    4U Gypceros X (552 / 553) -> GU Gypceros X: Gypceros U 48 -> 47, 24 -> 24; Gypceros Z 77 -> 105, 41 -> 63.
   - Skills: every tree (Expert, Stun, Wind Res, Handicraft, Stam Recov) has its GU name.
   - Level rows: the template's, Gypceros' own materials swapped for his (LEVEL_SWAP, LEVEL_SWAP_G; GU has no Hyper
     Purple Gypceros: his High / G hide stand in, Monoblos' rule).
@@ -31,28 +29,16 @@ from gear4u import EXE, RomFS, gu_arc, gmd, text4u   # noqa: E402
 NAME = 'purple_gypceros'
 LEVEL_SWAP = {'Hyper Gypceros Hide': 'Rubbery Purple Hide'}
 LEVEL_SWAP_G = {'Hyper Gypceros Piel': 'Rubbery Purple Hide+'}
-PAIRS = [('Gypceros U', [202, 203, 198, 197, 199], (313, 314), (145, 146), 'HR', LEVEL_SWAP),
-         ('Gypceros Z', [556, 560, 544, 544, 552], (815, 816), (414, 415), 'G', LEVEL_SWAP_G)]
-ANCHORS = {'HR': ([(200, 313)], [(201, 314)]),
-           'G': ([(552, 815)], [(553, 816)])}
+PAIRS = [('Gypceros U', [202, 203, 198, 197, 199], (313, 314), (145, 146), LEVEL_SWAP),
+         ('Gypceros Z', [556, 560, 544, 544, 552], (815, 816), (414, 415), LEVEL_SWAP_G)]
 TREE_4U_GU = {}
 DROPPED_TREES = set()
 TEMPLATE_WORD = '\0'
 SUBSTITUTES = {}
 
-def defense_map(exe, series, tier, defs):
-    """{4U defense: GU defense} of one pair's Blademaster / Gunner defenses `defs`"""
-    out = {}
-    for g, d4 in enumerate(defs):
-        ratios = [series[8 + 127 * gu + 106] / gear4u.armor_4u(exe, 33, k)['defense'] for k, gu in ANCHORS[tier][g]]
-        out[d4] = int(d4 * sum(ratios) / len(ratios) + 0.5)
-    return out
-
 
 def armor_specs(R, exe, mats):
     t4 = text4u('eng')
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    series = res['table\\armorSeriesData']
     gst = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\skillTypeData_eng'])
     gtree = {gst[i]: i // 2 for i in range(0, len(gst), 2)}
 
@@ -60,15 +46,14 @@ def armor_specs(R, exe, mats):
         if name in DROPPED_TREES: return None
         return gtree[TREE_4U_GU.get(name, name)]
     specs = []
-    for pair, parts, tpl, model, tier, swap in PAIRS:
+    for pair, parts, tpl, model, swap in PAIRS:
         recipes = []
         for (part, _), k in zip(gear4u.PARTS, parts):
             r = [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k)]
             assert r == [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k + 1)], (pair, part)
             recipes.append([(SUBSTITUTES.get(n, n), c) for n, c in r])
-        defs = [gear4u.armor_4u(exe, 33, parts[0] + g)['defense'] for g in range(2)]
-        specs.append(dict(template=tpl, model=model, parts=parts, defense=defense_map(exe, series, tier, defs),
-                          tree=tree, recipes=recipes, level_swap=swap, template_word=TEMPLATE_WORD))
+        specs.append(dict(template=tpl, model=model, parts=parts, tree=tree, recipes=recipes,
+                          level_swap=swap, template_word=TEMPLATE_WORD))
     return specs
 
 
@@ -77,8 +62,6 @@ def main():
     exe = open(EXE, 'rb').read()
     mats = items_em009_01.materials(R, exe)
     specs = armor_specs(R, exe, mats)
-    for (pair, *_), s in zip(PAIRS, specs):
-        print('%-10s defense %s' % (pair, s['defense']))
     tables, texts = gear4u.armors(NAME, [mats], specs, R, exe)
     secs = [portdata.tbla(tables), portdata.txta(texts)]
     if sys.argv[1:] == ['show']:

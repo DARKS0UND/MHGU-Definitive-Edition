@@ -13,7 +13,6 @@ Armor (choices, user 2026-10-20):
     sound; level rows' Hyper Zamtrios Piel -> T.Zamtrios Piel; scraps given: Heavy T.Zamtrios Scrap (GU's rule,
     tools/gear4u.py). Default dye = 4U's colour 0x36 (gold ff 91 41; the template's icy 0x0b made it silver, test
     2026-10-21).
-  - Defense: 4U 86 / 46 x GU / 4U Zamtrios X (102 / 84, 61 / 45) -> 104 / 62.
   - Skills by name (Stam Recov, Rec Speed, Tremor Res, Bleeding, FreeElemnt).
   - Recipes: 4U's; Meaty Piel (4U Zamite G hide, no GU item) -> Meaty Hide+ (GU's Zamite hide).
   - Model: 4U 436 / 437 (unused in GU; arcs from tools/armor4u2gu.py).
@@ -41,7 +40,6 @@ from gear4u import EXE, RomFS, gu_arc, gmd, text4u   # noqa: E402
 NAME = 'tigerstripe_zamtrios'
 PARA = 7                                 # GU mElement paralysis (4U status 2)
 TEMPLATE = (851, 852)                    # GU Zamtrios Helm X / Cap X
-TEMPLATE_DEF = (102, 61)
 ARMOR_SUBST = {'Meaty Piel': 'Meaty Hide+'}
 SUBSTITUTES = {'Rhenoplos Bone': 'Large Herbivore Bone', 'B.Tigrex Hardfang': 'Tigrex Hardfang',
                'Dire Blastheart': 'Tigrex Mantle'}
@@ -95,8 +93,7 @@ def armor_spec(R):
         assert r == [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(open(EXE, 'rb').read(), part, k + 1)]
         recipes.append([(ARMOR_SUBST.get(n, n), c) for n, c in r])
     return dict(name=NAME, materials=[items_em067_01.MATERIALS], template=TEMPLATE, model=(436, 437), parts=parts,
-                defense={86: round(86 * TEMPLATE_DEF[0] / 84), 46: round(46 * TEMPLATE_DEF[1] / 45)}, tree=tree,
-                recipes=recipes, level_swap={'Hyper Zamtrios Piel': 'T.Zamtrios Piel'},
+                tree=tree, recipes=recipes, level_swap={'Hyper Zamtrios Piel': 'T.Zamtrios Piel'},
                 template_word='Zamtrios')
 
 
@@ -130,9 +127,6 @@ def weapon_spec():
 
 def main():
     R = RomFS(gear4u.GU_ROMFS)
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    for g in range(2):
-        assert res['table\\armorSeriesData'][8 + 127 * TEMPLATE[g] + 106] == TEMPLATE_DEF[g]
     tables, texts = gear4u.armor(armor_spec(R), R)
     armor_secs = [portdata.tbla(tables), portdata.txta(texts)]
     ws = weapon_spec()

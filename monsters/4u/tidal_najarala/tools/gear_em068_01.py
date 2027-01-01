@@ -9,8 +9,6 @@ the 20 arcs pl_{m,f}_<part>{432,433}).
 its recipes, GU's own Lagiacrus X stays GU's).
 Choices (the rules of Black Gravios' and Monoblos' armor, listed for review):
   - Template: GU Najarala Helm X / Cap X (867 / 868, G rank, the same species): max level, limit levels, defense table, sound, look.
-  - Defense: 4U defense x the GU / 4U ratio of the same species' G set: 4U Najarala X (530 / 531: 86 / 46) -> GU Najarala X (867 / 868: 112
-    / 67). So 4U Z 88 / 47 -> 115 / 68. Scaled on GU's balance, as the user asked ("skaliere ... die Werte der Rüstung").
   - Skills by GU tree name.
   - Level rows: the template's, Najarala's own materials swapped for hers (LEVEL_SWAP).
   - Recipe items GU lacks: SUBSTITUTES (G, listed for review), Tigerstripe's rules: Rhenoplos Bone -> Large Herbivore Bone.
@@ -29,25 +27,13 @@ NAME = 'tidal_najarala'
 PAIRS = [('Najarala Z', [532, 536, 520, 520, 528], (867, 868), (432, 433),
           {'Najarala Cortex': 'T.Najarala Cortex', 'Najarala Piel': 'T.Najarala Piel',
            'Najarala Ampsounder': 'T.Najarala Splasher', 'Hyper Najarala Cortex': 'T.Najarala Cortex'})]
-ANCHORS = ([(530, 867)], [(531, 868)])   # (4U head ID, GU series), Blademaster, Gunner
 TREE_4U_GU = {'PunishDraw': 'Punish Draw'}
 TEMPLATE_WORD = None                     # hers contain the word too: tools/gear4u.py checks the swaps' sources below
 SUBSTITUTES = {'Rhenoplos Bone': 'Large Herbivore Bone'}
 
 
-def defense_map(exe, series, defs):
-    """{4U defense: GU defense} of one pair's Blademaster / Gunner defenses `defs`"""
-    out = {}
-    for g, d4 in enumerate(defs):
-        ratios = [series[8 + 127 * gu + 106] / gear4u.armor_4u(exe, 33, k)['defense'] for k, gu in ANCHORS[g]]
-        out[d4] = int(d4 * sum(ratios) / len(ratios) + 0.5)
-    return out
-
-
 def armor_specs(R, exe, mats):
     t4 = text4u('eng')
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    series = res['table\\armorSeriesData']
     gst = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\skillTypeData_eng'])
     gtree = {gst[i]: i // 2 for i in range(0, len(gst), 2)}
 
@@ -60,9 +46,8 @@ def armor_specs(R, exe, mats):
             r = [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k)]
             assert r == [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k + 1)], (pair, part)
             recipes.append([(SUBSTITUTES.get(n, n), c) for n, c in r])
-        defs = [gear4u.armor_4u(exe, 33, parts[0] + g)['defense'] for g in range(2)]
-        specs.append(dict(template=tpl, model=model, parts=parts, defense=defense_map(exe, series, defs),
-                          tree=tree, recipes=recipes, level_swap=swap, template_word=TEMPLATE_WORD))
+        specs.append(dict(template=tpl, model=model, parts=parts, tree=tree, recipes=recipes,
+                          level_swap=swap, template_word=TEMPLATE_WORD))
     return specs
 
 
@@ -71,8 +56,6 @@ def main():
     exe = open(EXE, 'rb').read()
     mats = items_em068_01.materials(R, exe)
     specs = armor_specs(R, exe, mats)
-    for (pair, *_), s in zip(PAIRS, specs):
-        print('%-10s defense %s' % (pair, s['defense']))
     tables, texts = gear4u.armors(NAME, [mats], specs, R, exe)
     secs = [portdata.tbla(tables), portdata.txta(texts)]
     if sys.argv[1:] == ['show']:

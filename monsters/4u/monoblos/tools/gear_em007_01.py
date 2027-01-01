@@ -11,9 +11,6 @@ Stouthorn).
 Choices (the rules of Black Gravios' armor, listed for review):
   - Templates: GU Diablos Helm / Cap (738 / 739, HR) for S, Diablos Helm X / Cap X (976 / 977, G) for X: max level,
     limit levels, defense table, sound, look.
-  - Defense: 4U defense x the GU / 4U ratio of a plain set of the same tier. G: 4U Diablos X (682 / 683) -> GU Diablos
-    X (976 / 977). HR: 4U has no Diablos S set (C: its Diablos heads are 74 / 75 rarity 3, 684 / 685 rarity 8 defense 1,
-    682 / 683 X, 688 / 689 Z), so Black Gravios' HR anchor: 4U Gravios S (216 / 217) -> GU Gravios (730 / 731).
   - Skills by GU tree name.
   - Level rows: the templates' (Diablos 9 levels, Diablos X 5), Diablos' own materials swapped for his: Majestic Horn ->
     Scarlet Finehorn (his HR horn), Hyper Diablos Cortex -> Monoblos Cortex (GU has no Hyper Monoblos, as Black
@@ -29,46 +26,31 @@ sys.path.insert(0, HERE)
 import gear4u, items_em007_01, portdata           # noqa: E402
 from gear4u import EXE, RomFS, gu_arc, gmd, text4u   # noqa: E402
 NAME = 'monoblos'
-# (pair, 4U Blademaster IDs head / body / arms / waist / legs, GU template pair, model pair, tier, level-row swaps)
-PAIRS = [('Mono S', [668, 672, 656, 656, 664], (738, 739), (368, 369), 'HR', {'Majestic Horn': 'Scarlet Finehorn'}),
-         ('Mono X', [670, 674, 658, 658, 666], (976, 977), (370, 371), 'G',
+# (pair, 4U Blademaster IDs head / body / arms / waist / legs, GU template pair, model pair, level-row swaps)
+PAIRS = [('Mono S', [668, 672, 656, 656, 664], (738, 739), (368, 369), {'Majestic Horn': 'Scarlet Finehorn'}),
+         ('Mono X', [670, 674, 658, 658, 666], (976, 977), (370, 371),
           {'Hyper Diablos Cortex': 'Monoblos Cortex', 'Diablos Hardhorn': 'Scarlet Stouthorn'})]
-# tier -> ([(4U head ID, GU series)] Blademaster, [...] Gunner)
-ANCHORS = {'HR': ([(216, 730)], [(217, 731)]),
-           'G': ([(682, 976)], [(683, 977)])}
 TREE_4U_GU = {}
 TEMPLATE_WORD = 'Diablos'        # no Diablos material may stay in the level rows (after PAIRS' swaps)
 SUBSTITUTES = {}
 
 
-def defense_map(exe, series, tier, defs):
-    """{4U defense: GU defense} of one pair's Blademaster / Gunner defenses `defs`"""
-    out = {}
-    for g, d4 in enumerate(defs):
-        ratios = [series[8 + 127 * gu + 106] / gear4u.armor_4u(exe, 33, k)['defense'] for k, gu in ANCHORS[tier][g]]
-        out[d4] = int(d4 * sum(ratios) / len(ratios) + 0.5)
-    return out
-
-
 def armor_specs(R, exe, mats):
     t4 = text4u('eng')
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    series = res['table\\armorSeriesData']
     gst = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\skillTypeData_eng'])
     gtree = {gst[i]: i // 2 for i in range(0, len(gst), 2)}
 
     def tree(tree4, name):
         return gtree[TREE_4U_GU.get(name, name)]
     specs = []
-    for pair, parts, tpl, model, tier, swap in PAIRS:
+    for pair, parts, tpl, model, swap in PAIRS:
         recipes = []
         for (part, _), k in zip(gear4u.PARTS, parts):
             r = [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k)]
             assert r == [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k + 1)], (pair, part)
             recipes.append([(SUBSTITUTES.get(n, n), c) for n, c in r])
-        defs = [gear4u.armor_4u(exe, 33, parts[0] + g)['defense'] for g in range(2)]
-        specs.append(dict(template=tpl, model=model, parts=parts, defense=defense_map(exe, series, tier, defs),
-                          tree=tree, recipes=recipes, level_swap=swap, template_word=TEMPLATE_WORD))
+        specs.append(dict(template=tpl, model=model, parts=parts, tree=tree, recipes=recipes,
+                          level_swap=swap, template_word=TEMPLATE_WORD))
     return specs
 
 
@@ -77,8 +59,6 @@ def main():
     exe = open(EXE, 'rb').read()
     mats = items_em007_01.materials(R, exe)
     specs = armor_specs(R, exe, mats)
-    for (pair, *_), s in zip(PAIRS, specs):
-        print('%-10s defense %s' % (pair, s['defense']))
     tables, texts = gear4u.armors(NAME, [mats], specs, R, exe)
     secs = [portdata.tbla(tables), portdata.txta(texts)]
     if sys.argv[1:] == ['show']:

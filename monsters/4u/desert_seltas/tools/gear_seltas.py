@@ -10,8 +10,6 @@ sits in the Queen's entry (most of its materials are hers); the recipes name bot
 Choices (the rules of Black Gravios', Monoblos', Tidal Najarala's and Shrouded Nerscylla's armor, listed for review):
   - Template: GU Seltas X (914 / 915, G rank, the same species line: 4U's Seltas X is the Seltas Queen's G set): max level, limit levels,
     defense table, sound, look.
-  - Defense: 4U defense x the GU / 4U ratio of the template's set: 4U Seltas Helm X / Cap X (ANCHORS: 96 / 52) -> GU Seltas X (122 / 73).
-    Scaled on GU's balance, as the contributor asked ("scale ... weapons and armor to MHGU's level where needed").
   - Skills by GU tree name: GU has every tree of the set (C), none dropped.
   - Level rows: the template's 5, the Seltas Queen's own material swapped for hers (LEVEL_SWAP: GU's rows ask Hyper S.Queen Cortex; GU has
     no Hyper Desert Seltas Queen, as Monoblos' Hyper Diablos Cortex and Tidal's Hyper Najarala Cortex); D.S.QueenConcentrate and the armor
@@ -40,28 +38,10 @@ TEMPLATE_WORD = 'S.Queen'                # no level-row material of the normal S
 SUBSTITUTES = {'S.Queen Concentrate': 'D.S.QueenConcentrate'}
 
 
-def anchors(t4):
-    """([(4U head ID, GU series)], [..]) Blademaster, Gunner: 4U's piece of GU's template name"""
-    hit = {n: k for k, n in enumerate(t4['HeadName']) if n in ('Seltas Helm X', 'Seltas Cap X')}
-    return [(hit['Seltas Helm X'], 914)], [(hit['Seltas Cap X'], 915)]
-
-
-def defense_map(exe, series, defs, anch):
-    """{4U defense: GU defense} of one pair's Blademaster / Gunner defenses `defs`"""
-    out = {}
-    for g, d4 in enumerate(defs):
-        ratios = [series[8 + 127 * gu + 106] / gear4u.armor_4u(exe, 33, k)['defense'] for k, gu in anch[g]]
-        out[d4] = int(d4 * sum(ratios) / len(ratios) + 0.5)
-    return out
-
-
 def armor_specs(R, exe):
     t4 = text4u('eng')
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    series = res['table\\armorSeriesData']
     gst = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\skillTypeData_eng'])
     gtree = {gst[i]: i // 2 for i in range(0, len(gst), 2)}
-    anch = anchors(t4)
 
     def tree(tree4, name):
         if name in DROPPED_TREES: return None
@@ -73,9 +53,8 @@ def armor_specs(R, exe):
             r = [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k)]
             assert r == [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k + 1)], (pair, part)
             recipes.append([(SUBSTITUTES.get(n, n), c) for n, c in r])
-        defs = [gear4u.armor_4u(exe, 33, parts[0] + g)['defense'] for g in range(2)]
-        specs.append(dict(template=tpl, model=model, parts=parts, defense=defense_map(exe, series, defs, anch),
-                          tree=tree, recipes=recipes, level_swap=swap, template_word=TEMPLATE_WORD,
+        specs.append(dict(template=tpl, model=model, parts=parts, tree=tree, recipes=recipes,
+                          level_swap=swap, template_word=TEMPLATE_WORD,
                           res_majority=True))
     return specs
 
@@ -85,8 +64,6 @@ def main():
     exe = open(EXE, 'rb').read()
     mats = [items_seltas.materials(n, R, exe) for n in ('desert_seltas_queen', 'desert_seltas')]
     specs = armor_specs(R, exe)
-    for (pair, *_), s in zip(PAIRS, specs):
-        print('%-10s defense %s' % (pair, s['defense']))
     tables, texts = gear4u.armors(NAME, mats, specs, R, exe)
     secs = [portdata.tbla(tables), portdata.txta(texts)]
     if sys.argv[1:] == ['show']:

@@ -431,7 +431,7 @@ Their hitzones and break / sever groups are 4U's (hitsize, dtbase / dttune). Bre
 - Materials: 4U 1388..1390 -> 3055..3057 (his), 1397..1401 -> 3058..3062 (hers); 4U 1396 D.S.QueenConcentrate is GU's
   item 1032. S.Queen Concentrate (no GU item) -> D.S.QueenConcentrate in every recipe and table.
 - Armor (tools/gear_seltas.py, the Queen's entry): 4U Seltas Z, models 430 / 431, template GU Seltas X (914 / 915),
-  defense scaled by Seltas X's GU / 4U ratio, the template's 5 level rows with Hyper S.Queen Cortex -> D.S.Queen
+  defense by tools/gear4u.py `gu_defense`, the template's 5 level rows with Hyper S.Queen Cortex -> D.S.Queen
   Cortex. 4U's Faulds Z resists differ from the other four parts; GU's series holds one set: the four parts'
   (deviation). Colour: 4U's 0x07 on both dye slots (tools/gear4u.py colour rule). Every tinted (type 3) material of the
   20 model arcs already selects plain FTransparency (the built arcs read back), so GU draws the colour in full and

@@ -118,7 +118,7 @@ armor_models 404 / 405, weapon_models w00 113, w03 96, w04 60, w07 96, w09 100, 
 - Materials 3127 Purpshell / 3128 Purpclaw (no GU item of these names, C). Break rewards G (BUI4): 4U groups 0 general,
   2 shell, 3 claws -> GU Daimyo's conds 10 / 20 / 30 (S for the part pairing, C for the conds); 4U group 1 (Frenzy
   crystals) left out (no GU part).
-- Armor Hermitaur Z: template GU Hermitaur X 819 / 820, defense by the 4U X -> GU X ratio (86 -> 119, 46 -> 71), level
+- Armor Hermitaur Z: template GU Hermitaur X 819 / 820, defense 86 -> 105, 46 -> 62 (tools/gear4u.py `gu_defense`), level
   rows GU X's 6 with Hyper Hermitaur Cortex -> Hermitaur Purpshell (Ash / Emerald rule, S).
 - Weapons: 8 lines, 14 weapons (tools/gear_weapons_em019_01.py docstring): stand-ins = the GU weapon carrying the 4U
   parent's name, or its stem where GU lacks the "+" / level form (Lance 37 Bone Claw Lance, LS 54 Daimyo Cutter, Bow

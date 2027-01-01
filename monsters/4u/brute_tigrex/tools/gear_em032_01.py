@@ -12,8 +12,6 @@ arms 594, waist 594, legs 602 (Gunner = ID + 1, the same recipes, asserted); mod
 Choices (Blue Kut-Ku's armor rules, listed for review):
   - Template: GU Tigrex Helm S / Cap S (480 / 481, HR) for Tigrex U, GU Tigrex Helm X / Cap X (972 / 973, G) for Tigrex
     Z: max level, limit levels, defense table, sound, look.
-  - Defense: 4U defense x the GU / 4U ratio of the plain set of the same tier: 4U Tigrex S (116 / 117) -> GU Tigrex S
-    (480 / 481); 4U Tigrex X (602 / 603) -> GU Tigrex X (972 / 973).
   - Skills by GU tree name.
   - Level rows: the template's, Tigrex's own materials swapped for his (LEVEL_SWAP / LEVEL_SWAP_G, C: the rows' items,
     `show`).
@@ -36,13 +34,10 @@ NAME = 'brute_tigrex'
 # scale (Blue Kut-Ku's / Monoblos' rule, G)
 LEVEL_SWAP = {'Hyper Tigrex Scale': 'B.Tigrex Scale+'}
 LEVEL_SWAP_G = {'Hyper Tigrex Scale X': 'B.Tigrex Shard'}
-# (pair, 4U Blademaster IDs head / body / arms / waist / legs, GU template pair, model pair, tier, level-row swaps)
-PAIRS = [('Tigrex U', [118, 119, 114, 113, 115], (480, 481), (86, 87), 'HR', LEVEL_SWAP),
-         ('Tigrex Z', [606, 610, 594, 594, 602], (972, 973), (440, 441), 'G', LEVEL_SWAP_G)]
+# (pair, 4U Blademaster IDs head / body / arms / waist / legs, GU template pair, model pair, level-row swaps)
+PAIRS = [('Tigrex U', [118, 119, 114, 113, 115], (480, 481), (86, 87), LEVEL_SWAP),
+         ('Tigrex Z', [606, 610, 594, 594, 602], (972, 973), (440, 441), LEVEL_SWAP_G)]
 TEMPLATE_NAMES = {(480, 481): ('Tigrex Helm S', 'Tigrex Cap S'), (972, 973): ('Tigrex Helm X', 'Tigrex Cap X')}
-# tier -> ([(4U head ID, GU series)] Blademaster, [...] Gunner)
-ANCHORS = {'HR': ([(116, 480)], [(117, 481)]),       # 4U Tigrex S -> GU Tigrex S
-           'G': ([(602, 972)], [(603, 973)])}        # 4U Tigrex X -> GU Tigrex X
 SERIES_NAMES_GU = ('Tigrex Helm U', 'Tigrex Cap U', 'Tigrex Helm Z', 'Tigrex Cap Z')
 TREE_4U_GU = {'SpeedSetup': 'Speed Setup'}   # 4U's 10-character tree name, GU's full one (the same tree, C)
 DROPPED_TREES = set()
@@ -54,25 +49,15 @@ TEMPLATE_WORD = '\0'
 SUBSTITUTES = {'Ioprey Piel': 'Ioprey Shard'}
 
 
-def defense_map(exe, series, tier, defs):
-    """{4U defense: GU defense} of one pair's Blademaster / Gunner defenses `defs`"""
-    out = {}
-    for g, d4 in enumerate(defs):
-        ratios = [series[8 + 127 * gu + 106] / gear4u.armor_4u(exe, 33, k)['defense'] for k, gu in ANCHORS[tier][g]]
-        out[d4] = int(d4 * sum(ratios) / len(ratios) + 0.5)
-    return out
-
-
 def check_gu(R):
-    """GU's template names and models, no GU set of 4U's names, no GU arc / series on his models; the 4U anchors"""
+    """GU's template names and models, no GU set of 4U's names, no GU arc / series on his models"""
     s = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\armorSeriesData_eng'])
     assert not set(SERIES_NAMES_GU) & set(s), 'GU has a Tigrex U / Z set'
     series = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))['table\\armorSeriesData']
     n = struct.unpack_from('<I', series, 4)[0]
     t4 = text4u('eng')['HeadName']
-    for pair, parts, tpl, models, tier, swap in PAIRS:
+    for pair, parts, tpl, models, swap in PAIRS:
         assert (s[10 * tpl[0]], s[10 * tpl[1]]) == TEMPLATE_NAMES[tpl], (s[10 * tpl[0]], s[10 * tpl[1]])
-        assert [t4[k] for k, _ in ANCHORS[tier][0] + ANCHORS[tier][1]] == list(TEMPLATE_NAMES[tpl]), (pair, 'anchors')
         assert t4[parts[0]] == pair.replace('Tigrex ', 'Tigrex Helm '), (pair, t4[parts[0]])
         for m in models:
             assert not [f for f in R.files if f.startswith('/nativeNX/arc/player/com/') and '/%d/' % m in f], m
@@ -81,8 +66,6 @@ def check_gu(R):
 
 def armor_specs(R, exe):
     t4 = text4u('eng')
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    series = res['table\\armorSeriesData']
     gst = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\skillTypeData_eng'])
     gtree = {gst[i]: i // 2 for i in range(0, len(gst), 2)}
 
@@ -90,15 +73,14 @@ def armor_specs(R, exe):
         if name in DROPPED_TREES: return None
         return gtree[TREE_4U_GU.get(name, name)]
     specs = []
-    for pair, parts, tpl, model, tier, swap in PAIRS:
+    for pair, parts, tpl, model, swap in PAIRS:
         recipes = []
         for (part, _), k in zip(gear4u.PARTS, parts):
             r = [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k)]
             assert r == [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k + 1)], (pair, part)
             recipes.append([(SUBSTITUTES.get(n, n), c) for n, c in r])
-        defs = [gear4u.armor_4u(exe, 33, parts[0] + g)['defense'] for g in range(2)]
-        specs.append(dict(template=tpl, model=model, parts=parts, defense=defense_map(exe, series, tier, defs),
-                          tree=tree, recipes=recipes, level_swap=swap, template_word=TEMPLATE_WORD))
+        specs.append(dict(template=tpl, model=model, parts=parts, tree=tree, recipes=recipes,
+                          level_swap=swap, template_word=TEMPLATE_WORD))
     return specs
 
 
@@ -111,8 +93,6 @@ def main():
     assert tuple(build_py.ARMOR) == tuple(sorted({m for p in PAIRS for m in p[3]})), 'build.py ARMOR'
     mats = items_em032_01.materials(R)
     specs = armor_specs(R, exe)
-    for (pair, *_), s in zip(PAIRS, specs):
-        print('%-10s defense %s' % (pair, s['defense']))
     tables, texts = gear4u.armors(NAME, [mats], specs, R, exe)
     secs = [portdata.tbla(tables), portdata.txta(texts)]
     if sys.argv[1:] == ['show']:

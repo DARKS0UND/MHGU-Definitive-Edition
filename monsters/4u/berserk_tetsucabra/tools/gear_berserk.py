@@ -10,8 +10,6 @@ parts equal), colour index 0x10, models 428 / 429 (no GU armor arc has them).
 Choices (the rules of Black Gravios', Monoblos', Tidal Najarala's, Shrouded Nerscylla's and the Desert Seltas' armor, listed for review):
   - Template: GU Tetsucabra X (817 / 818, G rank, the same species: 4U's Tetsucabra X is the Tetsucabra's G set): max level, limit levels,
     defense table, sound, look.
-  - Defense: 4U defense x the GU / 4U ratio of the template's set: 4U Tetsucabra Helm X / Cap X (ANCHORS: 78 / 42) -> GU Tetsucabra X
-    (102 / 61): 105 / 62. Scaled on GU's balance, as the user asked ("Skaliere ... Waffen und Rüstungen wenn nötig auf MHGU Niveau").
   - Skills by GU tree name: Bomb Boost, Hearing, Guard Up, Sharpener (Blademaster), Reload Spd (Gunner) are GU's (C).
   - Level rows: the template's 6 (levels 2..7), the Tetsucabra's own level-6 material swapped for its own (LEVEL_SWAP: GU's rows ask Hyper
     Tetsu. Shard; GU has no Hyper Berserk Tetsucabra, as the Desert Seltas Queen's Hyper S.Queen Cortex); the armor spheres and Paddock Cream
@@ -36,28 +34,10 @@ TEMPLATE_WORD = 'Tetsu.'                 # no level-row material of the normal T
 SUBSTITUTES = {'Rhenoplos Bone': 'Large Herbivore Bone'}
 
 
-def anchors(t4):
-    """([(4U head ID, GU series)], [..]) Blademaster, Gunner: 4U's piece of GU's template name"""
-    hit = {n: k for k, n in enumerate(t4['HeadName']) if n in ('Tetsucabra Helm X', 'Tetsucabra Cap X')}
-    return [(hit['Tetsucabra Helm X'], 817)], [(hit['Tetsucabra Cap X'], 818)]
-
-
-def defense_map(exe, series, defs, anch):
-    """{4U defense: GU defense} of one pair's Blademaster / Gunner defenses `defs`"""
-    out = {}
-    for g, d4 in enumerate(defs):
-        ratios = [series[8 + 127 * gu + 106] / gear4u.armor_4u(exe, 33, k)['defense'] for k, gu in anch[g]]
-        out[d4] = int(d4 * sum(ratios) / len(ratios) + 0.5)
-    return out
-
-
 def armor_specs(R, exe):
     t4 = text4u('eng')
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    series = res['table\\armorSeriesData']
     gst = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\skillTypeData_eng'])
     gtree = {gst[i]: i // 2 for i in range(0, len(gst), 2)}
-    anch = anchors(t4)
 
     def tree(tree4, name):
         return gtree[TREE_4U_GU.get(name, name)]
@@ -68,9 +48,8 @@ def armor_specs(R, exe):
             r = [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k)]
             assert r == [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k + 1)], (pair, part)
             recipes.append([(SUBSTITUTES.get(n, n), c) for n, c in r])
-        defs = [gear4u.armor_4u(exe, 33, parts[0] + g)['defense'] for g in range(2)]
-        specs.append(dict(template=tpl, model=model, parts=parts, defense=defense_map(exe, series, defs, anch),
-                          tree=tree, recipes=recipes, level_swap=swap, template_word=TEMPLATE_WORD))
+        specs.append(dict(template=tpl, model=model, parts=parts, tree=tree, recipes=recipes,
+                          level_swap=swap, template_word=TEMPLATE_WORD))
     return specs
 
 
@@ -79,8 +58,6 @@ def main():
     exe = open(EXE, 'rb').read()
     mats = [items_berserk.materials(NAME, R, exe)]
     specs = armor_specs(R, exe)
-    for (pair, *_), s in zip(PAIRS, specs):
-        print('%-12s defense %s' % (pair, s['defense']))
     tables, texts = gear4u.armors(NAME, mats, specs, R, exe)
     secs = [portdata.tbla(tables), portdata.txta(texts)]
     if sys.argv[1:] == ['show']:

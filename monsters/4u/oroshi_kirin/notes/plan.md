@@ -383,8 +383,8 @@ What 0.4.0 does:
   (DB 36 "Kirin Bolts", IG 41 "Verdant Levin"). DB: ice + paralysis (STATUS 2 -> 7). IG: Impact kinsect -> Mauldrone
   12 (Tidal's rule); sound set: GU IG snd 002 (its 4U arc names set 2, C). Own 4U sharpness rows where GU has none
   (KIRX), as before.
-- Armor Kirin U on GU Kirin Horn S / Crest S (486 / 487, model 199 -> helm XFS), defense by the template ratio
-  (4U Kirin Horn S -> GU Kirin S), GU Kirin S's 9 level rows (armor spheres only, C).
+- Armor Kirin U on GU Kirin Horn S / Crest S (486 / 487, model 199 -> helm XFS), defense by
+  tools/gear4u.py `gu_defense`, GU Kirin S's 9 level rows (armor spheres only, C).
 - **Substitutes (recipe, 4U item -> GU item, why; all G):**
   - Icemaster Kirin: Cosmicite Ore -> Meldspar Ore (GU's top regular G ore, the repo's rule; 0.2.0).
   - Frostsword: Argent Stouthorn (4U White Monoblos' horn): **0.5.1 the real item** (White Monoblos' GU 3156,

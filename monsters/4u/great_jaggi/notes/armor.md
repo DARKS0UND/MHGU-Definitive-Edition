@@ -5,8 +5,8 @@
 gear_em093.py (choices in its docstring), allocations.toml armor_series 5 / armor_create 2 / armor_create_head 1 /
 armor_process 31; the Mask through tools/gear4u.py's opt-in single spec (other ports byte-same, checked). Series IDs
 (GU 1.4 table) 1375..1379. 4U's skills, resists, slots, rarity, recipes (his items 3177..3182, no substitute needed);
-defense by the gear4u ratio (S): Jaggi 6 / 3, Jaggi S 28 / 14 (= GU Jaggi's, anchor = GU Jaggi itself), Mask 10
-(anchor Gargwa Mask); max level / growth from the templates GU Jaggi / Jaggi S / Gargwa Mask (S). Models: GU's own 3 /
+defense by tools/gear4u.py `gu_defense`: Jaggi 16 / 8, Jaggi S 34 / 18 (GU's own Jaggi sets, a rarity lower
+in Low Rank: 6 / 3 and 28 / 14), Mask 10; max level / growth from the templates GU Jaggi / Jaggi S / Gargwa Mask (S). Models: GU's own 3 /
 4 / 67 = 4U's numbers (no conversion). zh texts: lang/zh_*.toml armorSeriesData.13750..13799 (own wording).
 The comparison below is the study before the build.
 

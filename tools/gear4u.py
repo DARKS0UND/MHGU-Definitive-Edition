@@ -7,7 +7,7 @@ spec); also the 4U text / item helpers the weapon tool (tools/weapons4u.py) uses
 
 spec = dict(name=allocations.toml name, materials=[items4u.Materials], template=(GU Blademaster, Gunner series),
 model=(Blademaster, Gunner model), parts=[4U Blademaster ID of head, body, arms, waist, legs] (Gunner = ID + 1),
-defense={4U defense: GU defense}, tree=f(4U tree ID, 4U tree name) -> GU tree (None: dropped),
+tree=f(4U tree ID, 4U tree name) -> GU tree (None: dropped),
 recipes=[[(item name, count)] x 4] per part, level_swap={template
 level-row material: ours}, template_word=a word no level-row material may keep (the template monster's name),
 res_majority=True when one 4U part's resists differ: the series takes the other four parts' (GU's series holds one set;
@@ -32,7 +32,7 @@ Rules (port choices made for Gogmazios, kept for every monster):
   - IDs: a monster's series pair (Blademaster, Gunner) follows GU's and the earlier monsters' (allocations.toml
     [monster.append] armor_series / armor_create / armor_process); sort = ID.
   - Template: a GU pair of the same tier: max level, limit levels, defense table, colours, sound, look.
-  - Defense: 4U defense x the GU / 4U ratio of the matching GU set (the monster's choice, spec defense).
+  - Defense: GU's for the rarity (gu_defense).
   - Model: 4U's own numbers (GU keeps 4U model numbers; arcs from tools/armor4u2gu.py).
   - Colour (C, 2026-10-21): 4U armor record +19 = an index into GU's table\\equipBaseColorData (125 RGB, resident.arc),
     and GU's series record keeps it as the default dye of both colour slots (+116, +119): Zamtrios 0x2b, Zamtrios X
@@ -45,6 +45,7 @@ Rules (port choices made for Gogmazios, kept for every monster):
     family where the part's recipe holds its material); the template's level rows give none.
 """
 import os, struct, sys
+from statistics import median
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -102,6 +103,23 @@ class MH4U:
     def armor_exp(self, part, k):
         return exp_4u(self.exe, EXP_4U[part], k)
 
+    def head_defenses(self, rare, g):
+        """first defense of its heads of a rarity, Blademaster (g 0) or Gunner (1): the record's byte 4, 0x0f / 0x1f"""
+        table, = struct.unpack_from('<I', self.exe, 0xf58868 + 4 * dict(PARTS)['Head'] - EXE_BASE)
+        heads = [(self.armor('Head', k), self.exe[table + 40 * k + 4 - EXE_BASE])
+                 for k, name in enumerate(self.text('eng')['HeadName']) if name and 'DUMMY' not in name]
+        return [x['defense'] for x, kind in heads if x['rare'] == rare and kind == (0x0f, 0x1f)[g] and x['defense'] > 1]
+
+
+def gu_defense(series, game, x, g):
+    """first defense of source piece x, Blademaster (g 0) or Gunner (1): the median of GU's full sets of its rarity,
+    plus half of what it stands above or below its own game's median there. GU's defense goes by rarity; slots, skill
+    points and resistances hardly count (C). Of the sets in both games with one rarity (C), first defense: typically 2
+    off Capcom's in G Rank, 91 % within 5; the ratio of one matching set, the rule up to 6.3.1, 4 and 57 %."""
+    gu = [r[106] for r in (series[8 + 127 * i:][:127] for i in range(cnt(series)))
+          if r[103] + 1 == x['rare'] and r[15 + g] and all(r[6:11]) and r[106] > 1]
+    return round(median(gu) + (x['defense'] - median(game.head_defenses(x['rare'], g))) / 2)
+
 
 def cnt(d):
     return struct.unpack_from('<I', d, 4)[0]
@@ -127,7 +145,7 @@ def armor(spec, R=None, exe=None):
 
 def armors(name, materials, specs, R=None, exe=None, game=None):
     """the same for several series pairs: specs = [the per-pair keys of armor's spec (template, model, parts,
-    defense, tree, recipes, level_swap, template_word, colour)], IDs in list order (pair s = first + 2 s);
+    tree, recipes, level_swap, template_word, colour)], IDs in list order (pair s = first + 2 s);
     one TBLA block per table (allocations.toml armor_series = 2 x pairs, armor_create = pairs).
     Opt-in (Great Jaggi, 2026-12-15): a spec with single=True is ONE head-only series for both classes (a 4U mask,
     GU's own way: e.g. Gargwa Mask 89 = enabled head only, male / female / Blademaster / Gunner all 1, one create row in
@@ -188,7 +206,7 @@ def armors(name, materials, specs, R=None, exe=None, game=None):
             for j, (tree, pts) in enumerate([s for s in kept if s[0] is not None]):
                 struct.pack_into('<Hb', r, 28 + 15 * part + 3 * j, tree, pts)
         r[103] = p[0]['rare'] - 1
-        r[106] = spec['defense'][p[0]['defense']]
+        r[106] = gu_defense(series, game, p[0], g)
         if spec.get('colour', '4u') == '4u':        # default dye of both colour slots = 4U's tint (COLOUR notes)
             r[116] = r[119] = colour
         if 'sound' in p[0]:         # MH3U's (mSeTypeMale, mSeTypeFemale, no unique one); 4U's: the template's stay
@@ -210,7 +228,7 @@ def armors(name, materials, specs, R=None, exe=None, game=None):
         for k, (tree, pts) in enumerate([s for s in kept if s[0] is not None]):
             struct.pack_into('<Hb', r, 28 + 3 * k, tree, pts)
         r[103] = x['rare'] - 1
-        r[106] = spec['defense'][x['defense']]
+        r[106] = gu_defense(series, game, x, 1)         # 4U's masks are marked as Gunner pieces
         if spec.get('colour', '4u') == '4u':
             r[116] = r[119] = x['colour']
         r[108:113] = bytes([x['slots'], 0, 0, 0, 0])

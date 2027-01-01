@@ -103,7 +103,7 @@ about 15 new GU items, appended after Dalamadur's (3021..).
   <vice / virtue>", plus a "Charonian" weapon for LS and Bow, 37 weapons in all. They branch off the Zinogre weapons
   ("Despot's" / "Usurper's ... +"), which GU already has as the B / A names of its levelled Zinogre weapons.
 - Armor tool built (gear_em057_01.py): templates EX Zinogre 458 / 459 (HR) and Zinogre X 920 / 921 (G); defense 53 /
-  27 -> 54 / 27 (anchors Agnaktor, Regios S), 94 / 51 -> 125 / 75 (anchor Zinogre X); every 4U tree exists in GU by
+  27 -> 54 / 28, 94 / 51 -> 123 / 74 (tools/gear4u.py `gu_defense`); every 4U tree exists in GU by
   name; ore substitutes and level-row swaps listed in its docstring for review.
 
 ## 5. Quest placement (rule: Stygian vs Zinogre in 4U, then among GU's Zinogre quests)

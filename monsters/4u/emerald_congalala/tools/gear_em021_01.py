@@ -14,8 +14,6 @@ Choices (the rules of Monoblos' armor, listed for review):
   - Template: GU has no High Rank Congalala set (Conga = Low Rank 718 / 719, Conga X = G 843 / 844, C), so Conga U takes
     GU Gypceros Helm S / Cap S (313 / 314, HR; Purple Gypceros' template, a fanged-beast-free choice: only its level
     rows, defense table and sound reach the piece); Conga Z takes GU Conga Helm X / Cap X (843 / 844, G).
-  - Defense: 4U defense x the GU / 4U ratio of a plain set of the same tier in both games: HR 4U Gypceros S (200 / 201)
-    -> GU Gypceros S (GU has no Conga S); G 4U Conga X (562 / 563) -> GU Conga X.
   - Level rows: the template's, the template monster's own materials swapped for its (LEVEL_SWAP, LEVEL_SWAP_G).
 """
 import os, sys
@@ -30,10 +28,8 @@ NAME = 'emerald_congalala'
 LEVEL_SWAP = {'Hyper Gypceros Hide': 'E.Congalala Pelt+'}
 LEVEL_SWAP_G = {'Hyper Congalala Pelt+': 'E.Congalala Fur',   # GU has no Hyper Emerald: its G pelt stands in
                 'Congalala Hardclaw': 'E.Congalala Hardclaw'}  # (Purple Gypceros' / Monoblos' rule); its own claw
-PAIRS = [('Conga U', [212, 213, 208, 207, 209], (313, 314), (181, 182), 'HR', LEVEL_SWAP, 'Gypceros'),
-         ('Conga Z', [564, 568, 552, 552, 560], (843, 844), (181, 182), 'G', LEVEL_SWAP_G, 'Congalala')]
-ANCHORS = {'HR': ([(200, 313)], [(201, 314)]),
-           'G': ([(562, 843)], [(563, 844)])}
+PAIRS = [('Conga U', [212, 213, 208, 207, 209], (313, 314), (181, 182), LEVEL_SWAP, 'Gypceros'),
+         ('Conga Z', [564, 568, 552, 552, 560], (843, 844), (181, 182), LEVEL_SWAP_G, 'Congalala')]
 TREE_4U_GU = {}
 DROPPED_TREES = set()
 # Recipe items under another GU name: 4U Killer Beetle (257) = GU Shiny Beetle (392: the same description word for word,
@@ -41,19 +37,8 @@ DROPPED_TREES = set()
 SUBSTITUTES = {'Killer Beetle': 'Shiny Beetle', 'Rhenoplos Bone': 'Large Herbivore Bone'}
 
 
-def defense_map(exe, series, tier, defs):
-    """{4U defense: GU defense} of one pair's Blademaster / Gunner defenses `defs`"""
-    out = {}
-    for g, d4 in enumerate(defs):
-        ratios = [series[8 + 127 * gu + 106] / gear4u.armor_4u(exe, 33, k)['defense'] for k, gu in ANCHORS[tier][g]]
-        out[d4] = int(d4 * sum(ratios) / len(ratios) + 0.5)
-    return out
-
-
 def armor_specs(R, exe, mats):
     t4 = text4u('eng')
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    series = res['table\\armorSeriesData']
     gst = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\skillTypeData_eng'])
     gtree = {gst[i]: i // 2 for i in range(0, len(gst), 2)}
 
@@ -61,15 +46,14 @@ def armor_specs(R, exe, mats):
         if name in DROPPED_TREES: return None
         return gtree[TREE_4U_GU.get(name, name)]
     specs = []
-    for pair, parts, tpl, model, tier, swap, word in PAIRS:
+    for pair, parts, tpl, model, swap, word in PAIRS:
         recipes = []
         for (part, _), k in zip(gear4u.PARTS, parts):
             r = [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k)]
             assert r == [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k + 1)], (pair, part)
             recipes.append([(SUBSTITUTES.get(n, n), c) for n, c in r])
-        defs = [gear4u.armor_4u(exe, 33, parts[0] + g)['defense'] for g in range(2)]
-        specs.append(dict(template=tpl, model=model, parts=parts, defense=defense_map(exe, series, tier, defs),
-                          tree=tree, recipes=recipes, level_swap=swap, template_word=word))
+        specs.append(dict(template=tpl, model=model, parts=parts, tree=tree, recipes=recipes,
+                          level_swap=swap, template_word=word))
     return specs
 
 
@@ -78,8 +62,6 @@ def main():
     exe = open(EXE, 'rb').read()
     mats = items_em021_01.materials(R, exe)
     specs = armor_specs(R, exe, mats)
-    for (pair, *_), s in zip(PAIRS, specs):
-        print('%-10s defense %s' % (pair, s['defense']))
     tables, texts = gear4u.armors(NAME, [mats], specs, R, exe)
     secs = [portdata.tbla(tables), portdata.txta(texts)]
     if sys.argv[1:] == ['show']:

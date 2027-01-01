@@ -410,6 +410,12 @@ testable alone (a smithy check or one quest).
   sharpness, affinity, element, status and slots (`gu_raw`; `notes/gear-weapons.md` section 8, Attack): a monster's tool does
   nothing for it, a new game to port from needs its `GU_GAP`. Not by one factor per class, the rule up to 6.3.1: Capcom
   raised the weak weapons far more than the strong ones, so a factor put the best ports above everything GU has.
+- **Armor on GU's balance (Qurupeco).** `gear4u.armors` sets the first-level defense itself (`gu_defense`): the median of
+  GU's full sets of that rarity, Blademaster and Gunner apart, plus half of what the set stands above or below its own
+  game's median. A monster's tool gives no defense; a new game to port from needs `head_defenses`. Take a template of the
+  set's rarity: what the levels add comes with its growth row, and GU gives nearly every set of a rarity the same sum (C).
+  Not the GU / source ratio of one matching set, the rule up to 6.3.1: one odd anchor (Tigrex' sets) put every set
+  scaled by it out of GU's range. Slots, skill points and resistances stay the source game's.
 - **Is every native reachable? (Shrouded Nerscylla).** Emulating the dispatcher can stop at the category function when it holds the case inline. Read the jump table of each category too: a number on the
   table's default goes to the "no case" thunk 0xca10c. A native that only 4U's chains name is harmless there; one a script names is not.
 - **GU may have dropped a subspecies altogether (Shrouded Nerscylla).** Unlike Najarala's and Zamtrios' classes, GU's Nerscylla class reads its variant byte once. Then the list of 4U's species tests is the work list: most came out as data

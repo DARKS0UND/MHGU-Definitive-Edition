@@ -114,6 +114,12 @@ class MH3U:
     def armor_exp(self, part, k):
         return k
 
+    def head_defenses(self, rare, g):
+        """as gear4u.MH4U's; the class is byte 2 of the 32-B record"""
+        heads = [(self.armor('Head', k), self._at('B', ARMOR_2['Head'] + 32 * k + 2)[0])
+                 for k, name in enumerate(self.text('eng')['HeadName']) if name and 'DUMMY' not in name]
+        return [x['defense'] for x, kind in heads if x['rare'] == rare and kind == g and x['defense'] > 1]
+
     def armor_recipe(self, part, k):
         return self._create(CREATE_ARMOR[part], k)
 

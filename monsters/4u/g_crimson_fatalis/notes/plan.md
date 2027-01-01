@@ -315,8 +315,8 @@ gear_weapons_em013_06.py: the rules are in their docstrings). Recipe items GU la
   A without the ticket). The Arcana records (tools/gear4u.py own_skills: tree 206 / skill 328) ship with Gogmazios only.
 - Breaks: 4U em117's G groups 0..3 = GU Crimson's own bui_s4 record (conds 20 / 30 / 40 / 50, the same items and
   chances) -> BUI4 (GU has no record for 0x60d).
-- Armor Wroth: template GU Fatalis Crimson; defense by the ratio of the G elder X sets both games name (Kushala /
-  Akantor / Ukanlos X): 148 / 92 (inferred). Skills by GU name; 4U Constitutn = GU Constitution. Substitutes: Earth
+- Armor Wroth: template GU Fatalis Crimson; defense 135 / 82 (tools/gear4u.py
+  `gu_defense`). Skills by GU name; 4U Constitutn = GU Constitution. Substitutes: Earth
   Dragonsphire -> Heavenly Dragonsphire, Skyblade Drgnsphire -> Azure Dragonsphire, Dire Blastheart -> Tigrex Mantle;
   B.Gravios Pallium = Black Gravios' (4.0.0; Gravios Pallium before).
 - Weapons: the 8 GU lacks, one forged weapon each, stand-ins = GU's own Crimson Fatalis weapon of the class (its

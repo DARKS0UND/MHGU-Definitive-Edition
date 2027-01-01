@@ -164,7 +164,7 @@ parts 1, 2, 4 as broken, and 4U's rows for part 2 change mesh groups 2..5). So w
 without it to thunder. Body volumes are GU's file.
 
 ## Armor, weapons
-- Armor: 4U Nerscylla Z (models 434 / 435), template GU Nerscylla X, defense 92 / 50 -> 123 / 75 by the X sets' ratio.
+- Armor: 4U Nerscylla Z (models 434 / 435), template GU Nerscylla X, defense 92 / 50 -> 122 / 73 (gear4u `gu_defense`).
   Skills as 4U. Colour 4U's 0x13 (6a648e), on every piece in full: tools/armor4u2gu.py --opaque-tint (build.py) gives
   the tinted (symenv, type 3) material of her chest and arms GU's plain FTransparency.
   - Cause: every piece's tinted material is the same byte for byte (states, constants, slots; texture indices aside)

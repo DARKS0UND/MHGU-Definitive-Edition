@@ -20,9 +20,6 @@ Choices (the other ports' rules, listed for review):
     family, kept). Mask: GU Gargwa Mask (89, low rank, one head for both classes; 4U's Jaggi Mask is low rank too,
     rarity 3 as 4U's Gargwa Mask) (G: GU's Jaggi Mask 736 is high rank); its level row 10 Gargwa Feather -> G.Jaggi
     Hide (G), no Gargwa material left (asserted).
-  - Defense (S, the gear4u ratio method): 4U defense x the GU / 4U ratio of the matching GU set: 4U Jaggi (26 / 27) ->
-    GU Jaggi (23 / 24), 4U Jaggi S (28 / 29) -> GU Jaggi S (264 / 265), 4U Gargwa Mask (370) -> GU Gargwa Mask (89).
-    Max defense follows the template's growth (4U's own max: not read, OPEN in the study).
   - Resistances, slots, skill points, rarity, price, recipes: 4U's. Skills by GU tree name (4U 'LastingPwr' = GU 'Lasting
     Pwr', the same tree; the other five trees have GU's names, C).
   - Scraps: GU's rule (tools/gear4u.py, weapons4u.gear_scrap, 2026-12-15): GU's own Great Jaggi family at the tier of
@@ -44,9 +41,6 @@ PAIRS = [('Jaggi', [26] * 5, (23, 24), (3, 4), {}),
 TEMPLATE_NAMES = {23: 'Jaggi Helm', 24: 'Jaggi Cap', 264: 'Jaggi Helm S', 265: 'Jaggi Cap S', 89: 'Gargwa Mask'}
 # (4U head ID, GU template series, model, level-row swaps, the template monster's word)
 MASK = (369, 89, 67, {'Gargwa Feather': 'G.Jaggi Hide'}, 'Gargwa')
-# GU / 4U ratio anchors: pair -> ([(4U head ID, GU series)] Blademaster, [...] Gunner); the Mask: [(4U head, GU series)]
-ANCHORS = {'Jaggi': ([(26, 23)], [(27, 24)]), 'Jaggi S': ([(28, 264)], [(29, 265)])}
-MASK_ANCHORS = [(370, 89)]                           # 4U Gargwa Mask -> GU Gargwa Mask
 TREE_4U_GU = {'LastingPwr': 'Lasting Pwr'}           # 4U's shortened name of GU's tree (C, skillTypeData_eng)
 DROPPED_TREES = set()
 # GU Jaggi's level rows hold GU's Jaggi Shard (his family's G item, kept), and his own materials say Jaggi too: the word
@@ -57,15 +51,8 @@ LABEL_4U = ' (4U)'
 LANGS_GU = ('eng', 'fre', 'ger', 'ita', 'spa')        # gear4u.LANGS order (asserted)
 
 
-def ratio_defense(series, exe, anchors, d4):
-    ratios = [series[8 + 127 * gu + 106] / gear4u.armor_4u(exe, 33, k)['defense'] for k, gu in anchors]
-    return int(d4 * sum(ratios) / len(ratios) + 0.5)
-
-
 def armor_specs(R, exe):
     t4 = text4u('eng')
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    series = res['table\\armorSeriesData']
     gst = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\skillTypeData_eng'])
     gtree = {gst[i]: i // 2 for i in range(0, len(gst), 2)}
     gnames = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\armorSeriesData_eng'])
@@ -85,15 +72,11 @@ def armor_specs(R, exe):
         for (part, _), k in zip(gear4u.PARTS, parts):
             assert recipe(part, k) == recipe(part, k + 1), (pair, part)          # Blademaster = Gunner (C)
             recipes.append(recipe(part, k))
-        defs = [gear4u.armor_4u(exe, 33, parts[0] + g)['defense'] for g in range(2)]
-        defense = {d4: ratio_defense(series, exe, ANCHORS[pair][g], d4) for g, d4 in enumerate(defs)}
-        specs.append(dict(template=tpl, model=model, parts=parts, defense=defense, tree=tree, recipes=recipes,
+        specs.append(dict(template=tpl, model=model, parts=parts, tree=tree, recipes=recipes,
                           level_swap=swap, template_word=TEMPLATE_WORD))
     k, tpl, model, swap, word = MASK
     assert t4['HeadName'][k] == 'Jaggi Mask', t4['HeadName'][k]
-    d4 = gear4u.armor_4u(exe, 33, k)['defense']
-    specs.append(dict(single=True, template=tpl, model=model, parts=[k],
-                      defense={d4: ratio_defense(series, exe, MASK_ANCHORS, d4)}, tree=tree,
+    specs.append(dict(single=True, template=tpl, model=model, parts=[k], tree=tree,
                       recipes=[recipe('Head', k)], level_swap=swap, template_word=word))
     return specs
 
@@ -133,9 +116,6 @@ def main():
     exe = open(EXE, 'rb').read()
     mats = items_em093.materials(R, exe)
     specs = armor_specs(R, exe)
-    for (pair, *_), s in zip(PAIRS, specs):
-        print('%-8s defense %s' % (pair, s['defense']))
-    print('Mask     defense %s' % specs[-1]['defense'])
     tables, texts = gear4u.armors(NAME, [mats], specs, R, exe)
     texts, idx = label(texts, specs)
     check_names(R, texts, idx)

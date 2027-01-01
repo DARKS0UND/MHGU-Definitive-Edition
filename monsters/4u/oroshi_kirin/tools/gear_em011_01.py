@@ -13,7 +13,6 @@ user's decision; Kirin Icehorn's source is a stand-in, notes/plan.md 12), on GU 
 Choices (Rusted Kushala Daora's armor rules, listed for review):
   - Template: GU Kirin Horn X / Crest X (934 / 935, G rank, the same species: GU's X set is Kirin's G set): max level,
     limit levels, defense table, sound, look.
-  - Defense: 4U defense x the GU / 4U ratio of the template's set: 4U Kirin Horn X / Crest X -> GU Kirin X (934 / 935).
   - Skills by GU tree name (TREE_4U_GU for 4U's shortened names; DROPPED_TREES: 4U trees GU lacks, a DEVIATION).
   - Level rows: the template's 5 (GU Kirin X's).
   - Recipe items: GU items by English name (C) but two GU lacks (G, SUBSTITUTES): R.Basarios Fellwing (4U Ruby
@@ -56,21 +55,6 @@ SUBSTITUTES = {'R.Basarios Fellwing': 'Basarios Fellwing', 'Argent Stouthorn': '
 SERIES_NAMES_GU = ('Kirin Horn Z', 'Kirin Crest Z', 'Kirin Horn U', 'Kirin Crest U')
 
 
-def anchors(t4, tpl, names):
-    """([(4U head ID, GU series)], [..]) Blademaster, Gunner: 4U's piece of GU's template name"""
-    hit = {n: k for k, n in enumerate(t4['HeadName']) if n in names}
-    return [(hit[names[0]], tpl[0])], [(hit[names[1]], tpl[1])]
-
-
-def defense_map(exe, series, defs, anch):
-    """{4U defense: GU defense} of one pair's Blademaster / Gunner defenses `defs`"""
-    out = {}
-    for g, d4 in enumerate(defs):
-        ratios = [series[8 + 127 * gu + 106] / gear4u.armor_4u(exe, 33, k)['defense'] for k, gu in anch[g]]
-        out[d4] = int(d4 * sum(ratios) / len(ratios) + 0.5)
-    return out
-
-
 def check_gu(R):
     """GU's template names and models, no GU set of 4U's name (armorSeriesData_eng: 10 strings per series, names
     first)"""
@@ -89,8 +73,6 @@ def check_gu(R):
 
 def armor_specs(R, exe):
     t4 = text4u('eng')
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    series = res['table\\armorSeriesData']
     gst = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\skillTypeData_eng'])
     gtree = {gst[i]: i // 2 for i in range(0, len(gst), 2)}
     def tree(tree4, name):
@@ -98,15 +80,13 @@ def armor_specs(R, exe):
         return gtree[TREE_4U_GU.get(name, name)]
     specs = []
     for pair, parts, tpl, model, swap, tnames, word in PAIRS:
-        anch = anchors(t4, tpl, tnames)
         recipes = []
         for (part, _), k in zip(gear4u.PARTS, parts):
             r = [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k)]
             assert r == [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k + 1)], (pair, part)
             recipes.append([(SUBSTITUTES.get(n, n), c) for n, c in r])
-        defs = [gear4u.armor_4u(exe, 33, parts[0] + g)['defense'] for g in range(2)]
-        specs.append(dict(template=tpl, model=model, parts=parts, defense=defense_map(exe, series, defs, anch),
-                          tree=tree, recipes=recipes, level_swap=swap, template_word=word))
+        specs.append(dict(template=tpl, model=model, parts=parts, tree=tree, recipes=recipes,
+                          level_swap=swap, template_word=word))
     return specs
 
 
@@ -120,8 +100,6 @@ def main():
         'build.py ARMOR / XFS_FROM'
     mats = [items_em011_01.materials(R, exe)]
     specs = armor_specs(R, exe)
-    for (pair, *_), s in zip(PAIRS, specs):
-        print('%-12s defense %s' % (pair, s['defense']))
     tables, texts = gear4u.armors(NAME, mats, specs, R, exe)
     n4 = text4u('eng')['itemName']
     recipes = {k: [(n4[i], c) for i, c in gear4u.jewel_recipe_4u(exe, k)] for k, _ in items_em011_01.DECOS}

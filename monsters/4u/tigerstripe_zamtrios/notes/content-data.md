@@ -149,7 +149,8 @@ entries 33 / 29 / 30 / 31 / 32. Blademaster = even id, Gunner = id + 1 (same rec
 
 - All pieces: rarity 8, price 7000 z, defense 86 Blademaster / 46 Gunner; resist F W T I D: Blademaster 2 / 3 / -4 / 0 / -5,
   Gunner 3 / 4 / -3 / 1 / -4. Record byte +4 = 0x07 (head 0x0f) Blademaster, 0x1b (head 0x1f) Gunner.
-- For the GU defense: 4U Zamtrios X = 84 / 45, GU Zamtrios X = 102 / 61 (ratios 1.21 / 1.36; GU also changed X's resists).
+- For the GU defense: 4U Zamtrios X = 84 / 45, GU Zamtrios X = 102 / 61 (GU also changed X's resists); his comes from
+  tools/gear4u.py `gu_defense`: 105 / 62.
 - Skills (4U tree id -> GU tree id by name), points head / body / arms / waist / legs:
 
 | tree (4U id) | GU tree | Blademaster | Gunner | total |

@@ -17,8 +17,6 @@ languages).
 Choices (the rules of Monoblos' armor, listed for review):
   - Template: GU Kut-Ku Helm S / Cap S (307 / 308, HR) for Kut-Ku U, GU Kut-Ku Helm X / Cap X (809 / 810, G) for Kut-Ku
     Z: max level, limit levels, defense table, sound, look.
-  - Defense: 4U defense x the GU / 4U ratio of the plain set of the same tier: 4U Kut-Ku S (194 / 195) -> GU Kut-Ku S
-    (307 / 308); 4U Kut-Ku X (716 / 717) -> GU Kut-Ku X (809 / 810): Kut-Ku Z 76 -> 105, 41 -> 63.
   - Skills by GU tree name (Kut-Ku Z's 7 trees all exist in GU under the same name).
   - Level rows: the template's, Kut-Ku's own materials swapped for his (LEVEL_SWAP, LEVEL_SWAP_G).
   - Recipe items GU lacks: SUBSTITUTES (Kut-Ku Z: what GU itself put in the same slot when it ported 4U's Kut-Ku X).
@@ -41,12 +39,9 @@ LEVEL_SWAP = {'Kut-Ku Carapace': 'Blue Kut-Ku Carapace', 'Kut-Ku Scale+': 'Blue 
 # GU Kut-Ku X's level rows (C): Heavy / King / True Armor Spheres, Hyper Kut-Ku Shard, Lrg Wyvern Gem: its only Kut-Ku
 # material is the Hyper shard; GU has no Hyper Blue Kut-Ku, so his G scale stands in (Monoblos' rule)
 LEVEL_SWAP_G = {'Hyper Kut-Ku Shard': 'Blue Kut-Ku Shard'}
-# (pair, 4U Blademaster IDs head / body / arms / waist / legs, GU template pair, model pair, tier, level-row swaps)
-PAIRS = [('Kut-Ku U', [196, 197, 192, 191, 193], (307, 308), (167, 168), 'HR', LEVEL_SWAP),
-         ('Kut-Ku Z', [718, 722, 706, 706, 714], (809, 810), (446, 447), 'G', LEVEL_SWAP_G)]   # G: an addition's gear
-# tier -> ([(4U head ID, GU series)] Blademaster, [...] Gunner)
-ANCHORS = {'HR': ([(194, 307)], [(195, 308)]),
-           'G': ([(716, 809)], [(717, 810)])}           # 4U Kut-Ku X -> GU Kut-Ku X
+# (pair, 4U Blademaster IDs head / body / arms / waist / legs, GU template pair, model pair, level-row swaps)
+PAIRS = [('Kut-Ku U', [196, 197, 192, 191, 193], (307, 308), (167, 168), LEVEL_SWAP),
+         ('Kut-Ku Z', [718, 722, 706, 706, 714], (809, 810), (446, 447), LEVEL_SWAP_G)]   # G: an addition's gear
 TREE_4U_GU = {}
 DROPPED_TREES = set()
 # a word no level-row material may keep: GU Kut-Ku's materials are 'Kut-Ku ...' and his 'Blue Kut-Ku ...', which the
@@ -64,19 +59,8 @@ SUBSTITUTES = {'Tough Bird Wyv Hide': 'Velocidrome Hide+',
                'Velocidrome Hardclaw': 'Maccao Shard'}
 
 
-def defense_map(exe, series, tier, defs):
-    """{4U defense: GU defense} of one pair's Blademaster / Gunner defenses `defs`"""
-    out = {}
-    for g, d4 in enumerate(defs):
-        ratios = [series[8 + 127 * gu + 106] / gear4u.armor_4u(exe, 33, k)['defense'] for k, gu in ANCHORS[tier][g]]
-        out[d4] = int(d4 * sum(ratios) / len(ratios) + 0.5)
-    return out
-
-
 def armor_specs(R, exe, mats):
     t4 = text4u('eng')
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    series = res['table\\armorSeriesData']
     gst = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\skillTypeData_eng'])
     gtree = {gst[i]: i // 2 for i in range(0, len(gst), 2)}
 
@@ -84,15 +68,14 @@ def armor_specs(R, exe, mats):
         if name in DROPPED_TREES: return None
         return gtree[TREE_4U_GU.get(name, name)]
     specs = []
-    for pair, parts, tpl, model, tier, swap in PAIRS:
+    for pair, parts, tpl, model, swap in PAIRS:
         recipes = []
         for (part, _), k in zip(gear4u.PARTS, parts):
             r = [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k)]
             assert r == [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k + 1)], (pair, part)
             recipes.append([(SUBSTITUTES.get(n, n), c) for n, c in r])
-        defs = [gear4u.armor_4u(exe, 33, parts[0] + g)['defense'] for g in range(2)]
-        specs.append(dict(template=tpl, model=model, parts=parts, defense=defense_map(exe, series, tier, defs),
-                          tree=tree, recipes=recipes, level_swap=swap, template_word=TEMPLATE_WORD))
+        specs.append(dict(template=tpl, model=model, parts=parts, tree=tree, recipes=recipes,
+                          level_swap=swap, template_word=TEMPLATE_WORD))
     return specs
 
 
@@ -101,8 +84,6 @@ def main():
     exe = open(EXE, 'rb').read()
     mats = items_em008_01.materials(R, exe)
     specs = armor_specs(R, exe, mats)
-    for (pair, *_), s in zip(PAIRS, specs):
-        print('%-10s defense %s' % (pair, s['defense']))
     tables, texts = gear4u.armors(NAME, [mats], specs, R, exe)
     secs = [portdata.tbla(tables), portdata.txta(texts)]
     if sys.argv[1:] == ['show']:

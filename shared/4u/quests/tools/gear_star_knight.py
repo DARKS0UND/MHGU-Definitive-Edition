@@ -17,7 +17,6 @@ other skills. Both games' share the names and the models, which that package shi
 Choices:
   - Template: GU Regios Helm X / Cap X (968 / 969): its level rows ask for armor spheres, Hyper Seregios Scale X and
     Seregios Lens, materials of this set's own monsters, so none is swapped; levels, defense growth: as every GU G set.
-  - Defense: 4U defense x the mean GU / 4U ratio of the sets that are rarity 10 in both games (ANCHORS).
   - Sword: attack on GU's balance, as every ported weapon's (weapons4u.gu_raw); stand-in: MHXX's Star Knight Sword. Its
     4U sharpness is no GU row and the table is full: KIRX (notes/gear-weapons.md).
 """
@@ -34,36 +33,20 @@ PARTS = [858, 862, 846, 846, 854]           # 4U Blademaster head, body, arms, w
 TEMPLATE = (968, 969)
 MODEL = 565
 SWORD, SWORD_STANDIN = 232, 100
-# (4U Blademaster head, GU series; Gunner = + 1 in both): Kushala X, Kaiser X, Silver Sol Z, Golden Lune Z, Grand Divine
-# Ire / Crusher, Esurient Z, Brachydium, Akantor X, Ukanlos X
-ANCHORS = [(644, 996), (634, 1002), (592, 1004), (582, 1006), (652, 1048), (630, 1050), (618, 1052), (636, 1054),
-           (642, 1058)]
 
 
 def armor(R, exe):
     t4 = text4u('eng')
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    series = res['table\\armorSeriesData']
     gst = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\skillTypeData_eng'])
     gtree = {gst[i]: i // 2 for i in range(0, len(gst), 2)}
-    defense = {}
-    for g in range(2):
-        ratios = []
-        for k4, gu in ANCHORS:
-            a, r = gear4u.armor_4u(exe, 33, k4 + g), series[8 + 127 * (gu + g):][:127]
-            assert a['rare'] == 10 and r[103] + 1 == 10, (k4 + g, gu + g, 'an anchor is rarity 10 in both games')
-            ratios.append(r[106] / a['defense'])
-        d4 = gear4u.armor_4u(exe, 33, PARTS[0] + g)['defense']
-        defense[d4] = int(d4 * sum(ratios) / len(ratios) + 0.5)
     recipes = []
     for (part, _), k in zip(gear4u.PARTS, PARTS):
         r = gear4u.armor_recipe_4u(exe, part, k)
         assert r == gear4u.armor_recipe_4u(exe, part, k + 1), (part, 'the Gunner recipe differs')
         recipes.append([(t4['itemName'][it], c) for it, c in r])
-    print('defense', defense)
     for (part, _), r in zip(gear4u.PARTS, recipes): print('%-5s %s' % (part, r))
     return gear4u.armor(dict(name=NAME, materials=[MATERIALS], template=TEMPLATE, model=(MODEL, MODEL), parts=PARTS,
-                             defense=defense, tree=lambda _, name: gtree[name], recipes=recipes, level_swap={},
+                             tree=lambda _, name: gtree[name], recipes=recipes, level_swap={},
                              template_word='\0'), R, exe)     # no word: the template's materials are the set's own
 
 

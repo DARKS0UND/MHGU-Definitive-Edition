@@ -8,14 +8,14 @@ later steps of Qurupeco's. The rules and the choices are in the tools' docstring
 ## Armor
 | Set | Materials | Rarity | GU models (Blademaster, Gunner) | Levels of | Defense, first level |
 |---|---|---|---|---|---|
-| Qurupeco | his, Low Rank | 2 | 25, 26 | Kut-Ku | 18 / 9 |
-| Qurupeco S | his, High Rank | 5 | 25, 26 | Kut-Ku S | 45 / 23 |
-| Qurupeco U | Crimson's, High Rank | 6 | 570, 571 | Lagiacrus S | 49 / 25 |
+| Qurupeco | his, Low Rank | 2 | 25, 26 | Kut-Ku | 18 / 8 |
+| Qurupeco S | his, High Rank | 5 | 25, 26 | Kut-Ku S | 44 / 22 |
+| Qurupeco U | Crimson's, High Rank | 6 | 570, 571 | Lagiacrus S | 49 / 24 |
 | Qurupeco X | his, G Rank | 8 | 572, 573 | Kut-Ku X | 99 / 60 |
-| Qurupeco Z | Crimson's, G Rank | 9 | 567, 569 | Lagiacrus X | 103 / 63 |
+| Qurupeco Z | Crimson's, G Rank | 9 | 567, 569 | Lagiacrus X | 119 / 72 |
 
-Skill points, resistances, slots, dye, price and armor sounds are MH3U's (C). Defense follows Royal Ludroth's sets,
-which have the same defense as his in MH3U and are in GU.
+Skill points, resistances, slots, dye, price and armor sounds are MH3U's (C). Defense goes by GU's sets of the
+same rarity, as for every port (tools/gear4u.py `gu_defense`), so Z stands above X; MH3U gives both the same.
 
 ## Weapons
 SnS 5, Hammer 12, Heavy Bowgun 6, Switch Axe 6, Gunlance 6, Bow 5, Hunting Horn 5, in 11 lines. Sharpness, affinity,

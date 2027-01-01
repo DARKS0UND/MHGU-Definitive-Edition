@@ -25,15 +25,12 @@ Choices (Dalamadur's armor rules; listed for review):
   - Templates (max level, limit levels, defense table, sound, look of the level rows): GU Kushala Glare / Crest (178 /
     179, low rarity 3), Kushala Glare S (560 / 561, high rarity 7), Kushala Glare X (996 / 997, G rarity 10): the same
     kind of monster (an elder dragon) in every rank.
-  - Defense: 4U defense x the mean GU / 4U ratio of the same-tier 4U sets GU also has (ANCHORS: high and G =
-    Dalamadur's; low = every GU rarity-1..3 series whose head name is a 4U low head, median ratio: 1.0, so 4U 26 / 13
-    stay 26 / 13 = GU Kushala Glare / Crest's own values).
   - Skills by GU tree name (TREE_4U_GU for 4U's shortened names; DROPPED_TREES: 4U trees GU lacks, a DEVIATION).
   - Level rows: the template's (Kushala Glare 9, S 9 per pair, X 5 = 32 rows); Kushala Glare S's Daora Gem -> Earth
     Dragongem (Dah'ren's high-rank gem; the swaps in PAIRS), no Kushala material left (asserted). No scrap.
   - Default dye = 4U's colour index (11 Gloaming / Dayspring, 13 Yamato). Model arcs with --opaque-tint.
 """
-import os, statistics, struct, sys
+import os, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MON = os.path.dirname(HERE)                         # monsters/4u/dahren_mohran
@@ -44,14 +41,11 @@ import gear4u, items_em092, portdata              # noqa: E402
 from gear4u import EXE, EXE_BASE, RomFS, gu_arc, gmd   # noqa: E402
 
 NAME = 'dahren_mohran'
-# (pair, 4U Blademaster male IDs head / body / arms / waist / legs, GU template pair, model pair, tier, level swaps)
-PAIRS = [('Gloaming', [84, 85, 84, 85, 85], (178, 179), (191, 192), 'LR', {}),
-         ('Gloaming Arch', [88, 89, 88, 89, 89], (560, 561), (191, 192), 'HR', {'Daora Gem': 'Earth Dragongem'}),
-         ('Yamato', [326, 327, 326, 319, 323], (560, 561), (55, 56), 'HR', {'Daora Gem': 'Earth Dragongem'}),
-         ('Grand Gloaming', [620, 624, 608, 608, 616], (996, 997), (342, 343), 'X', {})]
-ANCHORS = {'HR': ([(132, 590), (338, 594), (280, 570), (240, 560)], [(133, 591), (339, 595), (281, 571), (241, 561)]),
-           'X': ([(634, 1002), (636, 1054), (642, 1058), (644, 996)],
-                 [(635, 1003), (637, 1055), (643, 1059), (645, 997)])}
+# (pair, 4U Blademaster male IDs head / body / arms / waist / legs, GU template pair, model pair, level swaps)
+PAIRS = [('Gloaming', [84, 85, 84, 85, 85], (178, 179), (191, 192), {}),
+         ('Gloaming Arch', [88, 89, 88, 89, 89], (560, 561), (191, 192), {'Daora Gem': 'Earth Dragongem'}),
+         ('Yamato', [326, 327, 326, 319, 323], (560, 561), (55, 56), {'Daora Gem': 'Earth Dragongem'}),
+         ('Grand Gloaming', [620, 624, 608, 608, 616], (996, 997), (342, 343), {})]
 KIND_4U = [(1, 0), (2, 0), (1, 16), (2, 16)]   # record byte +4 of k .. k + 3: bits 0-1 male 1 / female 2, bit 4
                                                # Gunner (head 13 / 14 / 29 / 30, body 5 / 6 / 25 / 26, C)
 TREE_4U_GU = {'PunishDraw': 'Punish Draw', 'LightEater': 'Light Eater',   # Dalamadur's / Red Khezu's renames (C)
@@ -83,7 +77,7 @@ def recipes_4u(exe, part, k):
 
 def check_4u(exe):
     """each pair's 4 pieces per part: kinds 13 / 14 / 29 / 30, one model per class, the same recipe and record values"""
-    for pair, parts, tpl, model, tier, swap in PAIRS:
+    for pair, parts, tpl, model, swap in PAIRS:
         for (part, pt), k in zip(gear4u.PARTS, parts):
             recs = [record_4u(exe, pt, k + j) for j in range(4)]
             assert [(r[4] & 3, r[4] & 16) for r in recs] == KIND_4U, (pair, part, [r[4] for r in recs])
@@ -115,57 +109,26 @@ def patch_gear4u():
     gear4u.text4u = text
 
 
-def low_anchors(exe, series, gnames):
-    """[(4U head, GU series)] Blademaster, [..] Gunner: every GU series of rarity <= 3 (class by its flags +15 / +16,
-    as gear4u.armors writes them) whose head name is a 4U head of rarity <= 3 with defense >= 3 (the first of that
-    name; 4U's defense-1 heads, e.g. its Death Stench / Lagiacrus event copies, are left out)"""
-    t4 = gear4u.text4u('eng')
-    first = {}
-    for k, n in enumerate(t4['HeadName']):
-        a = gear4u.armor_4u(exe, 33, k)
-        if n and n not in first and a['rare'] <= 3 and a['defense'] >= 3: first[n] = k
-    out = ([], [])
-    for i in range(len(gnames) // 10):
-        r = series[8 + 127 * i:]
-        if r[103] + 1 > 3 or gnames[10 * i] not in first or r[15] == r[16]: continue
-        out[0 if r[15] else 1].append((first[gnames[10 * i]], i))
-    assert len(out[0]) >= 3 and len(out[1]) >= 3, out
-    return out
-
-
-def defense_map(exe, series, anch, defs, tier):
-    """{4U defense: GU defense}: x the anchors' mean GU / 4U ratio (Dalamadur's), the median for the many low ones"""
-    out = {}
-    for g, d4 in enumerate(defs):
-        ratios = [series[8 + 127 * gu + 106] / gear4u.armor_4u(exe, 33, k)['defense'] for k, gu in anch[g]]
-        out[d4] = int(d4 * (statistics.median if tier == 'LR' else statistics.mean)(ratios) + 0.5)
-    return out
-
-
 def armor_specs(R, exe):
     t4 = gear4u.text4u('eng')
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    series = res['table\\armorSeriesData']
     gnames = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\armorSeriesData_eng'])
     assert [gnames[10 * i] for i in (178, 560, 996)] == ['Kushala Glare', 'Kushala Glare S', 'Kushala Glare X']
     assert not {t4['HeadName'][p[1][0]] for p in PAIRS} & set(gnames), 'GU has a set of one of these names'
     gst = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\skillTypeData_eng'])
     gtree = {gst[i]: i // 2 for i in range(0, len(gst), 2)}
-    anchors = dict(ANCHORS, LR=low_anchors(exe, series, gnames))
 
     def tree(tree4, name):
         if name in DROPPED_TREES: return None
         return gtree[TREE_4U_GU.get(name, name)]
     specs = []
-    for pair, parts, tpl, model, tier, swap in PAIRS:
+    for pair, parts, tpl, model, swap in PAIRS:
         recipes = []
         for (part, _), k in zip(gear4u.PARTS, parts):
             r = [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k)]
             assert len(r) == 4, (pair, part, r)
             recipes.append(r)
-        defs = [gear4u.armor_4u(exe, 33, parts[0] + g)['defense'] for g in range(2)]
-        specs.append(dict(template=tpl, model=model, parts=parts, defense=defense_map(exe, series, anchors[tier], defs, tier),
-                          tree=tree, recipes=recipes, level_swap=swap, template_word=TEMPLATE_WORD))
+        specs.append(dict(template=tpl, model=model, parts=parts, tree=tree, recipes=recipes,
+                          level_swap=swap, template_word=TEMPLATE_WORD))
     return specs
 
 
@@ -177,14 +140,12 @@ def main():
     import build as build_py
     series = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))['table\\armorSeriesData']
     assert tuple(build_py.ARMOR) == tuple(m for p in PAIRS if p[0] != 'Gloaming Arch' for m in p[3]), 'build.py ARMOR'
-    for pair, parts, tpl, model, tier, swap in PAIRS:       # helm XFS from the template's GU model (build.py)
+    for pair, parts, tpl, model, swap in PAIRS:       # helm XFS from the template's GU model (build.py)
         for g in range(2):
             assert build_py.XFS_FROM[model[g]] == struct.unpack_from('<H', series, 8 + 127 * tpl[g] + 11)[0], (pair, g)
     patch_gear4u()
     mats = [items_em092.materials(R, exe)]
     specs = armor_specs(R, exe)
-    for (pair, *_), s in zip(PAIRS, specs):
-        print('%-15s defense %s' % (pair, s['defense']))
     tables, texts = gear4u.armors(NAME, mats, specs, R, exe)
     secs = [portdata.tbla(tables), portdata.txta(texts)]
     if sys.argv[1:] == ['show']:

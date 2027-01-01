@@ -11,8 +11,6 @@ bytes 11..12). GU has no set named Hermitaur Z (its series names: Hermitaur, Her
 Choices (Ash Kecha Wacha's armor rules, listed for review):
   - Template: GU Hermitaur Helm X / Cap X (819 / 820, G rank, the same species: 4U's Hermitaur X is the Daimyo
     Hermitaur's G set): max level, limit levels, defense table, sound, look.
-  - Defense: 4U defense x the GU / 4U ratio of the template's set: 4U Hermitaur Helm X / Cap X (662 / 663) -> GU
-    Hermitaur X (819 / 820).
   - Skills by GU tree name (TREE_4U_GU for 4U's shortened names; DROPPED_TREES: 4U trees GU lacks, a DEVIATION).
   - Level rows: the template's 6 (C: armor spheres, Hyper Hermitaur Cortex at level 5, Fine Black Pearl at level 6),
     the Daimyo Hermitaur's own material swapped for Plum's (LEVEL_SWAP; GU has no Hyper Plum Daimyo Hermitaur: its G
@@ -42,21 +40,6 @@ SUBSTITUTES = {}
 SERIES_NAMES_GU = ('Hermitaur Helm Z', 'Hermitaur Cap Z')
 
 
-def anchors(t4):
-    """([(4U head ID, GU series)], [..]) Blademaster, Gunner: 4U's piece of GU's template name"""
-    hit = {n: k for k, n in enumerate(t4['HeadName']) if n in ('Hermitaur Helm X', 'Hermitaur Cap X')}
-    return [(hit['Hermitaur Helm X'], 819)], [(hit['Hermitaur Cap X'], 820)]
-
-
-def defense_map(exe, series, defs, anch):
-    """{4U defense: GU defense} of one pair's Blademaster / Gunner defenses `defs`"""
-    out = {}
-    for g, d4 in enumerate(defs):
-        ratios = [series[8 + 127 * gu + 106] / gear4u.armor_4u(exe, 33, k)['defense'] for k, gu in anch[g]]
-        out[d4] = int(d4 * sum(ratios) / len(ratios) + 0.5)
-    return out
-
-
 def check_gu(R):
     """GU's template names and models, no GU set of 4U's name (armorSeriesData_eng: 10 strings per series, names
     first)"""
@@ -72,11 +55,8 @@ def check_gu(R):
 
 def armor_specs(R, exe):
     t4 = text4u('eng')
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    series = res['table\\armorSeriesData']
     gst = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\skillTypeData_eng'])
     gtree = {gst[i]: i // 2 for i in range(0, len(gst), 2)}
-    anch = anchors(t4)
 
     def tree(tree4, name):
         if name in DROPPED_TREES: return None
@@ -88,9 +68,8 @@ def armor_specs(R, exe):
             r = [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k)]
             assert r == [(t4['itemName'][it], c) for it, c in gear4u.armor_recipe_4u(exe, part, k + 1)], (pair, part)
             recipes.append([(SUBSTITUTES.get(n, n), c) for n, c in r])
-        defs = [gear4u.armor_4u(exe, 33, parts[0] + g)['defense'] for g in range(2)]
-        specs.append(dict(template=tpl, model=model, parts=parts, defense=defense_map(exe, series, defs, anch),
-                          tree=tree, recipes=recipes, level_swap=swap, template_word=TEMPLATE_WORD))
+        specs.append(dict(template=tpl, model=model, parts=parts, tree=tree, recipes=recipes,
+                          level_swap=swap, template_word=TEMPLATE_WORD))
     return specs
 
 
@@ -103,8 +82,6 @@ def main():
     assert build_py.XFS_FROM == XFS_FROM and tuple(build_py.ARMOR) == PAIRS[0][3], 'build.py ARMOR / XFS_FROM'
     mats =[items_em019_01.materials(R, exe)]
     specs = armor_specs(R, exe)
-    for (pair, *_), s in zip(PAIRS, specs):
-        print('%-12s defense %s' % (pair, s['defense']))
     tables, texts = gear4u.armors(NAME, mats, specs, R, exe)
     secs = [portdata.tbla(tables), portdata.txta(texts)]
     if sys.argv[1:] == ['show']:
