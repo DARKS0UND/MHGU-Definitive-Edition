@@ -26,7 +26,7 @@ Left out as not his (one Black Diablos part in another monster's line, C: their 
 Najarala), Master Odyssey; Hammer Pufferpounder, DB Psammophages, CB Desert Rose (Tigerstripe Zamtrios); Lance
 Asclepius (Najarala); GL Blood Thunder; CB Die Walkuere. The earlier ports' substitutes there stay (shipped output).
 No name clash with a GU weapon (C, GU MsgData in the five languages: checked by spec()).
-Data: element, affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. G Rank raw on GU's balance
+Data: element, affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. Raw on GU's balance
 (weapons4u.gu_raw), a DEVIATION from 4U, wanted.
 Sharpness: mKireType is a byte and the table is full (C): entries GU holds take its row. The others keep their 4U row in
 KIRX (weapons4u exact; module/gear.c answers GU's sharpness getter with it), and mKireType holds the GU row nearest the

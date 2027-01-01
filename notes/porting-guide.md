@@ -406,8 +406,8 @@ testable alone (a smithy check or one quest).
   tools/alloc.py NAME_DUMMY; a TXTA-appended name fails on the Notes page, which reads the entry as a byte, 0x5b2298); hub quests loaded (814 GU + 33 ports with Shrouded Nerscylla against the loader's cap 864, probably: monsters/4u/stygian_zinogre/notes/quests.md).
 - **Weapons on GU's balance (Shrouded Nerscylla, Qurupeco).** GU's weapons level on past the older games' values, and a
   port's weapon ends at its game's last step (its levels are the steps of the line: `notes/gear-weapons.md` section 8,
-  Trees). `weapons4u.build` therefore sets the attack of every G Rank weapon itself, by what GU asks for its sharpness,
-  affinity, element, status and slots (`gu_raw`; `notes/gear-weapons.md` section 8, Attack): a monster's tool does
+  Trees). `weapons4u.build` therefore sets the attack of every weapon itself, rank by rank, by what GU asks for its
+  sharpness, affinity, element, status and slots (`gu_raw`; `notes/gear-weapons.md` section 8, Attack): a monster's tool does
   nothing for it, a new game to port from needs its `GU_GAP`. Not by one factor per class, the rule up to 6.3.1: Capcom
   raised the weak weapons far more than the strong ones, so a factor put the best ports above everything GU has.
 - **Is every native reachable? (Shrouded Nerscylla).** Emulating the dispatcher can stop at the category function when it holds the case inline. Read the jump table of each category too: a number on the

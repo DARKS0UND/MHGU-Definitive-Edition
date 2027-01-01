@@ -24,7 +24,7 @@ exist with the core whether those packages are installed or not (every registere
 recipes stand as in 4U (the project's rule, 2026-11-29: the ported monsters count). GU lacks three (SUBSTITUTES, G).
 Left out (C): the CB lines Sentinel Blade / K. Captain's Blade, which GU has itself (GU CB 12 / 13; one Red Khezu part in
 a 4U upgrade each), Sonic Glass (an HH record past the class's upgrade table).
-Data: element, affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. G Rank raw on GU's balance
+Data: element, affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. Raw on GU's balance
 (weapons4u.gu_raw). Sharpness: entries GU holds take its row, the others keep their 4U row in
 KIRX with the nearest GU row as the fallback (the Desert Seltas' rule).
 Stand-ins (records copied, then every 4U field set): GU Khezu's weapon of each class (C: the GU record of the 4U parent's

@@ -17,7 +17,7 @@ weapon is an upgrade of the previous one, with its 4U upgrade recipe.
 Data (C unless noted; weapons4u reads it all from the 4U records):
   - Elements: dragon on every class but the DBs; the DBs thunder (record) + dragon (second element: the record's +17
     = 3 / 18 / 19 indexes the 4U DB second-element table weapons4u.DB2_4U = dragon 28 / 32 / 36). No status, nothing
-    hidden. Affinity, defense, slots, rarity, price: the 4U records'. G Rank raw on GU's balance (weapons4u.gu_raw).
+    hidden. Affinity, defense, slots, rarity, price: the 4U records'. Raw on GU's balance (weapons4u.gu_raw).
   - Sharpness: the lines' 4U entries appended to kireajiData; mKireLevel = 2 x the 4U level.
   - GL: 4U extra 7 / 10 / 10 = Long Lv3 / Lv4 / Lv4. HH: 4U note set 6 = GU fueMusicData 6 (the tables are equal).
     SA: Power phial (4U 0).

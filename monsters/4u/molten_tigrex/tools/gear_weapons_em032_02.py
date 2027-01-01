@@ -40,7 +40,7 @@ once those lines convert) and Black Gravios' (items_em005_01: B.Gravios Pallium,
 GU 3036.. item, C) passed together (Oroshi Kirin's rule). Every other recipe item is a GU item under its 4U English name
 (C: Tigrex Hardclaw / Cortex / Lash / Hardfang / Mantle / Maw, Meldspar Ore, Brach Scalp+, Wyvern Gem, Teostra Claw+,
 Rathalos Ruby): SUBSTITUTES is empty.
-Data: status, affinity, defense, slots, rarity, price, phial, bowgun ammo, notes = the 4U records'. G Rank raw on GU's
+Data: status, affinity, defense, slots, rarity, price, phial, bowgun ammo, notes = the 4U records'. Raw on GU's
 balance (weapons4u.gu_raw), a DEVIATION from 4U, wanted. Blast: 4U status 4 -> GU mElement 9 (Brute's STATUS).
 Sharpness: entries GU holds take its row, the others keep their 4U row in KIRX with the nearest GU row as the fallback.
 Stand-ins (records copied, then every 4U field set): GU Tigrex's weapon of each class (C, GU MsgData_eng; Brute's

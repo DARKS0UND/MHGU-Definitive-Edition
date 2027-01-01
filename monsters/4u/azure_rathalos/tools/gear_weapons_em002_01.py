@@ -39,7 +39,7 @@ Other ports' materials (OTHER_PORTS): Pink Rathian's P.Rathian items (Azure Rose
 Azure Skylark) and Black Gravios' B.Gravios Pallium (Searulean Firebath). Their items exist with the core whether
 those packages are installed or not (every registered data file ships with it), so the recipes stand as in 4U (the
 project's rule, 2026-11-29: the ported monsters count).
-Data: element, affinity, defense, slots, rarity, price, bowgun ammo, phials = the 4U records'. G Rank raw on GU's
+Data: element, affinity, defense, slots, rarity, price, bowgun ammo, phials = the 4U records'. Raw on GU's
 balance (weapons4u.gu_raw). Sharpness: entries GU holds take its row, the others keep their
 4U row in KIRX with the nearest GU row as the fallback (the Desert Seltas' rule).
 Stand-ins (records copied, then every 4U field set): GU's weapon of each 4U parent's model (C), up the line where the

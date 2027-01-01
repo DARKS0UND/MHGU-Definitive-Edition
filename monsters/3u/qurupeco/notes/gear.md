@@ -19,9 +19,9 @@ which have the same defense as his in MH3U and are in GU.
 
 ## Weapons
 SnS 5, Hammer 12, Heavy Bowgun 6, Switch Axe 6, Gunlance 6, Bow 5, Hunting Horn 5, in 11 lines. Sharpness, affinity,
-slots, element, ammo, coatings, shells, charges and horn notes are MH3U's (C). Attack too up to rarity 7, where MH3U's
-numbers already are GU's level (C); in G Rank it goes by what GU asks for a weapon's other values, as for every port
-(`notes/gear-weapons.md` section 8, Attack): 180 to 250 in MH3U, 280 to 320 here.
+slots, element, ammo, coatings, shells, charges and horn notes are MH3U's (C). Attack goes by what GU asks for
+a weapon's other values, as for every port (`notes/gear-weapons.md` section 8, Attack): in G Rank 180 to 250 in MH3U,
+280 to 320 here; below it MH3U's numbers are near GU's (C) and stay or gain a little.
 
 ## Looks and sounds
 - Models from the 3DS version, textures (128x128 on both) and recordings from the Wii U version.

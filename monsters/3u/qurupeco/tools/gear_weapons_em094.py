@@ -22,7 +22,7 @@ weapon record is touched. A later weapon with a create recipe of its own keeps i
 OTHERS: other monsters' weapons with one of his parts as a side ingredient, and two gunlances of his parts (Duke's
 Blazon, Lightning Blaze) no MH3U player can get: no create recipe, no weapon upgrades into them (C). NEXT: the upgrades
 of his weapons that hold none of his materials (other monsters' weapons), not ported.
-Data: MH3U's, the attack of the G Rank weapons on GU's balance (weapons4u.gu_raw); the sharpness through KIRX, with the
+Data: MH3U's, the attack on GU's balance (weapons4u.gu_raw); the sharpness through KIRX, with the
 nearest GU row as the fallback.
 Models: MH3U's number where GU has it free, else a free one whose pl_wNN record gives the same moving parts (build.py
 WEAPONS). GL 7: GU has no motion set 4 of its class, PWL_FIX gives it set 0, as MH3U moves it. DEVIATION: on GL 61 the

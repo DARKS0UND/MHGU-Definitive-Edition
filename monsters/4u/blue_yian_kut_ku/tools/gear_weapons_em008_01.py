@@ -26,7 +26,7 @@ HH Wolf / Pox Shamisen, Heavy Facemelter).
 Names (prompt point 38; C, GU MsgData in the five languages, every level name: check_names): GU's Kut-Ku Pair (48) is
 named "Dual Kut-Ku" at its later levels (MsgData 290, in every language), so 4U's Dual Kut-Ku carries the label " (4U)"
 (LABEL_4U, Monoblos' GS rule; Chinese: lang/zh_*.toml with the full-width label). No other name clashes.
-Data: element, affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. G Rank raw on GU's balance
+Data: element, affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. Raw on GU's balance
 (weapons4u.gu_raw).
 Sharpness: entries GU holds take its row, the others keep their 4U row in KIRX with the nearest GU row as the fallback
 (the Desert Seltas' rule; the table is full).

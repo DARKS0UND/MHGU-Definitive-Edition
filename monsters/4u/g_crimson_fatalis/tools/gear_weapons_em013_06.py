@@ -13,7 +13,7 @@ The 8 GU lacks are each a one-weapon line here, forged from its 4U create recipe
   GS Flame Fatalis Blade (216), LS Fatalis Fotia (190), GL Hellruin Gunlance (195), Hammer Fatalis Iregard (215),
   HH Fatalis Menace Soul (158), IG Hellruin Glaive (120), LBG Dith Valor (159), Bow Red Heaven Ruiner (177).
 Data: status, affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. Status 4 = Blast (GU mElement 9,
-Dalamadur's spec). G Rank raw on GU's balance (weapons4u.gu_raw), a DEVIATION from 4U, wanted.
+Dalamadur's spec). Raw on GU's balance (weapons4u.gu_raw), a DEVIATION from 4U, wanted.
 Sharpness: the table is full (C): entries GU holds take its row; the others keep their 4U row in KIRX, mKireType the
 nearest GU row (KIRE_NEAR) as the fallback.
 Stand-ins (records copied, then every 4U field set): GU's own Crimson Fatalis weapon of each class (C: their recipes

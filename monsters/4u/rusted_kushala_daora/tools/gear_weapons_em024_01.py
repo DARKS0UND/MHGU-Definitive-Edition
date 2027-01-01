@@ -19,7 +19,7 @@ GU weapon record touched); the IG's first weapon is created, its next two are it
   IG     Eldaora's Entom -> Tethidine -> Samudra (113 114 115, model 36; kinsect: 4U Cutting -> GU 1 Culldrone)
   CB     Eldaora Casca          (75, model 33)
 No name clash with a GU weapon in the five languages (check_names; GU's Kushala Daora weapons are "Daora's ...").
-Data: element, affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. G Rank raw on GU's balance
+Data: element, affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. Raw on GU's balance
 (weapons4u.gu_raw), a DEVIATION from 4U, wanted. Sharpness: entries GU holds take its row; the others keep their 4U
 row in KIRX, mKireType the nearest GU row (kire_near) as the fallback (the Desert Seltas' rule).
 Stand-ins (records copied, then every 4U field set): GU Kushala Daora's weapon of each class (C: GU names, the line

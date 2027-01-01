@@ -19,7 +19,7 @@ Lines (C, 4U v1.1 exe, 2026-11-06): the 4U weapons with a create recipe of her m
 Each first weapon has a 4U create recipe and is forged from it (no GU record touched, the user's rule for Stygian). Left out as not hers
 (one of her parts in another line's upgrade): Violet Pincer, Jajala Blade, Barroth Basher, Gaia Horizon, Weird Wacha Nakha, Monsieur Gore+,
 Diviathan Gunlance, Viand Bowfish and others (their lines are not hers).
-Data: element, affinity, defense, slots, rarity, price, sharpness, bowgun ammo = the 4U records'. G Rank raw on GU's
+Data: element, affinity, defense, slots, rarity, price, sharpness, bowgun ammo = the 4U records'. Raw on GU's
 balance (weapons4u.gu_raw).
 Stand-ins (records copied, then every 4U field set): as Tigerstripe's and Monoblos' per class: SnS 44, Lance 52, HBG 97 (only ammo slot 32
 kept from it since issue #51: crouching fire, internal ammo, recoil, reload, deviation from 4U, weapons4u), LS 81, SA 14, HH 43, IG 23.

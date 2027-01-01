@@ -18,7 +18,7 @@ of its materials, no GU arc has the model). One line per class (weapons4u):
 Left out (listed for review): the single weapons on models of other lines, none of them more than half its materials: LBG Ballista
 Demolisher (4 of 17), DB Alated Insect+ (12 of 32), Salamanders (5 of 14), Savortooths (4 of 19), HH Naja Warning (5 of 17, Tidal
 Najarala's line). No GU weapon has one of the eight names (C), so none takes a "(4U)" mark.
-Data: element, affinity, defense, slots, rarity, price, bowgun ammo, GL shelling = the 4U records'. G Rank raw on GU's
+Data: element, affinity, defense, slots, rarity, price, bowgun ammo, GL shelling = the 4U records'. Raw on GU's
 balance (weapons4u.gu_raw), a DEVIATION from 4U, wanted. 4U status 4 = Blast -> GU mElement 9 (Dalamadur's spec).
 Sharpness: mKireType is a byte and the table is full (C): entries GU holds take its row. The others keep their 4U row in KIRX (weapons4u
 exact; module/gear.c answers GU's sharpness getter 0xf4724 with it), and mKireType holds the GU row nearest the 4U entry (kire_near: the

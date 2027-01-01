@@ -25,7 +25,7 @@ SA from its 4U upgrade recipe's materials), every later one an upgrade of the pr
                                                      rows; kinsect: 4U Impact -> GU 12 Mauldrone)
 Left out (C): the 4U event LS Fan Club Bamboo Rod (206: one Ash part, Fan Club Newsletters and event tickets). No name
 clash with a GU weapon in the five languages (check_names; GU's own IG 20 is "Mind Stick", its levels "Rock" ...).
-Data: element, affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. G Rank raw on GU's balance
+Data: element, affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. Raw on GU's balance
 (weapons4u.gu_raw), a DEVIATION from 4U, wanted. Elements: fire on every melee line (C).
 Sharpness: entries GU holds take its row; the others keep their 4U row in KIRX, mKireType the nearest GU row (kire_near)
 as the fallback (the Desert Seltas' rule).

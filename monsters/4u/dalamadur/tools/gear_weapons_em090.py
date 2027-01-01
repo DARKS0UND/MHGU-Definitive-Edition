@@ -16,7 +16,7 @@ pair another) is the 4U records' (C).
 Choices (G unless noted; Tigerstripe / Gogmazios rules):
   - Statuses (C): Para (4U 2 -> GU 7) on GS / SnS / Lance / LS / DB / HH / CB, Blast (4U 4 -> GU 9) on Hammer / SA /
     GL / IG / Bow, all but SA's and IG's hidden until Awaken (weapons4u.LATENT); no element anywhere.
-  - G Rank raw on GU's balance (weapons4u.gu_raw); the statuses at their 4U values.
+  - Raw on GU's balance (weapons4u.gu_raw); the statuses at their 4U values.
   - Stand-ins: Gogmazios' (GU's Akantor / Demonlord weapons: only the recipe templates come from them on melee) except
     HBG Demonic Cannon 73 (4U deviation 0; Akantor Cannon has mBure 1), LBG Demonlord Blaster 58 (mBure 6 = 4U's).
     Kept from them (logged): bowgun ammo slot 32, the bow arc shot (not in the 4U record; Akantor Bow's). Bowgun

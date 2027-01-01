@@ -15,8 +15,8 @@ Stygian (2026-10-28): standalone lines, no GU weapon record touched. The SnS lin
 Black Doom Flame and Red Divine Flame before it are GU weapon 114's levels (additions only). The first weapon is
 forged from its 4U create recipe where 4U has one (DB 73 Melting Wail), else from the materials of its 4U upgrade
 recipe (the parent left out). Every later weapon is an upgrade of the previous one, with its 4U upgrade recipe.
-Data: element, affinity, defense, slots, rarity, price, sharpness, GL shelling, bowgun ammo = the 4U records'. G Rank
-raw on GU's balance (weapons4u.gu_raw).
+Data: element, affinity, defense, slots, rarity, price, sharpness, GL shelling, bowgun ammo = the 4U records'. Raw
+on GU's balance (weapons4u.gu_raw).
 Stand-ins (records copied, then every 4U field set): the GU weapon of each line's 4U parent (GU-folded), the DBs GU 23
 Flamestorm (fire, rarity 6: no Gravios DB in GU); bowgun recoil / reload / deviation / rapid fire / special ammo from
 the stand-in (logged by weapons4u).

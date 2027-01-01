@@ -75,7 +75,7 @@ Rules (notes section 8; port choices made for Gogmazios, kept for every monster)
   - mModelID = mSrqrNo = the 4U record's model number (GU kept 4U's numbers; arcs from tools/weapon4u2gu.py, sounds
     from tools/wsnd4u2gu.py); mSndMaterial 1; mRare = 4U rarity - 1; mPrice = the 4U price; mPriceChangeLv 0,
     mColorIndex 0, mNamed 0, mSpecialSkill 0, mSortID = after GU's and the earlier monsters'.
-  - Attack: 4U's below G Rank, on GU's balance in G Rank (gu_raw; notes/gear-weapons.md section 8).
+  - Attack: on GU's balance in every rank (gu_raw; notes/gear-weapons.md section 8).
   - Element / status (melee and bows): the 4U value (value / 10 in both games); one 4U hides (negative, needs Awaken)
     with LATENT on its element byte; statuses through spec status, a weapon with both: refused. DB: mElement1 = the
     record's, mElement2 = its DB2_4U entry's (S: the GU same-name dual DBs keep that order).
@@ -400,30 +400,57 @@ def price_terms(b, r, slash):
             r['mSlotCount'], r['mDefense']]
 
 
-def gu_prices(res, nn):
-    """GU's price list for the raw of class nn: what each of price_terms adds to it, least squares over the last levels
-    of GU's weapons of that kind (C: notes/gear-weapons.md section 8, Attack). One factor per class does not do: it gave
-    Shah Dalamadur's dual blades 390 with white sharpness and 3 slots, where GU's best such weapon has 330 (C)."""
-    if KIND[nn] not in _PRICES:
+def rank(w):
+    """0 Low, 1 High, 2 G Rank: a 4U or 3U weapon's by its rarity"""
+    return (w['rare'] > 3) + (w['rare'] > 7)
+
+
+def rank_ends(res, bs, nn):
+    """per GU weapon of class nn with G Rank levels: (BaseData, [LevelData of its last Low, High, G Rank level]), None
+    for a rank it has no level in"""
+    items, need = res['table\\itemData'], {}
+    for name, layout in ('Process', PROCESS), ('Create', CREATE):
+        for r in table(bs['table\\weapon%sW%02d' % (name, nn)], layout)[1]:
+            # the materials' rarity - 1, byte 5 of an item's 44: Low Rank ones up to 4 (C: Rathalos Plate 4, Scale+ 5)
+            rare = [items[8 + 44 * r['mItem[%d]' % k] + 5] for k in range(4) if r['mItem[%d]' % k]]
+            at = r['mNo'], r['mLv']
+            if rare: need[at] = min(max(rare), need.get(at, 255))
+    levels = {}
+    for r in table(res['table\\weapon%02dLevelData' % nn], level_layout(nn))[1]:
+        levels.setdefault(r['mNo'], []).append(r)
+    for b in table(res['table\\weapon%02dBaseData' % nn], base_layout(nn))[1]:
+        # the two bows that live off their element (70 and 140 raw) would bend the list
+        if not b['mMaxLvForLimit'] or levels[b['mIndex']][-1]['mAttack'] < 150: continue
+        rows, low = levels[b['mIndex']], None
+        for r in rows:
+            if need.get((b['mIndex'], r['mLevel']), 0 if r['mLevel'] > 1 else 255) > 4: break
+            low = r
+        # from rarity 8 on a GU weapon starts in G Rank
+        yield b, [low, rows[b['mMaxLv'] - 1], rows[-1]] if b['mRare'] < 7 else [None, None, rows[-1]]
+
+
+def gu_prices(res, bs, nn, rk):
+    """GU's price list for the raw of class nn in rank rk: what each of price_terms adds to it, least squares over the
+    last levels of that rank of GU's weapons of that kind (C: notes/gear-weapons.md section 8, Attack). One factor per
+    class does not do: it gave Shah Dalamadur's dual blades 390 with white sharpness and 3 slots, where GU's best such
+    weapon has 330 (C)."""
+    kind = KIND[nn]
+    if (kind, rk) not in _PRICES:
         kire = [tuple(k.values()) for k in table(res['table\\kireajiData'], KIRE)[1]]
-        terms, raw = [], []
-        for c in KINDS[KIND[nn]]:
-            last = {r['mNo']: r for r in table(res['table\\weapon%02dLevelData' % c], level_layout(c))[1]}
-            for b in table(res['table\\weapon%02dBaseData' % c], base_layout(c))[1]:
-                r = last[b['mIndex']]
-                # no G Rank levels; and the two bows that live off their element (70 and 140 raw) would bend the list
-                if b['mMaxLvForLimit'] and r['mAttack'] >= 150:
-                    terms.append(price_terms(b, r, kire[r['mKireType']] if 'mKireType' in r else None))
-                    raw.append(r['mAttack'])
-        _PRICES[KIND[nn]] = np.linalg.lstsq(np.array(terms, float), np.array(raw, float), rcond=None)[0]
-    return _PRICES[KIND[nn]]
+        rows = [(b, ends[rk]) for c in KINDS[kind] for b, ends in rank_ends(res, bs, c) if ends[rk]]
+        terms = [price_terms(b, r, kire[r['mKireType']] if 'mKireType' in r else None) for b, r in rows]
+        _PRICES[kind, rk] = np.linalg.lstsq(np.array(terms, float), np.array([r['mAttack'] for _, r in rows], float),
+                                            rcond=None)[0]
+    return _PRICES[kind, rk]
 
 
-def gu_raw(res, game, nn, w, b, r):
-    """raw of a G Rank weapon's last level (w: its 4U record, b, r: its rows here): as far above GU's average as it
-    stood above its own game's (GU_GAP), and no less than GU's price for its stats"""
+def gu_raw(res, bs, game, nn, w, b, r):
+    """raw of a weapon's last level in its rank (w: its 4U record, b, r: its rows here): GU's price for its stats, and
+    no less than the source's own; in G Rank no less than as far above GU's average as it stood above its own game's
+    (GU_GAP)"""
     slash = tuple(game.kire(w['sharp']).values()) if 'mKireType' in r else None
-    return max(float(gu_prices(res, nn) @ price_terms(b, r, slash)), w['raw'] + game.GU_GAP[KIND[nn]])
+    own = w['raw'] + (game.GU_GAP[KIND[nn]] if rank(w) == 2 else 0)
+    return max(float(gu_prices(res, bs, nn, rank(w)) @ price_terms(b, r, slash)), own)
 
 
 def elem_status(w, status):
@@ -884,14 +911,13 @@ def build(spec, exact=None):
         heads = tree_heads(bases)
         size = [heads.count(k) for k in range(len(ids))]            # a head's levels, 0 = retired
         place = lambda k: (ids[heads[k]], k - heads[k] + 1)         # step k's weapon ID and level
-        # raw: below G Rank 4U's own, which is GU's there too (C: High Rank weapons end at 213 in GU, 205 in MH4U); a
-        # weapon's G Rank levels in 4U's proportion to the last one's gu_raw; never less than the step before (GU: none
-        # of its 9,319 level-ups loses raw)
+        # raw: in 4U's proportion to gu_raw of the last step of the rank, a G Rank weapon's to its own last level's
+        # (each is a final one there); never less than the step before (GU: none of its 9,319 level-ups loses raw)
         raw = 0
         for k, w in enumerate(w4):
             last = heads[k] + size[heads[k]] - 1
-            own = w['raw']
-            if w['rare'] >= 8: own *= gu_raw(res, game, nn, w4[last], bases[last], steps[last]) / w4[last]['raw']
+            if rank(w) < 2: last = max(j for j, x in enumerate(w4) if rank(x) == rank(w))
+            own = w['raw'] * gu_raw(res, bs, game, nn, w4[last], bases[last], steps[last]) / w4[last]['raw']
             raw = steps[k]['mAttack'] = max(raw, 10 * round(own / 10))
         for k, i4 in enumerate(ids4u):
             h, lvl = bases[heads[k]], k - heads[k] + 1

@@ -31,7 +31,7 @@ Left out (listed for review):
     Plesioth Watercutter+, Lance Twistcrawl+ / Stream Spear / Undertaker / Caduceus, HBG Pressurized Plaser+ /
     Monodevilcaster+, LS Coiled Nail+ / Barbarian "Sharq", SA Notched Doom+, Bow Golden Ray, DB Dual Dragon Ultimus+ /
     Plesioth Machetes, IG Medusa Mirror / Cannibal Happa, CB Heroic Deceadeus.
-Data: element, affinity, defense, slots, rarity, price, bowgun ammo, phials, shelling = the 4U records'. G Rank raw on
+Data: element, affinity, defense, slots, rarity, price, bowgun ammo, phials, shelling = the 4U records'. Raw on
 GU's balance (weapons4u.gu_raw), a DEVIATION from 4U, wanted. Sharpness:
 entries GU holds take its row; an HR entry ending below 450 takes GU's row of the same index where that row equals it
 up to its end; the others keep their 4U row in KIRX, mKireType the nearest GU row as the fallback (Azure's kire_near).

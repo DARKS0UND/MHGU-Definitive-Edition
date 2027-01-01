@@ -42,8 +42,8 @@ user's rule 2026-12-14: a material GU lacks gets a GU stand-in, written down her
   Kecha Pelt (4U LR pelt; Chieftain's Grt Swd) -> Kecha Pelt+ (789: likewise)
   Kecha Longbone (4U LR arm bone; Leader's Shotels) -> Kecha Leadbone (792, GU's Kecha arm bone "fine weapon material")
 Every other recipe item is a GU item under its 4U English name (C).
-Data: element, affinity, defense, slots, rarity, price, phial, shelling, bowgun ammo, notes = the 4U records'. G Rank
-raw on GU's balance (weapons4u.gu_raw), a DEVIATION from 4U, wanted.
+Data: element, affinity, defense, slots, rarity, price, phial, shelling, bowgun ammo, notes = the 4U records'. Raw
+on GU's balance (weapons4u.gu_raw), a DEVIATION from 4U, wanted.
 Sharpness: entries GU holds take its row, the others keep their 4U row in KIRX with the nearest GU row as the fallback.
 Stand-ins (records copied, then every 4U field set): GU's weapon of each line's 4U parent where GU has it (STANDIN_OF,
 checked by name): GS 11 Iron Sword, SnS 18 Soldier's Dagger (level 2 Commander's Dagger), LBG 29 Cross Bowgun, LS 26

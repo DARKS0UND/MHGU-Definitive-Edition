@@ -21,7 +21,7 @@ Left out as not his (one Monoblos part in another line): Daimyo's Warbow II, Gre
 Enduring Surrender, Chum Scarecrows; White Monoblos' (Bamboo Dragonsbane, Ceramic Blos Lance, White Mantis, ...).
 GU has its own GS named "Executioner" (41, the bone line, model 159): his GS line carries the label " (4U)" after its
 4U names in every language (LABEL_4U; the maintainer's choice, PR #17), so the smithy lists no two entries of one name.
-Data: element, affinity, defense, slots, rarity, price, sharpness, bowgun ammo = the 4U records'. G Rank raw on GU's
+Data: element, affinity, defense, slots, rarity, price, sharpness, bowgun ammo = the 4U records'. Raw on GU's
 balance (weapons4u.gu_raw).
 Stand-ins (records copied, then every 4U field set): GU Diablos' weapon of each class where GU has one (C: their recipes
 are Diablos materials): GS 124 Quarrel Hornsword, SnS 115 Studded Club, Lance 115 Diablos Lance, HBG 97 Dual Threat

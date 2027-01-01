@@ -20,7 +20,7 @@ Armor (choices, user 2026-10-20):
 Weapons (choices, user 2026-10-20): the 17 Kiranico lists + the Lance line its 4U tables tie to Tigerstripe
   (Carnelian Lance -> Crystalis). Each line is its own tree (4U's first weapons upgrade from 4U G-rank Zamtrios
   weapons GU lacks): first weapon from its create recipe, then the upgrades. Paralysis (4U status 2 -> GU mElement
-  7), the Lance's hidden as in 4U. G Rank raw on GU's balance (weapons4u.gu_raw).
+  7), the Lance's hidden as in 4U. Raw on GU's balance (weapons4u.gu_raw).
   Stand-ins: GU's Zamtrios-line weapons (Sharfin
   Sword, Meaty Press, Omnivicious, Notched Tyrant, Deepbuster, Ice Cold Alighter, Cool Cleavers); IG Deep Blue
   Glaive, CB Akantor C. Blade (GU has no Zamtrios IG / CB line). Bows (kiranico page data, 2026-10-20): no element,

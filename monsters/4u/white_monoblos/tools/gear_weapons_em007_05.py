@@ -26,7 +26,7 @@ Substitutes (4U recipe items GU lacks, G = chosen, not traced; each the GU item 
   Ceanataur Terraclaw -> Ceanataur Hardclaw; I.Lagi D-Shocker -> Deathly Shocker; I.Lagi Hardhorn -> Lagia Hardhorn;
   Fine G.Plesioth Fin -> Plesioth Grandfin; G.Plesioth Shard -> Hyper Plesioth Shard. D.S.Queen Pectus+ is the
   Desert Seltas Queen's appended item (monsters/4u/desert_seltas, its materials passed below).
-Data: the 4U records' (element, affinity, defense, slots, rarity, price, phial, ammo); G Rank raw on GU's balance
+Data: the 4U records' (element, affinity, defense, slots, rarity, price, phial, ammo); raw on GU's balance
 (weapons4u.gu_raw). Sharpness: GU's equal row, else KIRX + kire_near.
 Stand-ins (records copied, then every 4U field set): the GU weapon of the 4U parent's line where GU has it (Hammer 36
 Ceanataur Head Axe, GL 22 Lagia Burst), else Monoblos' stand-in of the class (GS 124, Lance 115, HBG 97, LS 81), else the

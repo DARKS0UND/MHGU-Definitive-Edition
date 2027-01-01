@@ -456,9 +456,10 @@ Common to all 28 entries:
     mode too. On a phial's hit GU takes the phial's instead (0x2b76cc), never both (C). The panel names the phial's
     status alone, as on GU's own such axes (one place for both values); the status screen shows the axe's once awake.
   - A core from before reads the mark as an element GU lacks: the packages need the core that has it (`requires_core`).
-- **Attack** (weapons4u `gu_raw`, 2027-01-01). Below G Rank the source's value. In G Rank a weapon's last level stands
-  as far above GU's average as it stood above its own game's, and never below the average; its earlier G Rank levels
-  keep the source's proportion to it, and no step loses attack.
+- **Attack** (weapons4u `gu_raw`, 2027-01-01). In G Rank a weapon's last level stands as far above GU's average as it
+  stood above its own game's, and never below the average. In Low and High Rank a line's last step of the rank gets
+  GU's average, and never less than the source's value. The earlier levels of a rank keep the source's proportion to
+  that one, and no step loses attack.
   - GU's average is a price list: what each property adds to the attack, least squares over the last levels of GU's own
     G Rank weapons (C; defense is in it too and comes out at 0 to 3 per 10):
 
@@ -479,6 +480,12 @@ Common to all 28 entries:
   - Checked against Capcom's own conversions, the 153 weapons that end under one name in MH4U's G Rank and in GU (C):
     83 % come out within 20 of GU's attack, 14 off on average. With one factor per class, the rule up to 6.3.1, it was
     52 % and 34: Capcom raised the weak ones a lot (220 -> 310) and the best hardly (Fatalis' dual blades 290 -> 290).
+  - Low and High Rank have a list each, from the same GU weapons below rarity 8 (from there on they start in G Rank):
+    High Rank at level mMaxLv (melee 198 on average, bow 208, bowguns 210; sd around the list 16, 16, 12), Low Rank at
+    the last level that asks for no High Rank material, rarity 6 and up (123, 135, 143; 16, 11, 12).
+    Checked in the same way, on the last step of the rank of weapons in both games (C): High Rank, 250 weapons, 84 %
+    within 20 of GU's attack, 9 off in the middle case (MH4U's own value: 59 %, 20; 174 on average, GU 194); Low Rank,
+    129 weapons, 90 %, 8. Capcom raised the weak ones here too (127 -> 176) and left the best (243 -> 241).
   - Hidden ones cost nothing: without the skill they are not there.
   - Element and status values stay the source's. MH3U's elements are on GU's level (mean 31.9 and 32.1 over the G Rank
     finals), MH4U's are higher (39.6), which the list takes off the attack.

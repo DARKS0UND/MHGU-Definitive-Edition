@@ -24,7 +24,7 @@ notes/plan.md 4 / 5). So each G weapon is its own line, forged from its own 4U u
 first_upgrade, the repo's rule for a line whose 4U parent is missing: Ash Kecha Wacha's SA, Black Diablos'), the
 parent left out. Left out (C): Frostsword and Frigid Kirin (High Rank, Icehorn, no source); the DB Ritual Eidolons
 (two recipe items GU lacks with no repo substitute: LEFT_OUT, the user decides).
-Data: element, affinity, defense, slots, rarity, price, phial, bowgun ammo = the 4U records'. G Rank raw on GU's balance
+Data: element, affinity, defense, slots, rarity, price, phial, bowgun ammo = the 4U records'. Raw on GU's balance
 (weapons4u.gu_raw), a DEVIATION from 4U, wanted. Elements: ice on the three melee weapons (4U +12 = 5, C); the LBG has
 none (C).
 Sharpness: entries GU holds take its row; the others keep their 4U row in KIRX, mKireType the nearest GU row

@@ -21,7 +21,7 @@ recipe's materials, the parent left out (weapons4u first_upgrade, as Stygian's a
 Left out as not hers (one of her parts in another line's upgrade): Dark Din, Plesioth Drencher, Paradise Green, Rinforzato, Klick-Klack,
 Schwarzschild and others; IG Spirit Eater -> Reaper's Stroke (56 57, poison: one line per class and monster, weapons4u; listed for review).
 Data: element, affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. Status 3 = Sleep (GU mElement 8,
-Gogmazios' spec). G Rank raw on GU's balance (weapons4u.gu_raw), a DEVIATION from 4U, wanted.
+Gogmazios' spec). Raw on GU's balance (weapons4u.gu_raw), a DEVIATION from 4U, wanted.
 Sharpness: mKireType is a byte and the table is full since Tidal Najarala (C): entries GU holds take its row. The others keep their 4U row
 in KIRX (weapons4u exact; module/gear.c answers GU's sharpness getter 0xf4724 with it), and mKireType holds the nearest GU row (KIRE_NEAR) as
 the fallback, a DEVIATION at the bars' end only with a core that lacks that hook.

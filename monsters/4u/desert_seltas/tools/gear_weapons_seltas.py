@@ -30,7 +30,7 @@ Left out (listed for review): IG Cannibal Happa (78: half theirs, D.S.Queen Moon
 and CB Maximinsect (52: half, 4 of 8 items), and the lines of other monsters with one of their parts (Grand Pincer, Plesioth Pelagis,
 Zamtrista Akzar, White Catastrophe, Dragonwood Godblade, Webbonscylla and others).
 Data: element, affinity, defense, slots, rarity, price, bowgun ammo, GL shelling, DB second element = the 4U records'.
-G Rank raw on GU's balance (weapons4u.gu_raw), a DEVIATION from 4U, wanted. No status weapon in their lines (water, C).
+Raw on GU's balance (weapons4u.gu_raw), a DEVIATION from 4U, wanted. No status weapon in their lines (water, C).
 Sharpness: mKireType is a byte and the table is full (C): entries GU holds take its row. The others keep their 4U row in KIRX (weapons4u
 exact; module/gear.c answers GU's sharpness getter 0xf4724 with it), and mKireType holds the GU row nearest the 4U entry (kire_near: the
 least sum of absolute differences over GU's own rows), the fallback, a DEVIATION at the bars' end only with a core that lacks that hook.
