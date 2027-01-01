@@ -10,7 +10,8 @@
  * hop, state) in section AR4U (tools/leave4u.py, 40-B entries); while one matches:
  *   - area4u_pick (from stage_walk_c @0x8f40c, the move setup after vt slot 227, before 0xb3640 at 0x8f42c): the
  *     entry for the move is chosen once (normal = move reason 2 / 7, weakened = reason 1; hunger moves 3 / 4 only
- *     where 4U goes straight to the destination, area4u_direct, else GU's way), a class condition read through GU's
+ *     where 4U goes straight to the destination, area4u_direct, else GU's way; a monster Qurupeco called = reason 6,
+ *     MH3U's maps only: tools/routes3u.py), a class condition read through GU's
  *     own op-0x6f evaluator 0x81ff8(enemy, k) where 4U's targets depend on one (S: GU's classes answer it as 4U's do, GU's own AI tables test the same
  *     conditions), and the move type follows 4U's way: a walk before the leave turns GU's in-place types into their
  *     walking twins (0 -> 1, 6 -> 5, 4 -> 3: take-off / dig after the walk, 0x8d418's handlers), a dig where the
@@ -73,6 +74,9 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR, SP0 };
 #define AS_SIZE       16          /* AR4S: u16 em, u8 where, u8 reason, u16 starts, u16 stay, u8 cond, 3 pad, u32 mask;
                                      AR4D the same, stay 0 */
 #define STATE_HUNGER  0x10        /* AR4U state bit of a hunger move (reasons 3 / 4): the direct moves' entries */
+#define STATE_CALLED  0x20        /* .. of a called monster's (reason 6), MH3U's walkers only (tools/routes3u.py) */
+#define CALLED        6
+#define WALKERS       0x21c       /* the move types whose exit 0xb3640 asks for the next area: 2, 3, 4, 9 */
 #define AR_EXIT       3           /* flags: 1 = an own point, 2 = a route's last step */
 #define AR_ENTRY      4           /* flags: an entry point in the next area */
 #define AR_NO_COND    0xff
@@ -84,6 +88,9 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR, SP0 };
                                      not the area entered (0xb5e74) */
 #define FN_EXIT       0xb3640u
 #define FN_ENTRY      0xb3e4cu
+#define FN_HOP        0xb31a0u    /* (enemy, from, to) -> the next area on the way (the setup's 0x8f244) */
+#define FN_DISTANCE   0x69a33cu   /* (area_link, from, to) -> how many areas lie between them + 1 */
+#define EN_LINK       0x7618      /* its area_link of a normal move (0xb31a0) */
 #define FN_COND       0x81ff8u    /* GU op 0x6f's evaluator (0x84504): (enemy, k) -> the class condition's value */
 #define FN_HP_LOW     0x817a4u    /* GU op 0x35's test (0x84a70 -> 0x87898): (enemy) -> 1 when its HP ratio is at or
                                      below the weakened threshold 0xbeecc() (4U op 0x35 0x9517ec, C) */
@@ -154,6 +161,7 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR, SP0 };
 
 typedef uint32_t (*fn5_t)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 typedef uint32_t (*cond_t)(uint32_t, uint32_t);
+typedef int32_t (*fn3_t)(uint32_t, uint32_t, uint32_t);
 typedef uint32_t (*fn1_t)(uint32_t);
 
 static struct pick {
@@ -266,7 +274,7 @@ static struct move *move_of(uint32_t en, int add)
 static const uint8_t *find(uint32_t en, uint32_t from, uint32_t to, int passing)
 {
     uint32_t id = FIELD(uint16_t, en, EN_ID), where = where_now(en), r = FIELD(uint8_t, en, EN_REASON), st, size;
-    st = r == 1 ? 2 : (r == 2 || r == 7) ? 1 : (r == 3 || r == 4) ? STATE_HUNGER : 0;
+    st = r == 1 ? 2 : (r == 2 || r == 7) ? 1 : (r == 3 || r == 4) ? STATE_HUNGER : r == CALLED ? STATE_CALLED : 0;
     if (!st) return 0;
     if (passing) st <<= 2;
     for (int m = 0; m < PORT_DATA_N; m++)
@@ -935,11 +943,14 @@ int area4u_follow_c(uint32_t *regs)
     return 1;
 }
 
-/* stage_walk_c's first step: the move's entry is chosen and its type follows 4U's way; returns the type */
+/* stage_walk_c's first step: the move's entry is chosen and its type follows 4U's way; returns the type. A called
+ * walker goes area by area, as MH3U's scripts send it (`03 01`, `03 02`, 0x841a4c): GU sends a called monster straight
+ * to its caller (0xb8b04), a way only a flyer has when the two areas do not meet (0xb3640 asks a walker's exit for the
+ * very area, 0x8f414 reads the next area after this) */
 uint32_t area4u_pick(uint32_t en, uint32_t t)
 {
     uint32_t from = FIELD(uint8_t, en, EN_AREA_NOW), to = FIELD(uint8_t, en, EN_NEXT), nt = t;
-    struct pick *p = cached(en, from, to);
+    struct pick *p;
     struct move *m = move_of(en, 1);
     int passing = m->passing && m->dest == FIELD(uint8_t, en, EN_DEST) && m->reason == FIELD(uint8_t, en, EN_REASON);
     const uint8_t *e;
@@ -949,6 +960,10 @@ uint32_t area4u_pick(uint32_t en, uint32_t t)
         m->reason = FIELD(uint8_t, en, EN_REASON);
     }
     m->passing = 0;
+    if (FIELD(uint8_t, en, EN_REASON) == CALLED && t < 32 && (WALKERS >> t & 1) &&
+        ((fn3_t)MAIN(FN_DISTANCE))(FIELD(uint32_t, en, EN_LINK), from, to) > 1)
+        FIELD(uint8_t, en, EN_NEXT) = (uint8_t)(to = ((fn3_t)MAIN(FN_HOP))(en, from, to));
+    p = cached(en, from, to);
     e = find(en, from, to, passing);
     if (!p) {
         p = &s_pick[s_next++ % PICKS];

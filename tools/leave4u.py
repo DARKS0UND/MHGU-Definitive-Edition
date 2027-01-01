@@ -23,9 +23,10 @@ a condition or chance that is read per class before they are added (alternatives
 
 Section AR4U: u32 n, n x {u16 em_id, u8 where (GU stage number of a native map, or the alias's folder,
 port_stages[].folder), u8 from, u8 to, u8 state (bit 0 normal, bit 1 weakened, bits 2 / 3 the same for a move that
-passes the area (run_traces transit), STATE_HUNGER 0x10 a direct hunger move), u8 flags (1 own point / 2 route exit,
-4 entry point, FLAG_WALKOVER 8: 4U crosses by its walk-over), u8 steps (the route's step count, for the log), u8 cond
-(NO_COND or the class condition), u8 way (WAY_*), u16 arrival yaw (NO_YAW = none), u32 cond mask, f32 exit[3],
+passes the area (run_traces transit), STATE_HUNGER 0x10 a direct hunger move, STATE_CALLED 0x20 a called monster's,
+MH3U's walkers only), u8 flags (1 own point / 2 route exit, 4 entry point, FLAG_WALKOVER 8: 4U crosses by its
+walk-over), u8 steps (the route's step count, for the log), u8 cond (NO_COND or the class condition), u8 way
+(WAY_*), u16 arrival yaw (NO_YAW = none), u32 cond mask, f32 exit[3],
 f32 entry[3]} = 40 B (ENTRY). Ways: 0 GU's, 1 dig where it stands, 2 dig at the exit, 3 walk to the exit then fly
 over 4U's plane, 4 leap from the exit, 5 leave where it stands (no walk; with FLAG_WALKOVER: fly / leap off over 4U's
 plane to the fly-in point), 6 instant area change (no action, no walk), 7 walk to the exit (or none), then 4U's own
@@ -1074,6 +1075,7 @@ def stops(em, stage, notes=None):
 
 TAG_DIRECT = 'AR4D'
 STATE_HUNGER = 0x10    # AR4U state bit of a hunger move (reasons 3 / 4): only the direct moves' entries carry it
+STATE_CALLED = 0x20    # .. of a called monster's move (reason 6): MH3U's walkers (tools/routes3u.py ways)
 MOVE_FREE = (0, 1, 5, 6)   # GU move types that need no exit / entry point of the map for the next area (take off where
                            # it stands / after a walk, leave by any flags-4 point: tools/routes_hm.py MOVE_FREE, C)
 

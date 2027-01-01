@@ -44,6 +44,7 @@ import snd3u2gu
 import snd_area
 import snd_bgm
 import stage3u
+import stagenav
 import stage4u2gu as s4
 import tour4u
 
@@ -764,18 +765,28 @@ def host_areas(cfg):
         return f.read(1)[0]
 
 
-def points(info, links):
+# how far inside an exit's circle Capcom has a monster leave: its middle value on the two maps of 3U's in GU
+INSIDE = 600
+
+
+def points(info, links, ground):
     """GU's named points of an area for its monsters: where they leave to and come from each area of `links`, one to
-    stand on. From the area's own exits and arrivals (build_everwood.point_pos: far = the exit, edge = the arrival)"""
+    stand on. From the area's own exits and arrivals (build_everwood.point_pos: far = the exit, edge = the arrival).
+    They walk all the way to the far point, so it is not the middle of the exit's circle (the Sandy Plains' area 4 has
+    one 30000 behind its border) but INSIDE its border, on the ground, as Capcom's (GU m04, m06)"""
     _, exits, arrivals, _ = sis.parse(info)['sec']
-    out = {r[17]: struct.unpack_from('<3f', r, 4) for r in exits}
+    out = {r[17]: struct.unpack_from('<3f', r, 4) + struct.unpack_from('<f', r, 20) for r in exits}
     here = {r[17]: (struct.unpack_from('<3f', r, 4), struct.unpack_from('<H', r, 18)[0] * 360 // 65536)
             for r in arrivals}
     record = lambda pos, flags, var, angle, other, mask: struct.pack(
         '<3f4HfhBBI', *pos, flags, 0, 0, var, 500.0, (angle + 180) % 360 - 180, other, 0, mask)
-    recs = []
+    floors, recs = stagenav.sbc_tris(ground), []
     for b in links:
-        far, (edge, angle) = out[b], here[b]
+        (*middle, r), (edge, angle) = out[b], here[b]
+        part = 1 - (r - min(INSIDE, r)) / math.dist(middle[::2], edge[::2])
+        x, z = (edge[i] + (middle[i] - edge[i]) * part for i in (0, 2))
+        heights = [y for y in (stagenav._height(*t, x, z) for t in floors) if y is not None]
+        far = x, min(heights, key=lambda y: abs(y - edge[1]), default=edge[1]), z
         recs += [record(far, 1, 0, angle, b, 0xffffffff), record(edge, 1, 2, angle, b, 0xffffffff),
                  record(edge, 2, 0, angle + 180, b, 0xffffffff), record(far, 2, 2, angle + 180, b, 0xffffffff)]
     middle = [sum(p[i] for p, _ in here.values()) / len(here) for i in range(3)]
@@ -815,8 +826,8 @@ def build_map_com(cfg, rep):
         elif t == hm.T_KOD: d = build_kod(cfg, d)
         elif t == hm.T_PEL and name == g + '_000': d = dust_list(cfg, d)
         elif t == hm.T_PEL and name == g + '_100': d = sun_list(cfg, d, r)
-        elif t == hm.T_PP: d = points(info[k], links[k]) if links[k] else host['stage\\_point_pos\\map%02d\\%sa00' % (
-            cfg.stage, g), t]
+        elif t == hm.T_PP: d = points(info[k], links[k], collision(cfg, k, 'g00')) if links[k] else host[
+            'stage\\_point_pos\\map%02d\\%sa00' % (cfg.stage, g), t]
         elif t == hm.T_WP: d = host['stage\\_way_point\\map%02d\\%sa00' % (cfg.stage, g), t]
         elif t == hm.T_PATROL: d, r['patrols_removed'] = hm.empty_xfs_array(d)
         elif t == T_GEYSERS: d = d[:4] + bytes(4)               # none in 3U; GU 0x50362C accepts a count of 0

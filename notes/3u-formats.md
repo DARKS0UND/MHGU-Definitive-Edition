@@ -158,6 +158,12 @@ monster's work, [this+0x1a48].
 - (C) Op 0x03 (0x841a4c): `03 01 Z` goes to area Z, `03 02 Z` stops at the first area on the way it may stay in. 4U's
   kind 6 does not exist yet. Class condition `6f 00` is always 0 (0x84d8e0 has no such case).
 - (C) Which area it sleeps and eats in is in the class's code, vtable slot 64.
+- (C) A monster that is called (`monsters/3u/qurupeco/notes/call.md`) walks area by area, one way a hop; a flyer flies
+  straight there. GU's reason for it is 6 (monster `+0x73f5`), and GU has no exits for that reason in an area file made
+  from 3U's or 4U's: `routes3u.ways` writes them and `module/area4u.c` picks the next area.
+- (C) The far point of an exit, which a walker heads for, lies inside the exit's circle on Capcom's maps, about 600 from
+  its edge and on the ground (`map3u.points`). A walker goes all the way to it and only then changes areas: the
+  circle's middle, 30,000 behind the wall of the Sandy Plains' area 4, held a Great Jaggi at that wall for good.
 
 ## Maps
 `tools/stage3u.py` reads them, `tools/map3u.py` builds a GU map of one, `maps/3u/sandy_plains/notes/sandy-plains.md`

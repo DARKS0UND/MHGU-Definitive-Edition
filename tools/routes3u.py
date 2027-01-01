@@ -365,7 +365,7 @@ def ways(name):
         hops = {a: [b for b, n in enumerate(row) if n == 1 and b in to] for a, row in sorted(e['dist'].items())}
         for a, b in [(a, b) for a in hops for b in hops[a]] if routes else ():
             found = {}
-            for state, reason in ((1, 0), (2, 1), (leave4u.STATE_HUNGER, 3)):
+            for state, reason in ((1, 0), (2, 1), (leave4u.STATE_HUNGER, 3), (leave4u.STATE_CALLED, 6)):
                 passing, = {_walked(t, routes[a], b) for t in traces(a, b, reason, run)} - {None}
                 start = {_walked(t, routes[a], b) for t in traces(a, b, reason, 'start')} - {None}
                 # no script starts there for this reason: as when it passes
