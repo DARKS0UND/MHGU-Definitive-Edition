@@ -480,7 +480,7 @@ static void qp_69fa60(void *self)
             STEP(self) = 5;
             setTargetMode(self, 3);
             setMotion(self, MO(27), 6.0f, 0.0f);
-        } else {
+        } else if (FIELD(uint8_t, self, EN_CONTROLLED) == 1) {
             qp_end_hover(self);
         }
         return;

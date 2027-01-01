@@ -49,7 +49,7 @@ An action ends in one of three ways: on the ground (0x82d1cc), in the air (0x82b
 |---|---|---|
 | 0 1 2 3 5 | in the switch | motions 5, 0x12, 0x7c, 0xdd (no restart), 0x14 |
 | 4, 24 | 0x6a14c0 | eats: motion 0x13 for 300 ticks, 4: bites at frames 96 and 264 (0x1663e0), then 1/5 (24: 1/98) |
-| 6 | 0x6a162c | sleeps: motion 0x17, 0x18 for 1800 ticks while healing (0x83c79c, half his health), 0x19. Wakes for a hunter he may notice (0x83bc80) within 3000 |
+| 6 | 0x6a162c | sleeps: motion 0x17, 0x18 for 1800 ticks while healing (0x83c79c, half his health), 0x19. On a ledge (slot 76's question 4, 0x6a1780) a hunter in his area (0x83bc80) within 3000 wakes him, nowhere else |
 | 7 23 31 32 91..96 103 | 0x6a18b8 | song: motion 200 for 150 ticks (300 when singing long), then 1/21 (motion 201) |
 | 8 13..17 25..30 33..36 39..90 104..107 | 0x6a19e4 | call of one monster: motion 200, at frame 68 motion 202 for the rest of 110 ticks (220 long) / motion speed, then 1/22 (motion 0xdc, the call itself: notes/call.md). Second argument 1: at 1.5 |
 | 9 19 20 38 101 102 | 0x6a1bb8 | flint song: this+0x1e78 = 0..5, motion 203 for 210 ticks (315 long), then 1/18 (motion 0xcc) |

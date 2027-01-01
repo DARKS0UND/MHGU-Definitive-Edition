@@ -141,7 +141,7 @@ static void qp_6a1dac(void *self, int brief)
     }
 }
 
-/* 0x6a162c: sleeps 1800 ticks and heals; a hunter he may notice within 3000 wakes him */
+/* 0x6a162c: sleeps 1800 ticks and heals; on a ledge out of the hunters' reach (question 4) one within 3000 wakes him */
 static void qp_6a162c(void *self)
 {
     if (STEP(self) != 2) {
@@ -163,7 +163,8 @@ static void qp_6a162c(void *self)
         return;
     case 2:
         sleepTick(self, 1, 30, 0.5f);
-        if (FIELD(uint8_t, self, EN_CONTROLLED) == 1 && qp_hunter_near(self, 3000.0f)) TIMER(self) = 0.0f;
+        if (FIELD(uint8_t, self, EN_CONTROLLED) == 1 && qp_cond(self, 4) && qp_hunter_near(self, 3000.0f))
+            TIMER(self) = 0.0f;
         if (!qp_timer(self)) return;
         STEP(self) = 3;
         setMotion(self, MO(25), 4.0f, 0.0f);
