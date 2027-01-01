@@ -5,7 +5,10 @@ title = "Stygian Zinogre"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Fanged Beast"     # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 # 1.0.11 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "1.0.24"      # 1.0.24 (2026-12-30, 6.3.0): the charged front slam's lightning, the smoke on his back moves
+version = "1.0.25"      # 1.0.25 (2027-01-01, 7.0.0-pre.1): weapon attack and armor defense follow GU's own; MH3U's
+                        # rounds on the Volcano, where Crimson Qurupeco calls him; the streaks of its effects show;
+                        # 11429: MH4U's fixed monster sizes;
+                        # 1.0.24 (2026-12-30, 6.3.0): the charged front slam's lightning, the smoke on his back moves
                         # (#86); weak elements keep their element (#88); 4U's snore alone;
                         # 1.0.23 (2026-12-30, 6.2.0): the roar shows GU's blur; 4U's effect ID 0 plays; blade oils light
                         # its Sword & Shield; helms with the XFS of a GU helm of their shape;
@@ -72,7 +75,8 @@ version = "1.0.24"      # 1.0.24 (2026-12-30, 6.3.0): the charged front slam's l
                         # 4U's fully random reward lists (flags 0x8003) as GU condition 2 (tools/quest4u.py rem_4u;
                         # was 1: their first item always drawn): 11429's rows A and B; 1.0.5:
                         # its Chinese text (lang/zh_TW.toml, zh_CN.toml; core 2.1.0)
-requires_core = "6.2.0"    # 6.2.0: the roar's condition (em057_01_efx.c ROAR_B0);
+requires_core = "7.0.0"    # 7.0.0: the Volcano's AI number, straight legs through its walls (module/area4u.c);
+                           # 6.2.0: the roar's condition (em057_01_efx.c ROAR_B0);
                            # 6.1.0: the weapons' trees (module/gear.c tree_step); oldest core module (exefs) that runs this version: its Volcanic Hollow 7 -> 1 needs 4U's own exit / entry points (module/area4u.c); before 1.7.3 for its sound-variable / aura hooks (issue #8)
 requires = ["heavens_mount", "frenzy", "volcano"]  # packages it needs besides the core (maps/<game>/<name>; later
                            # shared utilities); Crimson Qurupeco calls him on the Volcano

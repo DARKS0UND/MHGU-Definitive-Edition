@@ -6,7 +6,9 @@ kind = "monster"
 title = "Brute Tigrex"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Flying Wyvern"    # its class, GU's name (GU's Tigrex is one): the installer's subtitle in every language
-version = "0.1.13"      # 0.1.13 (2026-12-30, 6.2.0): blade oils light its Sword & Shield; helms with the XFS of a GU
+version = "0.1.14"      # 0.1.14 (2027-01-01, 7.0.0-pre.1): weapon attack and armor defense follow GU's own; MH4U's
+                        # Awaken hides the element of 17 weapons until the skill; the streaks of its effects show;
+                        # 0.1.13 (2026-12-30, 6.2.0): blade oils light its Sword & Shield; helms with the XFS of a GU
                         # helm of their shape;
                         # 0.1.12 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);
                         # 0.1.11 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); 4U's dust
@@ -41,7 +43,8 @@ version = "0.1.13"      # 0.1.13 (2026-12-30, 6.2.0): blade oils light its Sword
                         # table: GU kept 4U's em-12 branches as variant-1 switches, C), GU Tigrex's model in its 4U
                         # colours with its 4U frenzy layer, its two 4U motion effect files, tuning, carves, breaks,
                         # items, Tigrex U / Z armor, the Accursed weapons, Notes and its eight 4U quests
-requires_core = "6.1.0"    # 6.1.0: the weapons' trees (module/gear.c tree_step); oldest core module (exefs) that runs this version
+requires_core = "7.0.0"    # 7.0.0: Awaken (module/gear.c gear_element_c);
+                           # 6.1.0: the weapons' trees (module/gear.c tree_step); oldest core module (exefs) that runs this version
 requires = ["heavens_mount", "frenzy", "dunes_night"]   # 1077 runs on Heaven's Mount (allocations.toml
                         # stage_alias); the frenzied Tigrex of 1079 / 10681 is the frenzy package's (GU Tigrex's
                         # frenzy look); dunes_night: his stage-18 AI cases as Black Diablos' 11378 intruder

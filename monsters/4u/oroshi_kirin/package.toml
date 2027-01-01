@@ -4,7 +4,9 @@ kind = "monster"
 title = "Oroshi Kirin"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Elder Dragon"     # its class, GU's name: the installer's subtitle in every language (GU's Kirin is one)
-version = "0.8.3"       # bump on every published change of this monster's files (data, assets or code); 0.8.3
+version = "0.8.4"       # 0.8.4 (2027-01-01, 7.0.0-pre.1): weapon attack and armor defense follow GU's own; MH4U's three
+                        # Awaken jewels (items 2893 to 2895); the streaks of its effects show;
+                        # bump on every published change of this monster's files (data, assets or code); 0.8.3
                         # (2026-12-30, 6.2.0): 4U's Immenseness Ticket among 11297's rewards (#126); blade oils light
                         # its Sword & Shield; 0.8.2
                         # (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119); 0.8.1
@@ -105,7 +107,8 @@ version = "0.8.3"       # bump on every published change of this monster's files
                         # GU Kirin's model with its 4U colours, tuning, carves, breaks, items, Kirin Z armor,
                         # Notes and its one 4U quest 1074 (4U m01010, Everwood, maps/4u/everwood_kirin);
                         # notes/plan.md lists what is open (ice effects, element, G weapons)
-requires_core = "6.2.0"    # 6.2.0: the Immenseness Tickets (star_knight.bin);
+requires_core = "7.0.0"    # 7.0.0: Awaken, the jewels' skill tree 207 (gogmazios.bin);
+                           # 6.2.0: the Immenseness Tickets (star_knight.bin);
                            # 6.1.0: the weapons' trees (module/gear.c tree_step); oldest core module (exefs) that runs this version
 requires = ["everwood_kirin", "tower_summit"]   # 1074 runs on 4U m01010's Everwood chain, 11297 (4U m60217) on the
                            # Tower Summit alias (allocations.toml quest_maps)

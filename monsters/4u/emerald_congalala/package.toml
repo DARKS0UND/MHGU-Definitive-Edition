@@ -4,7 +4,10 @@ kind = "monster"
 title = "Emerald Congalala"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Fanged Beast"     # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
-version = "0.1.9"       # 0.1.9 (2026-12-30, 6.2.0): 4U's Immenseness Ticket among 11158's rewards (#126);
+version = "0.1.10"      # 0.1.10 (2027-01-01, 7.0.0-pre.1): weapon attack and armor defense follow GU's own; MH4U's
+                        # Awaken hides the element of 12 weapons until the skill; the streaks of its effects show; the
+                        # Wystone's glow has its pictures; 10575 and 11158: MH4U's fixed monster sizes;
+                        # 0.1.9 (2026-12-30, 6.2.0): 4U's Immenseness Ticket among 11158's rewards (#126);
                         # 0.1.8 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);
                         # 0.1.7 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); no frenzy eyes
                         # while calm (#103);
@@ -32,7 +35,8 @@ version = "0.1.9"       # 0.1.9 (2026-12-30, 6.2.0): 4U's Immenseness Ticket amo
                         # gases 2 / 4 / 5 / 6, the green blast gas, the death gas, dung mode 2, the gas blobs) with his
                         # own effects, aura and sounds (tools/shots_em021_01.py, effects_em021_01.py), gear, items,
                         # Notes, and his five 4U quests (740, 10554, 10555, 11261, 11262)
-requires_core = "6.2.0"    # 6.2.0: the Immenseness Tickets (star_knight.bin);
+requires_core = "7.0.0"    # 7.0.0: Awaken (module/gear.c gear_element_c);
+                           # 6.2.0: the Immenseness Tickets (star_knight.bin);
                            # 6.1.0: the weapons' trees (module/gear.c tree_step); oldest core module (exefs) that runs this version
 requires = ["sunken_hollow", "frenzy"]   # m00702 / m10409 / m10418 are on the Sunken Hollow (maps/4u/sunken_hollow);
                            # frenzy: the frenzied GU partners of 11261 / 11262 (module/frenzy.c rows)

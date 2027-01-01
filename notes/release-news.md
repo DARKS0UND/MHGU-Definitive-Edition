@@ -4,6 +4,29 @@ tools/release.py puts the section of the core version being packaged into the re
 groups, **New** (something added) and **Fixed** (what works now, not what was broken), one short plain line each,
 written for players; write the section before `release.py package`.
 
+## v7.0.0
+**New**
+- Qurupeco and Crimson Qurupeco, the mod's first monsters from MH3U.
+- Both Qurupecos' call brings another large monster of the quest to their side, from Great Jaggi to Savage Deviljho.
+- MH3U's Sandy Plains, Flooded Forest (without its underwater areas) and Volcano, with 15 Harvest Tours.
+- MH4U's Awaken: some ported weapons hide their element or status until you have the skill. It comes from ported armor,
+  three new jewels and Enlightened Blade.
+- Ported weapons and armor have been rebalanced.
+- The installer has a tab for Monkbreh's HD Project: HD gear, monsters and menus for the original game.
+- The ported maps have map screens in GU's style, and areas with a marked monster light up.
+- 22 maps have a picture of their own on the quest cards.
+- The ported monsters' icons have GU's tone, and are newly drawn in the HD textures.
+- Online, partners see each change of your gear as you make it.
+- For other mods: a way to ask whether this one is running (COMPATIBILITY.md).
+
+**Fixed**
+- Strolling monsters go to every point of their round, instead of standing still on one spot.
+- 40 ported quests use the monster sizes MH4U gives them.
+- Light streaks missing from MH4U effects show, such as the Wystone's blue ribbons and Gogmazios' laser.
+- The Wystone's glow shows in fights with Ash Kecha Wacha, Red Khezu, Purple Gypceros and Emerald Congalala.
+- A Palico set on the Palico Board stands by you at every Item Box.
+- The Korean translation is improved.
+
 ## v6.3.1
 **Fixed**
 - Purple-lib's Mod Options opens again, instead of the game's own Options.

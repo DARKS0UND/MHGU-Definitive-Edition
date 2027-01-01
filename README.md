@@ -103,16 +103,13 @@ The [Discord server](https://discord.gg/9J4H4x8Fzc) is where the mod lives betwe
 
 ## Coming next
 
-First:
-- Fix all the existing bugs before touching anything from 3U
-Nothing from 3U will get ported until then.
-And while I do understand that some people want the mod to move faster, to get new monsters fasters,
+While I do understand that some people want the mod to move faster, to get new monsters fasters,
 I think it's more important to advance slowly and to keep a certain quality control over the mod.
 
-Planned then, in no particular order (and highly subject to change):
+Planned, in no particular order (and highly subject to change):
 
 - Ruby Basarios
-- MH3U monsters
+- More MH3U monsters
 
 Want to port one, planned or not? Open an issue before you start, so two hunters don't end up carving the same
 monster. Rather hunt it than port it? Ask for it in #monster-requests on the [Discord](https://discord.gg/9J4H4x8Fzc).

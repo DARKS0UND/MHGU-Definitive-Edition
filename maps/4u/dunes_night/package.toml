@@ -5,7 +5,9 @@ name = "dunes_night"
 kind = "map"
 title = "Dunes (Night)"
 game = "4u"                # the game it is ported from: "4u" or "3u"
-version = "0.2.11"         # bump on every published change of the map's files
+version = "0.2.12"         # bump on every published change of the map's files
+                           # 0.2.12 (2027-01-01, 7.0.0-pre.1): map screens in GU's style, areas with a marked monster
+                           # light up;
                            # 0.2.11 (2026-12-30, 6.2.0): monster shadows no longer turn the ground black (mLightMapAtten
                            # 0.7);
                            # 0.2.10 (2026-12-22, 6.1.0-pre.3): the stage palette holds 4U's soil colours (#103);

@@ -6,7 +6,10 @@ kind = "monster"
 title = "Molten Tigrex"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Flying Wyvern"    # its class, GU's name (GU's Tigrex is one): the installer's subtitle in every language
-version = "0.1.12"      # bump on every published change of this monster's files (data, assets or code); 0.1.12
+version = "0.1.13"      # 0.1.13 (2027-01-01, 7.0.0-pre.1): weapon attack and armor defense follow GU's own; MH4U's
+                        # Awaken hides the element of 12 weapons until the skill; the streaks of its effects show; 1080,
+                        # 10579, 10683 and 11153: MH4U's fixed monster sizes;
+                        # bump on every published change of this monster's files (data, assets or code); 0.1.12
                         # (2026-12-30, 6.2.0): helms with the XFS of a GU helm of their shape; 0.1.11
                         # (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119); 0.1.10
                         # (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); his own dtbparts, the
@@ -44,7 +47,8 @@ version = "0.1.12"      # bump on every published change of this monster's files
                         # em080_cmd on GU's Tigrex table), GU Tigrex's model in its 4U colours with its 4U glow
                         # layer, its 4U effects, tuning, carves, breaks, items, Excello / Excello Z armor, its
                         # weapons, Notes and its three 4U quests on Tower Summit (notes/plan.md lists what is open)
-requires_core = "6.1.0"    # 6.1.0: the weapons' trees (module/gear.c tree_step); oldest core module (exefs) that runs this version
+requires_core = "7.0.0"    # 7.0.0: Awaken (module/gear.c gear_element_c);
+                           # 6.1.0: the weapons' trees (module/gear.c tree_step); oldest core module (exefs) that runs this version
 requires = ["tower_summit"]   # every quest of his runs on 4U's Tower Summit (allocations.toml quest_maps). His GS /
                         # SnS / Lance / LS / SA / GL weapons use the Grave model arcs Brute Tigrex's package ships (one
                         # package per file: tools/release.py; `requires` takes maps / shared packages only, tools/

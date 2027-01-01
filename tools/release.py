@@ -878,7 +878,7 @@ def notes(c, pk, rel, pre, zips, updates):
     whole = ' and '.join(filter(None, [', '.join('`%s`' % n for n in zips[:-1]), '`%s`' % zips[-1]]))
     lines = (['> **Pre-release**: a test build that may contain bugs; use it at your own discretion.', '']
              if pre else []) + \
-            ['MH4U monsters in MHGU (Switch 1.4): the monsters, their arenas, music, quests and gear.', '',
+            ['MH4U and MH3U monsters in MHGU (Switch 1.4): the monsters, their arenas, music, quests and gear.', '',
              "## What's new"] + '\n'.join(news(v)).strip().split('\n') + ['', '## Monsters and quests',
              # folded: the list is long, the page's install part comes after it
              '<details><summary>On the Hub quest board (Village: on the village board)</summary>', '']

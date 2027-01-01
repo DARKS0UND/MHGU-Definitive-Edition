@@ -5,7 +5,9 @@ title = "Azure Rathalos"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Flying Wyvern"    # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 # 0.1.1 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "0.1.12"      # 0.1.12 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);
+version = "0.1.13"      # 0.1.13 (2027-01-01, 7.0.0-pre.1): weapon attack and armor defense follow GU's own; MH4U's
+                        # Awaken hides the element of 3 weapons until the skill; the streaks of its effects show;
+                        # 0.1.12 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);
                         # 0.1.11 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108);
                         # 0.1.10 (2026-12-19, 6.1.0-pre.2): Chinese quest text with GU's own names;
                         # 0.1.9 (2026-12-18): 4U event quest 10568 (m60101), the 4U quest batch;
@@ -45,7 +47,8 @@ version = "0.1.12"      # 0.1.12 (2026-12-29, 6.1.0): 4U's own supply box in its
                         # files, core 3.4.0's stage cases there (2026-12-01, not played); his places in other
                         # packages' quests (core 3.4.0: 10776 swapped in, 11430's intruder added while installed;
                         # 2026-12-02, not played)
-requires_core = "6.1.0"    # 6.1.0: the weapons' trees (module/gear.c tree_step); oldest core module (exefs) that runs this version
+requires_core = "7.0.0"    # 7.0.0: Awaken (module/gear.c gear_element_c);
+                           # 6.1.0: the weapons' trees (module/gear.c tree_step); oldest core module (exefs) that runs this version
 requires = ["heavens_mount", "frenzy", "tower_summit"]   # 10796 / 10797 / 11396 on Heaven's Mount; frenzy: the
                            # frenzied GU partners
                            # (11398's Brachydios, 10798's Rathalos, 11397's Tetsucabra / Rajang intruders) and the

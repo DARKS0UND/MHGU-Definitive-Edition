@@ -5,7 +5,9 @@ title = "Pink Rathian"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Flying Wyvern"    # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 # 0.1.1 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "0.1.13"       # 0.1.13 (2026-12-30, 6.2.0): 4U's Immenseness Ticket among 11288's rewards (#126); blade oils
+version = "0.1.14"       # 0.1.14 (2027-01-01, 7.0.0-pre.1): weapon attack and armor defense follow GU's own; the
+                         # streaks of its effects show; 11288: MH4U's fixed monster sizes;
+                         # 0.1.13 (2026-12-30, 6.2.0): 4U's Immenseness Ticket among 11288's rewards (#126); blade oils
                          # light its Sword & Shield;
                          # 0.1.12 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);
                          # 0.1.11 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108);

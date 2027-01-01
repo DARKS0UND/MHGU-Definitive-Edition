@@ -5,7 +5,9 @@ name = "sunken_hollow"
 kind = "map"
 title = "Sunken Hollow"
 game = "4u"                # the game it is ported from: "4u" or "3u"
-version = "0.4.19"         # bump on every published change of the map's files
+version = "0.4.20"         # bump on every published change of the map's files
+                           # 0.4.20 (2027-01-01, 7.0.0-pre.1): map screens in GU's style, a quest card picture of its
+                           # own, areas with a marked monster light up;
                            # 0.4.19 (2026-12-30, 6.3.0): Gendrome's walks through the wall; way points to area 8's
                            # exit; both Khezus leave over the ceiling, and land in area 3's tunnel (#88);
                            # 0.4.18 (2026-12-30, 6.2.0): monster shadows no longer turn the ground black (mLightMapAtten

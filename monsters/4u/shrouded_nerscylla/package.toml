@@ -4,7 +4,10 @@ title = "Shrouded Nerscylla"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Temnoceran"       # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 # 0.1.20 (4.0.2): its aura records (tools/frenzy_arc.py aura) end mode +0x3a 0, issue #73
-version = "0.1.32"      # 0.1.32 (2026-12-30, 6.2.0): 4U's Immenseness Ticket among 11170 / 11289's rewards (#126);
+version = "0.1.33"      # 0.1.33 (2027-01-01, 7.0.0-pre.1): weapon attack and armor defense follow GU's own; MH4U's
+                        # Awaken hides the element of 4 weapons until the skill; the streaks of its effects show; 11170:
+                        # MH4U's fixed monster sizes;
+                        # 0.1.32 (2026-12-30, 6.2.0): 4U's Immenseness Ticket among 11170 / 11289's rewards (#126);
                         # blade oils light its Sword & Shield; helms with the XFS of a GU helm of their shape;
                         # 0.1.31 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);
                         # 0.1.30 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); 4U's dust and
@@ -64,7 +67,8 @@ version = "0.1.32"      # 0.1.32 (2026-12-30, 6.2.0): 4U's Immenseness Ticket am
                         # burrow trail is posted again when GU drops it mid-travel; 0.1.3: GU Diablos' burrow sand at
                         # her dig-in instead of 4U's dust, a travel log line; 0.1.2: GU Nerscylla's forest
                         # debris (cm200_067) no longer on her moves, 4U's dust at her dig-in again; 0.1.1: GU's ground trail while she travels under the ground; 0.1.0: the first build
-requires_core = "6.2.0"    # 6.2.0: the Immenseness Tickets (star_knight.bin);
+requires_core = "7.0.0"    # 7.0.0: Awaken (module/gear.c gear_element_c);
+                           # 6.2.0: the Immenseness Tickets (star_knight.bin);
                            # 6.1.0: the weapons' trees (module/gear.c tree_step); oldest core module (exefs) that runs this version: the first with her hooks, the
                            # weapons' own sharpness (KIRX, module/gear.c) and armor past the 576 "listed" bits
 requires = ["frenzy", "dunes_night"]      # packages it needs besides the core: 11370's frenzied intruders (em0NN_15 arcs)

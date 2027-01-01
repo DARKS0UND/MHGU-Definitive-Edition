@@ -11,7 +11,9 @@ card = true                # ... and ticked like a monster: its own installer ca
 title = "Frenzy"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 icon_4u = 88               # the installer's icon: 4U's purple OUTBREAK icon of frenzy quests (tools/ui_icons.py)
-version = "0.1.10"         # bump on every published change of its arcs or quests
+version = "0.1.11"         # bump on every published change of its arcs or quests
+                           # 0.1.11 (2027-01-01, 7.0.0-pre.1): the streaks of its effects show; 11375 and 11377: MH4U's
+                           # fixed monster sizes;
                            # 0.1.10 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);
                            # 0.1.8 (2026-12-19, 6.1.0-pre.2): quests by their 4U star, no Low Rank
                            # quest on High Rank maps; delivery icons

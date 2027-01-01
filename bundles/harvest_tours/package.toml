@@ -5,7 +5,9 @@
 name = "harvest_tours"
 kind = "bundle"
 title = "Harvest Tours"
-version = "1.2.0"          # bump on every published change of `requires` or of its texts
+version = "1.3.0"          # bump on every published change of `requires` or of its texts
+                           # 1.3.0 (2027-01-01, 7.0.0-pre.1): the tours of the Sandy Plains, the Flooded Forest and the
+                           # Volcano;
                            # 1.2.0 (2026-12-07): the night Dunes' two tours (maps/4u/dunes_night)
                            # 1.1.0 (2026-11-11): Sunken Hollow's three tours (issue #14)
 requires_core = "2.2.0"    # the core that lists a map's tours (module/quest.c, port_tours)

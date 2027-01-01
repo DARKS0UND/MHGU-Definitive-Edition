@@ -4,7 +4,9 @@ kind = "monster"
 title = "Purple Gypceros"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Bird Wyvern"      # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
-version = "0.1.10"      # 0.1.10 (2026-12-30, 6.2.0): 4U's Immenseness Ticket among 11299's rewards (#126); blade oils
+version = "0.1.11"      # 0.1.11 (2027-01-01, 7.0.0-pre.1): weapon attack and armor defense follow GU's own; the streaks
+                        # of its effects show; the Wystone's glow has its pictures;
+                        # 0.1.10 (2026-12-30, 6.2.0): 4U's Immenseness Ticket among 11299's rewards (#126); blade oils
                         # light its Sword & Shield;
                         # 0.1.9 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);
                         # 0.1.8 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108);

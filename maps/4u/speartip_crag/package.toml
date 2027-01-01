@@ -5,7 +5,9 @@ name = "speartip_crag"
 kind = "map"
 title = "Speartip Crag"
 game = "4u"                # the game it is ported from: "4u" or "3u"
-version = "1.0.5"          # bump on every published change of this map's files
+version = "1.0.6"          # bump on every published change of this map's files
+                           # 1.0.6 (2027-01-01, 7.0.0-pre.1): map screens in GU's style, a quest card picture of its
+                           # own, areas with a marked monster light up;
                            # 1.0.5 (2026-12-30, 6.2.0): monster shadows no longer turn the ground black (mLightMapAtten
                            # 0.7);
                            # 1.0.4 (2026-12-22, 6.1.0-pre.3): the stage palette holds 4U's soil colours (#103);

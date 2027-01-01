@@ -4,7 +4,10 @@ kind = "monster"
 title = "Ash Kecha Wacha"
 game = "4u"                # the game it is ported from: "4u" or "3u"
 class = "Fanged Beast"     # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
-version = "0.1.16"      # 0.1.16 (2026-12-30, 6.2.0): 4U's Immenseness Ticket among 11167's rewards (#126);
+version = "0.1.17"      # 0.1.17 (2027-01-01, 7.0.0-pre.1): weapon attack and armor defense follow GU's own; the streaks
+                        # of its effects show; the frenzy smoke and the Wystone's glow have their pictures; 11167:
+                        # MH4U's fixed monster sizes;
+                        # 0.1.16 (2026-12-30, 6.2.0): 4U's Immenseness Ticket among 11167's rewards (#126);
                         # 0.1.15 (2026-12-29, 6.1.0): 4U's own supply box in its 4U quests (#119);
                         # 0.1.14 (2026-12-22, 6.1.0-pre.3): weapon lines are trees with levels (#108); effect debris
                         # no longer white (#103);

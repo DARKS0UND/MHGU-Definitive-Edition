@@ -5,7 +5,7 @@ title = "Crimson Qurupeco"
 game = "3u"                # the game it is ported from: "4u" or "3u"
 class = "Bird Wyvern"      # its class, GU's name (monsterName 253..267): the installer's subtitle in every language
 version = "0.1.0"
-requires_core = "6.4.0"    # the core it is built and checked on (module/core.toml)
+requires_core = "7.0.0"    # the core it is built and checked on (module/core.toml)
 requires = ["flooded_forest", "volcano"]    # 755, 10455 and 11189 are on the first, 11190 on the second
 code = "em094"             # C prefix of his module code: Qurupeco's (monsters/3u/qurupeco/module runs both, as 3U does)
 
