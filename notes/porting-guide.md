@@ -1074,6 +1074,10 @@ Formats and readers: `notes/3u-formats.md`. His own notes are the worked example
   GU (`tools/snd3u2gu.py`). Loudness was matched on the Misty Peaks, which both games have.
 - **Monsters 3U's quests name and GU lacks** are written down in `monsters/3u/qurupeco/notes/quests.md` ("Missing in
   GU"), with the quest and the chance: a later port adds itself there.
+- **An icon from 3U is a draft.** 3U draws its icons smooth, 112 pixels wide, with an outline; GU's are pixel art of 36
+  without one. `tools/icon3u.py` turns one into the other, and the result was accepted for both Qurupeco only. For
+  every later port, put it beside GU's own icons, show it to the maintainer, and draw it by hand where it does not hold
+  up. MH4U's icons only take GU's tone (`ui_icons.tone`).
 - **Being hit is not proof that his attacks work.** His blows landed and none of his shots did: 3U's joint 1000 (the
   shot itself) is 255 in GU. Try every attack once with the hunter standing in it (`MHGU_ATKTRACE=1` logs each hit).
 - **Mounting is newer than 3U**: its body volumes need GU's flag 0x200, or he flinches from jumps and is never mounted

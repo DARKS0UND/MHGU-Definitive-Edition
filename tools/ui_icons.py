@@ -15,14 +15,15 @@ v4" mod's 1024x1024 (144-pixel cells). Cell k: column k % 7, row k // 7 (0x56091
 Cells: 0 = 4U's "?" (quest boards of 4U quests whose icon is 0), then every allocations.toml entry with a ui_icon
 (196 + k): 4U eng core_common.arc `cmn_micon_BM_MQ_NOMIP`, 36-pixel art at its icon_4u index (indexes 0..97 = the left
 block, 7 columns; 98.. = the right block, 7 columns from x 256), nearest-neighbour scaled. A 3U port has icon_3u
-instead: its cell in the Wii U's `td_icon_m_ID_eng` (1024x1024, 9 columns of 112 pixels, twice the 3DS's), resampled.
+instead: its cell in the Wii U's `td_icon_m_ID_eng` (1024x1024, 9 columns of 112 pixels, twice the 3DS's), redrawn by
+icon3u.py. Both get GU's tone (tone()).
 """
 import functools, os, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import alloc, paths
+import alloc, icon3u, paths
 sys.path.insert(0, paths.GU_PY)
 import arcpack, tex
 import hdtex                      # HD_TEX: upscaled textures (hd-textures branch test)
@@ -109,6 +110,32 @@ def icon_4u(img, i):
     return img[r * 36:r * 36 + 36, x0 + c * 36:x0 + c * 36 + 36]
 
 
+def tone(img):
+    """an MH4U or MH3U icon in GU's tone: GU and MH4U share 54 icons, 37 of them the same art but for this"""
+    out = img.copy()
+    out[..., :3] = (img[..., :3] * .92 + 8).round()
+    return out
+
+
+@functools.cache
+def sheet_4u():
+    with open(SRC_4U, 'rb') as f:
+        return tone(tex.decode([d for p, _, d in arcpack.read(f.read())[1] if p.endswith('cmn_micon_BM_MQ_NOMIP')][0]))
+
+
+def spread(art):
+    """art with its colours carried out under its clear pixels: enlarged, its edge has no dark rim"""
+    rgb, known = art[..., :3] * 1.0, (art[..., 3] > 0) * 1.0
+    rgb[known == 0] = 0
+    while (known == 0).any():
+        k, c = np.pad(known, 1), np.pad(rgb * known[..., None], ((1, 1), (1, 1), (0, 0)))
+        near = [(slice(y, y + art.shape[0]), slice(x, x + art.shape[1])) for y in range(3) for x in range(3)]
+        n, total = sum(k[w] for w in near), sum(c[w] for w in near)
+        new = (known == 0) & (n > 0)
+        rgb[new], known[new] = total[new] / n[new][:, None], 1
+    return np.dstack([rgb.round().astype(np.uint8), art[..., 3]])
+
+
 @functools.cache
 def sheet_3u():
     with open(SRC_3U, 'rb') as f:
@@ -116,15 +143,15 @@ def sheet_3u():
 
 
 def icon_3u(i, size):
-    from PIL import Image
+    """3U index i: GU's pixel art, and at HD UI's size its smooth drawing"""
     x, y = i % 9 * 112, i // 9 * 112
-    art = np.ascontiguousarray(sheet_3u()[y:y + 112, x:x + 112])
-    return np.asarray(Image.fromarray(art).resize((size, size), Image.LANCZOS))
+    art = sheet_3u()[y:y + 112, x:x + 112]
+    if size == 144: return tone(icon3u.smooth(art, size))
+    return tone(icon3u.pixel(art)).repeat(size // 36, 0).repeat(size // 36, 1)
 
 
 def build(out_dir):
-    _, e = arcpack.read(open(SRC_4U, 'rb').read())
-    src = tex.decode([d for p, _, d in e if p.endswith('cmn_micon_BM_MQ_NOMIP')][0])
+    src = sheet_4u()
     want = cells()
     for name, size, cell in ATLASES:
         img = np.zeros((size, size, 4), np.uint8)
@@ -134,10 +161,12 @@ def build(out_dir):
                 img[y:y + cell, x:x + cell] = icon_3u(i, cell)
                 continue
             art = icon_4u(src, i)
-            img[y:y + cell, x:x + cell] = (hdtex.ui_art(art, 'ui\\micon\\%d' % i, cell // 36) if name == 'micon_hd.tex'
+            img[y:y + cell, x:x + cell] = (hdtex.ui_art(spread(art), 'ui\\micon\\%d' % i, cell // 36)
+                                           if name == 'micon_hd.tex'
                                            else art.repeat(cell // 36, 0).repeat(cell // 36, 1))
         with open(os.path.join(out_dir, name), 'wb') as f:
             f.write(tex.encode_gu(img, 'bc3', mips=1))
+    _, e = arcpack.read(open(SRC_4U, 'rb').read())
     qst = tex.decode([d for p, _, d in e if p.endswith('qst_icon_BM_MQ_NOMIP')][0])
     r, c = HUD_TAR_4U
     art = qst[r * 18:r * 18 + 16, c * 14 + 1:c * 14 + 13]
@@ -176,8 +205,7 @@ def package_icons():
     the Crimson Fatalis), else the 4U art at 2x (nearest) of its `icon_4u` index (the Apex and frenzy packages: 4U's
     OUTBREAK icons), else its `main` entry's icon, else its first entry's with a ui_icon"""
     from PIL import Image
-    _, e = arcpack.read(open(SRC_4U, 'rb').read())
-    src = tex.decode([d for p, _, d in e if p.endswith('cmn_micon_BM_MQ_NOMIP')][0])
+    src = sheet_4u()
     out = {}
     for p in alloc.packages() + paths.shared():
         pt = paths.package_toml(p)
