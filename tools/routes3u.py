@@ -202,6 +202,24 @@ def _scripts(em):
             for g in emc3u.groups(em)]
 
 
+def map_case(em, group, script, stage, number, lens):
+    """what a script of its em_cmd00 does on 3U's map `stage`, as the case of GU's map `number`: for the table of a 4U
+    port that comes there. Walking round n (0x36, 0x4d) is GU's 0x96, 0x97, Capcom's own change, without the flag for
+    walking it backwards: _rounds() has written such a round the other way round"""
+    maps = dict.fromkeys(range(256), 0) | {stage: number}
+    s = emc3u.convert(emc3u.groups(em)[group][script], emc3u.lens(), maps, b'\x6f\0\x0c', {stage: DRAWN[stage]})
+    toks = emc.tokens(emc.em_only(s, em, lens), lens)
+    start = toks.index(bytes((0x2A, emc3u.CASE, number)))
+    end = next(k for k in range(start + 1, len(toks)) if toks[k][0] == 0x2A)
+    return b''.join(bytes((0x96, t[1], 0)) if t[0] == 0x36 else b'\x97' + t[1:] if t[0] == 0x4D else t
+                    for t in toks[start:end])
+
+
+def with_case(script, case, lens):
+    """a script with one more case before the ELSE of its map switches"""
+    return b''.join(case + t if t == bytes((0x2A, emc3u.ELSE)) else t for t in emc.tokens(script, lens))
+
+
 # whose record of a GU map a monster without one starts from, where routes_native's, Rathian, does not go
 DONORS = {12: ('/nativeNX/arc/enemy/em043_00.arc', 'em043_00', 'GU Deviljho\'s')}
 

@@ -58,6 +58,9 @@ Deviljho, Uragaan, Volvidon, Stygian Zinogre and Crimson Qurupeco, with 3U's are
 
 - Stygian Zinogre's rounds turn to the next stop and look around with 3U's scripts 23 and 43. GU has others under those
   numbers; here they are 86 and 87, which his MH4U rounds have for the same two things (`routes3u.INSTEAD`).
+- Stygian Zinogre is MH4U's. His MH4U table has other rounds for GU's Volcano and none in its area 5, so to his AI this
+  map is 241 (`ai_stage_maps`), with the case of his MH3U table: the rounds, and the bed and the meal in area 8
+  (`build_em057_01_arc.py VOLCANO_3U`). Coming into an area he does nothing special, as in MH3U.
 - A hungry Deviljho or Stygian Zinogre goes after small monsters first in 3U too (the latter in area 5); here GU's own
   hunger does that.
 - GU's area files have no record of map 12 for Rathian, whose files the builder starts from: Deviljho's are taken.

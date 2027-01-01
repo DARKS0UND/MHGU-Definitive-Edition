@@ -55,7 +55,7 @@ sys.path.insert(0, paths.GU_PY)
 from romfs import RomFS
 import hdtex                      # HD_TEX: upscaled textures (hd-textures branch test)
 import alloc, arcpack, ctr, efl4u2gu, emc, emdata4u, frenzy_arc, lcm4u2gu, lmt, mod as modlib, mod4u2gu, mrl, mrl_anim, \
-    mrl_build, portdata, snd4u2gu, tex, xfs
+    mrl_build, portdata, routes3u, snd4u2gu, tex, xfs
 sys.path.insert(0, os.path.join(ROOT, 'monsters', '4u', 'desert_seltas', 'tools'))
 import routes_seltas as routes                      # 4U area behaviour -> GU area files (Heaven's Mount)
 
@@ -914,6 +914,13 @@ GAP_4U = {(2, 78): 'OPEN: 4U g1 s59 `05 00 -> 2/78, 3/4` (a leave, stage 15), ca
 # walk between near points (2/1, 2/0, 0/255). Built: 4U's script (tools/ai4u.patrol_4u, keep_routes: the `06` walks
 # run in module/route4u.c, tools/route4u.py WALKS 'stygian_zinogre'); the stage cases 3 / 13 / 16 dropped (not his
 # maps). GU's g0 s2 is the same patrol op sequence 4U uses where a route exists, so nothing else changes there.
+# MH3U's Volcano (maps/3u/volcano) has the host number of GU's, whose cases know no round in area 5. To his AI it is 241
+# (allocations.toml ai_stage_maps): there g0 s2 is that of his MH3U table (em072, map 5: rounds, bed, meal), and its
+# random walk (g1 s91) his 4U one, g1 s61. MH3U has no script for coming into an area: g20 s0 does nothing there
+VOLCANO_3U, VOLCANO_AI = 5, 241
+WALK_3U, WALK_4U = bytes((0x14, 91)), bytes((0x14, 61))
+
+
 def g0s2_4u(u4, out, lens, notes):
     import ai4u
     s = emc.em_only(u4[0][2], 49, lens)
@@ -924,7 +931,9 @@ def g0s2_4u(u4, out, lens, notes):
     assert '143d' in ai4u.hexes(b, lens), 'no g1 s61 call'
     notes.append('AI table (PR 89 update): g0 s2 = 4U em048 g0 s2 for em 49 (route patrol where word 7 has a route, '
                  'else g1 s61 his random walk; weakened sleep walks by route4u.c)')
-    return b
+    case = routes3u.map_case(72, 0, 2, VOLCANO_3U, VOLCANO_AI, lens)
+    assert case.count(WALK_3U) == 1
+    return routes3u.with_case(b, case.replace(WALK_3U, WALK_4U), lens)
 
 
 def arrival(u4, out, lens, notes):
@@ -936,6 +945,7 @@ def arrival(u4, out, lens, notes):
     ai4u.check_own_points(out[20][0], lens, 'em049', STAGES, 'Stygian Zinogre arrival', notes,
                           entry='stygian_zinogre')
     ai4u.check_reach(u49, out, lens, STAGES, ai4u.aat_kinds('em057_00'), GAP_4U, notes, label='Stygian Zinogre')
+    out[20][0] = routes3u.with_case(out[20][0], bytes((0x2a, 0x01, VOLCANO_AI)), lens)
 
 
 def attackdata(gu, notes):

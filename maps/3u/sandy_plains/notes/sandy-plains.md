@@ -134,8 +134,8 @@ eating spots with the facing, walking rounds, and ways out of each area:
 - GU's Diablos and Great Jaggi draw from a short list of attacks when the target stands in a tight place, which GU
   knows by the host's number (7, 10 and a ledge of 5 on the Dunes). 3U has no such rule, so there is no such place on
   its maps (`module/stage_alias.c stage_tight_c`).
-- Great Jaggi is MH4U's. His MH4U table has no case for this map, so it got the one of his MH3U table that matters, the
-  meal in area 5 (`build_em093_arc.py EAT_3U`), and he enters without an entrance, as in MH3U.
+- Great Jaggi is MH4U's. His MH4U table has no case for this map, so it got those of his MH3U table: the rounds, and the
+  bed and the meal in area 5 (`build_em093_arc.py MAPS_3U`). He enters without an entrance, as in MH3U.
 
 ## 8. Harvest Tours
 MH3U's five, on the boards where GU has a tour of the Dunes, which is also their template (stat rows, money):

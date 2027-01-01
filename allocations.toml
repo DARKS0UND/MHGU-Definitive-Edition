@@ -560,6 +560,7 @@ standin_alt = [0x439, 10778]            # 4U m10612 has a real Zinogre next to h
                                         # (em057_04, the same class), swapped like standin_id (module/port.c port_standin)
 stage_alias = [24, 30]                  # the Ruined Pinnacle (10 areas) loads folder m30 = Heaven's Mount (4U m05,
                                         # 9 areas) while his quests run (tools/build_heavens_mount.py)
+ai_stage_maps = ["volcano"]              # his 3U map-5 cases (build_em057_01_arc.py VOLCANO_3U: GU's 241) on the alias
 items = [3021, 3035]                    # appended after Dalamadur's: its 15 materials, 4U 534..541 + 1507..1513
                                         # (monsters/4u/stygian_zinogre/tools/items_em057_01.py)
 armor_models = [169, 170, 438, 439]     # 4U Zinogre U / Zinogre Z, Blademaster / Gunner (unused in GU)
@@ -2566,7 +2567,7 @@ guest_in = [352, 353, 754]              # Qurupeco's 3U 01303 and 01302: he can 
 stage_alias = [13, 31]                  # the Primal Forest (13) loads folder m31 = Sunken Hollow (maps/4u/sunken_hollow)
 stage_alias_quests = [236, 351]         # ... for his two Sunken Hollow quests; the others on GU's Steppe 11 / Dunes 5
 ai_stage_maps = ["sunken_hollow", "sandy_plains"]   # his 4U stage-2 cases (GU's 254, build_em093_arc.py STAGE_CASE) and
-                                        # his MH3U map-2 ones (244, EAT_3U) on the aliases (module/stage_alias.c
+                                        # his MH3U map-2 ones (244, MAPS_3U) on the aliases (module/stage_alias.c
                                         # port_ai_stage; em093_slots.c gj_stage4u)
 items = [3218, 3223]                    # appended after Molten Tigrex's: 4U 329..334 (G.Jaggi Hide, Hide+, Claw, Claw+,
                                         # King's Frill, Great Jaggi Head: in his carve / break tables, C; GU has none)

@@ -30,7 +30,11 @@ When one of them is ported:
    number, its two action numbers from the last table here, its GU ID. He plays its own roar.
 4. Give it 3U's ways on the map, or it stands in its start area and never comes: on a ported map a `[port_routes]` entry
    in the map's `package.toml` (Pink Rathian's in `maps/3u/flooded_forest`), on GU's own maps a row in `PORTS` of
-   `tools/routes3u.py` (Great Jaggi's, a port of 4U's that Qurupeco calls on the Deserted Island).
+   `tools/routes3u.py` (Great Jaggi's, a port of 4U's that Qurupeco calls on the Deserted Island). The AI table of a
+   port of 4U's knows nothing of a map of 3U's: it strolls there at random until its table has the cases of its 3U one
+   (`routes3u.map_case`; `MAPS_3U` in Great Jaggi's arc builder, `VOLCANO_3U` in Stygian Zinogre's). The group 1 scripts
+   those cases call need a look as well: 4U's may walk to the bed and the meal by a route of each of 4U's maps, and
+   without MH3U's walk there (`WALKS_3U`) the monster turns to its food and stays where it is.
 5. Update this file: take its line out of this table and its "not in GU" mark out of the quest tables.
 
 `port_guest_add` refuses a quest that has no other extra monster. Both quests keep two others, so it works for both.

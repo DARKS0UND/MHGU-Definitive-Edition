@@ -13,6 +13,8 @@ quests.md, weapons.md, heavens-mount.md.
   Placement: Hub HR6 -> GU Hub HR7, caravan -> Village ★10, Hub G2 / G3 and the event -> GU G4. Stat rows = 4U Stygian
   / Zinogre ratio applied to GU's Zinogre rows at the placement, never below them (quests.md 3b).
 - Heaven's Mount: ported faithfully (4U stage 5; three quests: m10607, m10930, m11010).
+- MH3U's Volcano (quest 11190, where Crimson Qurupeco calls him): his MH3U self, by the map's data (tools/routes3u.py)
+  and, for the calm think, by the map's case of his MH3U table (VOLCANO_3U; maps/3u/volcano/notes/volcano.md).
 - Charge (4U play): similar to regular Zinogre but not identical; his animation differs: a slow walk during which he
   charges; when fully charged the transition between the forms is the same as Zinogre's.
 - Weapons: standalone forging (no GU weapon record patched; weapons.md 3).

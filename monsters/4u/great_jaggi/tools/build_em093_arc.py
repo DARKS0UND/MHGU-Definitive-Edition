@@ -45,7 +45,7 @@ import build_dalamadur_arc as DA                    # noqa: E402  (pel_slot_end,
 sys.path.insert(0, os.path.join(ROOT, 'monsters', '4u', 'dahren_mohran', 'tools'))
 import build_em092_arc as DM                        # noqa: E402  (textures(), std_int(), visibility_xfs())
 import alloc, arcdiff, arcpack, efl4u2gu, emc, emdata4u, lcm4u2gu, leave4u, mod as modlib, mod4u2gu, mrl, mrl_anim, mrl_build, \
-    portdata, snd4u2gu, tex
+    portdata, routes3u, snd4u2gu, tex
 
 T = DA.T
 NAME, EM4 = 'great_jaggi', 'em015'
@@ -70,10 +70,13 @@ GU_RS = DM.GU_RS
 # 17 -> 5, C in em001_00_cmdtbl; 254 / 250 are what the core's port_ai_stage gives on the Sunken Hollow / Everwood
 # aliases, allocations.toml ai_stage_maps). His four built quests run on GU's 11 and 5 (no alias).
 STAGE_CASE = {1: 11, 2: 254, 13: 250, 17: 5}
-# Maps he has in MH3U and not in 4U, the Sandy Plains (maps/3u/sandy_plains, GU's number 244) and the Deserted Island
-# (6): where he eats there, the cases of his MH3U table (em012 g0 s18 `2a 01 02`, `2a 01 01`): area 5 at his own point
-# 5; area 9, GU's 6, at 18. The rest of his moves is the map's data, for the island tools/routes3u.py PORTS
-EAT_3U = bytes.fromhex('2a01f4 0700 070105 0100050805 1429 0702 07ff 2a0106 0700 070106 0100050812 1429 0702 07ff')
+# Maps he has in MH3U and not in 4U, GU's number: MH3U's (em012): the Deserted Island and the Sandy Plains
+# (maps/3u/sandy_plains, 244 to his AI: allocations.toml ai_stage_maps). There his calm think (g0 s5: rounds, bed, meal)
+# and g0 s18, the meal when he comes hungry, are those of his MH3U table, whose g1 s14, s41 and s54 they call have the
+# same numbers in 4U's. The rest of his moves is the map's data, for the island tools/routes3u.py PORTS
+MAPS_3U = {244: 2, 6: 1}
+# The walks to the bed (g1 s14) and to the meal (g1 s41), where 4U's scripts have routes on 4U's maps
+WALKS_3U = {14: bytes.fromhex('000201 3500 000208 3502 000206 35ff'), 41: bytes.fromhex('00021d 00021e')}
 ISLAND = ({1: 9}, {1: 9})                           # MH3U's map 1: the areas he sleeps and eats in (0x6fd124)
 REACH_STAGES = [(1, 11), (2, 254), (17, 5)]    # his quests' maps: Ancestral Steppe, Sunken Hollow alias, Dunes
 GAP_4U = {}
@@ -447,11 +450,16 @@ def cmd_table(S, img, notes, kinds_out=None):
             assert len(b) == len(s)
             new.append(bytes(b))
         out_groups.append(new)
-    out_groups[0][18] = b''.join(EAT_3U + t if t == b'\x2a\x02' else t for t in emc.tokens(out_groups[0][18], lens))
     global _LENS
     _LENS = lens
     kinds = area_scripts(out_groups, lens)
     if kinds_out is not None: kinds_out.update(kinds)
+    for number, stage in MAPS_3U.items():
+        for n in (5, 18):
+            case = routes3u.map_case(12, 0, n, stage, number, lens)
+            out_groups[0][n] = routes3u.with_case(out_groups[0][n], case, lens)
+        for n, walk in WALKS_3U.items():
+            out_groups[1][n] = routes3u.with_case(out_groups[1][n], bytes((0x2a, 0x01, number)) + walk, lens)
     left = collections.Counter(t[0] for gr in out_groups for s in gr for t in emc.tokens(s, lens) if t[0] in FOUR_ONLY)
     # PR 89 Nachtrag 3 (2026-12-15): every action 4U em015_cmd starts on his maps is started by a reachable script of
     # ours (roots g0 s0, groups 2.., his area kinds), but GAP_4U (Oroshi Kirin's rule, tools/ai4u.py)
