@@ -40,9 +40,8 @@ once those lines convert) and Black Gravios' (items_em005_01: B.Gravios Pallium,
 GU 3036.. item, C) passed together (Oroshi Kirin's rule). Every other recipe item is a GU item under its 4U English name
 (C: Tigrex Hardclaw / Cortex / Lash / Hardfang / Mantle / Maw, Meldspar Ore, Brach Scalp+, Wyvern Gem, Teostra Claw+,
 Rathalos Ruby): SUBSTITUTES is empty.
-Data: affinity, defense, slots, rarity, price, phial, bowgun ammo, notes = the 4U records'. Raw and element = the 4U
-records' on GU's balance (weapons4u.gu_scale, prompt point 37, a DEVIATION from 4U, wanted). Blast: 4U status 4 -> GU
-mElement 9 (Brute's STATUS).
+Data: status, affinity, defense, slots, rarity, price, phial, bowgun ammo, notes = the 4U records'. G Rank raw on GU's
+balance (weapons4u.gu_raw), a DEVIATION from 4U, wanted. Blast: 4U status 4 -> GU mElement 9 (Brute's STATUS).
 Sharpness: entries GU holds take its row, the others keep their 4U row in KIRX with the nearest GU row as the fallback.
 Stand-ins (records copied, then every 4U field set): GU Tigrex's weapon of each class (C, GU MsgData_eng; Brute's
 choice): GS 38 Tiger Jawblade, SnS 40 Rex Talon, Lance 16 Tiger Stinger, HBG 16 Tigrex Howl, LBG 35 Tigrex Tank (its
@@ -238,8 +237,6 @@ def spec(R):
     check_lines(exe)
     check_names(R, exe)
     res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
-    t4 = gear4u.text4u('eng')
     classes, kire = [], []
     for nn, sid, parent, ids4u, first_upgrade in LINES:
         ws = [weapons4u.weapon_4u(exe, nn, weapons4u.CLASS_INFO[nn][2], i) for i in ids4u]
@@ -248,9 +245,7 @@ def spec(R):
             assert sound_set_4u(nn, w['model']) == SRQR_MODEL.get((nn, w['model']), w['model']), (nn, w['model'])
         c = dict(nn=nn, standin=sid, ids4u=ids4u, first_upgrade=first_upgrade)
         if len(srqr) == 1 and srqr != {ws[0]['model']}: c['srqr'] = srqr.pop()   # one set for the whole line
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
         if nn == 10: c['bow'] = BOW
-        print('scale %-6s raw x %.3f, element x %.3f' % (weapons4u.CLASS_INFO[nn][0], c['raw_scale'], c['elem_scale']))
         classes.append(c)
         for w in ws:
             if 'sharp' in w and w['sharp'] not in kire: kire.append(w['sharp'])

@@ -199,7 +199,7 @@ arcs.py, ai2.py, loot.py, gun.py, gear2.py, gear3.py, q1010.py).
   96 Ritual Hailscreamers). No 4U parent is a GU weapon (any language, C). BUILT (0.2.0, tools/gear_weapons_em011_01.py):
   GS / SnS / LBG / SA, each its own line forged from its 4U upgrade recipe (weapons4u first_upgrade), stand-in GU
   Kirin's weapon of the class (GS 63, SnS 60, LBG 6, SA 47; Rusted's rule), models 50 / 47 / 31 / 11 with their own
-  4U sound sets converted, raw / element on GU's balance (gu_scale, prompt point 37), ice 5 on the three melee ones,
+  4U sound sets converted, raw on GU's balance (weapons4u.gu_raw), ice 5 on the three melee ones,
   Cosmicite Ore -> Meldspar Ore (the repo's substitute, S). LEFT OUT: DB Ritual Eidolons (ice + para): Ancient
   Dragonmoss x6 / Ancient Dragonwood x3, GU has neither and no port has a substitute (OFFEN: the user decides).
 - Palico gear (C, 4U OtHelmName / OtArmorName / OtWeaponName, 2026-12-14): none named after Oroshi Kirin; only Kirin's

@@ -10,8 +10,7 @@ Choices (notes section 8 unless noted):
   - IG line Messenger's Mark -> Luminary's Mark -> Limbo Lacrimosa (83 -> 84 -> 85).
   - Stand-ins = GU's Akantor weapons (sound sets reused, records copied).
   - mRare 9, mPrice = the 4U price (the brief's 80000 / 130000, IG 60000 / 120000 / 130000: checked), Sleep
-    (mElement 8) at the 4U value / 10; the IG's hidden 4U sleep made visible. Raw and Sleep on GU's balance
-    (weapons4u.gu_scale).
+    (mElement 8) at the 4U value / 10; the IG's hidden 4U sleep made visible. Raw on GU's balance (weapons4u.gu_raw).
   - Sharpness: 4U entries 88 / 100 / 89 appended to kireajiData as 164 / 165 / 166, mKireLevel = 2 x 4U level (12).
   - Recipes checked against notes/content-plan.md "Appendix" (+ IG upgrades).
   - Bowguns: ammo per kiranico (notes section 7); bow coatings Power Lv1/2, Sleep, Blast (+ [10], [11]).
@@ -24,7 +23,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(MON)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))     # core converters + paths.py
 sys.path.insert(0, HERE)
 import items_em089, portdata, weapons4u             # noqa: E402
-from gear4u import EXE, GU_ROMFS, RomFS, gu_arc, text4u   # noqa: E402
 
 SLEEP = 8                                # GU mElement sleep (4U status 3)
 KIRE_4U_IDX = (88, 100, 89)              # 4U sharpness entries used by the Gogma weapons -> GU 164, 165, 166
@@ -81,14 +79,9 @@ PWL_FIX = [('pl_w04', 40, 1, 0), ('pl_w08', 77, 8, 20)]
 
 
 def spec():
-    exe, R = open(EXE, 'rb').read(), RomFS(GU_ROMFS)
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
-    t4 = text4u('eng')
     classes = []
     for nn, sid, ids4u in LINES:
         c = dict(nn=nn, standin=sid, ids4u=ids4u, recipes=RECIPES[weapons4u.CLASS_INFO[nn][0]])
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
         c.update({4: dict(ammo=AMMO), 6: dict(ammo=AMMO), 10: dict(bow=BOW), 12: dict(hh=HH),
                   13: dict(insect=IG_INSECT)}.get(nn, {}))
         classes.append(c)

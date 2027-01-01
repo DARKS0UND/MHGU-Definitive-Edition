@@ -320,9 +320,9 @@ gear_weapons_em013_06.py: the rules are in their docstrings). Recipe items GU la
   Dragonsphire -> Heavenly Dragonsphire, Skyblade Drgnsphire -> Azure Dragonsphire, Dire Blastheart -> Tigrex Mantle;
   B.Gravios Pallium = Black Gravios' (4.0.0; Gravios Pallium before).
 - Weapons: the 8 GU lacks, one forged weapon each, stand-ins = GU's own Crimson Fatalis weapon of the class (its
-  materials in their recipes); Blast = GU 9; raw / element on GU's balance (gu_scale, as the last two ports: GS x1.09
-  .. IG x1.24, deviation); sharpness: 4U rows in KIRX, GU rows 97 / 128 / 121 the fallbacks, the IG's HR entry = GU row
-  32; sound sets GU ships (none converted); Dith Valor's 4U ammo index 38 has no GU slot (left out, logged).
+  materials in their recipes); Blast = GU 9; raw on GU's balance (weapons4u.gu_raw, deviation); sharpness: 4U rows in
+  KIRX, GU rows 97 / 128 / 121 the fallbacks, the IG's HR entry = GU row 32; sound sets GU ships (none converted); Dith
+  Valor's 4U ammo index 38 has no GU slot (left out, logged).
 - Weapon materials: the converted BSSolid materials whose non-exact template selects FTransparencyAlpha showed holes
   (the shader scales by the BM alpha = 4U's specular mask; 41 % of the GS BM below 128). Capcom's GS 188 (the same 4U
   look) selects plain FTransparency on the same material. tools/weapon4u2gu.py --opaque-4u (opt-in, build.py weapons):

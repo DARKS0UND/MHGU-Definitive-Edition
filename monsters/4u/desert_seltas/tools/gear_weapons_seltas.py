@@ -29,10 +29,8 @@ entries of one name. The 2026-11-09 name check had missed them.
 Left out (listed for review): IG Cannibal Happa (78: half theirs, D.S.Queen Moonlash x2 + Brutal Biter x2; its parent Trim Happa is GU's)
 and CB Maximinsect (52: half, 4 of 8 items), and the lines of other monsters with one of their parts (Grand Pincer, Plesioth Pelagis,
 Zamtrista Akzar, White Catastrophe, Dragonwood Godblade, Webbonscylla and others).
-Data: affinity, defense, slots, rarity, price, bowgun ammo, GL shelling, DB second element = the 4U records'. Raw and element = the 4U
-records' on GU's balance (each class's median of GU's final level / 4U over the weapons both games have by name at 4U G rarity,
-weapons4u.gu_scale; raw to tens), as Shrouded Nerscylla's (the contributor: "scale ... weapons ... to MHGU's level where needed"), a DEVIATION
-from 4U, wanted. No status weapon in their lines (water, C).
+Data: element, affinity, defense, slots, rarity, price, bowgun ammo, GL shelling, DB second element = the 4U records'.
+G Rank raw on GU's balance (weapons4u.gu_raw), a DEVIATION from 4U, wanted. No status weapon in their lines (water, C).
 Sharpness: mKireType is a byte and the table is full (C): entries GU holds take its row. The others keep their 4U row in KIRX (weapons4u
 exact; module/gear.c answers GU's sharpness getter 0xf4724 with it), and mKireType holds the GU row nearest the 4U entry (kire_near: the
 least sum of absolute differences over GU's own rows), the fallback, a DEVIATION at the bars' end only with a core that lacks that hook.
@@ -171,17 +169,14 @@ def spec(R, name):
     t4 = gear4u.text4u('eng')
     classes, kire = [], []
     res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
     for nn, sid, parent, ids4u, gu_model in LINES[name]:
-        short, txt, ptab, _ = weapons4u.CLASS_INFO[nn]
+        _, txt, ptab, _ = weapons4u.CLASS_INFO[nn]
         assert t4[txt + 'Name'][parent] == PARENT_NAMES[nn, parent] and ids4u[0] in children_4u(exe, nn, parent), (nn, parent)
         for a, b in zip(ids4u, ids4u[1:] + (None,)):     # the line follows the upgrade table; the rest is not theirs
             want = ([b] if b else []) + ([OTHER_CHILDREN[nn, a]] if (nn, a) in OTHER_CHILDREN else [])
             assert sorted(children_4u(exe, nn, a)) == sorted(want), (nn, a, children_4u(exe, nn, a), want)
         ws = [weapons4u.weapon_4u(exe, nn, ptab, i) for i in ids4u]
         c = dict(nn=nn, standin=sid, ids4u=ids4u, first_upgrade=True)
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
-        print('%s: scale %-6s raw x %.3f, element x %.3f' % (name, short, c['raw_scale'], c['elem_scale']))
         m0 = ws[0]['model']
         assert all(w['model'] == m0 for w in ws), (nn, [w['model'] for w in ws])
         s = sound_set_4u(nn, m0)

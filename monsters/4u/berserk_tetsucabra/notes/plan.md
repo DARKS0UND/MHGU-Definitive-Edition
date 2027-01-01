@@ -134,7 +134,7 @@ stay).
   plain FTransparency (the build log), the others had it already. Not yet seen in the smithy.
 - Weapons (tools/gear_weapons_berserk.py): GS Rampage Blade -> Temperline, HBG Tetsu Pyrotechnus -> Pyropinnacle, LS
   Rampage Edge -> Ironsong, GL Rampage Cannonlance -> Firebelcher; own models 105 / 48 / 89 / 91; blast (GS, LS), fire
-  (GL); raw / element on GU's balance; three keep their 4U sharpness rows (KIRX). Left out (less than half its
+  (GL); raw on GU's balance; three keep their 4U sharpness rows (KIRX). Left out (less than half its
   materials): LBG Ballista Demolisher, DB Alated Insect+ / Salamanders / Savortooths, HH Naja Warning.
 - Names: none of the 18 (8 weapons, 10 armor pieces) is a GU weapon / armor name in any of the 5 languages (C,
   2026-11-10), so none carries Monoblos' " (4U)" label.

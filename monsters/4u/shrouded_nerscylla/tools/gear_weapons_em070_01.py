@@ -20,8 +20,8 @@ recipe's materials, the parent left out (weapons4u first_upgrade, as Stygian's a
   CB     Schwarzschlum -> Schwarzschlum+ -> Chernobog's Scythe (45 46 47, parent Arachnoscale+)
 Left out as not hers (one of her parts in another line's upgrade): Dark Din, Plesioth Drencher, Paradise Green, Rinforzato, Klick-Klack,
 Schwarzschild and others; IG Spirit Eater -> Reaper's Stroke (56 57, poison: one line per class and monster, weapons4u; listed for review).
-Data: affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. Status 3 = Sleep (GU mElement 8, Gogmazios' spec). Raw and element = the 4U records' on GU's balance (the user: "Skaliere ... Waffen ... wenn nötig auf MHGU Niveau"): GU's G weapons level
-on past 4U's values (her 4U 180..260 against GU's rarity-9 final levels of about 310), so each class's median of GU's final level / 4U over the weapons both games have by name at 4U G rarity (weapons4u.gu_scale); raw to tens. A DEVIATION from 4U, wanted, her weapons only (the earlier ports keep 4U's).
+Data: element, affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. Status 3 = Sleep (GU mElement 8,
+Gogmazios' spec). G Rank raw on GU's balance (weapons4u.gu_raw), a DEVIATION from 4U, wanted.
 Sharpness: mKireType is a byte and the table is full since Tidal Najarala (C): entries GU holds take its row. The others keep their 4U row
 in KIRX (weapons4u exact; module/gear.c answers GU's sharpness getter 0xf4724 with it), and mKireType holds the nearest GU row (KIRE_NEAR) as
 the fallback, a DEVIATION at the bars' end only with a core that lacks that hook.
@@ -132,8 +132,6 @@ def spec(R):
     exe = open(EXE, 'rb').read()
     t4 = gear4u.text4u('eng')
     classes, kire = [], []
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
     for nn, sid, parent, ids4u in LINES:
         short, txt, ptab, _ = weapons4u.CLASS_INFO[nn]
         if nn == 13:                                     # 12-B IG upgrade rows: {ID, kinsect level, 2 x {item, count}}, no child IDs
@@ -146,8 +144,6 @@ def spec(R):
                 assert sorted(children_4u(exe, nn, a)) == sorted(want), (nn, a, children_4u(exe, nn, a), want)
         ws = [weapons4u.weapon_4u(exe, nn, ptab, i) for i in ids4u]
         c = dict(nn=nn, standin=sid, ids4u=ids4u, first_upgrade=True)
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
-        print('scale %-6s raw x %.3f, element x %.3f' % (weapons4u.CLASS_INFO[nn][0], c['raw_scale'], c['elem_scale']))
         m0 = ws[0]['model']
         assert all(w['model'] == m0 for w in ws), (nn, [w['model'] for w in ws])
         s = sound_set_4u(nn, m0)

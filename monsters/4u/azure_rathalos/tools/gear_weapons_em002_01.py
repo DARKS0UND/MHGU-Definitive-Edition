@@ -39,8 +39,8 @@ Other ports' materials (OTHER_PORTS): Pink Rathian's P.Rathian items (Azure Rose
 Azure Skylark) and Black Gravios' B.Gravios Pallium (Searulean Firebath). Their items exist with the core whether
 those packages are installed or not (every registered data file ships with it), so the recipes stand as in 4U (the
 project's rule, 2026-11-29: the ported monsters count).
-Data: affinity, defense, slots, rarity, price, bowgun ammo, phials = the 4U records'. Raw and element = the 4U records'
-on GU's balance (weapons4u.gu_scale). Sharpness: entries GU holds take its row, the others keep their
+Data: element, affinity, defense, slots, rarity, price, bowgun ammo, phials = the 4U records'. G Rank raw on GU's
+balance (weapons4u.gu_raw). Sharpness: entries GU holds take its row, the others keep their
 4U row in KIRX with the nearest GU row as the fallback (the Desert Seltas' rule).
 Stand-ins (records copied, then every 4U field set): GU's weapon of each 4U parent's model (C), up the line where the
 parent is a port's: GS 36 Valkyrie Blade (model 12 = 4U Sieglinde, Titania's parent: Pink Rathian's stand-in), GS 27
@@ -207,8 +207,6 @@ def spec(R):
     exe = open(EXE, 'rb').read()
     check_names(R, exe)
     res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
-    t4 = gear4u.text4u('eng')
     classes, kire = [], []
     for nn, sid, parent, ids4u, first_upgrade in LINES:
         ptab = weapons4u.CLASS_INFO[nn][2]
@@ -221,9 +219,7 @@ def spec(R):
             assert sound_set_4u(nn, w['model']) == SRQR_MODEL.get((nn, w['model']), w['model']), (nn, w['model'])
         c = dict(nn=nn, standin=sid, ids4u=ids4u, first_upgrade=first_upgrade, upgrade_4u=(nn, parent) in UPGRADE_4U)
         if (nn, ws[0]['model']) in SRQR_MODEL: c['srqr'] = SRQR_MODEL[nn, ws[0]['model']]
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
         if nn == 10: c['bow'] = BOW
-        print('scale %-6s raw x %.3f, element x %.3f' % (weapons4u.CLASS_INFO[nn][0], c['raw_scale'], c['elem_scale']))
         classes.append(c)
         for w in ws:
             if 'sharp' in w and w['sharp'] not in kire: kire.append(w['sharp'])

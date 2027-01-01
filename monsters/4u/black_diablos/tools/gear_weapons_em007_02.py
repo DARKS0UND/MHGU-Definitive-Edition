@@ -26,10 +26,8 @@ Left out as not his (one Black Diablos part in another monster's line, C: their 
 Najarala), Master Odyssey; Hammer Pufferpounder, DB Psammophages, CB Desert Rose (Tigerstripe Zamtrios); Lance
 Asclepius (Najarala); GL Blood Thunder; CB Die Walkuere. The earlier ports' substitutes there stay (shipped output).
 No name clash with a GU weapon (C, GU MsgData in the five languages: checked by spec()).
-Data: affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. Raw and element = the 4U records' on GU's
-balance (each class's median of GU's final level / 4U over the weapons both games have by name at 4U G rarity,
-weapons4u.gu_scale; raw to tens), as Shrouded Nerscylla's and the Desert Seltas' (prompt point 37: GU's weapons go higher
-than 4U's), a DEVIATION from 4U, wanted.
+Data: element, affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. G Rank raw on GU's balance
+(weapons4u.gu_raw), a DEVIATION from 4U, wanted.
 Sharpness: mKireType is a byte and the table is full (C): entries GU holds take its row. The others keep their 4U row in
 KIRX (weapons4u exact; module/gear.c answers GU's sharpness getter with it), and mKireType holds the GU row nearest the
 4U entry (kire_near), the fallback (the Desert Seltas' rule).
@@ -150,8 +148,6 @@ def spec(R):
     exe = open(EXE, 'rb').read()
     check_names(R, exe)
     res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
-    t4 = gear4u.text4u('eng')
     classes, kire = [], []
     for nn, sid, parent, ids4u, first_upgrade in LINES:
         ptab = weapons4u.CLASS_INFO[nn][2]
@@ -169,10 +165,8 @@ def spec(R):
             assert sound_set_4u(nn, w['model']) == SRQR_MODEL.get((nn, w['model']), w['model']), (nn, w['model'])
         c = dict(nn=nn, standin=sid, ids4u=ids4u, first_upgrade=first_upgrade, upgrade_4u=(nn, parent) in UPGRADE_4U)
         if len(srqr) == 1 and srqr != {ws[0]['model']}: c['srqr'] = srqr.pop()   # one set for the whole line
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
         if nn == 10: c['bow'] = BOW
         if nn == 13: c.update(insect=IG_INSECT, insect_4u=IG_INSECT_4U)
-        print('scale %-6s raw x %.3f, element x %.3f' % (weapons4u.CLASS_INFO[nn][0], c['raw_scale'], c['elem_scale']))
         classes.append(c)
         for w in ws:
             if 'sharp' in w and w['sharp'] not in kire: kire.append(w['sharp'])

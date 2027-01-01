@@ -12,9 +12,8 @@ Lance, SA True Ruiner's Bane, DB Twinbane Blades, CB True Ruiner Reaver): GU's o
 The 8 GU lacks are each a one-weapon line here, forged from its 4U create recipe (no 4U child: checked):
   GS Flame Fatalis Blade (216), LS Fatalis Fotia (190), GL Hellruin Gunlance (195), Hammer Fatalis Iregard (215),
   HH Fatalis Menace Soul (158), IG Hellruin Glaive (120), LBG Dith Valor (159), Bow Red Heaven Ruiner (177).
-Data: affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. Status 4 = Blast (GU mElement 9,
-Dalamadur's spec). Raw and element = the 4U records' on GU's balance (weapons4u.gu_scale, raw to tens), as Shrouded
-Nerscylla's and Desert Seltas' (the maintainer's "scale ... to MHGU's level where needed"), a DEVIATION from 4U.
+Data: status, affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. Status 4 = Blast (GU mElement 9,
+Dalamadur's spec). G Rank raw on GU's balance (weapons4u.gu_raw), a DEVIATION from 4U, wanted.
 Sharpness: the table is full (C): entries GU holds take its row; the others keep their 4U row in KIRX, mKireType the
 nearest GU row (KIRE_NEAR) as the fallback.
 Stand-ins (records copied, then every 4U field set): GU's own Crimson Fatalis weapon of each class (C: their recipes
@@ -112,20 +111,17 @@ def sound_arcs(R):
 def spec(R):
     exe = open(EXE, 'rb').read()
     t4 = gear4u.text4u('eng')
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
     lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
     gi = gmd(lres['eng\\table\\itemData_eng'])
     subs = {t4['itemName'][k]: gi[2 * g] for k, g in items_em013_06.RENAMED.items()}
     subs.update(gear_em013_06.SUBSTITUTES)
     classes, kire = [], []
     for nn, sid, i in LINES:
-        short, txt, ptab, _ = weapons4u.CLASS_INFO[nn]
+        _, txt, ptab, _ = weapons4u.CLASS_INFO[nn]
         if nn != 13:                                     # IG rows hold no child IDs
             assert not children_4u(exe, nn, i), (nn, i, children_4u(exe, nn, i))
         w = weapons4u.weapon_4u(exe, nn, ptab, i)
         c = dict(nn=nn, standin=sid, ids4u=(i,))
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
-        print('scale %-6s raw x %.3f, element x %.3f' % (short, c['raw_scale'], c['elem_scale']))
         s = sound_set_4u(nn, w['model'])
         if s != w['model']: c['srqr'] = s                # 4U's arc holds another weapon's set: GU's arc of that number
         if nn == 10: c['bow'] = BOW

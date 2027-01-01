@@ -24,8 +24,8 @@ exist with the core whether those packages are installed or not (every registere
 recipes stand as in 4U (the project's rule, 2026-11-29: the ported monsters count). GU lacks three (SUBSTITUTES, G).
 Left out (C): the CB lines Sentinel Blade / K. Captain's Blade, which GU has itself (GU CB 12 / 13; one Red Khezu part in
 a 4U upgrade each), Sonic Glass (an HH record past the class's upgrade table).
-Data: affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. Raw and element = the 4U records' on GU's
-balance (weapons4u.gu_scale). Sharpness: entries GU holds take its row, the others keep their 4U row in
+Data: element, affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. G Rank raw on GU's balance
+(weapons4u.gu_raw). Sharpness: entries GU holds take its row, the others keep their 4U row in
 KIRX with the nearest GU row as the fallback (the Desert Seltas' rule).
 Stand-ins (records copied, then every 4U field set): GU Khezu's weapon of each class (C: the GU record of the 4U parent's
 model): GS 7 Khezu Shock Sword, SnS 22 Khezu Razor, Hammer 37 Bag o' Horrors (model 10 = 4U Purse Bop), LBG 22 Khezu
@@ -192,8 +192,6 @@ def spec(R):
     exe = open(EXE, 'rb').read()
     check_names(R, exe)
     res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
-    t4 = gear4u.text4u('eng')
     classes, kire = [], []
     for nn, sid, parent, ids4u, first_upgrade in LINES:
         ptab = weapons4u.CLASS_INFO[nn][2]
@@ -205,9 +203,7 @@ def spec(R):
         for w in ws:                                     # each 4U arc's sound set: its own model's
             assert sound_set_4u(nn, w['model']) == SRQR_MODEL.get((nn, w['model']), w['model']), (nn, w['model'])
         c = dict(nn=nn, standin=sid, ids4u=ids4u, first_upgrade=first_upgrade)
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
         if nn == 10: c['bow'] = BOW
-        print('scale %-6s raw x %.3f, element x %.3f' % (weapons4u.CLASS_INFO[nn][0], c['raw_scale'], c['elem_scale']))
         classes.append(c)
         for w in ws:
             if 'sharp' in w and w['sharp'] not in kire: kire.append(w['sharp'])

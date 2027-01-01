@@ -59,23 +59,13 @@ AMMO = {**{k: k for k in range(20)}, 20: 29, 21: 30, 22: 21, 23: 22, 24: 23, 25:
 SHELL_ITEM = {115: 131, 116: 134, 117: 1247, 120: 123, 121: 125}    # 4U's Slicing, Wyvernfire, Blast, Demon, Armor
 KYOKU = {0: 2, 1: 0, 2: 1}                                  # arc shot Blast, Focus, Wide -> GU mKyoku
 GAIN = {9: 3.4, 10: 2.5, 12: 3.5}                           # dB
-# GU's last level / MH3U's value, medians over the G Rank weapons (rarity 8 to 10) both games have by name: 67 of all
-# classes, 35 with an element. A class alone has 2 to 11 of them (attack 1.20 to 1.59). Below G Rank MH3U's values are
-# GU's own (median attack at rarity 3 / 5 / 7: 130 180 210, GU's first level 130 170 180, High Rank limit 150 190 210),
-# where MH4U's are lower and take one factor for every rank (weapons4u.gu_scale).
-G_ATTACK, G_ELEMENT = 1.38, 1.17
 GUN_ARCS = ('hbg/barrel/%03d/snd_wp_hbgB%03d', 'hbg/frame/%03d/snd_wp_hbgF%03d', 'hbg/stock/%03d/snd_wp_hbgS%03d')
 T_TEX, T_PRELOAD = 0x241F5DEB, 0x254A0337                   # the second: the model's hash and size, 3U only
 
 
-def on_gu(w):
-    """weapon record w, a G Rank one with its attack, element and status raised to GU's"""
-    if w['rare'] < 8: return w
-    return dict(w, raw=10 * round(w['raw'] * G_ATTACK / 10),
-                **{k: round(w[k] * G_ELEMENT) for k in ('elem_value', 'value') if k in w})
-
-
 class MH3U:
+    GU_GAP = 71, 64, 73         # as weapons4u.MH4U's (C: 252, 27, 41 weapons)
+
     def __init__(self):
         self.m, self.item_names = code(), items3u.text_3u('eng')['Item00']
         self.table_ends = {*self._at('<19I', CREATE), *self._at('<13I', UPGRADE), CREATE_END}

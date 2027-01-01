@@ -340,7 +340,7 @@ stage_alias_quests [11149]. [size] = 4U table 0xf32008 row em 82 (1802.0, 0.9, 1
    bank group / index: w7 >> 16, w0 byte 2), mss.py (call records posting them), order.py / ordkind.py (arc order),
    GU 0x87654c (bank loader) / 0x876774 (ready check) / 0xb67a0c (request loader) / 0xb68280 (entry lookup) by hand.
 3. m01002 and its story mode, m11038 (above).
-4. Weapon raw / element on GU's balance (the ports' rule).
+4. G Rank weapon raw on GU's balance (the ports' rule).
 
 ## Module work (not built; addresses C unless marked; module pass 2026-12-10: 1 and 2 stay OPEN, reasons below)
 1. G-quest horn restore: 4U slot 40 0x7cdd28, only in quests 11023 / 11024 / 11038 (0x6a32ec): if event bit 0

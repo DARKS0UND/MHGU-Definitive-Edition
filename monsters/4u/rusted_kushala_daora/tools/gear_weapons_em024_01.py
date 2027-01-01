@@ -19,9 +19,8 @@ GU weapon record touched); the IG's first weapon is created, its next two are it
   IG     Eldaora's Entom -> Tethidine -> Samudra (113 114 115, model 36; kinsect: 4U Cutting -> GU 1 Culldrone)
   CB     Eldaora Casca          (75, model 33)
 No name clash with a GU weapon in the five languages (check_names; GU's Kushala Daora weapons are "Daora's ...").
-Data: affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. Raw and element = the 4U records' on GU's
-balance (each class's median of GU's final level / 4U at 4U G rarity, weapons4u.gu_scale), Plum's / Ash Kecha Wacha's
-rule, a DEVIATION from 4U, wanted (prompt point 37). Sharpness: entries GU holds take its row; the others keep their 4U
+Data: element, affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. G Rank raw on GU's balance
+(weapons4u.gu_raw), a DEVIATION from 4U, wanted. Sharpness: entries GU holds take its row; the others keep their 4U
 row in KIRX, mKireType the nearest GU row (kire_near) as the fallback (the Desert Seltas' rule).
 Stand-ins (records copied, then every 4U field set): GU Kushala Daora's weapon of each class (C: GU names, the line
 whose level names are "Daora's ..." / Daora Blades): GS 77, SnS 69, Hammer 75, Lance 71, HBG 48, LBG 51, LS 74, SA 48,
@@ -174,8 +173,6 @@ def spec(R):
     exe = open(EXE, 'rb').read()
     check_names(R, exe)
     res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
-    t4 = gear4u.text4u('eng')
     classes, kire = [], []
     for nn, sid, parent, ids4u, first_upgrade in LINES:
         ptab = weapons4u.CLASS_INFO[nn][2]
@@ -193,10 +190,8 @@ def spec(R):
             assert sound_set_4u(nn, w['model']) == SRQR_MODEL.get((nn, w['model']), w['model']), (nn, w['model'])
         c = dict(nn=nn, standin=sid, ids4u=ids4u, first_upgrade=first_upgrade)
         if len(srqr) == 1 and srqr != {ws[0]['model']}: c['srqr'] = srqr.pop()   # one set for the whole line
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
         if nn == 13: c.update(insect=IG_INSECT, insect_4u=IG_INSECT_4U)
         if nn == 10: c['bow'] = BOW
-        print('scale %-6s raw x %.3f, element x %.3f' % (weapons4u.CLASS_INFO[nn][0], c['raw_scale'], c['elem_scale']))
         classes.append(c)
         for w in ws:
             if 'sharp' in w and w['sharp'] not in kire: kire.append(w['sharp'])

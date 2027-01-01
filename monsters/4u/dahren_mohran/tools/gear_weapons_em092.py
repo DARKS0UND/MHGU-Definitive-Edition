@@ -31,8 +31,8 @@ Left out (listed for review):
     Plesioth Watercutter+, Lance Twistcrawl+ / Stream Spear / Undertaker / Caduceus, HBG Pressurized Plaser+ /
     Monodevilcaster+, LS Coiled Nail+ / Barbarian "Sharq", SA Notched Doom+, Bow Golden Ray, DB Dual Dragon Ultimus+ /
     Plesioth Machetes, IG Medusa Mirror / Cannibal Happa, CB Heroic Deceadeus.
-Data: affinity, defense, slots, rarity, price, bowgun ammo, phials, shelling = the 4U records'. Raw and element = the 4U
-records' on GU's balance (weapons4u.gu_scale), the rule of the other ports, a DEVIATION from 4U, wanted. Sharpness:
+Data: element, affinity, defense, slots, rarity, price, bowgun ammo, phials, shelling = the 4U records'. G Rank raw on
+GU's balance (weapons4u.gu_raw), a DEVIATION from 4U, wanted. Sharpness:
 entries GU holds take its row; an HR entry ending below 450 takes GU's row of the same index where that row equals it
 up to its end; the others keep their 4U row in KIRX, mKireType the nearest GU row as the fallback (Azure's kire_near).
 Stand-ins (records copied, then every 4U field set; G, GU has no Dah'ren Mohran): GU Lao-Shan Lung's weapon of the class
@@ -228,8 +228,6 @@ def spec(R):
     exe = open(EXE, 'rb').read()
     check_names(R, exe)
     res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
-    t4 = gear4u.text4u('eng')
     classes, kire = [], []
     for nn, sid, parent, ids4u, first_upgrade in LINES:
         ptab = weapons4u.CLASS_INFO[nn][2]
@@ -244,9 +242,7 @@ def spec(R):
         srqr = {SRQR_MODEL.get((nn, w['model']), w['model']) for w in ws}
         c = dict(nn=nn, standin=sid, ids4u=ids4u, first_upgrade=first_upgrade)
         if len(srqr) == 1 and srqr != {ws[0]['model']}: c['srqr'] = srqr.pop()   # one set for the whole line
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
         if nn == 10: c['bow'] = BOW
-        print('scale %-6s raw x %.3f, element x %.3f' % (weapons4u.CLASS_INFO[nn][0], c['raw_scale'], c['elem_scale']))
         classes.append(c)
         for w in ws:
             if 'sharp' in w and w['sharp'] not in kire: kire.append(w['sharp'])

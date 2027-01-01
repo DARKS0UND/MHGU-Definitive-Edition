@@ -439,10 +439,37 @@ Common to all 28 entries:
     create rows are above level 1.
   - KIRX holds a step's own sharpness twice: for the tree's level and for the retired record.
   - Room: the save lists upgrades by process row, 1024 per class, and the fullest class is at 1004.
-- **IG hidden sleep:** GU has no Awaken. Options: (a) visible Sleep 8/10/11 (proposed), (b) mElement 0.
+- **Hidden elements and statuses** (4U's and 3U's negative values): always on, GU having no Awaken skill (C: none in its
+  texts; the armor sets that give it, as Rebellion Z, lose those points).
+- **Attack** (weapons4u `gu_raw`, 2027-01-01). Below G Rank the source's value. In G Rank a weapon's last level stands
+  as far above GU's average as it stood above its own game's, and never below the average; its earlier G Rank levels
+  keep the source's proportion to it, and no step loses attack.
+  - GU's average is a price list: what each property adds to the attack, least squares over the last levels of GU's own
+    G Rank weapons (C; defense is in it too and comes out at 0 to 3 per 10):
 
-Per class (new ID: create / upgrade; stand-in = existing GU weapon whose mModelID/mSrqrNo to copy; Raw and mElemVal are
-4U's, the mod's stand on GU's balance, weapons4u.gu_scale):
+    | | melee (1,264) | bow (105) | bowguns (217) |
+    |---|---|---|---|
+    | none of the below | 349 | 336 | 328 |
+    | last colour yellow / green / blue / white / purple | -13 / +53 / +3 / 0 / -15 | | |
+    | every 10 of that colour, up to 100 | green -4, blue -1, white -3, purple -4 | | |
+    | affinity, every 10 % below / above 0 | -6 / -6 | -11 / -6 | -14 / -2 |
+    | element, and every 10 of it | +8, -8 | +9, -19 | |
+    | status, and every 10 of it | -25, -2 | -4, -16 | |
+    | every slot | -7 | -5 | 0 |
+    | spread of GU's own weapons around it (sd) | 14 | 18 | 13 |
+
+    One list serves all eleven melee classes: none is more than 6 off it on average.
+  - `GU_GAP`, how far a game's G Rank finals stand below that list on average: MH4U 41, 29, 44 (422, 40 and 80 weapons),
+    MH3U 71, 64, 73 (252, 27 and 41).
+  - Checked against Capcom's own conversions, the 153 weapons that end under one name in MH4U's G Rank and in GU (C):
+    83 % come out within 20 of GU's attack, 14 off on average. With one factor per class, the rule up to 6.3.1, it was
+    52 % and 34: Capcom raised the weak ones a lot (220 -> 310) and the best hardly (Fatalis' dual blades 290 -> 290).
+  - Hidden ones cost what GU asks for them, as they are always on.
+  - Element and status values stay the source's. MH3U's elements are on GU's level (mean 31.9 and 32.1 over the G Rank
+    finals), MH4U's are higher (39.6), which the list takes off the attack.
+
+Per class (new ID: create / upgrade; stand-in = existing GU weapon whose mModelID/mSrqrNo to copy; Raw is 4U's, not the
+mod's, see Attack):
 
 | NN | IDs | Raw | Aff | mElemVal | Slots | Extras | Stand-in (ID: model) |
 |---|---|---|---|---|---|---|---|

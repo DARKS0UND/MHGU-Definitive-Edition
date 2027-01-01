@@ -75,6 +75,7 @@ Rules (notes section 8; port choices made for Gogmazios, kept for every monster)
   - mModelID = mSrqrNo = the 4U record's model number (GU kept 4U's numbers; arcs from tools/weapon4u2gu.py, sounds
     from tools/wsnd4u2gu.py); mSndMaterial 1; mRare = 4U rarity - 1; mPrice = the 4U price; mPriceChangeLv 0,
     mColorIndex 0, mNamed 0, mSpecialSkill 0, mSortID = after GU's and the earlier monsters'.
+  - Attack: 4U's below G Rank, on GU's balance in G Rank (gu_raw; notes/gear-weapons.md section 8).
   - Element / status (melee and bows): the 4U value (value / 10 in both games), hidden (negative, needs Awaken)
     made visible (GU has no Awaken); statuses through spec status, a weapon with both: refused. DB: mElement1 = the
     record's, mElement2 = its DB2_4U entry's (S: the GU same-name dual DBs keep that order).
@@ -99,6 +100,8 @@ Rules (notes section 8; port choices made for Gogmazios, kept for every monster)
   - Names: A = B = C = the 4U name; descriptions: 4U's (EXP_4U index tables; create and upgrade share one in 4U).
 """
 import importlib, os, re, struct, sys, pickle
+
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -373,28 +376,56 @@ def weapon_4u(exe, nn, ptab, i):
                 status=r[14], value=s8(r, 15), slots=r[16], extra=r[17], rare=r[19] + 1)
 
 
-def gu_scale(nn, res, lres, t4, exe):
-    """(raw, element) ratio of class nn, GU's final level / the 4U value over the weapons both games have by name at 4U G rarity (8..10), medians: what a weapon ending at 4U's last step needs to stand on GU's balance
-    (class spec raw_scale, elem_scale). 4U's G weapons end where GU's first levels do, GU's level them on (C, Shrouded Nerscylla 2026-11-06: all classes 1.16 raw, 1.11 element)"""
-    short, txt, ptab, ctype = CLASS_INFO[nn]
-    n, base = table(res['table\\weapon%02dBaseData' % nn], base_layout(nn))
-    _, lv = table(res['table\\weapon%02dLevelData' % nn], level_layout(nn))
-    g = gmd(lres['eng\\table\\weapon%02dMsgData_eng' % nn])
-    names = {g[6 * i]: i for i in range(n)}
-    final = {}
-    for r in lv: final[r['mNo']] = r
-    raw, elem = [], []
-    for i, nm in enumerate(t4[txt + 'Name']):
-        if not nm or nm not in names or names[nm] not in final: continue
-        w = weapon_4u(exe, nn, ptab, i)
-        if not 8 <= w['rare'] <= 10 or not w['raw']: continue
-        r = final[names[nm]]
-        raw.append(r['mAttack'] / w['raw'])
-        v4, vg = abs(w.get('value') or w.get('elem_value') or 0), r.get('mElementValue')
-        if v4 and vg: elem.append(vg / v4)
-    assert len(raw) >= 3, (nn, raw)
-    med = lambda x: sorted(x)[len(x) // 2]
-    return med(raw), med(elem) if elem else 1.0
+# raw on GU's balance: one price list for the melee weapons, one for the bows, one for the bowguns
+KINDS = (0, 1, 2, 3, 7, 8, 9, 11, 12, 13, 14), (10,), (4, 6)
+KIND = {nn: i for i, k in enumerate(KINDS) for nn in k}
+_PRICES = {}
+
+
+def price_terms(b, r, slash):
+    """what GU weighs a weapon's raw against (b, r: its BaseData and LevelData, slash: its sharpness row's 7 mSlash,
+    None for a gun or bow): the last colour of its bar and how long it is, affinity below and above 0, element, status,
+    slots, defense"""
+    top = length = 0
+    if slash:
+        ends = [min(e, 150 + 25 * r['mKireLevel']) for e in slash]
+        top = ends.index(max(ends))
+        length = min(ends[top] - ends[top - 1], 100)
+    aff = r['mAffinity'] - 256 * (r['mAffinity'] > 127)
+    elem, value = b.get('mElement', b.get('mElement1', 0)), r.get('mElementValue', r.get('mElementValue1', 0))
+    return [1, *(top == c for c in (2, 3, 4, 6)), *(length * (top == c) for c in (3, 4, 5, 6)), min(aff, 0),
+            max(aff, 0), 0 < elem < 6, value * (0 < elem < 6), elem > 5, value * (elem > 5), r['mSlotCount'],
+            r['mDefense']]
+
+
+def gu_prices(res, nn):
+    """GU's price list for the raw of class nn: what each of price_terms adds to it, least squares over the last levels
+    of GU's weapons of that kind (C: notes/gear-weapons.md section 8, Attack). One factor per class does not do: it gave
+    Shah Dalamadur's dual blades 390 with white sharpness and 3 slots, where GU's best such weapon has 330 (C)."""
+    if KIND[nn] not in _PRICES:
+        kire = [tuple(k.values()) for k in table(res['table\\kireajiData'], KIRE)[1]]
+        terms, raw = [], []
+        for c in KINDS[KIND[nn]]:
+            last = {r['mNo']: r for r in table(res['table\\weapon%02dLevelData' % c], level_layout(c))[1]}
+            for b in table(res['table\\weapon%02dBaseData' % c], base_layout(c))[1]:
+                r = last[b['mIndex']]
+                # no G Rank levels; and the two bows that live off their element (70 and 140 raw) would bend the list
+                if b['mMaxLvForLimit'] and r['mAttack'] >= 150:
+                    terms.append(price_terms(b, r, kire[r['mKireType']] if 'mKireType' in r else None))
+                    raw.append(r['mAttack'])
+        _PRICES[KIND[nn]] = np.linalg.lstsq(np.array(terms, float), np.array(raw, float), rcond=None)[0]
+    return _PRICES[KIND[nn]]
+
+
+def gu_raw(res, game, nn, w, b, r):
+    """raw of a G Rank weapon's last level (w: its 4U record, b, r: its rows here): as far above GU's average as it
+    stood above its own game's (GU_GAP), and no less than GU's price for its stats. An element or status 4U hides is
+    always on here, GU having no Awaken, and costs what GU asks for one."""
+    slash = tuple(game.kire(w['sharp']).values()) if 'mKireType' in r else None
+    price = lambda b: float(gu_prices(res, nn) @ price_terms(b, r, slash))
+    raw = w['raw'] + game.GU_GAP[KIND[nn]]
+    if (w.get('elem_value') or w.get('value') or 0) < 0: raw -= price(dict(b, mElement=0)) - price(b)
+    return max(price(b), raw)
 
 
 def elem_status(w, status):
@@ -479,6 +510,8 @@ def recipes_4u(exe, t4, ctype, ids4u, nn, first_upgrade=False):
 
 class MH4U:
     """MH4U as build() reads it; tools/gear3u.py has MH3U"""
+    GU_GAP = 41, 29, 44         # what its G Rank finals stand below gu_prices, mean per KINDS (C: 422, 40, 80 weapons)
+
     def __init__(self):
         self.exe = open(EXE, 'rb').read()
 
@@ -715,7 +748,7 @@ def build(spec, exact=None):
                 b['mDeriveLv[%d]' % j] = b['mDeriveID[%d]' % j] = 0
             r = dict(rows[-1])
             r.update(mNo=ids[k], mLevel=1, mDefense=w['defense'], mAffinity=w['aff'] & 0xff, mSlotCount=w['slots'],
-                     mAttack=w['raw'] if 'raw_scale' not in cs else 10 * round(w['raw'] * cs['raw_scale'] / 10))     # optional class spec raw_scale, elem_scale: gu_scale
+                     mAttack=w['raw'])
             if nn in (4, 6):
                 ammo, no_slot = ammo_4u(w)
                 if i4 in cs.get('ammo', {}) and cs['ammo'][i4] != ammo:
@@ -779,7 +812,6 @@ def build(spec, exact=None):
             elif nn == 10:
                 bow = cs['bow']
                 b['mElement'], val = elem_status(w, status)
-                if 'elem_scale' in cs: val = round(val * cs['elem_scale'])
                 cshot = tuple(c + 1 for c in w['charges'])      # 4U Rapid n = n - 1, Spread n + 4, Pierce n + 9 -> GU + 1 (S)
                 assert i4 not in bow.get('cshot', {}) or cshot == bow['cshot'][i4], (i4, cshot)
                 assert bow.get('tame', w['tame']) == w['tame'], (i4, w['tame'])
@@ -797,7 +829,6 @@ def build(spec, exact=None):
                 for j in range(12): r['mLoadEnableBottle[%d]' % j] = bottles[j]
             else:
                 elem, val = elem_status(w, status)               # 4U hidden (negative) -> visible
-                if 'elem_scale' in cs: val = round(val * cs['elem_scale'])
                 r.update(mKireType=kire_row[w['sharp']] if w['sharp'] in kire_row else kn + kire_4u.index(w['sharp']),
                          mKireLevel=2 * w['kire'])
                 if exact is not None and w['sharp'] in near:
@@ -834,7 +865,6 @@ def build(spec, exact=None):
                             sys.exit('%s %d: 4U phial type %d with element %d / status %d, value %d: not a status '
                                      'phial of PHIAL_4U' % (short, i4, w['extra'], w['elem'], w['status'], hidden))
                         val = -hidden
-                        if 'elem_scale' in cs: val = round(val * cs['elem_scale'])
                         b['mBinType'], b['mElement'] = w['extra'], 0
                         r['mElementValue'] = r['mBinElementValue'] = val
                 elif nn == 9:                                    # 4U (level - 1) * 3 + type (Normal, Long, Wide)
@@ -855,6 +885,15 @@ def build(spec, exact=None):
         heads = tree_heads(bases)
         size = [heads.count(k) for k in range(len(ids))]            # a head's levels, 0 = retired
         place = lambda k: (ids[heads[k]], k - heads[k] + 1)         # step k's weapon ID and level
+        # raw: below G Rank 4U's own, which is GU's there too (C: High Rank weapons end at 213 in GU, 205 in MH4U); a
+        # weapon's G Rank levels in 4U's proportion to the last one's gu_raw; never less than the step before (GU: none
+        # of its 9,319 level-ups loses raw)
+        raw = 0
+        for k, w in enumerate(w4):
+            last = heads[k] + size[heads[k]] - 1
+            own = w['raw']
+            if w['rare'] >= 8: own *= gu_raw(res, game, nn, w4[last], bases[last], steps[last]) / w4[last]['raw']
+            raw = steps[k]['mAttack'] = max(raw, 10 * round(own / 10))
         for k, i4 in enumerate(ids4u):
             h, lvl = bases[heads[k]], k - heads[k] + 1
             # GU's three names: level 1, from mMaxLv on, the last limit-broken level

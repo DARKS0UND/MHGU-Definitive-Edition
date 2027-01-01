@@ -26,8 +26,8 @@ HH Wolf / Pox Shamisen, Heavy Facemelter).
 Names (prompt point 38; C, GU MsgData in the five languages, every level name: check_names): GU's Kut-Ku Pair (48) is
 named "Dual Kut-Ku" at its later levels (MsgData 290, in every language), so 4U's Dual Kut-Ku carries the label " (4U)"
 (LABEL_4U, Monoblos' GS rule; Chinese: lang/zh_*.toml with the full-width label). No other name clashes.
-Data: affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. Raw and element = the 4U records' on GU's
-balance (weapons4u.gu_scale, Shrouded Nerscylla's / the Desert Seltas' / Black Diablos' rule, prompt point 37).
+Data: element, affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. G Rank raw on GU's balance
+(weapons4u.gu_raw).
 Sharpness: entries GU holds take its row, the others keep their 4U row in KIRX with the nearest GU row as the fallback
 (the Desert Seltas' rule; the table is full).
 Stand-ins (records copied, then every 4U field set): GU Yian Kut-Ku's weapon of each class (C: GU names): Hammer 52
@@ -164,8 +164,6 @@ def spec(R):
     exe = open(EXE, 'rb').read()
     check_names(R, exe)
     res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
-    t4 = gear4u.text4u('eng')
     classes, kire = [], []
     for nn, sid, parent, ids4u, first_upgrade in LINES:
         ptab = weapons4u.CLASS_INFO[nn][2]
@@ -177,9 +175,7 @@ def spec(R):
         for w in ws:                                     # each 4U arc's sound set: its own model's
             assert sound_set_4u(nn, w['model']) == SRQR_MODEL.get((nn, w['model']), w['model']), (nn, w['model'])
         c = dict(nn=nn, standin=sid, ids4u=ids4u, first_upgrade=first_upgrade)
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
         if nn == 10: c['bow'] = BOW
-        print('scale %-6s raw x %.3f, element x %.3f' % (weapons4u.CLASS_INFO[nn][0], c['raw_scale'], c['elem_scale']))
         classes.append(c)
         for w in ws:
             if 'sharp' in w and w['sharp'] not in kire: kire.append(w['sharp'])

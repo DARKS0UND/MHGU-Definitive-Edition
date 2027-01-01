@@ -26,7 +26,7 @@ C = read in code / data, S = strong, G = guess.
   Congalala Claw -> Congalala Claw+ (Deadly Knife, Bandit Fire), Congalala Pelt -> Congalala Pelt+ (Hurricane
   Gunlance), Kecha Pelt -> Kecha Pelt+ (Chieftain's Grt Swd), Kecha Longbone -> Kecha Leadbone (Leader's Shotels).
   A.Rathalos Carapace (Rebellious Knife) = Azure Rathalos' port item. SA phial type 5 values 14 / 16 / 20 (G, GU's
-  early type-5 axes). Raw / element on GU's balance (weapons4u.gu_scale). zh_TW / zh_CN names: own translations (S).
+  early type-5 axes). G Rank raw on GU's balance (weapons4u.gu_raw). zh_TW / zh_CN names: own translations (S).
 - Area moves: tools/leave4u.py PORTS great_jaggi (Steppe 11, Sunken Hollow 31, Dunes 5): AR4U / AR4W / AR4S from his
   4U data; tools/spots4u.py ACTS em015 (sleep 1/3, eat 1/4, C) -> SP4U: Steppe area 9 sleep point 1 / eat point 2
   (prog 1: sleep point 0), Sunken Hollow area 7 sleep / area 4 eat, Dunes area 5 sleep / area 4 eat. Arc fields

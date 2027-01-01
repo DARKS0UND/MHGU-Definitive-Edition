@@ -26,8 +26,8 @@ Substitutes (4U recipe items GU lacks, G = chosen, not traced; each the GU item 
   Ceanataur Terraclaw -> Ceanataur Hardclaw; I.Lagi D-Shocker -> Deathly Shocker; I.Lagi Hardhorn -> Lagia Hardhorn;
   Fine G.Plesioth Fin -> Plesioth Grandfin; G.Plesioth Shard -> Hyper Plesioth Shard. D.S.Queen Pectus+ is the
   Desert Seltas Queen's appended item (monsters/4u/desert_seltas, its materials passed below).
-Data: the 4U records' (affinity, defense, slots, rarity, price, phial, ammo); raw / element on GU's balance
-(weapons4u.gu_scale, every port since Black Diablos). Sharpness: GU's equal row, else KIRX + kire_near.
+Data: the 4U records' (element, affinity, defense, slots, rarity, price, phial, ammo); G Rank raw on GU's balance
+(weapons4u.gu_raw). Sharpness: GU's equal row, else KIRX + kire_near.
 Stand-ins (records copied, then every 4U field set): the GU weapon of the 4U parent's line where GU has it (Hammer 36
 Ceanataur Head Axe, GL 22 Lagia Burst), else Monoblos' stand-in of the class (GS 124, Lance 115, HBG 97, LS 81), else the
 GU Diablos weapon of the class (GL 103 Diablos Gunlance for Sea Abyss, G).
@@ -147,8 +147,6 @@ def spec(R, exe):
     check_lines(exe)
     check_names(R, exe)
     res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
-    t4 = gear4u.text4u('eng')
     classes, kire = [], []
     for nn, sid, parent, ids4u, first_upgrade in LINES:
         ws = [weapons4u.weapon_4u(exe, nn, weapons4u.CLASS_INFO[nn][2], i) for i in ids4u]
@@ -156,8 +154,6 @@ def spec(R, exe):
             if (nn, w['model']) in MODEL_OF_OTHER: continue
             assert OKW.sound_set_4u(nn, w['model']) == w['model'], (nn, w['model'])
         c = dict(nn=nn, standin=sid, ids4u=ids4u, first_upgrade=first_upgrade)
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
-        print('scale %-6s raw x %.3f, element x %.3f' % (weapons4u.CLASS_INFO[nn][0], c['raw_scale'], c['elem_scale']))
         classes.append(c)
         for w in ws:
             if 'sharp' in w and w['sharp'] not in kire: kire.append(w['sharp'])

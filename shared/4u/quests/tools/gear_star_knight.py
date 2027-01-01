@@ -18,7 +18,7 @@ Choices:
   - Template: GU Regios Helm X / Cap X (968 / 969): its level rows ask for armor spheres, Hyper Seregios Scale X and
     Seregios Lens, materials of this set's own monsters, so none is swapped; levels, defense growth: as every GU G set.
   - Defense: 4U defense x the mean GU / 4U ratio of the sets that are rarity 10 in both games (ANCHORS).
-  - Sword: attack and element scaled as every ported weapon (weapons4u.gu_scale); stand-in: MHXX's Star Knight Sword. Its
+  - Sword: attack on GU's balance, as every ported weapon's (weapons4u.gu_raw); stand-in: MHXX's Star Knight Sword. Its
     4U sharpness is no GU row and the table is full: KIRX (notes/gear-weapons.md).
 """
 import os, sys
@@ -69,8 +69,6 @@ def armor(R, exe):
 
 def sword(R, exe):
     res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
-    raw, elem = weapons4u.gu_scale(1, res, lres, text4u('eng'), exe)
     sharp = weapons4u.weapon_4u(exe, 1, weapons4u.CLASS_INFO[1][2], SWORD)['sharp']
     v = weapons4u.KIRE.dec(exe[weapons4u.KIRE_4U + 14 * sharp - gear4u.EXE_BASE:][:14])
     kn, rows = weapons4u.table(res['table\\kireajiData'], weapons4u.KIRE)
@@ -79,7 +77,7 @@ def sword(R, exe):
     exact = []
     tables, texts, hooks, summary, log, kire = weapons4u.build(dict(
         name=NAME, materials=MATERIALS, status={}, kire_4u=[sharp], kire_near={sharp: near}, pwl_fix=[],
-        classes=[dict(nn=1, ids4u=(SWORD,), standin=SWORD_STANDIN, raw_scale=raw, elem_scale=elem)]), exact)
+        classes=[dict(nn=1, ids4u=(SWORD,), standin=SWORD_STANDIN)]), exact)
     secs, hk = weapons4u.sections(tables, texts, hooks, [], exact)
     with open(weapons4u.OUT_HOOKS, encoding='utf-8') as f: have = set(f.read().split())
     missing = [l for l in hk.splitlines() if not set(l.split()) <= have]

@@ -17,8 +17,7 @@ weapon is an upgrade of the previous one, with its 4U upgrade recipe.
 Data (C unless noted; weapons4u reads it all from the 4U records):
   - Elements: dragon on every class but the DBs; the DBs thunder (record) + dragon (second element: the record's +17
     = 3 / 18 / 19 indexes the 4U DB second-element table weapons4u.DB2_4U = dragon 28 / 32 / 36). No status, nothing
-    hidden. Affinity, defense, slots, rarity, price: the 4U records'; raw and element theirs on GU's balance
-    (weapons4u.gu_scale).
+    hidden. Affinity, defense, slots, rarity, price: the 4U records'. G Rank raw on GU's balance (weapons4u.gu_raw).
   - Sharpness: the lines' 4U entries appended to kireajiData; mKireLevel = 2 x the 4U level.
   - GL: 4U extra 7 / 10 / 10 = Long Lv3 / Lv4 / Lv4. HH: 4U note set 6 = GU fueMusicData 6 (the tables are equal).
     SA: Power phial (4U 0).
@@ -114,9 +113,6 @@ def check_pwl(R, exe):
 
 def spec(R):
     exe = open(EXE, 'rb').read()
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
-    t4 = gear4u.text4u('eng')
     classes, kire = [], []
     for nn, sid, parent, ids4u, first_upgrade in LINES:
         ptab = weapons4u.CLASS_INFO[nn][2]
@@ -127,7 +123,6 @@ def spec(R):
         for w in ws:                                     # each 4U arc's sound set: its own model's, or SRQR's
             assert sound_set_4u(nn, w['model']) == SRQR.get(nn, w['model']), (nn, w['model'])
         c = dict(nn=nn, standin=sid, ids4u=ids4u, first_upgrade=first_upgrade)
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
         if nn in SRQR: c['srqr'] = SRQR[nn]
         c.update({10: dict(bow=BOW)}.get(nn, {}))
         classes.append(c)

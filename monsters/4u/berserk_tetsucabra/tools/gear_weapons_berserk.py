@@ -18,10 +18,8 @@ of its materials, no GU arc has the model). One line per class (weapons4u):
 Left out (listed for review): the single weapons on models of other lines, none of them more than half its materials: LBG Ballista
 Demolisher (4 of 17), DB Alated Insect+ (12 of 32), Salamanders (5 of 14), Savortooths (4 of 19), HH Naja Warning (5 of 17, Tidal
 Najarala's line). No GU weapon has one of the eight names (C), so none takes a "(4U)" mark.
-Data: affinity, defense, slots, rarity, price, bowgun ammo, GL shelling = the 4U records'. Raw and element = the 4U records' on GU's balance
-(each class's median of GU's final level / 4U over the weapons both games have by name at 4U G rarity, weapons4u.gu_scale; raw to tens),
-as Shrouded Nerscylla's and the Desert Seltas' (the user: "Skaliere ... Waffen ... wenn nötig auf MHGU Niveau"), a DEVIATION from 4U,
-wanted. 4U status 4 = Blast -> GU mElement 9 (Dalamadur's spec).
+Data: element, affinity, defense, slots, rarity, price, bowgun ammo, GL shelling = the 4U records'. G Rank raw on GU's
+balance (weapons4u.gu_raw), a DEVIATION from 4U, wanted. 4U status 4 = Blast -> GU mElement 9 (Dalamadur's spec).
 Sharpness: mKireType is a byte and the table is full (C): entries GU holds take its row. The others keep their 4U row in KIRX (weapons4u
 exact; module/gear.c answers GU's sharpness getter 0xf4724 with it), and mKireType holds the GU row nearest the 4U entry (kire_near: the
 least sum of absolute differences over GU's own rows), the fallback, a DEVIATION at the bars' end only with a core that lacks that hook.
@@ -127,7 +125,7 @@ def spec(R):
     res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
     lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
     for nn, sid, parent, ids4u, first_upgrade in LINES:
-        short, txt, ptab, _ = weapons4u.CLASS_INFO[nn]
+        _, txt, ptab, _ = weapons4u.CLASS_INFO[nn]
         assert t4[txt + 'Name'][parent] == PARENT_NAMES[nn] and ids4u[0] in children_4u(exe, nn, parent), (nn, parent)
         g = gmd(lres['eng\\table\\weapon%02dMsgData_eng' % nn])
         gnames = {g[6 * i] for i in range(len(g) // 6)}
@@ -138,8 +136,6 @@ def spec(R):
             assert sorted(children_4u(exe, nn, a)) == sorted(want), (nn, a, children_4u(exe, nn, a), want)
         ws = [weapons4u.weapon_4u(exe, nn, ptab, i) for i in ids4u]
         c = dict(nn=nn, standin=sid, ids4u=ids4u, first_upgrade=first_upgrade)
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
-        print('scale %-6s raw x %.3f, element x %.3f' % (short, c['raw_scale'], c['elem_scale']))
         m0 = ws[0]['model']
         assert all(w['model'] == m0 for w in ws), (nn, [w['model'] for w in ws])
         s = sound_set_4u(nn, m0)

@@ -402,11 +402,12 @@ testable alone (a smithy check or one quest).
   bits (576 records per part, full on the head; past them module/gear.c keeps the bit in the mod's store, 20 records per part, since
   Shrouded Nerscylla; weapons have 160 per class, the most is 105); monsterName's first-list dummies (second list: entries 222..225 left after Monoblos' 221,
   tools/alloc.py NAME_DUMMY; a TXTA-appended name fails on the Notes page, which reads the entry as a byte, 0x5b2298); hub quests loaded (814 GU + 33 ports with Shrouded Nerscylla against the loader's cap 864, probably: monsters/4u/stygian_zinogre/notes/quests.md).
-- **Weapons on GU's balance (Shrouded Nerscylla).** GU's weapons level on past 4U's values, and a port's
-  weapon ends at 4U's last step (its levels are the steps of the 4U line: `notes/gear-weapons.md` section 8, Trees): 4U
-  rarity 9 raw 180..260 stands against GU's final levels of about 310. `weapons4u.gu_scale` gives a class's median of
-  GU's final level / 4U over the weapons both games have by name; class spec `raw_scale`, `elem_scale` (element and
-  status). Every MH4U port's weapons take it, MH3U's have a rule of their own (`tools/gear3u.py`).
+- **Weapons on GU's balance (Shrouded Nerscylla, Qurupeco).** GU's weapons level on past the older games' values, and a
+  port's weapon ends at its game's last step (its levels are the steps of the line: `notes/gear-weapons.md` section 8,
+  Trees). `weapons4u.build` therefore sets the attack of every G Rank weapon itself, by what GU asks for its sharpness,
+  affinity, element, status and slots (`gu_raw`; `notes/gear-weapons.md` section 8, Attack): a monster's tool does
+  nothing for it, a new game to port from needs its `GU_GAP`. Not by one factor per class, the rule up to 6.3.1: Capcom
+  raised the weak weapons far more than the strong ones, so a factor put the best ports above everything GU has.
 - **Is every native reachable? (Shrouded Nerscylla).** Emulating the dispatcher can stop at the category function when it holds the case inline. Read the jump table of each category too: a number on the
   table's default goes to the "no case" thunk 0xca10c. A native that only 4U's chains name is harmless there; one a script names is not.
 - **GU may have dropped a subspecies altogether (Shrouded Nerscylla).** Unlike Najarala's and Zamtrios' classes, GU's Nerscylla class reads its variant byte once. Then the list of 4U's species tests is the work list: most came out as data

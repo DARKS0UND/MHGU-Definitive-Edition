@@ -24,10 +24,9 @@ notes/plan.md 4 / 5). So each G weapon is its own line, forged from its own 4U u
 first_upgrade, the repo's rule for a line whose 4U parent is missing: Ash Kecha Wacha's SA, Black Diablos'), the
 parent left out. Left out (C): Frostsword and Frigid Kirin (High Rank, Icehorn, no source); the DB Ritual Eidolons
 (two recipe items GU lacks with no repo substitute: LEFT_OUT, the user decides).
-Data: affinity, defense, slots, rarity, price, phial, bowgun ammo = the 4U records'. Raw and element = the 4U records'
-on GU's balance (each class's median of GU's final level / 4U at 4U G rarity, weapons4u.gu_scale), as every port since
-Black Diablos (prompt point 37: a DEVIATION from 4U, wanted). Elements: ice on the three melee weapons (4U +12 = 5,
-C); the LBG has none (C).
+Data: element, affinity, defense, slots, rarity, price, phial, bowgun ammo = the 4U records'. G Rank raw on GU's balance
+(weapons4u.gu_raw), a DEVIATION from 4U, wanted. Elements: ice on the three melee weapons (4U +12 = 5, C); the LBG has
+none (C).
 Sharpness: entries GU holds take its row; the others keep their 4U row in KIRX, mKireType the nearest GU row
 (kire_near) as the fallback (the Desert Seltas' rule).
 Stand-ins (records copied, then every 4U field set): GU Kirin's weapon of each class (C, GU MsgData_eng; Rusted Kushala
@@ -212,8 +211,6 @@ def spec(R):
     check_lines(exe)
     check_names(R, exe)
     res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
-    t4 = gear4u.text4u('eng')
     classes, kire = [], []
     for nn, sid, parent, ids4u, first_upgrade in LINES:
         ws = [weapons4u.weapon_4u(exe, nn, weapons4u.CLASS_INFO[nn][2], i) for i in ids4u]
@@ -223,8 +220,6 @@ def spec(R):
         c = dict(nn=nn, standin=sid, ids4u=ids4u, first_upgrade=first_upgrade)
         if len(srqr) == 1 and srqr != {ws[0]['model']}: c['srqr'] = srqr.pop()   # one set for the whole line
         if nn == 13: c.update(insect=IG_INSECT, insect_4u=IG_INSECT_4U)
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
-        print('scale %-6s raw x %.3f, element x %.3f' % (weapons4u.CLASS_INFO[nn][0], c['raw_scale'], c['elem_scale']))
         classes.append(c)
         for w in ws:
             if 'sharp' in w and w['sharp'] not in kire: kire.append(w['sharp'])

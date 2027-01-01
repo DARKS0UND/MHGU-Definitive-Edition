@@ -22,8 +22,8 @@ weapon record is touched. A later weapon with a create recipe of its own keeps i
 OTHERS: other monsters' weapons with one of his parts as a side ingredient, and two gunlances of his parts (Duke's
 Blazon, Lightning Blaze) no MH3U player can get: no create recipe, no weapon upgrades into them (C). NEXT: the upgrades
 of his weapons that hold none of his materials (other monsters' weapons), not ported.
-Data: MH3U's, with the attack and element of the G Rank weapons raised to GU's (gear3u.on_gu); the sharpness through
-KIRX, with the nearest GU row as the fallback.
+Data: MH3U's, the attack of the G Rank weapons on GU's balance (weapons4u.gu_raw); the sharpness through KIRX, with the
+nearest GU row as the fallback.
 Models: MH3U's number where GU has it free, else a free one whose pl_wNN record gives the same moving parts (build.py
 WEAPONS). GL 7: GU has no motion set 4 of its class, PWL_FIX gives it set 0, as MH3U moves it. DEVIATION: on GL 61 the
 vent's smoke sits 9 cm off (GU's record of that number has another vent offset than MH3U's 12).
@@ -71,8 +71,8 @@ SUBSTITUTES = {'Screamer': 'Screamer Sac', 'Sharpened Fang': 'Sharp Fang', 'Lrg 
 
 class Game(gear3u.MH3U):
     def weapon(self, nn, i):
-        """his weapons on GU's balance, under GU's model numbers"""
-        w = gear3u.on_gu(super().weapon(nn, i))
+        """his weapons under GU's model numbers"""
+        w = super().weapon(nn, i)
         return dict(w, model=build.WEAPONS.get(nn, {}).get(w['model'], w['model']))
 
 

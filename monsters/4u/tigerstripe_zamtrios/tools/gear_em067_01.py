@@ -21,8 +21,8 @@ Armor (choices, user 2026-10-20):
 Weapons (choices, user 2026-10-20): the 17 Kiranico lists + the Lance line its 4U tables tie to Tigerstripe
   (Carnelian Lance -> Crystalis). Each line is its own tree (4U's first weapons upgrade from 4U G-rank Zamtrios
   weapons GU lacks): first weapon from its create recipe, then the upgrades. Paralysis (4U status 2 -> GU mElement
-  7); the Lance's hidden 4U paralysis made visible (GU has no Awaken). Raw and paralysis: the 4U records' on GU's
-  balance (weapons4u.gu_scale). Stand-ins: GU's Zamtrios-line weapons (Sharfin
+  7); the Lance's hidden 4U paralysis made visible (GU has no Awaken). G Rank raw on GU's balance (weapons4u.gu_raw).
+  Stand-ins: GU's Zamtrios-line weapons (Sharfin
   Sword, Meaty Press, Omnivicious, Notched Tyrant, Deepbuster, Ice Cold Alighter, Cool Cleavers); IG Deep Blue
   Glaive, CB Akantor C. Blade (GU has no Zamtrios IG / CB line). Bows (kiranico page data, 2026-10-20): no element,
   arc shot Blast, charges Spread / Spread / Rapid / Rapid (levels from the 4U record), coatings Power, Poison, Para,
@@ -115,13 +115,9 @@ def other_materials(R, exe):
 def weapon_spec():
     exe = open(EXE, 'rb').read()
     R = RomFS(gear4u.GU_ROMFS)
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
-    t4 = text4u('eng')
     classes, kire = [], []
     for nn, sid, ids4u in LINES:
         c = dict(nn=nn, standin=sid, ids4u=ids4u, srqr=SRQR[nn])
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
         c.update({10: dict(bow=BOW), 13: dict(insect=IG_INSECT)}.get(nn, {}))
         model = weapons4u.weapon_4u(exe, nn, weapons4u.CLASS_INFO[nn][2], ids4u[0])['model']
         assert sound_set_4u(nn, model) == SRQR[nn], (nn, model)

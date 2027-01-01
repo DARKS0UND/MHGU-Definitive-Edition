@@ -269,8 +269,9 @@ detail is laid on it.
   to the most likely item, the builder's rule). No Arena / event quests. It intrudes in no 4U quest (C).
 
 ## Gear (tools/gear_em065_01.py, tools/gear_weapons_em065_01.py)
-- Kecha Z armor on GU Kecha X 811 / 812 records (defense 76 -> 103, 41 -> 62 by gu_scale), models 426 / 427 from the
-  4U pieces (--opaque-tint --alpha-test-4u). 13 weapons in 6 lines on the GU weapons that carry the 4U parent's name.
+- Kecha Z armor on GU Kecha X 811 / 812 records (defense 76 -> 103, 41 -> 62 by that set's GU / 4U ratio), models
+  426 / 427 from the 4U pieces (--opaque-tint --alpha-test-4u). 13 weapons in 6 lines on the GU weapons that carry the
+  4U parent's name.
 - PACKAGE-SPLIT substitutes: P.Rathian Shard -> Rathian Shard, B.Gravios Crown -> Gravios Crown (G: the closest GU
   item; the real ones live in other packages). Fan Club gear left out.
 

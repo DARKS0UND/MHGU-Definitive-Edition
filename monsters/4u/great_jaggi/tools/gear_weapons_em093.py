@@ -42,8 +42,8 @@ user's rule 2026-12-14: a material GU lacks gets a GU stand-in, written down her
   Kecha Pelt (4U LR pelt; Chieftain's Grt Swd) -> Kecha Pelt+ (789: likewise)
   Kecha Longbone (4U LR arm bone; Leader's Shotels) -> Kecha Leadbone (792, GU's Kecha arm bone "fine weapon material")
 Every other recipe item is a GU item under its 4U English name (C).
-Data: affinity, defense, slots, rarity, price, phial, shelling, bowgun ammo, notes = the 4U records'. Raw and element =
-the 4U records' on GU's balance (weapons4u.gu_scale, prompt point 37, a DEVIATION from 4U, wanted).
+Data: element, affinity, defense, slots, rarity, price, phial, shelling, bowgun ammo, notes = the 4U records'. G Rank
+raw on GU's balance (weapons4u.gu_raw), a DEVIATION from 4U, wanted.
 Sharpness: entries GU holds take its row, the others keep their 4U row in KIRX with the nearest GU row as the fallback.
 Stand-ins (records copied, then every 4U field set): GU's weapon of each line's 4U parent where GU has it (STANDIN_OF,
 checked by name): GS 11 Iron Sword, SnS 18 Soldier's Dagger (level 2 Commander's Dagger), LBG 29 Cross Bowgun, LS 26
@@ -249,8 +249,6 @@ def spec(R):
     check_lines(exe)
     check_names(R, exe)
     res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
-    t4 = gear4u.text4u('eng')
     classes, kire = [], []
     for nn, sid, parent, ids4u, first_upgrade, too in LINES:
         ws = [weapons4u.weapon_4u(exe, nn, weapons4u.CLASS_INFO[nn][2], i) for i in ids4u]
@@ -258,8 +256,6 @@ def spec(R):
             assert sound_set_4u(nn, w['model']) == SRQR_MODEL.get((nn, w['model']), w['model']), (nn, w['model'])
         c = dict(nn=nn, standin=sid, ids4u=ids4u, first_upgrade=first_upgrade)
         if too: c['create_too'] = too
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
-        print('scale %-6s raw x %.3f, element x %.3f' % (weapons4u.CLASS_INFO[nn][0], c['raw_scale'], c['elem_scale']))
         classes.append(c)
         for w in ws:
             if 'sharp' in w and w['sharp'] not in kire: kire.append(w['sharp'])

@@ -15,8 +15,8 @@ Stygian (2026-10-28): standalone lines, no GU weapon record touched. The SnS lin
 Black Doom Flame and Red Divine Flame before it are GU weapon 114's levels (additions only). The first weapon is
 forged from its 4U create recipe where 4U has one (DB 73 Melting Wail), else from the materials of its 4U upgrade
 recipe (the parent left out). Every later weapon is an upgrade of the previous one, with its 4U upgrade recipe.
-Data: affinity, defense, slots, rarity, price, sharpness, GL shelling, bowgun ammo = the 4U records'; raw and element
-theirs on GU's balance (weapons4u.gu_scale).
+Data: element, affinity, defense, slots, rarity, price, sharpness, GL shelling, bowgun ammo = the 4U records'. G Rank
+raw on GU's balance (weapons4u.gu_raw).
 Stand-ins (records copied, then every 4U field set): the GU weapon of each line's 4U parent (GU-folded), the DBs GU 23
 Flamestorm (fire, rarity 6: no Gravios DB in GU); bowgun recoil / reload / deviation / rapid fire / special ammo from
 the stand-in (logged by weapons4u).
@@ -109,9 +109,6 @@ def label_4u(texts):
 
 def spec(R):
     exe = open(EXE, 'rb').read()
-    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
-    t4 = gear4u.text4u('eng')
     classes, kire = [], []
     for nn, sid, parent, ids4u, first_upgrade in LINES:
         ptab = weapons4u.CLASS_INFO[nn][2]
@@ -123,7 +120,6 @@ def spec(R):
         for w in ws:                                     # each 4U arc's sound set: its own model's, or SRQR_MODEL's
             assert sound_set_4u(nn, w['model']) == SRQR_MODEL.get((nn, w['model']), w['model']), (nn, w['model'])
         c = dict(nn=nn, standin=sid, ids4u=ids4u, first_upgrade=first_upgrade)
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
         if len(srqr) == 1 and srqr != {ws[0]['model']}: c['srqr'] = srqr.pop()   # one set for the whole line
         classes.append(c)
         for w in ws:

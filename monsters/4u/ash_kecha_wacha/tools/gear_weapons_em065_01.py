@@ -25,9 +25,8 @@ SA from its 4U upgrade recipe's materials), every later one an upgrade of the pr
                                                      rows; kinsect: 4U Impact -> GU 12 Mauldrone)
 Left out (C): the 4U event LS Fan Club Bamboo Rod (206: one Ash part, Fan Club Newsletters and event tickets). No name
 clash with a GU weapon in the five languages (check_names; GU's own IG 20 is "Mind Stick", its levels "Rock" ...).
-Data: affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. Raw and element = the 4U records' on GU's
-balance (each class's median of GU's final level / 4U at 4U G rarity, weapons4u.gu_scale), as Black Diablos' and
-Berserk Tetsucabra's, a DEVIATION from 4U, wanted (prompt point 37). Elements: fire on every melee line (C).
+Data: element, affinity, defense, slots, rarity, price, bowgun ammo = the 4U records'. G Rank raw on GU's balance
+(weapons4u.gu_raw), a DEVIATION from 4U, wanted. Elements: fire on every melee line (C).
 Sharpness: entries GU holds take its row; the others keep their 4U row in KIRX, mKireType the nearest GU row (kire_near)
 as the fallback (the Desert Seltas' rule).
 Stand-ins (records copied, then every 4U field set): the GU weapon that carries the 4U parent as one of its level names
@@ -168,8 +167,6 @@ def spec(R):
     exe = open(EXE, 'rb').read()
     check_names(R, exe)
     res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
-    t4 = gear4u.text4u('eng')
     classes, kire = [], []
     for nn, sid, parent, ids4u, first_upgrade in LINES:
         ptab = weapons4u.CLASS_INFO[nn][2]
@@ -187,9 +184,7 @@ def spec(R):
             assert sound_set_4u(nn, w['model']) == SRQR_MODEL.get((nn, w['model']), w['model']), (nn, w['model'])
         c = dict(nn=nn, standin=sid, ids4u=ids4u, first_upgrade=first_upgrade)
         if len(srqr) == 1 and srqr != {ws[0]['model']}: c['srqr'] = srqr.pop()   # one set for the whole line
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
         if nn == 13: c.update(insect=IG_INSECT, insect_4u=IG_INSECT_4U)
-        print('scale %-6s raw x %.3f, element x %.3f' % (weapons4u.CLASS_INFO[nn][0], c['raw_scale'], c['elem_scale']))
         classes.append(c)
         for w in ws:
             if 'sharp' in w and w['sharp'] not in kire: kire.append(w['sharp'])

@@ -43,8 +43,8 @@ items_em032_02.py, its materials passed in spec(), Oroshi Kirin's cross-package 
 Brute's own G items / Tigrex Lash / Tigrex Mantle as substitutes.
 SUBSTITUTES (G, the user's rule 2026-12-14: a material GU lacks gets a GU stand-in, written down): Yoldspar Ore ->
 Fucium Ore, Cosmicite Ore -> Meldspar Ore (the repo's ore rule: Black Gravios', Oroshi's; no package ships them).
-Data: affinity, defense, slots, rarity, price, phial, bowgun ammo, notes = the 4U records'. Raw and element = the 4U
-records' on GU's balance (weapons4u.gu_scale, prompt point 37, a DEVIATION from 4U, wanted).
+Data: element, affinity, defense, slots, rarity, price, phial, bowgun ammo, notes = the 4U records'. G Rank raw on GU's
+balance (weapons4u.gu_raw), a DEVIATION from 4U, wanted.
 Sharpness: entries GU holds take its row, the others keep their 4U row in KIRX with the nearest GU row as the fallback.
 Stand-ins (records copied, then every 4U field set): GU Tigrex's weapon of each class (C, GU MsgData_eng): GS 38 Tiger
 Jawblade, SnS 40 Rex Talon, Hammer 4 Striped Striker, Lance 16 Tiger Stinger, HBG 16 Tigrex Howl, LS 29 Tigrine Edge, SA
@@ -195,8 +195,6 @@ def spec(R):
     check_lines(exe)
     check_names(R, exe)
     res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
-    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
-    t4 = gear4u.text4u('eng')
     classes, kire = [], []
     for nn, sid, parent, ids4u, first_upgrade in LINES:
         ptab = weapons4u.CLASS_INFO[nn][2]
@@ -208,9 +206,7 @@ def spec(R):
         for w in ws:                                     # each 4U arc's sound set: its own model's
             assert sound_set_4u(nn, w['model']) == SRQR_MODEL.get((nn, w['model']), w['model']), (nn, w['model'])
         c = dict(nn=nn, standin=sid, ids4u=ids4u, first_upgrade=first_upgrade)
-        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
         if nn == 10: c['bow'] = BOW
-        print('scale %-6s raw x %.3f, element x %.3f' % (weapons4u.CLASS_INFO[nn][0], c['raw_scale'], c['elem_scale']))
         classes.append(c)
         for w in ws:
             if 'sharp' in w and w['sharp'] not in kire: kire.append(w['sharp'])

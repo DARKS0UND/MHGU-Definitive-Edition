@@ -124,7 +124,7 @@ armor_models 404 / 405, weapon_models w00 113, w03 96, w04 60, w07 96, w09 100, 
   parent's name, or its stem where GU lacks the "+" / level form (Lance 37 Bone Claw Lance, LS 54 Daimyo Cutter, Bow
   11 Daimyo's Warbow; S). Recipe items of other ports via OTHER_PORTS (Tidal, Desert Seltas Queen, Tigerstripe,
   Shrouded, Black Diablos, Monoblos); Cephalos Purpscale -> Cephalos Shard, Ceanataur Terraclaw -> Ceanataur Hardclaw
-  (G). GS ice is hidden in 4U (negative value): shown, weapons4u's rule. Raw / element on GU's balance (weapons4u).
+  (G). GS ice is hidden in 4U (negative value): shown, weapons4u's rule. G Rank raw on GU's balance (weapons4u).
   DEVIATION: the Hammer Carmine Axe (4U 169, a Ceanataur line with one Purpshell) left out.
 
 ### Quests (hub G1, star 11; 4U has no caravan quest of it, C)
