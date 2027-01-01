@@ -24,7 +24,9 @@ the map; also for later 3U maps), `tools/mapui3u.py` (map screens), `tools/route
 ## 2. Looks
 - Models and light come from the 3DS files (the Wii U has the same meshes, big-endian), textures and effects from the
   Wii U, 2 or 4 times larger (its blocks move over without loss; mist and light shafts are not compressed there at
-  all). Cube maps are the 3DS's.
+  all). Cube maps are the 3DS's. Of the light, the area's screen filter (`..-f`) is the Wii U's: other fog, a colour
+  correction, and heat haze in the hot areas, which the 3DS lacks (`sdl.from_wiiu`; every other scheduler of the three
+  maps is the same on both, C).
 - The water of 6 and 7 is a model of its own in 3U (`..d_suimen`). Here it is part of the area's model, as in Capcom's
   areas.
 - 3U draws its ground unlit, from textures and vertex colours. Capcom's Misty Peaks do the same in GU with the shader
@@ -33,6 +35,16 @@ the map; also for later 3U maps), `tools/mapui3u.py` (map screens), `tools/route
   (`map3u.light_group`), whose light blackened the far side of the others. The others cast no shadow either: it would
   fall on that far side too, and 3U draws them in the same passes as the ground. GU has two switches for it, the
   meshes' passes and the object's `mDrawMode`, which go together in Capcom's maps (`map3u.DRAW_MODE`).
+- Vertex colours carry all of 3U's shade, and the two games read the same byte otherwise: 3U as x / 127.5, GU's stage
+  shader as x / (255 - x) (C: grey textures filmed in GU at ten levels, within 2 %). Copied, a shade of 64 came out at
+  a third of its texture's brightness, not half, and the Volcano's rock nearly black. `stage4u2gu.VCOL_3U` converts
+  them.
+- 3U lays a blur of the whole picture over it, 0.3 of it (0.25 in three areas), with no threshold: its glow over dark
+  ground, too. GU's bloom adds about three times as much for the same colour, so it gets a third (`map3u.filter_3u`).
+  The ground and the rock of the Volcano's areas 7, 8 and 10, filmed from where the maintainer's pictures of MH3U were
+  taken, come within 10 of 255 (C).
+- What 3U adds to the picture (falls, glow, mist) is unlit here and has its strength converted: GU adds it to light and
+  the layers would run together to white (`notes/3u-formats.md`, Maps).
 - Monsters and hunters are lit by 3U's lights with the strengths Capcom gave them on the 18 areas of 3U it converted
   (`map3u.filter_3u`, on the Misty Peaks' m04a01 filter). GU's second light shines from opposite the first, 3U's from
   anywhere, so both can add up. Where they come to more than 2.0, both are dimmed alike: past it GU's bloom burnt
@@ -139,7 +151,7 @@ MH3U's five, on the boards where GU has a tour of the Dunes, which is also their
 after two minutes in 3U and is in the box from the start here, as in GU's own tours.
 
 ## 9. Deviations from MH3U
-- GU's bloom and GU's sun (in the areas where 3U shows one, not on 3U's spots of the sky).
+- GU's sun (in the areas where 3U shows one, not on 3U's spots of the sky). GU's bloom, at 3U's strength.
 - One set of lights where GU has three; the light 3U ties to the camera is part of the others. Fog type 1 read as linear
   (S).
 - Breakables: GU's dust (larger, at 3U's place); two joined shapes are one capsule; they do not tremble before they fall

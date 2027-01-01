@@ -29,6 +29,7 @@ import efl3u2gu
 import paths
 import quest3u
 import sbc
+import sdl
 import sis
 import stagenav
 import walk4u2gu
@@ -59,11 +60,14 @@ def unpack(m):
     (EFL, EAN) are the Wii U's, but for the cube maps. A few of its textures have another ending, in the same slots of
     the same materials (C): _GSM_HQ, not compressed, for the 3DS's _BM (mist, smoke, light) and _BM for _BM_MQ. Those
     are here under both names, as its effects use its own. A path has the same contents in all arcs of a map (C), and
-    the 3DS's have some the Wii U's lack (the Volcano's areas 4 to 7: effects that nothing there plays)"""
+    the 3DS's have some the Wii U's lack (the Volcano's areas 4 to 7: effects that nothing there plays). An area's
+    filter (-f) is the Wii U's too: it has a colour correction and heat haze the 3DS lacks, and fog of its own (C)"""
     root, wiiu, theirs = UNPACKED % m, {}, {}
     for name, _, dw in arcs(m):
-        theirs[name] = {(p, t): d for p, t, d in arcpack.read(dw)[1] if t in (efl3u2gu.T_EFL, efl3u2gu.T_EAN) or
+        ents = arcpack.read(dw)[1]
+        theirs[name] = {(p, t): d for p, t, d in ents if t in (efl3u2gu.T_EFL, efl3u2gu.T_EAN) or
                         t == T_TEX and d[12] == 1 and d[13] in tex.FMT_WIIU}
+        theirs[name].update({(p, t): sdl.from_wiiu(d) for p, t, d in ents if t == sdl.T_SDL and p.endswith('-f')})
         wiiu.update(theirs[name])
     for name, d3, _ in arcs(m):
         ents = theirs[name]

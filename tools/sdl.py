@@ -88,6 +88,26 @@ def build(s):
     return bytes(out + data + s['strings'])
 
 
+def from_wiiu(d):
+    """a scheduler of MH3U on the Wii U (big-endian) as the 3DS's. The same layout, but for two words made of parts: an
+    entry's first is kind, type, u16 count, a key time frame << 8 | interpolation (C: 155 of the 156 schedulers of three
+    maps that both versions have come out the same)"""
+    ver, n, *head = struct.unpack_from('>HHIIII', d, 4)
+    out = bytearray(d)
+    out[:0x18] = b'SDL\0' + struct.pack('<HHIIII', ver, n, *head)
+    for o in range(0x18, 0x18 + 24 * n, 24):
+        e = kind, _, nk, *_, to, vo = struct.unpack_from('>2BH5I', d, o)
+        if kind == RES_KIND[ver]: raise ValueError('a Wii U scheduler with a resource: its type is not converted')
+        struct.pack_into('<2BH5I', out, o, *e)
+        if kind not in VSIZE[ver] or not nk: continue
+        times = struct.unpack_from('>%dI' % nk, d, to)
+        struct.pack_into('<%dI' % nk, out, to, *(t >> 8 | (t & 0xff) << 24 for t in times))
+        if kind != BOOL_KIND[ver]:
+            words = '%dI' % (VSIZE[ver][kind] * nk // 4)
+            struct.pack_into('<' + words, out, vo, *struct.unpack_from('>' + words, d, vo))
+    return bytes(out)
+
+
 # ------------------------------------------------------------------ values
 
 def values(s, e):

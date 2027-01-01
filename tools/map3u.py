@@ -262,8 +262,10 @@ def brightest(way1, colour1, way2, colour2):
 
 def filter_3u(d3, posts):
     """GU's filter (FILTER) with the lights, the fog and the haze of a 3U area's: 3U has the same nine objects in every
-    area. What 3U has no counterpart for is off; GU's bloom stays (3U's threshold 0 is not one of GU's). posts:
-    schedulers whose objects it takes too"""
+    area, and heat haze in some. What 3U has no counterpart for is off. The bloom is 3U's, a blur of the whole picture
+    over the picture (threshold 0), at a third of its colour: GU's adds more, and to linear light. With that the dark
+    rock and the ground beside the lava of the Volcano's areas 7, 8 and 10 come out as in pictures of MH3U (C, within
+    10 of 255). posts: schedulers whose objects it takes too"""
     u, g = sdl.parse(sdl.convert_4u(d3)), sdl.parse(dict(((p, t), d) for p, t, d in
                                                          arcpack.read(hm.gu_file(FILTER[0]))[1])[FILTER[1], T_SDL])
     src3 = {}
@@ -310,6 +312,9 @@ def filter_3u(d3, posts):
     put('AmbientLight', 'mColor', tuple(a + b + c for a, b, c in zip(
         src3['AmbientLight', 'mColor'][:3], src3['CameraLight', 'mColorList'][:3], sky)) + (0.0,))
 
+    put('BloomFilter', 'mThrethold', src3['AppBloomFilter', 'mThrethold'])
+    put('BloomFilter', 'mBloomColor', scaled('AppBloomFilter', 'mBloomColor', 1 / 3))
+    for track in ('Draw', 'mType', 'mFactor'): put('ColorCorrectFilter', track, src3['ColorCorrectFilter', track])
     if src3['AppColorFog', 'mFogType'] != 1: raise ValueError('3U fog type %s' % src3['AppColorFog', 'mFogType'])
     put('ColorFog', 'mDistanceType', 1)
     for track in ('mColor', 'mDensity', 'mStart', 'mEnd'): put('ColorFog', track, src3['AppColorFog', track])
@@ -329,8 +334,9 @@ def filter_3u(d3, posts):
             for side in ('Front', 'Back', 'Near', 'Far'):
                 put(name, '%s %s' % (gu, side), src3['SunFilter', row + side] if row else (0.0,) * 4)
         put(name, 'Draw', int(end > top))
-    put('ColorCorrectFilter', 'Draw', 0)
     sdl.remove_objects(g, lambda c, n: n == 'GodRaysFilter')
+    sdl.remove_objects(u, lambda c, n: n != 'HazeFilter')       # the same class in both games (0x70cc7783)
+    join(g, u)
     for s in posts: join(g, s)
     return sdl.build(g)
 
@@ -343,7 +349,8 @@ def build_area(cfg, k, rep):
     # both in one model (m04a07d, m06a02d)
     parts = [main3] + [w.decode() for w in re.findall(rb'stage[^\0]+suimen', src(main3, T_AREA_FILES))]
     d3, mrl3 = [src(p, T_MOD) for p in parts], [src(p, T_MRL) for p in parts]
-    gmod, mats = s4.convert_models([(d, '_w' * i) for i, d in enumerate(d3)], solid_alpha=s4.alpha_tested_4u(mrl3[0]))
+    gmod, mats = s4.convert_models([(d, '_w' * i) for i, d in enumerate(d3)], solid_alpha=s4.alpha_tested_4u(mrl3[0]),
+                                   added=[s4.added_3u(m) for m in mrl3])
     s4.check_model(gmod, d3)
     gmrl, texs, _ = s4.build_mrl(mats, dict(enumerate(mrl3)))
     models, tail, drop = [(gmain, gmrl, stage_passes(cfg, k, gmod, gmrl), texs)], [], {gmain}
@@ -884,6 +891,7 @@ def build(cfg, out):
     wall words that close it, stage3u.close_water}, moved (its ways that are closed or arrive elsewhere,
     stage3u.sis_files)"""
     setup(cfg)
+    s4.VCOL_3U = True
     rep, folder = {}, 'm%02d' % cfg.folder
 
     def write(path, ents):

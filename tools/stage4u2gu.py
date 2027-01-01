@@ -90,6 +90,13 @@ def read_mesh_4u(d, m, x):
     return pos, nrm, uv, col
 
 
+# vertex colours of a 3U map (set by map3u): GU's stage shader reads a colour byte x as the factor x / (255 - x), 3U's
+# as x / 127.5 (C: grey textures filmed in GU at ten levels, within 2 %), so a copied 64 showed a third of its
+# texture's brightness, not half, and all of 3U's shaded rock came out too dark. 4U's maps keep their bytes
+# (VCOL_FLOOR).
+VCOL_3U = False
+
+
 def encode_mesh_gu(pos, nrm, uv, col):
     n = len(pos)
     out = np.zeros((n, GU_STRIDE), np.uint8)
@@ -98,6 +105,9 @@ def encode_mesh_gu(pos, nrm, uv, col):
     uvh = np.stack([uv[:, 0], 1.0 - uv[:, 1]], 1).astype('<f2')
     out[:, 16:20] = uvh.view(np.uint8).reshape(n, 4)
     out[:, 20:24] = col
+    if VCOL_3U:
+        c = col[:, :3].astype(np.float64)
+        out[:, 20:23] = np.round(255 * c / (c + 127.5))
     return out
 
 
@@ -150,7 +160,23 @@ def constant_3u(m):
             return struct.unpack_from('<4f', m['block'], off), 1.0, 1
         if name == 'CBMaterialStd' and not any(struct.unpack_from('<3f', m['block'], off + 16)):
             return struct.unpack_from('<4f', m['block'], off), 1.0, 1          # no diffuse colour: only its own light
+        if name == 'CBMaterialStd' and 'BSAddAlpha' in m['states']:
+            # glow, falls, mist: lit in 3U, whose light stops at 1. GU's does not, and they burnt out white; Capcom made
+            # theirs constant (m12's taki2_BM and sora_BM -> m04's, C)
+            return struct.unpack_from('<4f', m['block'], off + 16), 1.0, 1
     return None
+
+
+# 3U adds a glow, a fall or mist to the picture's colours, GU to light: over dark ground a layer of strength a shows as
+# a ** (1 / 2.2) there, and the Volcano's falls ran together into one white sheet. This power of their strength looks
+# the same (C: filmed in GU beside pictures of MH3U)
+ADDED_3U = 2.2
+
+
+def added_3u(mrl):
+    """name hashes of a 3U MRL's materials that are added to the picture; none for a 4U one"""
+    r = mrllib.read(mrl)
+    return {m['name'] for m in r['mats'] if 'BSAddAlpha' in m['states']} if r['pkg'] in mrllib.PKG else set()
 
 
 def strip_triangles(idx):
@@ -728,7 +754,8 @@ def cap_pieces(P, C, tol=10):
 
 
 def convert_models(sources, drop_groups=(), solid_alpha=(), opaque_fill=None, fill_info=None, patches=None,
-                   copies=None, caps=None, turns=None, boxes=None, backs=None, sides=None, steps=None, cuts=None):
+                   copies=None, caps=None, turns=None, boxes=None, backs=None, sides=None, steps=None, cuts=None,
+                   added=None):
     """sources: [(4U MOD bytes, material-name suffix)] -> (GU MOD bytes, [(new material name, src index, old name)]).
     Several 4U models are merged into one GU model (meshes concatenated, materials renamed per source).
     drop_groups: 4U mesh group ids left out (a group the 4U stage code always hides, e.g. m05a00d group 1);
@@ -744,7 +771,7 @@ def convert_models(sources, drop_groups=(), solid_alpha=(), opaque_fill=None, fi
     (one source only): the same, from cap_mesh. turns / boxes / backs / sides / steps: the same, from turn_mesh /
     box_mesh / back_mesh / side_mesh / steps_mesh. cuts: {4U mesh: [(x, y, z)]} (one source only): the triangles of
     that mesh whose centres lie at these points drawn as nothing (their vertices, no kept triangle's, onto one point:
-    area 0, the strip as it was)."""
+    area 0, the strip as it was). added: per source, the name hashes of added_3u."""
     opaque_fill = dict(opaque_fill or {})
     assert not opaque_fill or len(sources) == 1, 'opaque_fill: one source only'
     assert not (patches or copies or caps or turns or boxes or backs or sides or steps or cuts) or len(sources) == 1, \
@@ -782,6 +809,8 @@ def convert_models(sources, drop_groups=(), solid_alpha=(), opaque_fill=None, fi
                 assert not set(t4[gone].ravel()) & set(np.delete(t4, gone, 0).ravel()), ('cuts: a vertex kept', mi)
                 pos = pos.copy(); pos[t4[gone].ravel()] = pos[t4[gone[0], 0]]
             if mrllib.name_hash(m['material_names'][x['material']]) in solid_alpha: col[:, 3] = 255
+            if added and mrllib.name_hash(m['material_names'][x['material']]) in added[si]:
+                col[:, 3] = np.round(255 * (col[:, 3] / 255) ** ADDED_3U)
             if VCOL_FLOOR:
                 c = col[:, :3].astype(np.float64)
                 col[:, :3] = np.where(c < 127, np.round(c + VCOL_FLOOR * (127 - c)), c).astype(np.uint8)
@@ -1062,8 +1091,14 @@ def build_mrl(mats, mrl4_by_src, two_sided=False, sheet=None):
                 mrl_build.set_state(w, g); set_st.append(g)
         if flat:                             # bit 31 there = bit 29 here: 78 of 78 materials of Misty Peaks (C)
             w[6] = w[6] & ~(1 << 29) | (w4[6] >> 31) << 29
-            mrl_build.set_constant(w, block, '$Globals', 'fConstantColor', flat[0])
+            colour, strength = flat[0][:3], flat[0][3]
+            mrl_build.set_constant(w, block, '$Globals', 'fConstantColor',
+                                   (*colour, strength ** (ADDED_3U if st[0] == 'BSAddAlpha' else 1)))
             mrl_build.set_constant(w, block, '$Globals', 'fShadowScale', (flat[1],))
+        elif u3:                             # its transparency = the alpha of its diffuse colour (lava, mist)
+            std = next(off for name, _, off in m4['params'] if name == 'CBMaterialStd')
+            mrl_build.set_constant(w, block, 'CBMaterial', 'fTransparency',
+                                   struct.unpack_from('<f', m4['block'], std + 28))
         w[7] = (w[7] & ~W7_KEEP_4U) | (w4[7] & W7_KEEP_4U)
         if t['blend'] == 'BSSolid':          # bit 24 = alpha test only on BSSolid (GU blended templates set it)
             w[7] = (w[7] | mrl_build.W7_ALPHATEST) if at else (w[7] & ~mrl_build.W7_ALPHATEST)
@@ -1542,7 +1577,8 @@ def convert_prop(path4, solid_alpha=False, sheet=None):
     alpha-tested materials' vertex alpha -> 255 (alpha_tested_4u); sheet: build_mrl."""
     d = u4_find(path4, T_MOD)
     mrl4 = u4_find(path4, T_MRL)
-    gmod, mats = convert_models([(d, '')], solid_alpha=alpha_tested_4u(mrl4) if solid_alpha else ())
+    gmod, mats = convert_models([(d, '')], solid_alpha=alpha_tested_4u(mrl4) if solid_alpha else (),
+                                added=[added_3u(mrl4)])
     check_model(gmod, [d])
     gmrl, texs, rows = build_mrl(mats, {0: mrl4}, sheet=sheet)
     return gmod, gmrl, texs, rows

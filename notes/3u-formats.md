@@ -205,6 +205,17 @@ exits and breakables.
   | 0x4000 | 0x2000 | the floor far below a cliff: nobody stands on it |
 - (C) Materials: word 7 bit 20 = cut out by the texture's alpha, bits 8 to 15 the reference, 16 to 19 the depth bias, 24
   to 27 the pass. 4U has the cut-out in bit 24, with the reference in the same place.
+- (C) A vertex colour byte x is the factor x / 127.5 in 3U, x / (255 - x) in GU's stage shader (grey textures filmed in
+  GU at ten levels, within 2 %): 255c / (c + 127.5) gives the same shade (`stage4u2gu.VCOL_3U`).
+- (C) A lit material (`CBMaterialStd`) holds its own light in floats 0 to 2, its diffuse colour in 4 to 6 and its
+  transparency in 7. The light on it ends at 1 in 3U and does not in GU, so glow, falls and mist, which are added to the
+  picture and lie over each other, burn out white. Capcom made its own constant (the Misty Peaks' `taki2_BM`,
+  `sora_BM`): `stage4u2gu.constant_3u`. Water surfaces, which are painted over, stayed lit.
+- (C) Such a layer is added to the picture's colours in 3U, to light in GU: over dark ground its strength a (vertex
+  alpha x transparency) shows as a ** (1 / 2.2). `stage4u2gu.ADDED_3U` takes it to the power of 2.2. Capcom copied
+  vertex alpha and vertex colour as they were on the Misty Peaks: one came out stronger, the other darker.
+- (C) The area's screen filter (`..-f`) differs between the consoles: the Wii U's has other fog, a colour correction and
+  heat haze (`sdl.from_wiiu`). Its bloom has no threshold: a blur of the whole picture, 0.3 of it, over the picture.
 - (C) Where a High or G Rank quest starts: the header's `hfa[5]` = 1 draws an area from the map's second list
   (`0xbeb110`, {u8 weight, u8 file area} closed by 0xff), the entry of weight 5 is the hidden start, which a hunter with
   skill 26 always gets. GU has the same rule and the same shape of table (`0x3ad988`, `0x1753b60` + 12 x stage).
