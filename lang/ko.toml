@@ -1742,13 +1742,13 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "questMessage.129" = { text = "모래 평원", en = "fefc7488" }
 "questMessage.130" = { text = "수몰된 숲", en = "c919dff3" }
 "questMessage.131" = { text = "화산", en = "8ea2c5b5" }
-"skillData.656" = { text = "속성해방", en = "a06174c2" }
+"skillData.656" = { text = "비전", en = "a06174c2" }
 "skillData.657" = { text = "무기에 잠든 속성을 해방하고\r\n속성 공격과 상태 이상 공격을 강화한다.", en = "546db951" }
-"skillData.658" = { text = "잠재속성 각성", en = "d17c35cf" }
+"skillData.658" = { text = "속성해방", en = "d17c35cf" }
 "skillData.659" = { text = "속성이 없는 일부 무기에 잠든\r\n속성을 해방하는 스킬.", en = "fa7e5648" }
-"skillTypeData.412" = { text = "속성해방", en = "d60d2102" }
+"skillTypeData.412" = { text = "비기", en = "d60d2102" }
 "skillTypeData.413" = { text = "무기에 잠든 속성을 해방하고\r\n속성 공격과 상태 이상 공격을 강화하는 스킬.", en = "b0de1f55" }
-"skillTypeData.414" = { text = "잠재속성", en = "d5a59fcd" }
+"skillTypeData.414" = { text = "각성", en = "d5a59fcd" }
 "skillTypeData.415" = { text = "속성이 없는 일부 무기에 잠든\r\n속성을 해방하는 스킬.", en = "fa7e5648" }
 "weapon00MsgData.822" = { text = "비탄의 비석", en = "d972cb08" }
 "weapon00MsgData.823" = { text = "괴이한 고독은 명계의 어둠에 떨어져\r\n다시는 누구에게도 기억되지 않는다.", en = "f42f3be2" }
@@ -5154,20 +5154,20 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "weapon14MsgData.605" = { text = "불꽃에서 태양으로 변한 도끼.\r\n만물을 정화하고 모두를 조아리게 한다.", en = "30f78416" }
 
 [items]
-"2889.desc" = { text = "각성 스킬을 강화하는 장식품.", en = "e5a1637e" }
-"2889.name" = { text = "각성주【1】", en = "e5d41168" }
-"2890.desc" = { text = "각성 스킬을 강화하는 장식품.", en = "e5a1637e" }
-"2890.name" = { text = "각성주【2】", en = "7bbab1e5" }
-"2891.desc" = { text = "각성 스킬을 강화하는 장식품.", en = "e5a1637e" }
-"2891.name" = { text = "각성주【3】", en = "ef065762" }
-"2892.desc" = { text = "각성 스킬을 강화하는 장식품.", en = "e5a1637e" }
-"2892.name" = { text = "진각성주【3】", en = "40c59f40" }
-"2893.desc" = { text = "잠재속성 스킬을 강화하는 장식품.", en = "21dc7ffc" }
-"2893.name" = { text = "잠재주【2】", en = "1e02e21a" }
-"2894.desc" = { text = "잠재속성 스킬을 강화하는 장식품.", en = "21dc7ffc" }
-"2894.name" = { text = "잠재주【3】", en = "014d085b" }
-"2895.desc" = { text = "잠재속성 스킬을 강화하는 장식품.", en = "21dc7ffc" }
-"2895.name" = { text = "진잠재주【3】", en = "2e2d88ac" }
+"2889.desc" = { text = "비전 스킬을 강화하는 장식품.", en = "e5a1637e" }
+"2889.name" = { text = "비전주【1】", en = "e5d41168" }
+"2890.desc" = { text = "비전 스킬을 강화하는 장식품.", en = "e5a1637e" }
+"2890.name" = { text = "비전주【2】", en = "7bbab1e5" }
+"2891.desc" = { text = "비전 스킬을 강화하는 장식품.", en = "e5a1637e" }
+"2891.name" = { text = "비전주【3】", en = "ef065762" }
+"2892.desc" = { text = "비전 스킬을 강화하는 장식품.", en = "e5a1637e" }
+"2892.name" = { text = "진비전주【3】", en = "40c59f40" }
+"2893.desc" = { text = "속성해방 스킬을 강화하는 장식품.", en = "21dc7ffc" }
+"2893.name" = { text = "해방주【2】", en = "1e02e21a" }
+"2894.desc" = { text = "속성해방 스킬을 강화하는 장식품.", en = "21dc7ffc" }
+"2894.name" = { text = "각성주【3】", en = "014d085b" }
+"2895.desc" = { text = "속성해방 스킬을 강화하는 장식품.", en = "21dc7ffc" }
+"2895.name" = { text = "진각성주【3】", en = "2e2d88ac" }
 "2977.desc" = { text = "비늘 틈새에서 초중질용골기름이 끊임없이 배어 나와,\r\n비늘 전체가 기름으로 뒤덮여 있다.", en = "96c0526a" }
 "2977.name" = { text = "거극룡의 요새비늘", en = "b2a53ac4" }
 "2978.desc" = { text = "수많은 무기가 박혀 있는 갑각.\r\n그 하나하나가 목숨을 빼앗으려다\r\n실패한 자들의 흔적이다.", en = "7dc1c827" }
