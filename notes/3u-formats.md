@@ -182,6 +182,12 @@ exits and breakables.
   `mStageResourcePath`): the area's model, the model of its water surface (`..-suimen`, map 2 `.._suimen`, or empty),
   the ground's and the walls' collision, the filter, then the schedulers. GU has no such list: Capcom made the water
   a part of the area's own model (m04a05d, m06a02d).
+- (C) Of the models whose object has `mPartsChange`, 3U shows mesh group 1 while the camera is above the water, 2 while
+  it is under (height below 0 in an area with water), group 0 always (0x870b64, 0x25684c): group 2 is the plants and
+  the mist of a lake's bed and the surface from below. Drawn in GU it shines through the water, later in rank than the
+  surface, so `map3u.UNDER_WATER` leaves it out; Capcom's Deserted Island (GU m06) has none of it either. An area's own
+  model goes the same way where its surface has a group 2 (S, by what is in it: map 3 file area 08). Elsewhere groups
+  are the states of a breakable or the pictures of a flag.
 - (C) Collision: one part a file and no mark for steps or for edges one jumps off, which GU needs
   (`stage3u.mark_edges` finds them by shape). Group word 3, bits 8.. = the number of the area's breakable the group
   belongs to; 0x644e4c drops the group when it breaks. GU drops a whole part instead (0x4ffdc4), 2n - 1 while

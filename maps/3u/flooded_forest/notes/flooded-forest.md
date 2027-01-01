@@ -39,6 +39,8 @@ Found and built as on the Sandy Plains (its section 3):
 ## 4. Looks and sound
 - The water's surface is a model of its own in 3U (`mNNaXXd-suimen`, named in the area's list of files). Here it is part
   of the area's model, as in Capcom's areas, with 3U's textures and flow. Capcom's own have GU's reflections.
+- What 3U shows only to a diver is left out: the plants and the mist of the lake's bed, its dirt, the surface from below
+  (camp, 4, 6 and 8; `notes/3u-formats.md`, Maps). In GU they shone through the water of area 6.
 - 27 effects in the camp, 1 to 11 in areas 2, 6, 8, 9: insects, falling leaves and drops, light. Those that 3U starts
   anew after a random time come in a fixed round of sixteen different waits (`map3u.restarts`).
 - Themes: battle request 82 (BGM 0x915), jingle 72.

@@ -1572,14 +1572,14 @@ def soil_4u(area4):
     return bytes(round(255 * x) for x in v[0][0][:3])
 
 
-def convert_prop(path4, solid_alpha=False, sheet=None):
+def convert_prop(path4, solid_alpha=False, sheet=None, drop_groups=()):
     """one static 4U model -> (GU MOD, GU MRL, [4U texture paths], material report rows); solid_alpha: the
-    alpha-tested materials' vertex alpha -> 255 (alpha_tested_4u); sheet: build_mrl."""
+    alpha-tested materials' vertex alpha -> 255 (alpha_tested_4u); sheet: build_mrl; drop_groups: convert_models."""
     d = u4_find(path4, T_MOD)
     mrl4 = u4_find(path4, T_MRL)
-    gmod, mats = convert_models([(d, '')], solid_alpha=alpha_tested_4u(mrl4) if solid_alpha else (),
+    gmod, mats = convert_models([(d, '')], drop_groups, solid_alpha=alpha_tested_4u(mrl4) if solid_alpha else (),
                                 added=[added_3u(mrl4)])
-    check_model(gmod, [d])
+    check_model(gmod, [d], drop_groups)
     gmrl, texs, rows = build_mrl(mats, {0: mrl4}, sheet=sheet)
     return gmod, gmrl, texs, rows
 

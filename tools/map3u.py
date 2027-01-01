@@ -130,10 +130,23 @@ def light_group(model):
     return 4 if all(s4.constant_3u(m) is None for m in mrl.read(src(model, T_MRL))['mats']) else 8
 
 
-def scenery(d3, sheets):
+# the mesh group 3U shows only while the camera is under water, where group 1 is hidden (0x870b64, of the objects with
+# mPartsChange): the lake bed's plants, mist, the surface from below. Nobody dives in GU
+UNDER_WATER = 2
+
+
+def mesh_groups(path):
+    return {x['group'] for x in mod.parse(src(path, T_MOD))['mesh_list']}
+
+
+def scenery(d3, sheets, wet):
     """one of 3U's sets of placed models with GU's classes and tracks. Models that flip through a picture sheet are
-    added to sheets, {model: (across, down, pictures, pictures per frame)}: GU does it in the material"""
+    added to sheets, {model: (across, down, pictures, pictures per frame)}: GU does it in the material. Those with
+    parts for under water are added to wet; the ones there only under water are left out"""
     s = sdl.parse(d3)
+    change = {n: mesh_groups(sdl.values(s, tr['mpModel'])[0]) for _, n, _, tr in sdl.objects(s) if 'mPartsChange' in tr}
+    sdl.remove_objects(s, lambda c, n: change.get(n) == {UNDER_WATER})
+    wet |= {sdl.values(s, tr['mpModel'])[0] for _, n, _, tr in sdl.objects(s) if UNDER_WATER in change.get(n, ())}
     objects = sdl.objects(s)
     for i, _, c, tr in objects:
         if c == U_STAGE: s['ents'][i]['x'] = U_MODEL
@@ -225,7 +238,7 @@ def join(s, more):
     for i, *_ in sdl.objects(more): s['ents'][sdl.copy_object(s, more, i)]['parent'] = more['ents'][i]['parent']
 
 
-def area_sets(cfg, a3, sheets, posts):
+def area_sets(cfg, a3, sheets, wet, posts):
     """([GU's schedulers -a00 .. of an area], [3U's names]) from 3U's sets (-a.., -s.., -c..: far scenery, plants that
     sway, props that fade before the camera) and the given ones. 3U has up to ten, each with a loop of its own
     length, GU five slots: those of one length go together, and past five two lengths take their common multiple, as
@@ -233,7 +246,7 @@ def area_sets(cfg, a3, sheets, posts):
     folder = os.path.join(s4.U4, a3[:-1], 'stage', cfg.s3 + 'd', a3, 'sdl')
     names = sorted(f.split('.')[0] for f in os.listdir(folder) if re.match(re.escape(a3) + r'[-_][acs]\d\d\.', f))
     loops = {}                                       # length (0: nothing moves): schedulers
-    for s in [scenery(src('stage\\%sd\\%s\\sdl\\%s' % (cfg.s3, a3, n), T_SDL), sheets) for n in names] + posts:
+    for s in [scenery(src('stage\\%sd\\%s\\sdl\\%s' % (cfg.s3, a3, n), T_SDL), sheets, wet) for n in names] + posts:
         moves = any(len(e['times'] or ()) > 1 for e in s['ents'])
         loops.setdefault(s['frames'] if moves else 0, []).append(s)
     if len(loops) > 1 and 0 in loops:
@@ -349,9 +362,11 @@ def build_area(cfg, k, rep):
     # both in one model (m04a07d, m06a02d)
     parts = [main3] + [w.decode() for w in re.findall(rb'stage[^\0]+suimen', src(main3, T_AREA_FILES))]
     d3, mrl3 = [src(p, T_MOD) for p in parts], [src(p, T_MRL) for p in parts]
-    gmod, mats = s4.convert_models([(d, '_w' * i) for i, d in enumerate(d3)], solid_alpha=s4.alpha_tested_4u(mrl3[0]),
-                                   added=[s4.added_3u(m) for m in mrl3])
-    s4.check_model(gmod, d3)
+    # where the surface has a side seen from below, so has the ground: its group 2 is the plants on the lake's bed
+    under = (UNDER_WATER,) if any(UNDER_WATER in mesh_groups(p) for p in parts[1:]) else ()
+    gmod, mats = s4.convert_models([(d, '_w' * i) for i, d in enumerate(d3)], under,
+                                   solid_alpha=s4.alpha_tested_4u(mrl3[0]), added=[s4.added_3u(m) for m in mrl3])
+    s4.check_model(gmod, d3, under)
     gmrl, texs, _ = s4.build_mrl(mats, dict(enumerate(mrl3)))
     models, tail, drop = [(gmain, gmrl, stage_passes(cfg, k, gmod, gmrl), texs)], [], {gmain}
     r = rep['a%02d' % k] = dict(source=main3, meshes=len(mats))
@@ -360,8 +375,8 @@ def build_area(cfg, k, rep):
     ents = [e for e in ents if not (e[1] == T_SDL and re.search(r'-a0\d$', e[0]))]
     ents = area_sounds(cfg, k, ents)
     files, on, again = area_effects(cfg, k, r)
-    sheets, seen = {}, {gmain}
-    sets, r['sets'] = area_sets(cfg, a3, sheets, again)
+    sheets, wet, seen = {}, set(), {gmain}
+    sets, r['sets'] = area_sets(cfg, a3, sheets, wet, again)
     r['loops'] = [s['frames'] for s in sets]
     tail += files
     for i, ns in enumerate(sets):
@@ -369,7 +384,9 @@ def build_area(cfg, k, rep):
         if cols: raise ValueError('%s: a set with collision: %s' % (a3, cols))
         standing = {sdl.values(ns, tr['mpModel'])[0] for _, _, _, tr in sdl.objects(ns) if 'mCameraCheck' in tr}
         for path, pr, pm, pt in ms:
-            if path in sheets: pm, pr, pt, _ = s4.convert_prop(path, solid_alpha=True, sheet=sheets[path])
+            if path in sheets or path in wet:
+                pm, pr, pt, _ = s4.convert_prop(path, solid_alpha=True, sheet=sheets.get(path),
+                                                drop_groups=(UNDER_WATER,) if path in wet else ())
             pm = prop_passes(path, pm, pr) if path in standing else set_passes(pm, lambda x, name: SCENERY)
             if path not in seen: models.append((path, pr, pm, pt))
             seen.add(path)
