@@ -185,6 +185,8 @@ global Icons {
     out property <image> error: @image-url("../assets/icons/error.svg");
     out property <image> ok: @image-url("../assets/icons/ok.svg");
     out property <image> close: @image-url("../assets/icons/close.svg");
+    out property <image> back: @image-url("../assets/icons/back.svg");
+    out property <image> next: @image-url("../assets/icons/next.svg");
     out property <image> ext: @image-url("../assets/icons/ext.svg");
     out property <image> plus: @image-url("../assets/icons/plus.svg");
     out property <image> save: @image-url("../assets/icons/save.svg");
@@ -1116,11 +1118,12 @@ component Compare inherits Rectangle {
         background: #ffffff;
         drop-shadow-blur: 6px;
         drop-shadow-color: #00000080;
-        Text {
-            text: "‹ ›";
-            color: #1a1a1a;
-            font-size: 13px;
-            font-weight: 700;
+        for side in 2: Image {
+            x: side == 0 ? 1px : 11px;
+            width: 12px;
+            height: 12px;
+            source: side == 0 ? Icons.back : Icons.next;
+            colorize: #1a1a1a;
         }
     }
     ta := TouchArea {
@@ -1150,7 +1153,6 @@ component Compare inherits Rectangle {
 
 // a round button of the viewer, on its dark ground
 component ViewerButton inherits Rectangle {
-    in property <string> text;
     in property <image> icon;
     in property <string> label;
     callback clicked;
@@ -1165,11 +1167,6 @@ component ViewerButton inherits Rectangle {
         height: 16px;
         source: root.icon;
         colorize: #ffffff;
-    }
-    Text {
-        text: root.text;
-        color: #ffffff;
-        font-size: 20px;
     }
     ta := TouchArea {
         mouse-cursor: pointer;
@@ -2640,7 +2637,12 @@ export component AppWindow inherits Window {
         animate t { duration: 380ms; easing: cubic-bezier(0.3, 0, 0.1, 1); }
         property <length> w: min(min(880px, self.width - 120px), (self.height - 105px) * 16 / 9);
         property <length> h: self.w * 9 / 16;
-        property <PackItem> pack: root.packs[root.view];
+        // the pictures turned since the start, and how many of those turns are drawn
+        property <int> turns;
+        property <float> turned: self.turns;
+        animate turned { duration: 380ms; easing: cubic-bezier(0.3, 0, 0.1, 1); }
+        // the picture's middle: its caption is below it
+        property <length> middle: self.height / 2 - 10px;
         visible: self.t > 0.001;
         function close() {
             root.magnified = false;
@@ -2649,6 +2651,7 @@ export component AppWindow inherits Window {
         function go(by: int) {
             root.magnified = false;
             root.view = Math.mod(root.view + by + root.packs.length, root.packs.length);
+            viewer.turns += by;
         }
         function line(by: float) {
             root.lines[root.view] = clamp(root.lines[root.view] + by, 0.02, 0.98);
@@ -2682,48 +2685,53 @@ export component AppWindow inherits Window {
                 accept
             }
         }
-        Compare {
-            x: root.from-x + ((viewer.width - viewer.w) / 2 - root.from-x) * viewer.t;
-            y: root.from-y + ((viewer.height - viewer.h) / 2 - 10px - root.from-y) * viewer.t;
-            width: root.from-width + (viewer.w - root.from-width) * viewer.t;
-            height: root.from-height + (viewer.h - root.from-height) * viewer.t;
-            sd: viewer.pack.sd;
-            hd: viewer.pack.hd;
-            line: root.lines[root.view];
-            zoom: root.magnified ? 2.2 : 1;
-            animate zoom { duration: 380ms; easing: cubic-bezier(0.3, 0, 0.1, 1); }
-            // from the box's part of the picture to the clicked spot
-            at-x: root.at-x;
-            at-y: viewer.pack.focus + (root.at-y - viewer.pack.focus) * viewer.t;
-            line-moved(x) => {
-                root.lines[root.view] = x;
-            }
-            clicked(x, y) => {
-                // on its way back: the same spot, so that it does not jump
-                if (!root.magnified && self.zoom < 1.01) {
-                    root.at-x = x;
-                    root.at-y = y;
+        for pack[i] in root.packs: Rectangle {
+            // in pictures from the middle: -1 to 1 is on its way, the strip goes round
+            property <float> off: Math.mod(i - root.view + viewer.turns - viewer.turned + root.packs.length * 1.5, root.packs.length) - root.packs.length / 2;
+            x: self.off * (viewer.width + viewer.w) / 2;
+            width: viewer.width;
+            visible: abs(self.off) < 0.999;
+            Compare {
+                x: root.from-x + ((viewer.width - viewer.w) / 2 - root.from-x) * viewer.t;
+                y: root.from-y + (viewer.middle - viewer.h / 2 - root.from-y) * viewer.t;
+                width: root.from-width + (viewer.w - root.from-width) * viewer.t;
+                height: root.from-height + (viewer.h - root.from-height) * viewer.t;
+                sd: pack.sd;
+                hd: pack.hd;
+                line: root.lines[i];
+                zoom: root.magnified && root.view == i ? 2.2 : 1;
+                animate zoom { duration: 380ms; easing: cubic-bezier(0.3, 0, 0.1, 1); }
+                // from the box's part of the picture to the clicked spot
+                at-x: root.at-x;
+                at-y: pack.focus + (root.at-y - pack.focus) * viewer.t;
+                line-moved(x) => {
+                    root.lines[i] = x;
                 }
-                root.magnified = !root.magnified;
+                clicked(x, y) => {
+                    // on its way back: the same spot, so that it does not jump
+                    if (!root.magnified && self.zoom < 1.01) {
+                        root.at-x = x;
+                        root.at-y = y;
+                    }
+                    root.magnified = !root.magnified;
+                }
             }
-        }
-        Rectangle {
-            opacity: viewer.t;
             HorizontalLayout {
+                opacity: viewer.t;
                 x: (viewer.width - viewer.w) / 2;
-                y: (viewer.height + viewer.h) / 2 + 2px;
+                y: viewer.middle + viewer.h / 2 + 12px;
                 width: viewer.w;
                 height: 24px;
                 spacing: 14px;
                 Text {
-                    text: viewer.pack.name;
+                    text: pack.name;
                     color: #ffffff;
                     font-weight: 600;
                     vertical-alignment: center;
                 }
                 Text {
                     horizontal-stretch: 1;
-                    text: viewer.pack.about;
+                    text: pack.about;
                     color: #ffffffb0;
                     font-size: 13px;
                     vertical-alignment: center;
@@ -2736,6 +2744,9 @@ export component AppWindow inherits Window {
                     vertical-alignment: center;
                 }
             }
+        }
+        Rectangle {
+            opacity: viewer.t;
             ViewerButton {
                 x: parent.width - self.width - 14px;
                 y: 14px;
@@ -2747,7 +2758,8 @@ export component AppWindow inherits Window {
             }
             ViewerButton {
                 x: ((viewer.width - viewer.w) / 2 - self.width) / 2;
-                text: "‹";
+                y: viewer.middle - self.height / 2;
+                icon: Icons.back;
                 label: @tr("Previous picture");
                 clicked => {
                     viewer.go(-1);
@@ -2755,7 +2767,8 @@ export component AppWindow inherits Window {
             }
             ViewerButton {
                 x: viewer.width - ((viewer.width - viewer.w) / 2 + self.width) / 2;
-                text: "›";
+                y: viewer.middle - self.height / 2;
+                icon: Icons.next;
                 label: @tr("Next picture");
                 clicked => {
                     viewer.go(1);
