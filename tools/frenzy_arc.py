@@ -502,18 +502,16 @@ def parent_files(gid, ents):
 
 
 def put_aura(ents, res, pel, pel_u, notes):
-    """ents with aura()'s results in"""
-    have = {(p, t) for p, t, _ in ents}
-    add = [e for e in res if (e[0], e[1]) not in have]
-    out = []
-    for p, t, d in ents:
-        if (p, t) == (pel, efl4u2gu.T['PEL']):
-            out += add
-            d = pel_u
-        out.append((p, t, d))
+    """ents with aura()'s results in: the PEL u, and before it the files it lacks there. One the port ships further down
+    moves up: GU finds nothing for a picture that comes after its effect"""
+    at = [e[:2] for e in ents].index((pel, efl4u2gu.T['PEL']))
+    had, later = {e[:2] for e in ents[:at]}, {e[:2]: e for e in ents[at + 1:]}
+    add = [later.get(e[:2], e) for e in res if e[:2] not in had]
+    moved = {e[:2] for e in add}
     notes.append('aura: %d files added (%s), %d shipped by the port already' % (
-        len(add), sorted(p.split('\\')[-1] for p, t, _ in add), len(res) - len(add)))
-    return out, notes
+        len(moved - later.keys()), sorted(p.split('\\')[-1] for p, t in moved - later.keys()),
+        len(res) - len(moved - later.keys())))
+    return ents[:at] + add + [(*ents[at][:2], pel_u)] + [e for e in ents[at + 1:] if e[:2] not in moved], notes
 
 
 def heavens_mount(rom, gid, e4, ents, ents4, notes):
