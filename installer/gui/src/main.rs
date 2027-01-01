@@ -9,9 +9,11 @@ mod desktop;
 mod fit;
 mod fonts;
 mod i18n;
+mod packs;
 mod report;
 
 use mhgu_de_core::apply;
+use mhgu_de_core::hdproject::{self, Held, Pack};
 use mhgu_de_core::i18n::{tr, trf, trn};
 use mhgu_de_core::manifest::{Kind, Manifest, Quest};
 use mhgu_de_core::places::{self, Place};
@@ -24,7 +26,7 @@ use mhgu_de_core::source::{Release, Source, installable, mod_releases};
 use mhgu_de_core::version::{Version, older};
 use slint::{ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, VecModel};
 use std::cell::RefCell;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
@@ -74,6 +76,9 @@ enum Job {
     Install,
     Remove,
     Verify,
+    /// the HD Project's packs (packs.rs): in and out, and their files checked
+    Packs,
+    VerifyPacks,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -103,6 +108,8 @@ struct Busy {
     bad: HashMap<usize, usize>,
     /// a place had nothing of the mod: "Ready to hunt!" at the end
     first: bool,
+    /// Job::Packs: what runs now
+    what: String,
 }
 
 /// What the dialog's main button does.
@@ -120,6 +127,7 @@ enum Do {
     Repair,
     Backups,
     Show(PathBuf),
+    Page(String),
 }
 
 #[derive(Clone)]
@@ -162,6 +170,13 @@ struct App {
     /// the saves of each place, with what each needs
     saves: Vec<Vec<(Found, Need)>>,
     planned: Vec<Option<Planned>>,
+    /// what each place holds of the HD Project's packs, and what the player wants there
+    packs: Vec<[packs::Here; 3]>,
+    /// where "Verify files" found damage, by place ID (a scan sees only missing files)
+    packs_damaged: HashSet<(String, Pack)>,
+    wants: HashMap<String, packs::Want>,
+    /// the packs' pictures in the release's icons zip, by name
+    pictures: HashMap<String, Image>,
     /// the release each place held when the window first saw it (None: none, or one copied by hand), by place id:
     /// "new" counts from the newest of the ticked places', so the dots and notes stay after the install
     start: HashMap<String, Option<String>>,
@@ -315,6 +330,8 @@ struct Loaded {
     releases: Result<Vec<Release>, String>,
     manifest: Option<Result<Manifest, String>>,
     icons: Vec<(String, u32, u32, Vec<u8>)>,
+    /// the HD Project's page: packs::PICTURES
+    pictures: Vec<(String, u32, u32, Vec<u8>)>,
 }
 
 /// The mod's releases, and the manifest and icons of the newest this installer installs.
@@ -325,7 +342,7 @@ fn load(src: Source, installer_src: Source, prereleases: bool) -> Loaded {
         Ok(a) if installer_src == src => a.clone(),
         _ => installer_src.releases().unwrap_or_default(),
     };
-    let mut out = Loaded { installer_releases, releases: Ok(vec![]), manifest: None, icons: vec![] };
+    let mut out = Loaded { installer_releases, releases: Ok(vec![]), manifest: None, icons: vec![], pictures: vec![] };
     let releases = match all {
         Ok(r) => mod_releases(&r, prereleases),
         Err(e) => {
@@ -348,11 +365,15 @@ fn load(src: Source, installer_src: Source, prereleases: bool) -> Loaded {
         && let Ok(entries) = mhgu_de_core::zipread::entries(&mut std::io::Cursor::new(&z))
     {
         for e in entries {
-            let Some(name) = e.name.strip_suffix(".png") else { continue };
-            let Ok(png) = mhgu_de_core::zipread::read(&mut std::io::Cursor::new(&z), &e) else { continue };
-            if let Ok(img) = image::load_from_memory_with_format(&png, image::ImageFormat::Png) {
+            let (name, format, to) = match e.name.rsplit_once('.') {
+                Some((n, "png")) => (n, image::ImageFormat::Png, &mut out.icons),
+                Some((n, "webp")) => (n, image::ImageFormat::WebP, &mut out.pictures),
+                _ => continue,
+            };
+            let Ok(data) = mhgu_de_core::zipread::read(&mut std::io::Cursor::new(&z), &e) else { continue };
+            if let Ok(img) = image::load_from_memory_with_format(&data, format) {
                 let rgba = img.to_rgba8();
-                out.icons.push((name.to_string(), rgba.width(), rgba.height(), rgba.into_raw()));
+                to.push((name.to_string(), rgba.width(), rgba.height(), rgba.into_raw()));
             }
         }
     }
@@ -376,9 +397,10 @@ fn start_loading(app: &mut App, ui: &AppWindow) {
 
 fn loaded(app: &mut App, ui: &AppWindow, l: Loaded) {
     app.installer_releases = l.installer_releases;
-    for (name, w, h, px) in l.icons {
-        let buf = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(&px, w, h);
-        app.icons.insert(name, Image::from_rgba8(buf));
+    for (from, to) in [(l.icons, &mut app.icons), (l.pictures, &mut app.pictures)] {
+        for (name, w, h, px) in from {
+            to.insert(name, Image::from_rgba8(SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(&px, w, h)));
+        }
     }
     match l.releases {
         Err(e) => {
@@ -413,6 +435,7 @@ fn loaded(app: &mut App, ui: &AppWindow, l: Loaded) {
         Ok("confirm") => confirm(app, ui),
         Ok("notes") => ui.set_tab(2),
         Ok("maps") => ui.set_tab(1),
+        Ok("hd") => show_page(app, ui, 1),
         _ => {}
     }
 }
@@ -421,7 +444,7 @@ fn too_new(app: &App) -> bool {
     app.manifest.as_ref().is_some_and(|m| older(mhgu_de_core::VERSION, &m.installer_min))
 }
 
-type Scan = (Vec<Place>, Vec<State>, Vec<Vec<(Found, Need)>>);
+type Scan = (Vec<Place>, Vec<State>, Vec<Vec<(Found, Need)>>, Vec<[packs::Here; 3]>);
 
 /// The places, what they hold and their saves, read from disk.
 fn scan(custom: &[places::Custom], m: Option<&Manifest>) -> Scan {
@@ -445,7 +468,8 @@ fn scan(custom: &[places::Custom], m: Option<&Manifest>) -> Scan {
             _ => vec![],
         })
         .collect();
-    (places, states, saves)
+    let packs = places.iter().map(packs::here).collect();
+    (places, states, saves, packs)
 }
 
 fn reread_places(app: &mut App) {
@@ -453,13 +477,14 @@ fn reread_places(app: &mut App) {
     take_scan(app, s);
 }
 
-fn take_scan(app: &mut App, (places, states, saves): Scan) {
+fn take_scan(app: &mut App, (places, states, saves, packs): Scan) {
     for (p, s) in places.iter().zip(&states).filter(|(p, _)| p.found()) {
         app.start.entry(p.id()).or_insert_with(|| s.record().map(|r| r.release.clone()));
     }
     app.places = places;
     app.states = states;
     app.saves = saves;
+    app.packs = packs;
     replan(app);
 }
 
@@ -772,7 +797,7 @@ fn row_status(app: &App, i: usize) -> (String, String, i32, i32, f32) {
         };
         return (tr("Not found"), why, 0, 0, -1.0);
     }
-    if let Some(b) = &app.busy
+    if let Some(b) = app.busy.as_ref().filter(|b| !matches!(b.job, Job::Packs | Job::VerifyPacks))
         && let Some(k) = b.places.iter().position(|&x| x == i)
     {
         let pct = |f: f32| format!("{:.0}", f * 100.0);
@@ -1063,6 +1088,33 @@ fn footer(app: &App, ui: &AppWindow) {
     ui.set_foot_enabled(f.enabled);
 }
 
+/// A download's speed in MB/s, and how long is left.
+fn speed(b: &Busy) -> (String, String) {
+    let speed = b.bytes as f64 / b.started.elapsed().as_secs_f64().max(0.1);
+    let left = b.total.saturating_sub(b.bytes) as f64 / speed.max(1.0);
+    let eta = if b.bytes == 0 {
+        String::new()
+    } else if left < 1.5 {
+        tr("almost done")
+    } else {
+        trf("about {} s left", &[&(left.ceil() as u64)])
+    };
+    (format!("{:.1}", speed / 1e6).replace('.', &tr(".")), eta)
+}
+
+/// The emulators of `list` that run now, by name.
+fn running_names(app: &App, list: &[usize]) -> Vec<String> {
+    let run: BTreeSet<String> =
+        list.iter().filter(|&&i| running(app, i)).map(|&i| app.places[i].name.clone()).collect();
+    run.into_iter().collect()
+}
+
+/// "Close Ryujinx to go on", the button off.
+fn close_first(run: &[String], verb: String) -> Foot {
+    let sub = tr("The game must not run while its files change. The button wakes up when it closes.");
+    foot(2, trf("Close {} to go on", &[&names(run)]), sub, verb, true, false)
+}
+
 fn footer_of(app: &App, ui: &AppWindow) -> Foot {
     if let Some(b) = &app.busy {
         let name = |k: usize| b.places.get(k).map_or_else(String::new, |&i| app.places[i].full_name());
@@ -1070,23 +1122,19 @@ fn footer_of(app: &App, ui: &AppWindow) -> Foot {
         let of = |t: String| if n > 1 { trf("{} ({} of {})", &[&t, &(b.k + 1), &n]) } else { t };
         let v = app.manifest.as_ref().map_or_else(String::new, |m| m.release.clone());
         let (title, sub, f) = match (b.job, b.stage) {
-            (Job::Verify, _) => (
+            (Job::Packs, Stage::Download) => {
+                let (speed, eta) = speed(b);
+                let sub = trf("{} of {} · {} MB/s · {}", &[&human(b.bytes), &human(b.total), &speed, &eta]);
+                (b.what.clone(), sub, b.frac)
+            }
+            (Job::Packs, _) => (b.what.clone(), tr("Every file goes into the install record"), b.frac),
+            (Job::Verify | Job::VerifyPacks, _) => (
                 of(trf("Verifying {}", &[&name(b.k)])),
                 tr("Each file checked against its checksum in the install record"),
                 (b.k as f32 + b.frac) / n as f32,
             ),
             (_, Stage::Download) => {
-                let secs = b.started.elapsed().as_secs_f64().max(0.1);
-                let speed = b.bytes as f64 / secs;
-                let left = b.total.saturating_sub(b.bytes) as f64 / speed.max(1.0);
-                let eta = if b.bytes == 0 {
-                    String::new()
-                } else if left < 1.5 {
-                    tr("almost done")
-                } else {
-                    trf("about {} s left", &[&(left.ceil() as u64)])
-                };
-                let mbs = format!("{:.1}", speed / 1e6).replace('.', &tr("."));
+                let (mbs, eta) = speed(b);
                 (
                     trf("Downloading release {}", &[&v]),
                     trf("{} of {} · {} MB/s · {}", &[&human(b.bytes), &human(b.total), &mbs, &eta]),
@@ -1110,6 +1158,9 @@ fn footer_of(app: &App, ui: &AppWindow) -> Foot {
         };
         ui.set_foot_progress(f.clamp(0.0, 1.0));
         return foot(0, title, sub, String::new(), false, true);
+    }
+    if ui.get_page() == 1 {
+        return packs::footer(app);
     }
     let found: Vec<usize> = (0..app.places.len()).filter(|&i| app.places[i].found()).collect();
     let tick: Vec<usize> = found.iter().copied().filter(|&i| ticked(app, i)).collect();
@@ -1137,11 +1188,9 @@ fn footer_of(app: &App, ui: &AppWindow) -> Foot {
         let can = tick.iter().any(|&i| verifiable(app, i));
         return foot(1, tr("Everything is up to date"), sub, tr("Verify files"), false, can);
     }
-    let run: BTreeSet<String> = act.iter().filter(|&&i| running(app, i)).map(|&i| app.places[i].name.clone()).collect();
+    let run = running_names(app, &act);
     if !run.is_empty() {
-        let run: Vec<String> = run.into_iter().collect();
-        let sub = tr("The game must not run while its files change. The button wakes up when it closes.");
-        return foot(2, trf("Close {} to go on", &[&names(&run)]), sub, verb_now, true, false);
+        return close_first(&run, verb_now);
     }
     let by = |acts: &[Act]| -> Vec<String> {
         act.iter().filter(|&&i| acts.contains(&self::act(app, i))).map(|&i| app.places[i].full_name()).collect()
@@ -1198,6 +1247,33 @@ fn refresh(app: &App, ui: &AppWindow) {
     ui.set_infobars(model(infobars(app)));
     ui.set_hd_shown(app.manifest.as_ref().is_some_and(|m| m.hd.is_some()));
     ui.set_hd_on(app.settings.hd_textures);
+    hd_card(app, ui);
+    packs::refresh(app, ui);
+    footer(app, ui);
+}
+
+/// The card of this mod's HD textures: they show only in a place whose game is in HD (module/hd.c).
+fn hd_card(app: &App, ui: &AppWindow) {
+    let size = app.manifest.as_ref().and_then(|m| m.hd.as_ref()).map_or(0, |h| h.zip.size);
+    ui.set_hd_size(human(size).into());
+    let tick: Vec<usize> = (0..app.places.len()).filter(|&i| ticked(app, i)).collect();
+    let without: Vec<usize> = tick.iter().copied().filter(|&i| app.packs[i][0].held == Held::No).collect();
+    let (state, text) = if !app.settings.hd_textures {
+        (0, tr("Not ticked: what this mod adds stays as sharp as MHGU itself"))
+    } else if without.is_empty() {
+        (if tick.is_empty() { 0 } else { 2 }, tr("Sharper monsters, maps and gear, for everything this mod adds"))
+    } else if without.len() == tick.len() {
+        (1, tr("They won't show yet: the original game is not in HD there"))
+    } else {
+        (1, trf("They won't show in {}: the original game is not in HD there", &[&names(&full_names(app, &without))]))
+    };
+    ui.set_hd_state(state);
+    ui.set_hd_text(text.into());
+}
+
+/// The right panel's page: 0 the mod, 1 the HD Project.
+fn show_page(app: &App, ui: &AppWindow, page: i32) {
+    ui.set_page(page);
     footer(app, ui);
 }
 
@@ -1498,6 +1574,7 @@ fn new_busy(job: Job, places: Vec<usize>, stage: Stage, total: u64, first: bool)
         save: (0, 0, String::new()),
         bad: HashMap::new(),
         first,
+        what: String::new(),
     }
 }
 
@@ -2198,6 +2275,10 @@ fn main() {
             states: vec![],
             saves: vec![],
             planned: vec![],
+            packs: vec![],
+            packs_damaged: HashSet::new(),
+            wants: HashMap::new(),
+            pictures: HashMap::new(),
             start: HashMap::new(),
             damaged: HashMap::new(),
             running: vec![],
@@ -2307,7 +2388,22 @@ fn main() {
         with(open_settings);
     });
     ui.on_act(|| {
-        with(go);
+        with(|app, ui| if ui.get_page() == 1 { packs::go(app, ui) } else { go(app, ui) });
+    });
+    ui.on_show_page(|page| {
+        with(|app, ui| show_page(app, ui, page));
+    });
+    ui.on_toggle_pack(|i, k| {
+        with(|app, ui| packs::toggle(app, ui, i as usize, k as usize));
+    });
+    ui.on_open_menus(|i| {
+        with(|app, ui| packs::open_menus(app, ui, i as usize));
+    });
+    ui.on_set_menus(|i, pad, lang| {
+        with(|app, ui| packs::set_menus(app, ui, i as usize, (pad as usize, lang as usize)));
+    });
+    ui.on_open_packs_page(|which| {
+        open_url(&if which == 0 { packs::page() } else { "https://gamebanana.com/mods/414813".to_string() });
     });
     ui.on_cancel(|| {
         with(|app, _| app.cancel.store(true, Ordering::Relaxed));
@@ -2325,6 +2421,7 @@ fn main() {
                 }
                 Some(Do::Backups) => open_backups(),
                 Some(Do::Show(f)) => show_file(&f),
+                Some(Do::Page(url)) => open_url(&url),
                 None => {}
             },
             _ => {}

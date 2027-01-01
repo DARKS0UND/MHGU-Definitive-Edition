@@ -5,6 +5,7 @@
 //! it; nothing here waits on a UI.
 
 pub mod apply;
+pub mod hdproject;
 pub mod i18n;
 pub mod manifest;
 pub mod modsave;

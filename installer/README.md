@@ -5,14 +5,15 @@ the all-in-one zip that `tools/release.py` makes, from 4.0.0 on, or its parts pa
 update, the smallest update zip that holds every file the places lack) and
 installs the whole mod (every package of the release) into the places the player ticks: Ryujinx, the yuzu family, MHGU
 PC Recomp, an Atmosphère SD card or any folder. It updates them to the newest release, adds its HD textures while their
-box is ticked, checks their files against the install record and repairs them, removes the mod (the `MH4U Port` folder
+box is ticked, installs Monkbreh's HD Project (a separate mod, from its own GitHub release), checks their files
+against the install record and repairs them, removes the mod (the `MH4U Port` folder
 of the releases before 2.0.0 too), opens a bug report on GitHub, and updates itself from the same releases. Rust +
 Slint (Fluent), like MHGU_Editor.
 
 | Path | What |
 |---|---|
-| `core/` | everything without a window: `manifest.rs` (schema 4), `source.rs` (GitHub or a local folder), `places.rs`, `record.rs` (`mhgu-de-install.json`), `plan.rs`, `apply.rs` (download, check, extract, swap), `zipread.rs`, `selfupdate.rs`, `settings.rs`; `src/bin/cli.rs` = `mhgu-de-cli` |
-| `gui/` | the window: `ui/app.slint` (its icons in `assets/icons/`), `src/main.rs`, `src/report.rs` (Report a problem: the repository's bug report form, the game's log zipped), `src/i18n.rs`, `src/desktop.rs` (the menu entry / Start Menu shortcut), `src/fonts.rs` (the AppImage's own fonts when the system has none), `src/fit.rs` (the window cut to a small or scaled screen, the UI scale) |
+| `core/` | everything without a window: `manifest.rs` (schema 4), `source.rs` (GitHub or a local folder), `places.rs`, `record.rs` (`mhgu-de-install.json`), `plan.rs`, `apply.rs` (download, check, extract, swap), `zipread.rs`, `hdproject.rs` (Monkbreh's HD Project: its pinned files, installed and found), `selfupdate.rs`, `settings.rs`; `src/bin/cli.rs` = `mhgu-de-cli` |
+| `gui/` | the window: `ui/app.slint` (its icons in `assets/icons/`), `src/main.rs`, `src/packs.rs` (the HD Project page), `src/report.rs` (Report a problem: the repository's bug report form, the game's log zipped), `src/i18n.rs`, `src/desktop.rs` (the menu entry / Start Menu shortcut), `src/fonts.rs` (the AppImage's own fonts when the system has none), `src/fit.rs` (the window cut to a small or scaled screen, the UI scale) |
 | `tools/i18n.py` | keeps the translations, `lang/installer_<code>.toml` at the repository's root, in step with the strings (`@tr` in .slint, `tr` / `trf` / `trn` in Rust) |
 | `tools/window_matrix.py` | the window on small and scaled screens under headless KWin (Wayland, X11), Hyprland, sway, GNOME and Wine (Linux): where it goes, whether it fits and floats |
 | `tests/cli_test.py` | end to end: a fake release of dummy files installed into every kind of place by `mhgu-de-cli` |
@@ -27,8 +28,9 @@ cargo run --manifest-path installer/Cargo.toml -p mhgu-de-installer
 
 Environment variables (tests, offline use): `MHGU_DE_RELEASES=<folder>` (the mod's releases: a `releases.json` in the
 GitHub API's shape, download URLs relative to it), `MHGU_DE_INSTALLER_RELEASES=<folder>` (the installer's, the same
-way), `MHGU_DE_CACHE`, `MHGU_DE_CONFIG`, `MHGU_DE_SNAPSHOT=<png>` (draw the window into a file and quit;
-`MHGU_DE_SNAPSHOT_OPEN=confirm|settings|report` opens that dialog first, `notes|maps` that tab).
+way), `MHGU_DE_HD_PROJECT=<folder>` (the HD Project's .7z files), `MHGU_DE_CACHE`, `MHGU_DE_CONFIG`,
+`MHGU_DE_SNAPSHOT=<png>` (draw the window into a file and quit;
+`MHGU_DE_SNAPSHOT_OPEN=confirm|settings|report` opens that dialog first, `notes|maps|hd` that tab).
 
 Releases: one release holds the installer and the mod, with one version (CONTRIBUTING.md, Releases): `version` in
 `installer/Cargo.toml` = the release's, then the tag `v<version>`: `.github/workflows/installer.yml` builds the four

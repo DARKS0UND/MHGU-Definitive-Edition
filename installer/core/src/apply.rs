@@ -107,7 +107,7 @@ pub fn verify(
     Ok(out)
 }
 
-fn cancelled(cancel: &AtomicBool) -> Result<(), String> {
+pub(crate) fn cancelled(cancel: &AtomicBool) -> Result<(), String> {
     if cancel.load(Ordering::Relaxed) { Err(tr("Cancelled")) } else { Ok(()) }
 }
 
@@ -311,11 +311,47 @@ fn link_or_copy(from: &Path, to: &Path) -> Result<(), String> {
     std::fs::copy(from, to).map(drop).map_err(err)
 }
 
-fn remove_tree(p: &Path) -> Result<(), String> {
+pub(crate) fn remove_tree(p: &Path) -> Result<(), String> {
     match std::fs::remove_dir_all(p) {
         Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(trf("Could not remove {} ({})", &[&p.display(), &e])),
         _ => Ok(()),
     }
+}
+
+/// `.<folder>.<what>`, beside a mod folder.
+pub(crate) fn beside(dir: &Path, what: &str) -> Result<PathBuf, String> {
+    let parent = dir.parent().ok_or_else(|| tr("The mod folder has no parent folder"))?;
+    let name = dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    Ok(parent.join(format!(".{name}.{what}")))
+}
+
+/// A mod folder deleted: aside first (a file in use fails before anything is lost).
+pub(crate) fn remove_folder(dir: &Path) -> Result<(), String> {
+    if dir.exists() {
+        let old = beside(dir, "old")?;
+        remove_tree(&old)?;
+        std::fs::rename(dir, &old).map_err(|e| trf("Could not remove {} ({})", &[&dir.display(), &e]))?;
+        remove_tree(&old)?;
+    }
+    Ok(())
+}
+
+/// The swap: the old folder aside, `staging` in its place, the old one deleted.
+pub(crate) fn swap_in(staging: &Path, dir: &Path) -> Result<(), String> {
+    let old = beside(dir, "old")?;
+    remove_tree(&old)?;
+    let had = dir.exists();
+    if had {
+        std::fs::rename(dir, &old).map_err(|e| trf("Could not replace {} ({})", &[&dir.display(), &e]))?;
+    }
+    if let Err(e) = std::fs::rename(staging, dir) {
+        if had {
+            let _ = std::fs::rename(&old, dir);
+        }
+        return Err(trf("Could not replace {} ({})", &[&dir.display(), &e]));
+    }
+    let _ = std::fs::remove_dir_all(&old);
+    Ok(())
 }
 
 fn install_folder(
@@ -326,17 +362,9 @@ fn install_folder(
     progress: &dyn Fn(&str, u64, u64),
     cancel: &AtomicBool,
 ) -> Result<(), String> {
-    let parent = dir.parent().ok_or_else(|| tr("The mod folder has no parent folder"))?;
-    let name = dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    let (staging, old) = (parent.join(format!(".{name}.new")), parent.join(format!(".{name}.old")));
+    let staging = beside(dir, "new")?;
     if plan.keep.is_empty() {
-        // everything leaves: aside first (a file in use fails before anything is lost), then deleted
-        if dir.exists() {
-            remove_tree(&old)?;
-            std::fs::rename(dir, &old).map_err(|e| trf("Could not remove {} ({})", &[&dir.display(), &e]))?;
-            remove_tree(&old)?;
-        }
-        return Ok(());
+        return remove_folder(dir);
     }
     remove_tree(&staging)?;
     let res = (|| {
@@ -357,30 +385,18 @@ fn install_folder(
         }
         record::write(&staging.join(record::FILE), &record::of(m, &plan.keep))?;
         cancelled(cancel)?;
-        // the swap: old aside, new in, old deleted
-        remove_tree(&old)?;
-        let had = dir.exists();
-        if had {
-            std::fs::rename(dir, &old).map_err(|e| trf("Could not replace {} ({})", &[&dir.display(), &e]))?;
-        }
-        if let Err(e) = std::fs::rename(&staging, dir) {
-            if had {
-                let _ = std::fs::rename(&old, dir);
-            }
-            return Err(trf("Could not replace {} ({})", &[&dir.display(), &e]));
-        }
+        swap_in(&staging, dir)?;
         progress("", total, total);
         Ok(())
     })();
     if res.is_err() {
         let _ = std::fs::remove_dir_all(&staging);
     }
-    let _ = std::fs::remove_dir_all(&old);
     res
 }
 
 /// Delete a file and the folders it leaves empty, up to (not including) `stop`.
-fn delete_pruning(f: &Path, stop: &Path) -> Result<(), String> {
+pub(crate) fn delete_pruning(f: &Path, stop: &Path) -> Result<(), String> {
     match std::fs::remove_file(f) {
         Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
             return Err(trf("Could not remove {} ({})", &[&f.display(), &e]));

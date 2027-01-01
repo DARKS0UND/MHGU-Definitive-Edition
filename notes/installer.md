@@ -32,6 +32,8 @@ and repaired, removed again, with the saves of those places migrated. Code map i
   theirs is the mod's (`_hd` names). It is outside `packages`, so that installers before it ignore the pack instead of
   looking for its files in the release's zips; they take it out of a place that holds it. A release without `hd` would
   take it out everywhere: `release.py package` refuses to run without the pack.
+- The icons zip also holds the six pictures of the HD Project page (`release.py package --previews`): .webp files, which
+  installers before that page skip.
 - `manifest.json` schema 4 (`installer/core/src/manifest.rs`; 4: the core's `mod.json`, a path older installers refuse): the release, `prerelease`, `installer_min`, its zip
   or its parts (`zips`: name, size, sha256 each), its update zips (`updates`: the same, with `files`, their paths;
   installers before 4.0.3 ignore them), every package (name, kind core / monster / map, title, subtitle, version, `since`
@@ -150,6 +152,27 @@ The recomp loads a new mod folder enabled unless mods/load_order.txt marks it `#
   `<data>/mhgu-de-installer/save-backups/<save>-<hash>/<time>-<release>/` (not beside the save: there it would sit
   inside the emulator's save file system). Never deleted by the installer.
 
+## The HD Project page (core/src/hdproject.rs, gui/src/packs.rs)
+
+- Monkbreh's MHGU HD Project is a separate mod that redraws the original game: its gear pack is what switches this
+  mod's own HD textures on (`module/hd.c`). The page downloads it from Monkbreh's own GitHub release and installs it;
+  none of its files are in this repository or in our releases.
+- One version, pinned: each of its 23 files (gear, monsters, and the menus for 3 controllers x 7 languages) by size and
+  sha256, measured on the release of 2.4.5. A file changed since is refused before anything is touched, and the page
+  offers the GitHub page instead. A newer version: download its files, check that the packs still share no path with
+  each other or with this mod and that `in_folder`'s marks still hold, then change `VERSION`, `TAG` and `ARCHIVES`.
+- The archives are .7z (LZMA2, solid: no file can be read without those before it), so each is unpacked once into the
+  cache, then copied into every place, and the unpacked copy goes. The .7z files stay in the cache (`hd-project/`) like the
+  mod's zips.
+- In a mod folder each pack is a folder of its own, `MHGU HD Project Main`, `... Monsters`, `... Layout`, swapped in
+  whole, with the mod's kind of record (`mhgu-de-install.json`). On an SD card every mod shares one `romfs`: the record
+  is `mhgu-hd-project-<pack>.json` beside it, written before the first file, and a file another mod already has there
+  is left alone.
+- A pack without our record was added by hand ("yours, kept"): it is never changed or removed. The gear is recognised as
+  `module/hd.c` does it (a texture larger than the game's), the monsters by three of their arcs, the menus by
+  `loc/arc/resident.arc`.
+- Saves are not touched, and nothing on this page holds back the mod's own install.
+
 ## The window and the rest
 
 - The window, 1066 x 600 logical px (`installer/gui/ui/app.slint`), cut to a small or scaled screen (`src/fit.rs`).
@@ -163,7 +186,10 @@ The recomp loads a new mod folder enabled unless mods/load_order.txt marks it `#
   hand; a newer release or an unreadable record is left alone), a ⋯ menu (verify the files, open the folder, remove
   the mod, forget an added folder), InfoBars (installer update, offline, the "everything comes together" notice,
   results), and one button that says what it does to the ticked places, or verifies their files when all are up to
-  date; it waits while the game runs. Beside it, the HD textures' box (hidden while a job runs). A dialog only when
+  date; it waits while the game runs. Above it, the card of this mod's HD textures, which says where they would
+  not show because the game itself is not in HD. The title's second tab is the HD Project page: its pictures on the left
+  (the same view without and with a pack, a line to drag between them, larger on a click), a table of places and
+  packs on the right. A dialog only when
   more than the mod's files change (saves, a copy extracted by hand, the old folder, a pre-release, the release's warnings); "Ready to hunt!" after a first install.
 - Verify: each file of the install record checked (size, sha256), one file per core at a time; the damaged packages are
   repaired from the release.

@@ -203,6 +203,12 @@ impl Source {
         Source::from_env("MHGU_DE_INSTALLER_RELEASES", crate::REPO)
     }
 
+    /// Monkbreh's HD Project (hdproject.rs): `MHGU_DE_HD_PROJECT=<folder>` of its files when set (tests), else its
+    /// repository.
+    pub fn hd_project() -> Source {
+        Source::from_env("MHGU_DE_HD_PROJECT", crate::hdproject::REPO)
+    }
+
     fn from_env(var: &str, repo: &str) -> Source {
         match std::env::var_os(var).filter(|v| !v.is_empty()) {
             Some(d) => Source::Local(PathBuf::from(d)),

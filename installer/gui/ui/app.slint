@@ -2,7 +2,8 @@
 // tiles, each with a flyout) and what is new since the version the ticked places hold. Right, where the mod goes: one
 // row per install place, saying what the button will do there, with its own menu (verify, open, remove, forget);
 // InfoBars above the rows, one button below them. Dialogs only when more than the mod's files change, for the settings
-// and for a problem report. Fluent style (follows the system's light / dark), colours as MHGU_Editor's. The Rust side
+// and for a problem report. A second page (the right panel's title tabs) is Monkbreh's HD Project, a separate mod: its
+// pictures on the left, a table of places and packs on the right. Fluent style (follows the system's light / dark), colours as MHGU_Editor's. The Rust side
 // (src/main.rs) fills the models and answers the callbacks; nothing here decides what gets installed.
 
 import { Button, ScrollView, ComboBox, Palette, LineEdit, TextEdit, AboutSlint } from "std-widgets.slint";
@@ -101,6 +102,36 @@ export struct Field {
     value: string,
     index: int,
     required: bool,
+}
+
+// a pack of Monkbreh's HD Project (core/src/hdproject.rs)
+export struct PackItem {
+    name: string,
+    size: string,
+    about: string,
+    // a longer text while the mouse is on it ("" for none)
+    tip: string,
+    // the same 16:9 picture without and with the pack (a release before 6.4.0 has none)
+    has-picture: bool,
+    sd: image,
+    hd: image,
+    // what the left panel's flatter box shows of it: 0 the top, 1 the foot
+    focus: float,
+}
+
+// a pack in a place
+export struct PackCell {
+    on: bool,
+    // added by hand: left alone
+    locked: bool,
+    caption: string,
+    // the caption opens the menus' controller and language
+    menus: bool,
+}
+
+export struct PackRow {
+    enabled: bool,
+    cells: [PackCell],
 }
 
 global Tok {
@@ -985,6 +1016,169 @@ component Details inherits Rectangle {
     }
 }
 
+// the right panel's title, one per page
+component TitleTab inherits Rectangle {
+    in property <string> text;
+    in property <bool> selected;
+    callback clicked;
+    width: t.preferred-width;
+    height: 33px;
+    accessible-role: tab;
+    accessible-label: root.text;
+    t := Text {
+        y: 0;
+        text: root.text;
+        font-size: 20px;
+        font-weight: 600;
+        color: root.selected ? Palette.foreground : ta.has-hover ? Tok.muted : Tok.faint;
+    }
+    if root.selected: Rectangle {
+        y: parent.height - 3px;
+        height: 3px;
+        border-radius: 2px;
+        background: Tok.accent;
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+// a picture without (left of the line) and with a pack: the line follows a drag, a click elsewhere is `clicked`
+component Compare inherits Rectangle {
+    in property <image> sd;
+    in property <image> hd;
+    // the line, 0 left to 1 right
+    in property <float> line;
+    // the picture covers the box, `zoom` times larger; the point `at` of both stays in place
+    in property <float> zoom: 1;
+    in property <float> at-x: 0.5;
+    in property <float> at-y: 0.5;
+    callback line-moved(float);
+    callback clicked(float, float);
+    property <length> pw: max(self.width, self.height * 16 / 9) * self.zoom;
+    property <length> ph: self.pw * 9 / 16;
+    property <length> px: (self.width - self.pw) * self.at-x;
+    property <length> py: (self.height - self.ph) * self.at-y;
+    property <length> lx: self.width * self.line;
+    background: #26282e;
+    border-radius: 6px;
+    clip: true;
+    accessible-role: slider;
+    accessible-value: round(self.line * 100);
+    Image {
+        x: root.px;
+        y: root.py;
+        width: root.pw;
+        height: root.ph;
+        image-fit: fill;
+        source: root.sd;
+    }
+    Rectangle {
+        x: root.lx;
+        width: root.width - self.x;
+        clip: true;
+        Image {
+            x: root.px - root.lx;
+            y: root.py;
+            width: root.pw;
+            height: root.ph;
+            image-fit: fill;
+            source: root.hd;
+        }
+    }
+    for side in 2: Rectangle {
+        x: side == 0 ? 6px : root.width - self.width - 6px;
+        y: root.height - self.height - 6px;
+        width: what.preferred-width + 12px;
+        height: 16px;
+        border-radius: 3px;
+        background: #000000a6;
+        what := Text {
+            text: side == 0 ? @tr("Original") : "HD";
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 600;
+        }
+    }
+    Rectangle {
+        x: root.lx - 1px;
+        width: 2px;
+        background: #ffffff;
+    }
+    Rectangle {
+        x: root.lx - self.width / 2;
+        width: 24px;
+        height: 24px;
+        border-radius: 12px;
+        background: #ffffff;
+        drop-shadow-blur: 6px;
+        drop-shadow-color: #00000080;
+        Text {
+            text: "‹ ›";
+            color: #1a1a1a;
+            font-size: 13px;
+            font-weight: 700;
+        }
+    }
+    ta := TouchArea {
+        property <bool> drag;
+        property <bool> on-line: abs(self.mouse-x - root.lx) < 14px;
+        mouse-cursor: (self.drag && self.pressed) || self.on-line ? MouseCursor.ew-resize : MouseCursor.pointer;
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down) {
+                self.drag = self.on-line;
+            }
+        }
+        moved => {
+            if (abs(self.mouse-x - self.pressed-x) > 4px) {
+                self.drag = true;
+            }
+            if (self.drag) {
+                root.line-moved(clamp(self.mouse-x / root.width, 0.02, 0.98));
+            }
+        }
+        clicked => {
+            if (!self.drag) {
+                root.clicked(self.mouse-x / root.width, self.mouse-y / root.height);
+            }
+        }
+    }
+}
+
+// a round button of the viewer, on its dark ground
+component ViewerButton inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <string> label;
+    callback clicked;
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    background: ta.has-hover ? #ffffff40 : #ffffff22;
+    accessible-role: button;
+    accessible-label: root.label;
+    Image {
+        width: 16px;
+        height: 16px;
+        source: root.icon;
+        colorize: #ffffff;
+    }
+    Text {
+        text: root.text;
+        color: #ffffff;
+        font-size: 20px;
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
 export component AppWindow inherits Window {
     title: @tr("MHGU Definitive Edition Installer");
     icon: @image-url("../assets/icon-256.png");
@@ -1040,9 +1234,42 @@ export component AppWindow inherits Window {
     in property <bool> foot-primary;
     in property <bool> foot-enabled;
     in property <float> foot-progress;
-    // the HD textures' box: the release has them, the player wants them
+    // this mod's HD textures: the release has them, the player wants them
     in property <bool> hd-shown;
     in property <bool> hd-on;
+    in property <string> hd-size;
+    in property <string> hd-text;
+    // they are wanted, and a ticked place would not show them (1) or every one does (2)
+    in property <int> hd-state;
+
+    // ---- the HD Project's page (page 1)
+    in property <int> page;
+    in property <string> packs-version;
+    in property <[PackItem]> packs;
+    // as `places`
+    in property <[PackRow]> pack-rows;
+    property <[float]> lines: [0.5, 0.5, 0.5];
+    property <length> cell-width: self.small ? 104px : 122px;
+    // the large picture: its pack, whether it is open, and where it grows from (its box in the left panel)
+    property <int> view;
+    property <bool> view-open;
+    property <length> from-x;
+    property <length> from-y;
+    property <length> from-width;
+    property <length> from-height;
+    property <bool> magnified;
+    property <float> at-x: 0.5;
+    property <float> at-y: 0.5;
+    // the pack whose longer text shows
+    property <int> tip: -1;
+    property <length> tip-y;
+    // the menus' controller and language: the place they are chosen for (-1: none)
+    in-out property <int> menus-place: -1;
+    in property <string> menus-title;
+    in property <[string]> menus-pads;
+    in property <[string]> menus-langs;
+    in property <int> menus-pad;
+    in property <int> menus-lang;
 
     // ---- dialogs: 0 none, 1 the generic one, 2 settings, 3 report a problem
     in property <int> dialog;
@@ -1092,6 +1319,12 @@ export component AppWindow inherits Window {
     callback open-settings();
     callback act();
     callback toggle-hd();
+    callback show-page(int);
+    callback toggle-pack(int, int);
+    callback open-menus(int);
+    callback set-menus(int, int, int);
+    // 0 GitHub, 1 GameBanana
+    callback open-packs-page(int);
     callback cancel();
     callback info-action(string);
     callback info-close(string);
@@ -1124,7 +1357,157 @@ export component AppWindow inherits Window {
                 width: 1px;
                 background: Tok.line;
             }
-            VerticalLayout {
+            if root.page == 1: VerticalLayout {
+                HorizontalLayout {
+                    padding-top: root.small ? 12px : 18px;
+                    padding-bottom: 8px;
+                    padding-left: 20px;
+                    padding-right: 20px;
+                    spacing: 12px;
+                    Rectangle {
+                        width: 40px;
+                        height: 40px;
+                        border-radius: 6px;
+                        background: #26282e;
+                        border-width: 1px;
+                        border-color: Tok.line-strong;
+                        Text {
+                            text: "HD";
+                            color: #ffffff;
+                            font-size: 16px;
+                            font-weight: 700;
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Text {
+                            text: "MHGU HD Project";
+                            font-size: 18px;
+                            font-weight: 600;
+                        }
+                        Text {
+                            text: @tr("A separate mod, by {}", "Monkbreh");
+                            font-size: 12px;
+                            color: Tok.muted;
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    padding-top: 4px;
+                    padding-bottom: 12px;
+                    padding-left: 20px;
+                    padding-right: 20px;
+                    spacing: 8px;
+                    height: 34px;
+                    Text {
+                        text: @tr("Version {}", root.packs-version);
+                        font-size: 13px;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Badge {
+                            text: @tr("For the original game");
+                        }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                    }
+                }
+                Rectangle {
+                    height: 1px;
+                    background: Tok.line;
+                }
+                ScrollView {
+                    vertical-stretch: 1;
+                    content-width: self.visible-width;
+                    content-height: shots.preferred-height;
+                    shots := VerticalLayout {
+                        width: parent.visible-width;
+                        padding-top: 14px;
+                        padding-bottom: 12px;
+                        padding-left: 20px;
+                        padding-right: 20px;
+                        spacing: 12px;
+                        for p[i] in root.packs: VerticalLayout {
+                            if p.has-picture: box := Compare {
+                                height: 98px;
+                                // the large picture came out of here
+                                opacity: viewer.visible && root.view == i ? 0 : 1;
+                                sd: p.sd;
+                                hd: p.hd;
+                                line: root.lines[i];
+                                at-y: p.focus;
+                                line-moved(x) => {
+                                    root.lines[i] = x;
+                                }
+                                // where the large picture goes back to, for the one the viewer's arrows reach too
+                                property <bool> viewed: root.view == i;
+                                function from-here() {
+                                    root.from-x = self.absolute-position.x;
+                                    root.from-y = self.absolute-position.y;
+                                    root.from-width = self.width;
+                                    root.from-height = self.height;
+                                }
+                                changed viewed => {
+                                    if (self.viewed) {
+                                        self.from-here();
+                                    }
+                                }
+                                clicked => {
+                                    root.view = i;
+                                    self.from-here();
+                                    root.view-open = true;
+                                    keys.focus();
+                                }
+                            }
+                            Rectangle {
+                                height: words.preferred-height;
+                                words := VerticalLayout {
+                                    padding-top: 5px;
+                                    Text {
+                                        text: p.name;
+                                        font-size: 13px;
+                                        font-weight: 600;
+                                    }
+                                    Text {
+                                        text: p.about;
+                                        font-size: 12px;
+                                        color: Tok.muted;
+                                        overflow: elide;
+                                    }
+                                }
+                                if p.tip != "": TouchArea {
+                                    changed has-hover => {
+                                        root.tip-y = self.absolute-position.y + self.height + 4px;
+                                        root.tip = self.has-hover ? i : -1;
+                                    }
+                                }
+                            }
+                        }
+                        HorizontalLayout {
+                            alignment: start;
+                            spacing: 16px;
+                            Link {
+                                text: @tr("GitHub page");
+                                font-size: 12px;
+                                clicked => {
+                                    root.open-packs-page(0);
+                                }
+                            }
+                            Link {
+                                text: "GameBanana";
+                                font-size: 12px;
+                                clicked => {
+                                    root.open-packs-page(1);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if root.page == 0: VerticalLayout {
                 HorizontalLayout {
                     padding-top: root.small ? 12px : 18px;
                     padding-bottom: 8px;
@@ -1442,13 +1825,27 @@ export component AppWindow inherits Window {
                 spacing: 2px;
                 VerticalLayout {
                     horizontal-stretch: 1;
-                    Text {
-                        text: @tr("Install into");
-                        font-size: 20px;
-                        font-weight: 600;
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 18px;
+                        padding-bottom: 4px;
+                        TitleTab {
+                            text: "Definitive Edition";
+                            selected: root.page == 0;
+                            clicked => {
+                                root.show-page(0);
+                            }
+                        }
+                        TitleTab {
+                            text: @tr("Original game in HD");
+                            selected: root.page == 1;
+                            clicked => {
+                                root.show-page(1);
+                            }
+                        }
                     }
                     Text {
-                        text: @tr("The mod goes into every ticked place and stays up to date there.");
+                        text: root.page == 0 ? @tr("The mod goes into every ticked place and stays up to date there.") : @tr("A separate mod by {}. It redraws MHGU itself, not what this mod adds.", "Monkbreh");
                         font-size: 12px;
                         color: Tok.muted;
                         overflow: elide;
@@ -1501,7 +1898,191 @@ export component AppWindow inherits Window {
                     }
                 }
             }
-            ScrollView {
+            if root.page == 1: ScrollView {
+                vertical-stretch: 1;
+                content-width: self.visible-width;
+                content-height: table.preferred-height;
+                table := VerticalLayout {
+                    width: parent.visible-width;
+                    padding-top: 2px;
+                    padding-bottom: 12px;
+                    padding-left: 20px;
+                    padding-right: 20px;
+                    spacing: 6px;
+                    alignment: start;
+                    HorizontalLayout {
+                        Rectangle {
+                            horizontal-stretch: 1;
+                        }
+                        for p in root.packs: VerticalLayout {
+                            width: root.cell-width;
+                            padding-bottom: 2px;
+                            alignment: end;
+                            Text {
+                                // its own width: the height of two lines
+                                width: root.cell-width;
+                                text: p.name;
+                                font-size: 13px;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                                wrap: word-wrap;
+                            }
+                            Text {
+                                text: p.size;
+                                font-size: 12px;
+                                color: Tok.muted;
+                                horizontal-alignment: center;
+                            }
+                        }
+                    }
+                    for r[i] in root.pack-rows: Rectangle {
+                        height: 62px;
+                        border-radius: 6px;
+                        background: Tok.card;
+                        border-width: 1px;
+                        border-color: Tok.line;
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            spacing: 12px;
+                            VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: 36px;
+                                    height: 36px;
+                                    border-radius: 6px;
+                                    background: Tok.sel-strong;
+                                    Image {
+                                        width: 20px;
+                                        height: 20px;
+                                        source: Icons.kind(root.places[i].kind);
+                                        colorize: Palette.foreground;
+                                    }
+                                }
+                            }
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                alignment: center;
+                                min-width: 60px;
+                                HorizontalLayout {
+                                    spacing: 6px;
+                                    Text {
+                                        text: root.places[i].name;
+                                        font-weight: 600;
+                                        overflow: elide;
+                                    }
+                                    for c in root.places[i].chips: VerticalLayout {
+                                        alignment: center;
+                                        Chip {
+                                            text: c;
+                                        }
+                                    }
+                                    Rectangle {
+                                        horizontal-stretch: 1;
+                                    }
+                                }
+                                Text {
+                                    text: root.places[i].path;
+                                    font-size: 12px;
+                                    color: Tok.muted;
+                                    overflow: elide;
+                                }
+                            }
+                            HorizontalLayout {
+                                spacing: 0;
+                                for c[k] in r.cells: Rectangle {
+                                    property <bool> can: r.enabled && !c.locked && !root.busy;
+                                    width: root.cell-width;
+                                    background: tick.has-hover && self.can ? Tok.sel : transparent;
+                                    accessible-role: checkbox;
+                                    accessible-checkable: true;
+                                    accessible-checked: c.on || c.locked;
+                                    accessible-label: root.packs[k].name;
+                                    Rectangle {
+                                        x: 0;
+                                        width: 1px;
+                                        background: Tok.line;
+                                    }
+                                    tick := TouchArea {
+                                        enabled: parent.can;
+                                        mouse-cursor: parent.can ? MouseCursor.pointer : MouseCursor.default;
+                                        clicked => {
+                                            root.toggle-pack(i, k);
+                                        }
+                                    }
+                                    Check {
+                                        y: c.caption == "" ? (parent.height - self.height) / 2 : 12px;
+                                        on: c.on || c.locked;
+                                        opacity: !r.enabled || c.locked ? 0.45 : 1;
+                                    }
+                                    if c.caption != "": Text {
+                                        y: 36px;
+                                        width: min(self.preferred-width, parent.width - 8px);
+                                        text: c.caption;
+                                        font-size: 12px;
+                                        color: c.menus ? Tok.accent-text : Tok.muted;
+                                        overflow: elide;
+                                        if c.menus: TouchArea {
+                                            y: -4px;
+                                            height: parent.height + 8px;
+                                            enabled: !root.busy;
+                                            mouse-cursor: pointer;
+                                            clicked => {
+                                                root.open-menus(i);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Rectangle {
+                        height: own.preferred-height;
+                        border-radius: 6px;
+                        border-width: 1px;
+                        border-color: Tok.line;
+                        own := HorizontalLayout {
+                            width: parent.width;
+                            padding: 12px;
+                            spacing: 12px;
+                            VerticalLayout {
+                                alignment: start;
+                                Image {
+                                    width: 36px;
+                                    height: 36px;
+                                    source: @image-url("../assets/icon-256.png");
+                                    image-rendering: pixelated;
+                                }
+                            }
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                spacing: 2px;
+                                Text {
+                                    text: @tr("Definitive Edition has HD textures of its own");
+                                    font-weight: 600;
+                                    wrap: word-wrap;
+                                }
+                                Text {
+                                    text: @tr("They cover the monsters, maps and gear it adds, and show only while the original gear is in HD too.");
+                                    font-size: 12px;
+                                    color: Tok.muted;
+                                    wrap: word-wrap;
+                                }
+                                HorizontalLayout {
+                                    alignment: start;
+                                    Link {
+                                        text: @tr("Their box is on its tab");
+                                        font-size: 12px;
+                                        clicked => {
+                                            root.show-page(0);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if root.page == 0: ScrollView {
                 vertical-stretch: 1;
                 content-width: self.visible-width;
                 content-height: rows.preferred-height;
@@ -1645,6 +2226,137 @@ export component AppWindow inherits Window {
                     }
                 }
             }
+            // this mod's own HD textures
+            if root.page == 0 && root.hd-shown: HorizontalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 4px;
+                padding-bottom: 10px;
+                Rectangle {
+                    height: max(60px, hd-card.preferred-height);
+                    border-radius: 6px;
+                    border-width: 1px;
+                    border-color: root.hd-state == 1 ? Tok.warn.transparentize(0.5) : root.hd-on ? Tok.accent.transparentize(0.5) : Tok.line;
+                    background: root.hd-state == 1 ? Tok.bar(2) : hd-ta.has-hover && !root.busy ? Tok.card-hover : Tok.card;
+                    opacity: root.busy ? 0.5 : 1;
+                    accessible-role: checkbox;
+                    accessible-checkable: true;
+                    accessible-checked: root.hd-on;
+                    accessible-label: @tr("This mod's HD textures");
+                    hd-ta := TouchArea {
+                        enabled: !root.busy;
+                        mouse-cursor: pointer;
+                        clicked => {
+                            root.toggle-hd();
+                        }
+                    }
+                    hd-card := HorizontalLayout {
+                        padding-top: 8px;
+                        padding-bottom: 8px;
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        spacing: 12px;
+                        VerticalLayout {
+                            alignment: center;
+                            Check {
+                                on: root.hd-on;
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 36px;
+                                height: 36px;
+                                Image {
+                                    width: 36px;
+                                    height: 36px;
+                                    source: @image-url("../assets/icon-256.png");
+                                    image-rendering: pixelated;
+                                }
+                                Rectangle {
+                                    x: 18px;
+                                    y: 24px;
+                                    width: 22px;
+                                    height: 14px;
+                                    border-radius: 3px;
+                                    background: Tok.accent;
+                                    Text {
+                                        text: "HD";
+                                        color: Palette.accent-foreground;
+                                        font-size: 10px;
+                                        font-weight: 700;
+                                    }
+                                }
+                            }
+                        }
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            HorizontalLayout {
+                                spacing: 6px;
+                                Text {
+                                    text: @tr("This mod's HD textures");
+                                    font-weight: 600;
+                                    overflow: elide;
+                                }
+                                Text {
+                                    text: root.hd-size;
+                                    font-size: 12px;
+                                    color: Tok.muted;
+                                    vertical-alignment: center;
+                                }
+                                Rectangle {
+                                    horizontal-stretch: 1;
+                                }
+                            }
+                            HorizontalLayout {
+                                spacing: 5px;
+                                if root.hd-state == 1: VerticalLayout {
+                                    alignment: start;
+                                    padding-top: 2px;
+                                    Image {
+                                        width: 12px;
+                                        height: 12px;
+                                        source: Icons.warn;
+                                        colorize: Tok.warn;
+                                    }
+                                }
+                                Text {
+                                    horizontal-stretch: 1;
+                                    text: root.hd-text;
+                                    font-size: 12px;
+                                    color: Tok.muted;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                        if root.hd-state == 1: VerticalLayout {
+                            alignment: center;
+                            Button {
+                                text: @tr("Get the game's HD");
+                                clicked => {
+                                    root.show-page(1);
+                                }
+                            }
+                        }
+                        if root.hd-state == 2: VerticalLayout {
+                            alignment: center;
+                            Text {
+                                text: @tr("On");
+                                font-size: 13px;
+                                font-weight: 600;
+                                color: Tok.ok;
+                                horizontal-alignment: right;
+                            }
+                            Text {
+                                text: @tr("The game is in HD too");
+                                font-size: 12px;
+                                color: Tok.muted;
+                            }
+                        }
+                    }
+                }
+            }
             // the footer: the one action
             Rectangle {
                 height: max(72px, foot.preferred-height);
@@ -1706,42 +2418,6 @@ export component AppWindow inherits Window {
                             padding-top: 6px;
                             Bar {
                                 value: root.foot-progress;
-                            }
-                        }
-                    }
-                    if root.hd-shown && !root.busy: VerticalLayout {
-                        alignment: center;
-                        horizontal-stretch: 0;
-                        Rectangle {
-                            accessible-role: checkbox;
-                            accessible-checkable: true;
-                            accessible-checked: root.hd-on;
-                            accessible-label: @tr("HD textures");
-                            HorizontalLayout {
-                                spacing: 10px;
-                                VerticalLayout {
-                                    alignment: center;
-                                    Check {
-                                        on: root.hd-on;
-                                    }
-                                }
-                                VerticalLayout {
-                                    Text {
-                                        text: @tr("HD textures");
-                                        font-size: 13px;
-                                    }
-                                    Text {
-                                        text: @tr("Needs an HD texture mod");
-                                        font-size: 11px;
-                                        color: Tok.muted;
-                                    }
-                                }
-                            }
-                            TouchArea {
-                                mouse-cursor: pointer;
-                                clicked => {
-                                    root.toggle-hd();
-                                }
                             }
                         }
                     }
@@ -1876,6 +2552,213 @@ export component AppWindow inherits Window {
                             wrap: word-wrap;
                         }
                     }
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------ the HD Project's page
+    if root.tip >= 0 && !root.view-open: Rectangle {
+        x: 20px;
+        y: min(root.tip-y, root.height - self.height - 8px);
+        width: 420px;
+        height: tip-text.preferred-height + 20px;
+        border-radius: 6px;
+        background: Tok.flyout;
+        border-width: 1px;
+        border-color: Tok.line-strong;
+        drop-shadow-blur: 16px;
+        drop-shadow-color: #00000060;
+        tip-text := Text {
+            x: 12px;
+            y: 10px;
+            width: parent.width - 24px;
+            text: root.packs[root.tip].tip;
+            font-size: 12px;
+            wrap: word-wrap;
+        }
+    }
+    if root.menus-place >= 0: TouchArea {
+        clicked => {
+            root.menus-place = -1;
+        }
+        Rectangle {
+            x: parent.width - self.width - 20px;
+            width: 260px;
+            height: choice.preferred-height;
+            border-radius: 8px;
+            background: Tok.flyout;
+            border-width: 1px;
+            border-color: Tok.line;
+            drop-shadow-blur: 24px;
+            drop-shadow-color: #00000060;
+            TouchArea { }
+            choice := VerticalLayout {
+                padding: 14px;
+                spacing: 8px;
+                Text {
+                    text: root.menus-title;
+                    font-weight: 600;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: @tr("Controller");
+                    font-size: 12px;
+                    color: Tok.muted;
+                }
+                ComboBox {
+                    model: root.menus-pads;
+                    current-index: root.menus-pad;
+                    selected => {
+                        root.set-menus(root.menus-place, self.current-index, root.menus-lang);
+                    }
+                }
+                Text {
+                    text: @tr("The game's language");
+                    font-size: 12px;
+                    color: Tok.muted;
+                }
+                ComboBox {
+                    model: root.menus-langs;
+                    current-index: root.menus-lang;
+                    selected => {
+                        root.set-menus(root.menus-place, root.menus-pad, self.current-index);
+                    }
+                }
+                Button {
+                    text: @tr("Done");
+                    clicked => {
+                        root.menus-place = -1;
+                    }
+                }
+            }
+        }
+    }
+    // the large picture: it grows out of its box in the left panel and goes back there; a click magnifies that spot
+    viewer := Rectangle {
+        property <float> t: root.view-open ? 1 : 0;
+        animate t { duration: 380ms; easing: cubic-bezier(0.3, 0, 0.1, 1); }
+        property <length> w: min(min(880px, self.width - 120px), (self.height - 105px) * 16 / 9);
+        property <length> h: self.w * 9 / 16;
+        property <PackItem> pack: root.packs[root.view];
+        visible: self.t > 0.001;
+        function close() {
+            root.magnified = false;
+            root.view-open = false;
+        }
+        function go(by: int) {
+            root.magnified = false;
+            root.view = Math.mod(root.view + by + root.packs.length, root.packs.length);
+        }
+        function line(by: float) {
+            root.lines[root.view] = clamp(root.lines[root.view] + by, 0.02, 0.98);
+        }
+        Rectangle {
+            background: #000000;
+            opacity: 0.88 * viewer.t;
+        }
+        keys := FocusScope {
+            key-pressed(e) => {
+                if (e.text == Key.Escape) {
+                    if (root.magnified) {
+                        root.magnified = false;
+                    } else {
+                        viewer.close();
+                    }
+                } else if (e.text == Key.LeftArrow) {
+                    viewer.line(-0.04);
+                } else if (e.text == Key.RightArrow) {
+                    viewer.line(0.04);
+                }
+                // nothing below the picture hears the keyboard
+                return accept;
+            }
+        }
+        TouchArea {
+            clicked => {
+                viewer.close();
+            }
+            scroll-event => {
+                accept
+            }
+        }
+        Compare {
+            x: root.from-x + ((viewer.width - viewer.w) / 2 - root.from-x) * viewer.t;
+            y: root.from-y + ((viewer.height - viewer.h) / 2 - 10px - root.from-y) * viewer.t;
+            width: root.from-width + (viewer.w - root.from-width) * viewer.t;
+            height: root.from-height + (viewer.h - root.from-height) * viewer.t;
+            sd: viewer.pack.sd;
+            hd: viewer.pack.hd;
+            line: root.lines[root.view];
+            zoom: root.magnified ? 2.2 : 1;
+            animate zoom { duration: 380ms; easing: cubic-bezier(0.3, 0, 0.1, 1); }
+            // from the box's part of the picture to the clicked spot
+            at-x: root.at-x;
+            at-y: viewer.pack.focus + (root.at-y - viewer.pack.focus) * viewer.t;
+            line-moved(x) => {
+                root.lines[root.view] = x;
+            }
+            clicked(x, y) => {
+                // on its way back: the same spot, so that it does not jump
+                if (!root.magnified && self.zoom < 1.01) {
+                    root.at-x = x;
+                    root.at-y = y;
+                }
+                root.magnified = !root.magnified;
+            }
+        }
+        Rectangle {
+            opacity: viewer.t;
+            HorizontalLayout {
+                x: (viewer.width - viewer.w) / 2;
+                y: (viewer.height + viewer.h) / 2 + 2px;
+                width: viewer.w;
+                height: 24px;
+                spacing: 14px;
+                Text {
+                    text: viewer.pack.name;
+                    color: #ffffff;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+                Text {
+                    horizontal-stretch: 1;
+                    text: viewer.pack.about;
+                    color: #ffffffb0;
+                    font-size: 13px;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                Text {
+                    text: @tr("Drag the line to compare, click to magnify");
+                    color: #ffffffb0;
+                    font-size: 13px;
+                    vertical-alignment: center;
+                }
+            }
+            ViewerButton {
+                x: parent.width - self.width - 14px;
+                y: 14px;
+                icon: Icons.close;
+                label: @tr("Close");
+                clicked => {
+                    viewer.close();
+                }
+            }
+            ViewerButton {
+                x: ((viewer.width - viewer.w) / 2 - self.width) / 2;
+                text: "‹";
+                label: @tr("Previous picture");
+                clicked => {
+                    viewer.go(-1);
+                }
+            }
+            ViewerButton {
+                x: viewer.width - ((viewer.width - viewer.w) / 2 + self.width) / 2;
+                text: "›";
+                label: @tr("Next picture");
+                clicked => {
+                    viewer.go(1);
                 }
             }
         }
