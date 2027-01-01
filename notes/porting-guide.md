@@ -1079,6 +1079,13 @@ Formats and readers: `notes/3u-formats.md`. His own notes are the worked example
   starts` GU reads its host's, whose areas the map may lack, and the game crashes on loading.
 - **Look at the picture in GU beside the source game's**, from the same spot and with the same values read off: light
   that is only a little too strong adds up on glow, falls and mist (`notes/3u-formats.md`, Maps).
+- **What a file names comes before it in the arc**: textures, MRL, MOD, EAN, EFL, PEL, then schedulers and lists, as in
+  Capcom's arcs (EFL -> texture 765 times of 765, PEL -> EFL 469 of 469; cuts too in its stage arcs, in its monster arcs
+  a few come later, as in em001_04). GU looks an effect's pictures up while it loads the effect. With a cut (EAN) or a
+  texture that comes later the effect starts, at the right place and time, and draws nothing: no error, no line in any
+  log. The three maps' eruptions, spray and falling sand were missing that way, and parts of two of his own.
+- **A map's effect that goes on needs a set of its own** (torches, mist, flies): in the area's filter schedule it never
+  starts (`notes/3u-formats.md`, Maps). Film every placed effect from a spot a hunter can reach.
 - **MHGU Recomp's test options save rounds** (its `runtime/hle/quickhunt.c`, `emtrace.c`, `dummy.c`): `MHGU_QUICKHUNT`
   starts a quest by its number, `MHGU_SUMMON` puts the monster in front of the hunter, `emact` in the control file
   starts any of his actions, `MHGU_EMTRACE` logs them. The refused arc and a map drawn at twice its size showed up

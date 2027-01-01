@@ -41,8 +41,9 @@ Found and built as on the Sandy Plains (its section 3):
   of the area's model, as in Capcom's areas, with 3U's textures and flow. Capcom's own have GU's reflections.
 - What 3U shows only to a diver is left out: the plants and the mist of the lake's bed, its dirt, the surface from below
   (camp, 4, 6 and 8; `notes/3u-formats.md`, Maps). In GU they shone through the water of area 6.
-- 27 effects in the camp, 1 to 11 in areas 2, 6, 8, 9: insects, falling leaves and drops, light. Those that 3U starts
-  anew after a random time come in a fixed round of sixteen different waits (`map3u.restarts`).
+- 27 placed effects in the camp (torches, the fire, the falls' spray and mist, falling drops), 1 to 11 in areas 2, 6, 8
+  and 9 (falls, spray, mist, waves, drops). Those that 3U starts anew after a random time come in a fixed round of
+  sixteen different waits (`map3u.restarts`).
 - Themes: battle request 82 (BGM 0x915), jingle 72.
 - Whole map: MH3U's picture without areas 3 and 5; the others keep their numbers. The drop 7 -> 6 has GU's dotted arrow.
 

@@ -83,6 +83,20 @@ What a 3U port starts from. Every line is marked: (C) confirmed on the EUR ROM, 
   0x20120224). `tools/efl3u2gu.py` reorders them; the 3DS's EFL is an older version with the same blocks and is only
   used to check it (`selftest`). The Wii U's effect textures are twice as large and its billboard sizes half of the
   3DS's, so all three come from the Wii U.
+- (C) GU keeps the width of a strip (EFL unit type 1) x 16 in 16 bits (0xaba5cc): one wider than 2,047 wraps round and
+  shows as a thin line. GU's own are 1,500 wide at most. Of MH3U's, twenty are wider: 17 of the Volcano's eruptions (up
+  to 42,000), em041_025, em041_026 and em072_025 (2,300). `tools/efl3u2gu.py` sheet() makes sheets (type 2) of them,
+  which have no such limit: upright on their foot and turned to the camera about their own axis, like the strip. On film
+  the same line drawn both ways is the same picture.
+- (C) A strip cuts its picture out of the texture in pixels (EAN frame's x, y, w, h: 0xab956c), a sheet in fractions of
+  it (the frame's UVs). The Volcano's two fire clouds name an EAN that doesn't fit their texture: whole as strips, a
+  quarter as sheets, so sheet() gives them an EAN of one cell. Seen with a texture of four colours.
+- (C) A strip that adds light (blend 0, the top byte of a unit's first word) shows nothing in GU while the u16 at +0x16
+  of its unit is 0, as it is in all but one of MH3U's 1,745 effects (and in nearly all of MH4U's). GU copies it to the
+  fourth byte of the strip's vertices (0xa59bd8, 0xa74838, 0xaba5cc); it may be (G) the depth over which an effect
+  fades where it meets the ground. On film: with 0 only alpha (blend 1) and no blend (16) show, of the eight tried;
+  with 1 to 255 adding shows as well. Sheets and billboards show with 0 too. 241 of MH3U's 416 strips aren't alpha, 6
+  of GU's 421, all six with a value: `tools/efl3u2gu.py` gives MH3U's the least of these, 5.
 - (C) MRL (3DS): 4U's layout and constants, other record numbers (3U's own shader package). `tools/mrl.py` picks the
   package by the hash in the file: all 409 enemy files read with a blend state and a colour map in every material.
 - (C) ESQ (`effect\esq\em\emNNN`, 0x20110217; `tools/efl3u2gu.py` esq()): which effect a monster plays, when and where;
@@ -230,6 +244,15 @@ exits and breakables.
 - (C) An area's own effects are schedulers `mNNaXXd_000` of the class uStageEffect (0x6e8b3bd3): list, place, turn
   (radians), scale, colour, and the limits of a random wait before each new start. mSpecialFlag (+0x22c) 3, the
   Volcano's eruption, also shakes the camera and plays request 15 of the area's bank 85 frames after a start (0x2c3f80).
+  The wait counts in the frames of the effect files, 60 a second, as GU's schedulers do.
+- (C) An effect's elements (EFL) carry two masks, the first words of their time block; a record (PEL +0x48, +0x4c) plays
+  the elements its own masks share a bit with. The eruptions' elements have mask 2, so a record with mask 1, right for
+  most monster effects, shows nothing. The one record a scheduler posts in GU (`effect\pel\em\em088_00u` key 600) asks
+  for all of them: `map3u.POSTED`.
+- (C) In GU such an effect belongs in one of the area's five sets (`-a00` .. `-a04`), which play and begin again
+  (uScheduler, 0x966164); one that goes on has a set no quest sees the end of (`map3u.FOREVER`). The filter's scheduler
+  (`-f`) is of another class: uMhScheduler plays only the section the stage asks for, of 13 it gets from 0x4fe75c, and
+  rests at frame 0 in an ordinary area (0x5187f8). What one puts there never starts, at whatever length.
 - (C) The 3DS's arcs of the Volcano's files 4 to 7 hold effects no list names; the Wii U's lack them.
 - (C) Some scenery is in no map file: 0x6420e0(_, map, file) makes it in code, from the model paths at 0xb00d94. In the
   Flooded Forest rain before the camera (0x160460, `m03d-s00`; files 0 to 5 and 7 to 10, off under some roofs), schools

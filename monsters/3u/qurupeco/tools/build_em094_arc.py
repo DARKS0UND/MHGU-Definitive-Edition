@@ -471,8 +471,11 @@ def main(name):
     held = {}
     for p, t, d in ents:
         assert held.setdefault((p, t), d) == d, 'two different files at %s' % p
-    rank = {T['TEX']: 0, T['MRL']: 1, T['MOD']: 2, TG['WAVE']: 4, TG['BANK']: 5, TG['REQ']: 6}
-    out = sorted((k + (d,) for k, d in held.items()), key=lambda e: rank.get(e[1], 3))
+    # what a file names comes before it, as in most of Capcom's arcs: GU looks up what an effect draws while it loads
+    # the effect, and a cut (EAN) that comes later leaves its elements out
+    rank = {T['TEX']: 0, T['MRL']: 1, T['MOD']: 2, T['EAN']: 3, T['EFL']: 4, T['PEL']: 5, TG['WAVE']: 7, TG['BANK']: 8,
+            TG['REQ']: 9}
+    out = sorted((k + (d,) for k, d in held.items()), key=lambda e: rank.get(e[1], 6))
     assert set(order) <= set(held), sorted(set(order) - set(held))
     arc = arcpack.build(out)
     ver, back = arcpack.read(arc)

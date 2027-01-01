@@ -12,6 +12,7 @@ sizes, the same values in the packed words, and 1,062 of 3,343 emitters and 458 
   * unit +0x18 bits 12-15 (Intensity) are dropped, as in every file Capcom took over: the factor is at +0x20 too
     (tools/efl4u2gu.py UNIT_INTENSITY). Bit 19, which 4U's files lack, is there already.
   * The textures are twice the 3DS's and the billboards' sizes half of them: textures, EAN and EFL go together.
+  * A strip (unit type 1) wider than GU can draw one becomes a sheet (type 2): sheet().
 
 What a monster plays when is in its effect sequence (ESQ 0x20110217), which 4U and GU no longer have: esq() reads it.
 """
@@ -25,6 +26,12 @@ HALVES, BYTES, NIBBLES, BITS = (16, 16), (8, 8, 8, 8), (4,) * 8, (1,) * 32
 UNIT = {0: BYTES, 0x14: HALVES, 0x18: (4, 4, 4, 4, 1, 1, 1, 1, 4, 8), 0x38: HALVES, 0x3C: HALVES, 0x40: (8, 8, 16),
         0x44: HALVES}
 INTENSITY = 0xF000                                  # unit +0x18
+STRIP_MAX = 2047                                    # GU keeps a strip's width x 16 in 16 bits (0xaba5cc)
+WHOLE = b'effect\\tex\\qe\\qe000\\qe000_tex64'      # an EAN of 3U's with one cell, the whole picture
+# Unit +0x16, GU's own (0 in nearly all of 3U's and 4U's files): the fourth byte of a strip's vertices (0xa59bd8,
+# 0xa74838, 0xaba5cc). At 0 a strip of any blend but alpha (a unit's byte 3, 1) shows nothing. 5 is the least GU gives
+# such a strip: em037_00_004
+STRIP_EDGE = 5
 
 
 def strings(a, b, more):
@@ -88,6 +95,49 @@ def block(d, at, end, kind):
     return words(b, fields)
 
 
+def strip_width(b):
+    """the greatest width of a strip's unit (GU's byte order): its size x its width, each a value or a curve"""
+    width = 1
+    for value, curve in ((0x28, 0x3A), (0x180, 0x1AA)):
+        at = struct.unpack_from('<H', b, curve)[0]
+        keys = struct.iter_unpack('<4x2f', b[at + 4:at + 4 + 12 * b[at]]) if at else [
+            struct.unpack_from('<2f', b, value)]
+        width *= max(abs(v) + abs(more) for v, more in keys)
+    return width
+
+
+def sheet(b):
+    """A strip's unit (GU's byte order) as the sheet that looks like it (type 2, corners in floats: 0x9b6b10): upright
+    on its foot and turned to the camera about its own axis (0xafcce8), whatever way the effect is turned, as in GU's
+    own em037_00_002. Only for a straight strip that stands upright, which 3U's wide ones all do."""
+    axis, along = b[0x1E0] & 15, b[0x1E1] & 15
+    turn = tuple(round(x, 3) for x in struct.unpack_from('<6f', b, 0x1B0))
+    up = (axis, *turn) in ((2,) + (0,) * 6, (5, 1.571) + (0,) * 5)          # +y, or -z turned a quarter about x
+    if b[0x170:0x178] != bytes((4, 2, 0, 0, 0, 4, 0, 0)) or not up:
+        raise ValueError('a strip %d wide that is not one upright line: GU draws %d at most' % (
+            strip_width(b), STRIP_MAX))
+    out = bytearray(b[:0x170] + bytes(0x80))
+    out[6] |= 0x10                                  # without the effect's own turn (0xaeca60, 0xa5a128)
+    out[0x51] ^= 2                                  # a strip's picture runs from its foot, a sheet's from its top
+    # A strip is cut out of its texture in pixels (0xab956c), a sheet in fractions of it. The Volcano's fire clouds have
+    # a texture of one 64 x 64 cloud and an EAN of three cells that size: as a strip the whole cloud, else a quarter.
+    if struct.unpack_from('<f', b, 0x5C)[0]: out[0x130:0x170] = WHOLE.ljust(0x40, b'\0')
+    struct.pack_into('<If', out, 0x1A0, 0x360044 | along << 8, 1.0)
+    struct.pack_into('<I', out, 0x1B8, 5000)        # this and the ones: as in every sheet of both games
+    struct.pack_into('<4f', out, 0x1E0, *[1.0] * 4)
+    w, h = struct.unpack_from('<4f', b, 0x180), struct.unpack_from('<4f', b, 0x1E8)     # value, more, growth, more
+    struct.pack_into('<8f', out, 0x1C0, *(x / 2 for x in w[:2] + h[:2] + w[2:] + h[2:]))
+    for field, old, part in ((0x3A, 0x3A, 1), (0x42, 0x42, 1), (0x1B0, 0x1AA, 0.5), (0x1B4, 0x1E2, 0.5)):
+        at = struct.unpack_from('<H', b, old)[0]
+        if not at: continue
+        curve = bytearray(b[at:at + 4 + 12 * b[at]])
+        for i in range(8, len(curve), 12) if part != 1 else ():
+            struct.pack_into('<2f', curve, i, *(x * part for x in struct.unpack_from('<2f', curve, i)))
+        struct.pack_into('<H', out, field, len(out))
+        out += curve + bytes(-len(curve) % 16)
+    return bytes(out) + bytes(len(b) - len(out))
+
+
 def efl(d):
     """a Wii U effect file (EFL) as GU's"""
     magic, version = struct.unpack_from('>II', d, 0)
@@ -114,6 +164,11 @@ def efl(d):
     for at, end in zip(starts, starts[1:]):
         b = bytearray(block(d, at + 0x30, end + 0x30, kinds[at]))
         if kinds[at][0] == 1: struct.pack_into('<I', b, 0x18, struct.unpack_from('<I', b, 0x18)[0] & ~INTENSITY)
+        if kinds[at] == (1, 1) and strip_width(b) > STRIP_MAX:
+            b = sheet(b)
+            for i in range(0x34, table, 16):
+                if struct.unpack_from('<I', out, i)[0] >> 8 == at: out[i] = 2
+        elif kinds[at] == (1, 1) and b[3] != 1: struct.pack_into('<H', b, 0x16, STRIP_EDGE)
         out += b
     return bytes(out)
 

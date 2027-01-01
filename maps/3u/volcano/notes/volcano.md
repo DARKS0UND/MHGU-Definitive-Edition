@@ -35,8 +35,10 @@ Found and built as on the Sandy Plains (its section 3):
 - The light of 5 to 10 is strong and red, dimmed by the rule of every 3U map (`map3u.BODY_LIGHT`): on hunters the most
   in 7, to 0.55, on monsters in 8, to 0.66. In 9 it comes from below, from the lava (C, its direction in the area's
   filter).
-- Four effects in the camp, two in 3, five in 9, four in 10: the glow, the smoke and the eruptions far off. Those that
-  3U starts anew after a random time come in a fixed round of sixteen different waits (`map3u.restarts`).
+- Placed effects: in the camp a glow, ash, haze and the summit's eruption, two in 3, in 9 the haze, three small
+  eruptions and the great one, in 10 three small and a great one. The great ones are columns up to 42,000 wide, which GU
+  cannot draw as MH3U does (`notes/3u-formats.md`, strips). Those that 3U starts anew after a random time come in a
+  fixed round of sixteen different waits (`map3u.restarts`).
 - The ore only this map has (3U's look 18, `m05i-t-kouseki4`) stands at one spot of 10 and on the hidden ledge, in the
   slot of GU's hive, which no point here uses.
 - Themes: battle request 84 (BGM 0x916), jingle 74.
@@ -72,8 +74,9 @@ MH3U's five, on the boards where GU has a tour of its own Volcano, which is also
 
 ## 7. Deviations from MH3U
 Those of the Sandy Plains (its section 9), and:
-- the eruption seen from 9 has neither its rumble nor its shake of the camera (3U: 85 frames after each start, 0x2c3f80;
-  GU's object for placed effects has no such thing);
+- the great eruption of 9 has neither its rumble nor its shake of the camera (3U: 85 frames after each start, 0x2c3f80;
+  GU's effects reach the sounds of hunters, of monsters and the common ones, 0x4f0088, not the area's), and two of its
+  spark trails narrow again while they fade, where 3U's go on widening (they pass GU's limit by growing);
 - the fixed round of the restarting effects;
 - the lightning on the horizon of 0, 2, 3 and 4, which MH3U makes in code (`notes/3u-formats.md`);
 - one placed sound of 3 names a wave neither version of MH3U has: left out;

@@ -273,12 +273,12 @@ def brightest(way1, colour1, way2, colour2):
                for a, b in zip(colour1, colour2))
 
 
-def filter_3u(d3, posts):
+def filter_3u(d3):
     """GU's filter (FILTER) with the lights, the fog and the haze of a 3U area's: 3U has the same nine objects in every
     area, and heat haze in some. What 3U has no counterpart for is off. The bloom is 3U's, a blur of the whole picture
     over the picture (threshold 0), at a third of its colour: GU's adds more, and to linear light. With that the dark
     rock and the ground beside the lava of the Volcano's areas 7, 8 and 10 come out as in pictures of MH3U (C, within
-    10 of 255). posts: schedulers whose objects it takes too"""
+    10 of 255)"""
     u, g = sdl.parse(sdl.convert_4u(d3)), sdl.parse(dict(((p, t), d) for p, t, d in
                                                          arcpack.read(hm.gu_file(FILTER[0]))[1])[FILTER[1], T_SDL])
     src3 = {}
@@ -350,7 +350,6 @@ def filter_3u(d3, posts):
     sdl.remove_objects(g, lambda c, n: n == 'GodRaysFilter')
     sdl.remove_objects(u, lambda c, n: n != 'HazeFilter')       # the same class in both games (0x70cc7783)
     join(g, u)
-    for s in posts: join(g, s)
     return sdl.build(g)
 
 
@@ -374,11 +373,10 @@ def build_area(cfg, k, rep):
         if t == T_SDL and re.search(r'-a0\d$', p): drop |= set(sdl.resource_paths(sdl.parse(d)))
     ents = [e for e in ents if not (e[1] == T_SDL and re.search(r'-a0\d$', e[0]))]
     ents = area_sounds(cfg, k, ents)
-    files, on, again = area_effects(cfg, k, r)
+    files, posts = area_effects(cfg, k, r)
     sheets, wet, seen = {}, set(), {gmain}
-    sets, r['sets'] = area_sets(cfg, a3, sheets, wet, again)
+    sets, r['sets'] = area_sets(cfg, a3, sheets, wet, posts)
     r['loops'] = [s['frames'] for s in sets]
-    tail += files
     for i, ns in enumerate(sets):
         ms, cols = hm.props_of(ns, r)
         if cols: raise ValueError('%s: a set with collision: %s' % (a3, cols))
@@ -393,9 +391,9 @@ def build_area(cfg, k, rep):
         tail.append(('stage\\%sd\\%s\\sdl\\%s-a%02d' % (cfg.g, g, g, i), T_SDL, sdl.build(ns)))
     fpath = 'stage\\%sd\\%s\\sdl\\%s-f' % (cfg.g, g, g)
     at = [i for i, e in enumerate(ents) if e[0] == fpath and e[1] == T_SDL][0]
-    ents[at] = (fpath, T_SDL, filter_3u(src('stage\\%sd\\%s\\sdl\\%s-f' % (cfg.s3, a3, a3), T_SDL), on))
+    ents[at] = (fpath, T_SDL, filter_3u(src('stage\\%sd\\%s\\sdl\\%s-f' % (cfg.s3, a3, a3), T_SDL)))
     out, r['dropped_textures'] = hm.ordered(ents, drop, hm.models_textures(models), models, tail)
-    return keep_alpha(out)
+    return keep_alpha(files + out)
 
 
 def area_sounds(cfg, k, ents):
@@ -432,14 +430,20 @@ def keep_alpha(ents):
 # 3U places an area's own effects (swarms, falling sand) in one more scheduler, as objects of STAGE_EFFECT. GU has a
 # class for that too, uFestActorModel (EFFECT_LIKE is the one Capcom placed): when its flag is set it posts the record
 # with its key of its effect list in the area on screen (0x53c344), and the effect ends with the object (0x43224). A
-# filter's scheduler plays once, a set's loops (0x5009e4, 0x966164): the first takes the effects that go on, the others
-# the ones 3U starts anew after a time.
+# set's scheduler plays and begins again (0x966164); one for the effects that go on never comes to its end (FOREVER).
+# The filter's stays in one of 13 sections the stage gives it (0x4fe75c, 0x5187f8), at its first frame in an ordinary
+# area: what it should post never starts (C, film).
 STAGE_EFFECT, U_POST = 0x6e8b3bd3, 0x7d914bd3
 RUMBLE = 3                    # an eruption: 85 frames after each start 3U also plays request 15 of
                               # the area's bank and shakes the camera (0x2C3F80)
 EFFECT_LIKE = 'arc/stage/m27d/a01.arc', 'stage\\m27d\\m27a01d\\sdl\\m27a01d-f'
 ONCE = 2 << 24                                      # key mode: set as its frame passes
+FOREVER = 0x7FFFFF                                  # 38 hours at 60 a second
 PEL_POS, PEL_SCALE, PEL_KEY, PEL_SIZE = 2, 34, 50, 162
+# the rest of a posted effect's record, as in the one Capcom's own scheduler posts (effect\pel\em\em088_00u, key 600):
+# at its own place and turn, and all the elements of the file (+0x48; the eruptions' answer to 2 only)
+POSTED = bytearray(bytes(0x34) + efl4u2gu.PEL_TAIL_WORLD)
+POSTED[0x34], POSTED[0x38:0x3a], POSTED[0x48:0x4c] = 0, bytes(2), b'\xff' * 4
 
 
 def restarts(n, low, high):
@@ -473,11 +477,12 @@ def post_scheduler(pel, key, waits):
 
 
 def area_effects(cfg, k, rep):
-    """(the entries of the effects 3U places in the area, [schedulers posting those that go on], [.. those it starts
-    anew])"""
+    """(the entries of the effects 3U places in the area, [a scheduler posting each]). GU looks up what an effect draws
+    while it loads the effect: its pictures and cuts come before it, as in Capcom's stage arcs, or nothing shows (C,
+    films of the Volcano's eruptions)"""
     a3, pel = '%sa%02dd' % (cfg.s3, cfg.files[k]), 'effect\\pel\\st\\m%02d\\a%02d' % (cfg.folder, k)
     s = sdl.parse(src('effect\\sdl\\st\\%sd\\%s\\%s_000' % (cfg.s3, a3, a3), T_SDL))
-    records, files, on, again = [], {}, [], []
+    records, files, posts = [], {}, []
     for n, (_, name, cls, tr) in enumerate(sdl.objects(s), 1):
         track = {x: sdl.values(s, t)[0] for x, t in tr.items()}
         more = set(track) - {'mpEffectList', 'mPos', 'mAngle', 'mScale', 'mLoopFrame', 'mIsOnlinePause',
@@ -488,8 +493,8 @@ def area_effects(cfg, k, rep):
         turn = tuple(math.degrees(x) for x in track.get('mAngle', (0.0,) * 3)[:3])
         records.append(efl4u2gu.pel_record(path, dict(
             id=n, joint=-1, pos=track['mPos'][:3], rot=turn, scl=track.get('mScale', (1.0,) * 3)[:3],
-            gu=bytes(0x34) + efl4u2gu.PEL_TAIL_WORLD)))
-        (again if period[1] else on).append(post_scheduler(pel, n, restarts(n, *period) if period[1] else [100]))
+            gu=POSTED)))
+        posts.append(post_scheduler(pel, n, restarts(n, *period) if period[1] else [FOREVER]))
         rep.setdefault('effects', []).append('%s at %s%s' % (
             path, [round(x) for x in track['mPos'][:3]], ', every %d to %d frames' % (*period,) if period[1] else '')
             + ' without its rumble' * ('mSpecialFlag' in track))
@@ -499,7 +504,8 @@ def area_effects(cfg, k, rep):
             if p in s4.tex4_index(): files[p, T_TEX] = s4.convert_texture(p)
             else: files[p, efl3u2gu.T_EAN] = efl3u2gu.ean(src(p, efl3u2gu.T_EAN))
     if records: files[pel, hm.T_PEL] = b'PEL\0' + struct.pack('<4I', 15, 0, 0, len(records)) + b''.join(records)
-    return [(p, t, d) for (p, t), d in files.items()], on, again
+    order = {efl3u2gu.T_EFL: 1, hm.T_PEL: 2}
+    return sorted(((p, t, d) for (p, t), d in files.items()), key=lambda e: order.get(e[1], 0)), posts
 
 
 def sun_list(cfg, gu_list, rep):
