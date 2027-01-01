@@ -90,9 +90,9 @@ def read_mesh_4u(d, m, x):
     return pos, nrm, uv, col
 
 
-# vertex colours of a 3U map (set by map3u): GU's stage shader reads a colour byte x as the factor x / (255 - x), 3U's
-# as x / 127.5 (C: grey textures filmed in GU at ten levels, within 2 %), so a copied 64 showed a third of its
-# texture's brightness, not half, and all of 3U's shaded rock came out too dark. 4U's maps keep their bytes
+# vertex colours of a 3U map (set by map3u): all three games read a colour byte x as the factor x / (255 - x) (C: 3U's
+# and 4U's vertex shaders, grey textures filmed in GU), but pictures of 3U's Wii U version show shaded rock lighter, as
+# x / 127.5 (S: three spots of the Volcano, within about a tenth). 3U's maps get that shade, 4U's keep their bytes
 # (VCOL_FLOOR).
 VCOL_3U = False
 

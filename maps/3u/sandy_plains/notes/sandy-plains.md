@@ -36,10 +36,9 @@ the map; also for later 3U maps), `tools/mapui3u.py` (map screens), `tools/route
   (`map3u.light_group`), whose light blackened the far side of the others. The others cast no shadow either: it would
   fall on that far side too, and 3U draws them in the same passes as the ground. GU has two switches for it, the
   meshes' passes and the object's `mDrawMode`, which go together in Capcom's maps (`map3u.DRAW_MODE`).
-- Vertex colours carry all of 3U's shade, and the two games read the same byte otherwise: 3U as x / 127.5, GU's stage
-  shader as x / (255 - x) (C: grey textures filmed in GU at ten levels, within 2 %). Copied, a shade of 64 came out at
-  a third of its texture's brightness, not half, and the Volcano's rock nearly black. `stage4u2gu.VCOL_3U` converts
-  them.
+- Vertex colours carry all of 3U's shade. Copied, a shade of 64 comes out at a third of its texture's brightness, as
+  3U's own shader has it, but pictures of the Wii U version show more: the Volcano's rock was nearly black beside them.
+  `stage4u2gu.VCOL_3U` makes it half, which fits (`notes/3u-formats.md`, Maps).
 - 3U lays a blur of the whole picture over it, 0.3 of it (0.25 in three areas), with no threshold: its glow over dark
   ground, too. GU's bloom adds about three times as much for the same colour, so it gets a third (`map3u.filter_3u`).
   The ground and the rock of the Volcano's areas 7, 8 and 10, filmed from where the maintainer's pictures of MH3U were

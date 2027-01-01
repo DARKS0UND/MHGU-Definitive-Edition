@@ -245,8 +245,10 @@ exits and breakables.
   | 0x4000 | 0x2000 | the floor far below a cliff: nobody stands on it |
 - (C) Materials: word 7 bit 20 = cut out by the texture's alpha, bits 8 to 15 the reference, 16 to 19 the depth bias, 24
   to 27 the pass. 4U has the cut-out in bit 24, with the reference in the same place.
-- (C) A vertex colour byte x is the factor x / 127.5 in 3U, x / (255 - x) in GU's stage shader (grey textures filmed in
-  GU at ten levels, within 2 %): 255c / (c + 127.5) gives the same shade (`stage4u2gu.VCOL_3U`).
+- (C) A vertex colour byte x is the factor x / (255 - x) in GU (grey textures filmed at ten levels, within 2 %) and in
+  the vertex shaders of 3U and 4U (c / (1.001 - c), in their `.lfx` packages). Pictures of 3U's Wii U version show the
+  Volcano's shaded rock lighter, as x / 127.5 (S: three spots, within about a tenth; the reason isn't known). Its maps
+  get that shade, 255c / (c + 127.5) (`stage4u2gu.VCOL_3U`). 4U's keep their bytes, as Capcom's own ones in GU do.
 - (C) A lit material (`CBMaterialStd`) holds its own light in floats 0 to 2, its diffuse colour in 4 to 6 and its
   transparency in 7. The light on it ends at 1 in 3U and does not in GU, so glow, falls and mist, which are added to the
   picture and lie over each other, burn out white. Capcom made its own constant (the Misty Peaks' `taki2_BM`,
