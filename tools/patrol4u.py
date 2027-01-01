@@ -28,7 +28,7 @@ marked; side-session notes nachtrag8-progress.md.
 GU's side (GU 1.4 main, C): op 0x96 (0x8a7fc) looks the route up by (map, area, index) with 0x69e6f0 in the
 monster's own area_patrol (+0x760c, call 0x8ab70) and in the stage's ([glob]+0x4a0, call 0x8ad68); none -> random
 points (0x8adc0). Op 0x97 (0x8b2b8, point mode 0x8c2f0) walks it: kind mMoveNo far, at 2D distance <= +0xba2c (300,
-set by 0x96) and |dy| <= 300 the kind mActNo (repeated while inside; 0x4f / vt+0x400 = 0x9798c advances), with a
+set by 0x96) and |dy| <= 300 the kind mActNo once and the next step (0x8c7fc; vt+0x400 = 0x9798c, op 0x4f too), with a
 quest flag (0x3a75b0) that skips the act. module/patrol4u.c gives a place of this section 4U's lookup and walk:
 the route object is ours (4U's steps, points from word 18), the distance 800, no dy test, no quest flag, the arrive
 script once and then the next step (GU's own vt+0x400 advance), its scripts by kind numbers KIND_FAR / KIND_ARR

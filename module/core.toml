@@ -8,7 +8,7 @@ version = "6.4.0"          # 6.4.0: Qurupeco's class (uEm094_00, the first MH3U 
                            #        spit's lowered resistances (hooks quru_tough_row, wystone_ailment); for the
                            #        Sandy Plains: a map's own fish (hook fish3u_list), walking rounds chosen by where a
                            #        monster came from or by chance, breakables held back in areas 8 to 15 too, 1696 KB
-                           #        for the data files;
+                           #        for the data files; walking rounds go to every point, not every second one;
                            # 6.3.1: the Quest End Skip row in GU's own table, for Purple-lib (#134);
                            # 6.3.0: the quest-end skip in GU's Options, the Korean text beside the Korean fan patch
                            #        (#128), skill tree 206 and skill 328 in GU's skill pages, 4U's walks through a

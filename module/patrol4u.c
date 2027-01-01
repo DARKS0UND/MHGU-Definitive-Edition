@@ -7,8 +7,9 @@
  * runs the far script until the 2D distance is under 800, then the arrive script once and goes on to the next step;
  * past the last the route is cleared and op 0x36 takes it again from step 0. No route: nothing.
  * GU (0x8a7fc op 0x96, 0x8b2b8 op 0x97): the route record of the monster's or the stage's area_patrol (0x69e6f0),
- * random points when there is none; arrival at 2D distance <= +0xba2c (300) and |dy| <= 300; the act kind repeats
- * while inside until something advances (vt+0x400 = 0x9798c in all 94 enemy vtables); a quest flag skips it.
+ * random points when there is none; arrival at 2D distance <= +0xba2c (300) and |dy| <= 300: the act kind once, then
+ * op 0x97 itself goes on to the next step (0x8c7fc: +0x73d2 = this one, vt+0x400 = 0x9798c: idx + 1, wrap to 0, phase
+ * 0); a quest flag skips the act.
  * A place of a PT4U section (u16 em ID, u8 where, area 0xff = the mark) runs 4U's instead:
  *   patrol4u_pick @0x8ab14 (op 0x96 past its walk-in / sleep states, before the lookups; r4 = the enemy, its op
  *     argument still unchanged at +0x73d0): 4U's route of (where, area, index) -> armed for the lookup; none on a
@@ -25,12 +26,17 @@
  *     pointers; a point = +0x10 4U's own point (x, y, z, 0), +0x20 its radius (4U's W+0x280), +0x24 move kind
  *     KIND_FAR, +0x25 act kind KIND_ARR, +0x26 flag 0 (no random offset). GU's own code then starts it as its own
  *     (0x8ad78: flags, start index 0, the first point targeted at once, as 4U's 0x36).
+ *   patrol4u_first @0x8b004 (op 0x96 about to set bit 3 of +0x73d3, for large monsters): past it (MID_EXIT). With that
+ *     bit op 0x97 goes to the first point by GU's kind 1 and leaves +0x73d5 0, so the next think drops the round
+ *     (0x82be4) and op 0x96 picks anew until it is there. 3U and 4U go there by the step's far script.
  *   patrol4u_dist @0x8c494 (op 0x97 before its distance compare; r5 = enemy+0x73d4): +0xba2c = 800.0 (4U's).
  *   patrol4u_arrived @0x8c4ec (the 2D test passed): GU's arrival path 0x8c898 (MID_EXIT) without the dy test and the
  *     quest flag (4U has neither).
  *   patrol4u_kind @0xb4e58 (entry: (enemy, kind, 1) -> the group-1 script): KIND_FAR = the step's far script,
- *     KIND_ARR = its arrive script, and then the next step through GU's own vt+0x400 (+0x73d2 = this step, idx + 1,
- *     wrap to 0, phase 0): the arrive script runs once per step as in 4U. As GU's own: +0xba44 bit 3 cleared.
+ *     KIND_ARR = its arrive script, once per step as in 4U: going on is left to op 0x97, a step more here left out
+ *     every second point and held a round of two at its first. At the last step the route is cleared, as 4U's (3U:
+ *     0x847be0): every think asks op 0x96 for the next round when it has none (`4e`, 0x88b00). As GU's own: +0xba44
+ *     bit 3 cleared.
  *     The same hook answers kind 1 on an area-move leg with 4U's step script (module/area4u.c area4u_kind1).
  * On a map of 3U's a head also says when its round is walked: 3U's scripts name it by the area the monster came from
  * (op 0x22: W+0xaea, GU's +0x73f7), by how near it is to one of its own points (op 0x18: Rathian walks one from the end
@@ -51,7 +57,6 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR, SP0 };
 #define EN_AREA_NOW   0x1054
 #define EN_ARG        0x73d0      /* u8 op 0x96's route index */
 #define EN_IDX        0x73d1      /* u8 the step */
-#define EN_PREV       0x73d2      /* u8 the step before (0x8c568) */
 #define EN_PHASE      0x73d4      /* u8 0 target, 1 walk, 2 arrived */
 #define EN_ROUTE      0x73d8      /* the route object */
 #define EN_ARRIVE     0xba2c      /* f32 the arrival distance */
@@ -59,7 +64,6 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR, SP0 };
 #define EN_OWN_FILE   0x760c      /* its own area_patrol resource (0x8ab18; none -> random points at once) */
 #define EN_FLAGS44    0xba44
 #define EN_MAP_FN     0x9c        /* vt slot: the map number (0x8ab4c) */
-#define VT_ADVANCE    0x400       /* vt slot: the next step (0x9798c) */
 #define LR_OWN        0x8ab74u    /* return of op 0x96's own-file lookup */
 #define LR_STAGE      0x8ad6cu    /* return of its other lookup (the stage's, or the large path's own) */
 #define KIND_FAR      0x7d        /* our kinds: no AAT kind (0..25) and not 127 (GU's "none") */
@@ -76,8 +80,6 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR, SP0 };
 #define MAX_STEPS     16
 #define SLOTS         8
 #define PATROL4U_LOGS 32
-
-typedef void (*fn_en_t)(uint32_t);
 
 struct route {
     uint32_t head[8];             /* +4 map / area / index bytes, +0xc count, +0x18 the point pointers */
@@ -261,6 +263,11 @@ int patrol4u_lookup_c(uint32_t *regs)
     return 0;
 }
 
+int patrol4u_first_c(uint32_t *regs)
+{
+    return ours(regs[R4]) != 0;
+}
+
 int patrol4u_dist_c(uint32_t *regs)
 {
     uint32_t en = regs[R5] - EN_PHASE;
@@ -291,17 +298,10 @@ int patrol4u_kind_c(uint32_t *regs)
     s = r->steps + idx * STEP_SIZE;
     regs[R0] = s[kind == KIND_FAR ? 16 : 17];
     if (kind == KIND_ARR) {
-        FIELD(uint8_t, en, EN_PREV) = (uint8_t)idx;
-        ((fn_en_t)FIELD(uint32_t, FIELD(uint32_t, en, 0), VT_ADVANCE))(en);
         if (log_ok())
-            logf("patrol4u: em %x: step %u arrived (own point %u): arrive script %u, next step %u",
-                 FIELD(uint16_t, en, EN_ID), idx, s[18], regs[R0], FIELD(uint8_t, en, EN_IDX));
-        s = r->steps - HEAD_SIZE;
-        if (s[CHANCE] && !FIELD(uint8_t, en, EN_IDX)) {
-            uint32_t id = FIELD(uint16_t, en, EN_ID), where = area4u_where(en);
-            int in_area;
-            if (place(id, where, s[3], chosen(en, id, where, s[3], s[4]), &s, &in_area) && s) fill(r, en, s);
-        }
+            logf("patrol4u: em %x: step %u of %u arrived (own point %u): arrive script %u",
+                 FIELD(uint16_t, en, EN_ID), idx, r->head[3], s[18], regs[R0]);
+        if (idx + 1 == r->head[3]) FIELD(uint32_t, en, EN_ROUTE) = 0;
     }
     return 1;
 }

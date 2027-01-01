@@ -245,6 +245,7 @@ HOOKS = [
     # 4U's patrol (emd word 7, PR 89 Nachtrag 8; module/patrol4u.c, tools/patrol4u.py section PT4U)
     ('patrol4u_pick', 0x8AB14),     # op 0x96 before its lookups: 4U's route armed, or 4U's "no route" (MID_EXIT)
     ('patrol4u_lookup', 0x69E6F0),  # the area_patrol lookup (entry), from op 0x96 only (lr): our route object
+    ('patrol4u_first', 0x8B004),    # op 0x96 about to send it to the first point by GU's own walk: not ours (MID_EXIT)
     ('patrol4u_dist', 0x8C494),     # op 0x97 before its distance compare: 4U's 800
     ('patrol4u_arrived', 0x8C4EC),  # op 0x97 past the 2D test: GU's arrival without dy / quest flag (MID_EXIT)
     ('patrol4u_kind', 0xB4E58),     # the kind's script (entry): our far / arrive kinds from the step
@@ -726,6 +727,7 @@ MID_EXIT = {
     'area4u_dig9': 0x91E80,      # type 9's "no entry record" branch: phase 64 -> 0x96208
     'area4u_point': 0xB3DCC,     # 0xb3d5c's "found" path: r0 = the point record (+0x10 xyz, +0x20 radius)
     'patrol4u_pick': 0x8B290,    # op 0x96's epilogue: 4U's "no route" (+0x73d8 = 0, patrol4u.c)
+    'patrol4u_first': 0x8B00C,   # past op 0x96's orr / strb of that mark (patrol4u.c)
     'patrol4u_arrived': 0x8C898,  # op 0x97's arrival: phase 2, the act kind (no dy test, no quest flag: 4U's)
     'route4u_op': 0x855B8,       # the loop's "next op" without the advance: it reads the step script (route4u.c)
     'route4u_end': 0x855B8,      # the same: the next step script, the same one again or the caller (route4u.c)
