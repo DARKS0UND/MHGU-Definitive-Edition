@@ -1,7 +1,8 @@
 # Volcano (MH3U map 5, m05) as a GU stage alias
 
-MH3U's third map here, for Crimson Qurupeco's quest 11190. GU has a Volcano too, the one of the older games: this one is
-"Volcano (MH3U)", on the quest board "Volcano 3U". State: 0.1.0, built, **not tested in game**.
+MH3U's third map here, for Crimson Qurupeco's quest 11190. GU has a Volcano too, the one of the older games: this one
+is "Volcano (MH3U)", on the quest board "Volcano 3U". State: 0.1.0, played in game once (2026-12-31), what that showed
+is fixed since.
 
 Marks: C = confirmed in code or data, S = strong (a precedent or a second source), G = guess. 3U addresses are the 3DS
 version's. How a 3U map is read and built, and what these maps have in common (light, breakables, sounds, footsteps,

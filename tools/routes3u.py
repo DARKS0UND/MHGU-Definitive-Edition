@@ -59,6 +59,11 @@ INSTEAD = {**{(em, n): 35 for em in (1, 62) for n in (69, 72, 73)}, (72, 23): 86
 CONST = {'6f:00': 0, '6f:08': 0, '63': 0}
 # scripts of a route's step (group 2) that dig in, the way goes on under the ground: Diablos, both Deviljho
 DIGS = {6: {0}, 7: {1}, 71: {1}}
+# who walks a route through the stage's walls (C): 3U has no way graph, a walk heads straight for its step, and all in
+# these monsters' step scripts call 0x83db24 each frame: W+0x259 = 1, so 0x83344c skips the stage's collision (4U's
+# W+0x978). In GU only Volvidon's still do: Deviljho stood at a wall for monsters alone (Flooded Forest, area 4 to 7).
+# Diablos' and Uragaan's keep it on in 3U too
+THROUGH = {7, 12, 44, 46, 71, 72}
 OWN_POINTS = 127                                # the area_patrol record `01 00 05 08 n` takes point n of (GU 0x69e664)
 
 
@@ -376,7 +381,7 @@ def ways(name):
                 last = routes[a][way[-1]]
                 digs = any(step[2] in DIGS.get(em, ()) for step in last[3])
                 walk = [(points[a][p][:3], radius, flag if n == way[0] else 1, branch,
-                         hole.get(em, {}).get(script, 0), 0)
+                         hole.get(em, {}).get(script, 0), em in THROUGH)
                         for n in reversed(way[:-1] if digs else way)
                         for p, radius, script, flag, branch in routes[a][n][3]]
                 how = leave4u.WAY_GU if not digs else leave4u.WAY_DIG_AT if walk else leave4u.WAY_DIG_START

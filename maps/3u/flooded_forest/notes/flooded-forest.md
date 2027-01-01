@@ -1,6 +1,7 @@
 # Flooded Forest (MH3U map 3, m03) as a GU stage alias
 
-MH3U's second map, for Crimson Qurupeco's quests. State: 0.1.0, built, **not tested in game**.
+MH3U's second map, for Crimson Qurupeco's quests. State: 0.1.0, played in game once (2026-12-31), what that showed is
+fixed since.
 
 Marks: C = confirmed in code or data, S = strong (a precedent or a second source), G = guess. 3U addresses are the 3DS
 version's. How a 3U map is read and built, and what both maps have in common (light, breakables, sounds, footsteps,

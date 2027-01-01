@@ -1,6 +1,7 @@
 # Sandy Plains (MH3U map 2, m02) as a GU stage alias
 
-The first map from MH3U, for Qurupeco's quests. State: 0.1.0, built, **not tested in game**.
+The first map from MH3U, for Qurupeco's quests. State: 0.1.0, played in game once (2026-12-31), what that showed is
+fixed since.
 
 Marks: C = confirmed in code or data, S = strong (a precedent or a second source), G = guess. 3U addresses are the 3DS
 version's.

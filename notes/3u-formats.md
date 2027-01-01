@@ -170,6 +170,12 @@ monster's work, [this+0x1a48].
 - (C) Op `06 n mode` (0x84e788): n = the way, ff = the first one to the next area (0x84ffd0). It starts at the first
   step it can see without the start flag, else at the exit; a step is reached within its radius or after 10 tries. At
   the end (0x833390) the monster is in the next area at the way's own point. As 4U's 0x9459c4 / 0x930264.
+- (C) There is no way graph: a walk heads straight for its step. Most monsters go through the stage's walls on it: each
+  walk in the step scripts of both Deviljho, Great Jaggi, Volvidon, Duramboros and Stygian Zinogre calls 0x83db24, which
+  sets W+0x259, and 0x83344c then skips the stage's collision for the frame (4U's W+0x978, GU's record +0x918). Diablos
+  and Uragaan keep it on. Some ways do cross a wall, one for monsters alone in area 4 of the Flooded Forest (z -1519).
+  In GU only Volvidon's walks still switch it off; `routes3u.THROUGH` does it for the others (`module/area4u.c`,
+  AW_NO_COLL). For another walker, look for that call in the walks its step scripts play.
 - (C) Op `36 n flags` (0x849eec, 0x845298): walks round n of the area. Flag 1 = backwards, 2 = backwards when W+0xe6
   bit 0 is set, 4 = from the nearest point.
 - (C) Op `01 a b c d` (0x842a7c), the target, b = 5: c 8 = own point d; 0x0a = 500 ahead, d / 256 of a turn from where
