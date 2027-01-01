@@ -173,7 +173,7 @@ monster's work, [this+0x1a48].
 - (C) There is no way graph: a walk heads straight for its step. Most monsters go through the stage's walls on it: each
   walk in the step scripts of both Deviljho, Great Jaggi, Volvidon, Duramboros and Stygian Zinogre calls 0x83db24, which
   sets W+0x259, and 0x83344c then skips the stage's collision for the frame (4U's W+0x978, GU's record +0x918). Diablos
-  and Uragaan keep it on. Some ways do cross a wall, one for monsters alone in area 4 of the Flooded Forest (z -1519).
+  and Uragaan keep it on. Some ways do cross a wall: Great Jaggi's from area 2 to 4 of the Sandy Plains at (347, -1069).
   In GU only Volvidon's walks still switch it off; `routes3u.THROUGH` does it for the others (`module/area4u.c`,
   AW_NO_COLL). For another walker, look for that call in the walks its step scripts play.
 - (C) Op `36 n flags` (0x849eec, 0x845298): walks round n of the area. Flag 1 = backwards, 2 = backwards when W+0xe6
@@ -215,8 +215,11 @@ exits and breakables.
 - (C) Walls 40000491 / 40000451 (the two faces) follow the edge where the deep water begins: who walks stops there,
   who swims does not (masks at 0x8b24a0).
 - (C) Word 0 of a collision group, its low bits, says who passes: 0 the camera, 1 hunters, 2 monsters, 5 companions,
-  10 projectiles (GU's bit 6), for walls and floors: some floors are the monsters' only, over the hunters'. 40000411 is
-  the invisible wall around the ground one walks on; Capcom never marked one as a step.
+  10 projectiles (GU's bit 6), for walls and floors: some floors are the monsters' only, over the hunters'. Two more for
+  walls, from the mask of a monster (0x846878, GU 0xbd814): 11 every monster but the species with flag 0x100, Gobul, in
+  posture 4 (GU's bit 18), 12 the large ones, not in actions of category 11 (GU's bit 9). 40000411 is the invisible wall
+  around the ground one walks on, 40001411 the same where large monsters come and go (the Volcano), 40000c33 one for
+  Gobul (the Flooded Forest); Capcom never marked one as a step.
 - (C) Word 1 of a ground group is its kind, GU's is word 2 (`stage3u.ground_words`):
 
   | 3U | GU | |

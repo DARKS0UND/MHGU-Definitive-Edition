@@ -61,8 +61,8 @@ CONST = {'6f:00': 0, '6f:08': 0, '63': 0}
 DIGS = {6: {0}, 7: {1}, 71: {1}}
 # who walks a route through the stage's walls (C): 3U has no way graph, a walk heads straight for its step, and all in
 # these monsters' step scripts call 0x83db24 each frame: W+0x259 = 1, so 0x83344c skips the stage's collision (4U's
-# W+0x978). In GU only Volvidon's still do: Deviljho stood at a wall for monsters alone (Flooded Forest, area 4 to 7).
-# Diablos' and Uragaan's keep it on in 3U too
+# W+0x978). In GU only Volvidon's still do, and Great Jaggi's way from area 2 to 4 of the Sandy Plains crosses a wall at
+# (347, -1069). Diablos' and Uragaan's keep it on in 3U too
 THROUGH = {7, 12, 44, 46, 71, 72}
 OWN_POINTS = 127                                # the area_patrol record `01 00 05 08 n` takes point n of (GU 0x69e664)
 

@@ -134,14 +134,17 @@ def ground_words(w):
 
 def wall_words(w):
     """GU's words 0..2 of a 3U wall group. Word 0: who passes (bit 0 camera, 1 hunters, 2 monsters, 5 companions: the
-    masks of 0x9578a4, 0x95777c, 0x957730; projectiles 3U bit 10, monster shell 0x9f4918, 4U and GU bit 6, 4U 0x9aad8c).
+    masks of 0x9578a4, 0x95777c, 0x957730; projectiles 3U bit 10, monster shell 0x9f4918, 4U and GU bit 6, 4U 0x9aad8c;
+    of a monster's mask, 3U 0x846878 and GU 0xbd814: every one but Gobul in posture 4, 3U bit 11, GU 18, and the large
+    ones, not in actions of category 11, 3U bit 12, GU 9).
     3U's word 1: 8 = hunters climb it (0x959f00), 0x100 = a horn gets stuck in it (0x762b2c)"""
     if w[0] == EDGE:
         return W0 | 0x4F7, 0, 0x10001
     if w[0] == SWIMMERS:                                 # nobody swims in GU: it holds no one
         return W0 | 0x7F, 0, 1
     kind = 0x408 if w[1] & 8 else 0x10000000 if w[1] & 0x100 else 1
-    return W0 | w[0] & 0x3F | (w[0] >> 10 & 1) << 6, _number(w) | (GROUND[w[2] & 0xFF] if w[1] & 8 else 0), kind
+    who = w[0] & 0x3F | (w[0] >> 10 & 1) << 6 | (w[0] >> 11 & 1) << 18 | (w[0] >> 12 & 1) << 9
+    return W0 | who, _number(w) | (GROUND[w[2] & 0xFF] if w[1] & 8 else 0), kind
 
 
 def groups_gu(groups, wall):
