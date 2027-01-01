@@ -396,7 +396,9 @@ static struct pick *cached(uint32_t en, uint32_t from, uint32_t to)
  * em id for now (straight_ok): the other ports' moves stay as they were until tested. Log: one line per leg and the
  * position every STRAIGHT_LOG frames on a Stygian leg (the test check: a zig-zag over GU points is gone or not).
  * Runs where GU's follower runs (the controlling machine); positions go out through GU's own enemy sync: no new
- * message (S). No address range: FN_* via MAIN as above. */
+ * message (S). No address range: FN_* via MAIN as above. Not for a leg through a wall (AW_NO_COLL, each of his on the
+ * MH3U maps): PLAN_MISS below walks that one straight too and stores the follower's point, which this plan does not, so
+ * he stood on every step for STEP_STALL frames (a hidden run on the Volcano, 2027-01-01, C). */
 #define MOVE_GRAPH    0x40000000u /* bit 30 of +0xba44: GU's way-point graph for this area (0xb4a80) */
 /* PLAN_MISS (Nachtrag 12, 2026-12-16, Oroshi Kirin on the Everwood 3 -> 2 and 2 -> 3; C from the user's log and GU's
  * code): after "route step 1 reached, on to step 0 (its exit)" the run target rec+464 stayed at step 1 for 50 s and he
@@ -677,7 +679,7 @@ static void straight_set(uint32_t en, struct step_walk *w)
     w->straight = 0;
     w->no_straight = 0;
     w->logt = 0.0f;
-    if (!straight_ok(w) || !rec) return;
+    if (!straight_ok(w) || !rec || step_at(w, w->k)[AW_NO_COLL]) return;    /* through a wall: PLAN_MISS's branch */
     if (w->k > w->e) w->straight = step_sees(en, rec, step_at(w, w->k)) == 1;
     else if (w->k == w->e)                           /* the exit leg: GU's exit point +0xb9e0 = 4U's exit step */
         w->straight = step_sees(en, rec, step_at(w, w->e)) == 1;
