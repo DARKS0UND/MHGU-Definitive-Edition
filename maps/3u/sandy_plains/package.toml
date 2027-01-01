@@ -48,6 +48,8 @@ links = [[1, 2], [1, 4], [2, 3], [2, 7], [3, 4], [4, 5], [4, 6], [4, 8], [5, 6],
          [7, 11], [8, 9], [8, 10], [9, 10], [10, 11]]
                            # the ways between areas (MH3U's exits, both directions; the camp's left out), for the
                            # direct-exit test (module/stage_alias.c stage_direct)
+# MH3U's random starts (High and G Rank): weight, area; the hidden one last
+starts = [[10, 0], [15, 3], [12, 5], [21, 8], [16, 9], [21, 7], [5, 6]]
 ceiling_areas = []         # none: MH3U makes a flyer walk out of a cave before it takes off on its maps 1 and 3 only
 
 # The monsters that come here in this map's quests and tours, with 3U's own data for it (tools/routes3u.py map_files):

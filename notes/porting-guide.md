@@ -1072,6 +1072,8 @@ Formats and readers: `notes/3u-formats.md`. His own notes are the worked example
   (`emdata3u.bodydata`, `off` = the joints it leaves out).
 - **Send every monster of the map through every exit**, called ones too, and not only the ported one: the exits' far
   points and the reasons an exit is for are the map's, and a mistake there shows with one monster and not another.
+- **Start the High and G Rank quests too.** They may start in an area drawn from the map's own list; without `[stage]
+  starts` GU reads its host's, whose areas the map may lack, and the game crashes on loading.
 - **MHGU Recomp's test options save rounds** (its `runtime/hle/quickhunt.c`, `emtrace.c`, `dummy.c`): `MHGU_QUICKHUNT`
   starts a quest by its number, `MHGU_SUMMON` puts the monster in front of the hunter, `emact` in the control file
   starts any of his actions, `MHGU_EMTRACE` logs them. The refused arc and a map drawn at twice its size showed up

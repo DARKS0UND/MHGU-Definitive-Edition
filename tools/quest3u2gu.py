@@ -225,7 +225,8 @@ def build(entry, folder, quests, items={}, raised={}):
         qd = bytearray(DS.quest_data(R, tpl_id))
         if (tpl_id < 10000) != village: raise ValueError('%s: template of the other counter' % no)
         struct.pack_into('<I', qd, 0x0C, qid)
-        qd[0x11], qd[0x14], qd[0x16] = 10, stage, q['minutes']      # 10 = every counter
+        # 10 = every counter; hfa[5] = the start, 0 at the camp, 1 random (C: 0x631198, as GU's +0x15 in 0x3ad988)
+        qd[0x11], qd[0x14:0x17] = 10, bytes((stage, q['hfa'][5], q['minutes']))
         qd[0x10], qd[0x1D], qd[0x1F:0x29] = objective(q)
         qd[0x29:0x2E] = bytes(5)                                    # 3U has no subquest: nor its three rewards
         for o in (0x3D, 0x49, 0x51): qd[o:o + 4] = bytes(4)

@@ -205,6 +205,9 @@ exits and breakables.
   | 0x4000 | 0x2000 | the floor far below a cliff: nobody stands on it |
 - (C) Materials: word 7 bit 20 = cut out by the texture's alpha, bits 8 to 15 the reference, 16 to 19 the depth bias, 24
   to 27 the pass. 4U has the cut-out in bit 24, with the reference in the same place.
+- (C) Where a High or G Rank quest starts: the header's `hfa[5]` = 1 draws an area from the map's second list
+  (`0xbeb110`, {u8 weight, u8 file area} closed by 0xff), the entry of weight 5 is the hidden start, which a hunter with
+  skill 26 always gets. GU has the same rule and the same shape of table (`0x3ad988`, `0x1753b60` + 12 x stage).
 - (C) An area's own effects are schedulers `mNNaXXd_000` of the class uStageEffect (0x6e8b3bd3): list, place, turn
   (radians), scale, colour, and the limits of a random wait before each new start. mSpecialFlag (+0x22c) 3, the
   Volcano's eruption, also shakes the camera and plays request 15 of the area's bank 85 frames after a start (0x2c3f80).

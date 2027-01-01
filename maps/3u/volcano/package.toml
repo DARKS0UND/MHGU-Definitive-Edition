@@ -42,6 +42,8 @@ ai_stage = 241             # GU's number for MH3U's map 5 in the AI tables of mo
 links = [[1, 2], [1, 3], [2, 4], [3, 4], [3, 5], [4, 7], [5, 6], [5, 7], [5, 8], [5, 10], [6, 7], [7, 8], [8, 9], [9, 10]]
                            # the ways between areas (MH3U's exits, both directions; the camp's left out), for the
                            # direct-exit test (module/stage_alias.c stage_direct)
+# MH3U's random starts (High and G Rank): weight, area; the hidden one last
+starts = [[10, 0], [18, 3], [10, 5], [21, 4], [21, 7], [15, 10], [5, 9]]
 ceiling_areas = []         # MH3U lets a flyer take off in all of them
 
 # The monsters that come here in this map's quests and tours, with 3U's own data for it (tools/routes3u.py map_files):

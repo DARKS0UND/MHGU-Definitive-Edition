@@ -88,6 +88,9 @@ def setup(cfg):
     cfg.g, cfg.s3 = 'm%02d' % cfg.stage, 'm%02d' % cfg.m
     cfg.files = {k: f for f, k in cfg.areas.items()}     # GU area -> 3U file area
     s4.set_source(stage3u.unpack(cfg.m), cfg.s3)
+    starts = [[w, cfg.areas[f]] for w, f in stage3u.random_starts(cfg.m) if f in cfg.areas]
+    if pkg['stage'].get('starts') != starts:
+        raise ValueError('maps/3u/%s/package.toml: [stage] starts should be %s' % (cfg.name, starts))
 
 
 def src(path, typ):

@@ -803,6 +803,37 @@ static const struct port_stage *quest_stage(uint32_t id)  /* a listed quest's st
     return t >= 0 && port_tours[t].stage && port_tour_present(t) ? &port_stages[port_tours[t].stage - 1] : 0;
 }
 
+/* Random starts. A High or G Rank quest (record +0x11 = 1) starts where 0x3ad988(quest manager, record) says: in one
+ * area of the stage's list (table 0x1753b60, 12 B per stage; u8 weight, area pairs up to 0xff), or of its second list,
+ * the hidden start alone, for a hunter with skill 0x1a; quest manager +0x5b marks a hidden start. C. On an alias that
+ * is the host's list, and the map may not have its areas: the Flooded Forest has no 5, and a quest that started there
+ * died at its first area map (0x61d6c8, no layout). MH3U picks by the same rule from lists of its own (0x631220):
+ * [stage] starts. stage_start @0x3ad988 (entry). */
+#define FN_HUNTER    0x276278u     /* (*0x1885b58) this player's hunter, 0 = none */
+#define FN_HAS_SKILL 0x2864d4u     /* (hunter, skill) 1 = active */
+#define FN_ROLL      0x3f8344u     /* (*0x188ca48) a random u16 */
+int stage_start_c(uint32_t *regs)
+{
+    const struct port_stage *s = regs[R1] ? quest_stage(FIELD(uint32_t, regs[R1], 8)) : 0;
+    const uint8_t *p, *hidden;
+    uint32_t hunter, sum = 0, roll;
+    if (!s || !s->start_n || FIELD(int8_t, regs[R1], 0x11) != 1) return 0;
+    p = s->start;
+    hidden = p + 2 * (s->start_n - 1);
+    hunter = ((uint32_t (*)(uint32_t))MAIN(FN_HUNTER))(*(uint32_t *)MAIN(0x1885b58u));
+    if (hunter && ((int (*)(uint32_t, uint32_t))MAIN(FN_HAS_SKILL))(hunter, 0x1a)) {
+        p = hidden;
+    } else {
+        for (const uint8_t *q = p; *q != 0xff; q += 2) sum += *q;
+        for (roll = ((uint32_t (*)(uint32_t))MAIN(FN_ROLL))(*(uint32_t *)MAIN(0x188ca48u)) % sum; roll >= *p; p += 2)
+            roll -= *p;
+    }
+    FIELD(uint8_t, regs[R0], 0x5b) = p == hidden;
+    logf("port: %s random start in area %u%s", s->name, p[1], p == hidden ? ", the hidden one" : "");
+    regs[R0] = p[1];
+    return 1;
+}
+
 static void stage_name_swap(uint32_t *regs, uint32_t rec, const char *site)
 {
     static uint32_t s_n;

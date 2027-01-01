@@ -38,6 +38,8 @@ ai_stage = 243             # GU's number for MH3U's map 3 in the AI tables of mo
 links = [[1, 2], [1, 7], [1, 8], [2, 4], [4, 6], [4, 7], [6, 7], [7, 9], [8, 9], [9, 10]]
                            # the ways between areas (MH3U's exits, both directions; the camp's left out), for the
                            # direct-exit test (module/stage_alias.c stage_direct)
+# MH3U's random starts (High and G Rank): weight, area; the hidden one last; one of its areas is under water: out
+starts = [[20, 0], [15, 4], [20, 8], [20, 9], [5, 6]]
 ceiling_areas = [9]        # MH3U makes a flyer walk out of this cave before it takes off
 
 # The monsters that come here in this map's quests and tours, with 3U's own data for it (tools/routes3u.py map_files):

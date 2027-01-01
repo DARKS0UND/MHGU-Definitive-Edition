@@ -19,6 +19,7 @@
 #define PORT_TOUR_N ((int)PORT_TOUR_COUNT)
 #define PORT_STAGE_N ((int)PORT_STAGE_COUNT)
 #define PORT_STAGE_AREAS 13       /* area map records per alias: GU's table holds 14 pointers per stage (stage_alias.c) */
+#define PORT_STAGE_STARTS 8        /* [stage] starts per alias */
 #define PORT_STAGE_KOBJ 12        /* [stage] kobj_extra per alias: GU's 52 KowareObj file IDs per stage (13 areas x 4)
                                      less the host's own (stage_alias.c stage_kobj_more_c) */
 
@@ -84,6 +85,10 @@ struct port_stage {
     uint8_t kobj_n;
     uint8_t kobj_area[PORT_STAGE_KOBJ], kobj_file[PORT_STAGE_KOBJ];
     uint8_t from_3u;                      /* the package's game is MH3U: no tight places (stage_alias.c stage_tight_c) */
+    /* [stage] starts: the random starts of High and G Rank, u8 weight, area pairs with the hidden start last, then 0xff
+     * (stage_alias.c stage_start_c); start_n = 0: the host's */
+    uint8_t start_n;
+    uint8_t start[2 * PORT_STAGE_STARTS + 1];
 };
 extern const struct port_stage port_stages[];       /* out/port_monsters.c */
 

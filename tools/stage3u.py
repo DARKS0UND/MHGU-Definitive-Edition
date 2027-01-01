@@ -335,6 +335,17 @@ def starts(m):
     return {a: (struct.unpack_from('<3f', exe, r + 8 - 0x100000), word(r + 0x18)) for a, r in enumerate(recs)}
 
 
+def random_starts(m):
+    """[(weight, file area)]: where a High or G Rank quest may start (C: 0x631220, the second list of the map's three at
+    0xbeb110), last the hidden start, the rarest, which a hunter with skill 26 always gets (0x6464c8)"""
+    exe, word, _ = _struct(m)
+    p, out = word(word(0xbeb110 + 4 * m) + 4) - 0x100000, []
+    while exe[p] != 0xFF:
+        out.append((exe[p], exe[p + 1]))
+        p += 2
+    return sorted(out, key=lambda s: s[0] == 5)
+
+
 def _pop(m, rank, kind):
     """records of one pop file, [] when the map has none"""
     f = os.path.join(paths.DUMP_3DS, 'romfs', 'pop', 'm%03d_%06d_%s_pop.pop' % (m, rank, kind))

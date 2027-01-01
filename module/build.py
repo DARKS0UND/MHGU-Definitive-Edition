@@ -218,6 +218,7 @@ HOOKS = [
     ('stage_kobj_bcast', 0x500D18),  # quest-start KowareObj command 0: held in the alias's areas (stage_alias.c)
     ('stage_kobj_more', 0x4FEB28),   # end of GU's KowareObj creator 0x4fe9c0 (r4 = the manager): an alias's [stage]
                                      # kobj_extra schedulers past k01..k04 (stage_alias.c; Everwood's piece 11)
+    ('stage_start', 0x3AD988),      # the random start of a High or G Rank quest: from the alias's list (stage_alias.c)
     ('stage_ceiling', 0x8F3A4),     # area-move setup 0x8f004: the host's mCeilingArea -> the map's (stage_alias.c)
     ('stage_walk', 0x8F40C),        # the same setup, the type after vt slot 227: a fly-out / fly-in of a [stage]
                                     # walk_areas area walks (type 2), and on every alias each move start is
@@ -1463,7 +1464,7 @@ def monsters_c(stub=False):
         kd = [[a, fa * 4 + fk - 1] for a, fa, fk in kx] + [[0, 0]] * (PORT_STAGE_KOBJ - len(kx))
         out.append('    {"%s", %d, %d, 0x%x, 0x%x, %d, {%s}, {%s}, {%s}, %sf, %d, 0x%x, %d, %d, {%s}, %d, routes_%d, '
                    '%d, 0x%x, 0x%x, %d, %d, {0x%x, 0x%x, 0x%x, 0x%x}, 0x%x, 0x%x, %d, %d, %d, {%s}, {%s}, '
-                   '%d, {%s}, {%s}, %d},'
+                   '%d, {%s}, {%s}, %d, %d, {%s}},'
                    % (mp, t['gu_stage'], t['folder'], sum(1 << a for a in st.get('hold_kobj_areas', [])),
                       sum(1 << (kk - 48) for kk in st.get('kinds', [])), len(recs),
                       ', '.join('%rf' % float(r[0]) for r in mr), ', '.join('%d' % r[1] for r in mr),
@@ -1477,7 +1478,8 @@ def monsters_c(stub=False):
                       (area3[mp] or {}).get('areas', 0), (area3[mp] or {}).get('maprec_from', 0),
                       len(nodes), ', '.join('%d' % n[0] for n in nd), ', '.join('%d' % n[1] for n in nd),
                       len(kx), ', '.join('%d' % v[0] for v in kd), ', '.join('%d' % v[1] for v in kd),
-                      int(t['game'] == '3u')))
+                      int(t['game'] == '3u'), len(st.get('starts', [])),
+                      ', '.join(map(str, sum(st.get('starts', []), []) + [0xFF]))))
     out.append('    {0}' if not stages else '')
     out.append('};')
     out.append('const struct port_tour port_tours[] = {')
@@ -1561,6 +1563,7 @@ def monsters_c(stub=False):
 
 GU_QUEST_MESSAGE = 120   # GU's questMessage strings (resident_eng.arc GUI\06_msg): stage names 4..28, 114..119
 PORT_STAGE_AREAS = 13    # port.h: area map records and area links per alias
+PORT_STAGE_STARTS = 8    # port.h: [stage] starts per alias
 PORT_STAGE_KOBJ = 12     # port.h: [stage] kobj_extra per alias
 FILES_TABLE, FILEID_TABLE = 0x1732A68, 0x15A0CE0   # registry index -> manifest (51 file IDs); file ID -> (hash, type)
 
@@ -1584,6 +1587,8 @@ def stage_alias_of(mp):
     assert all(0 <= a < 16 for a in st.get('ceiling_areas', [])), st
     assert all(isinstance(a, int) and 0 < a < 16 for a in st.get('walk_areas', [])), st
     assert all(0 <= a < PORT_STAGE_AREAS and 0 <= b < PORT_STAGE_AREAS for a, b in st.get('links', [])), st
+    assert len(st.get('starts', [])) <= PORT_STAGE_STARTS and all(
+        0 < w < 128 and 0 <= a < PORT_STAGE_AREAS for w, a in st.get('starts', [])), ('starts', st)
     # kobj_extra = [[area, file area, file k], ...]: KowareObj schedulers past GU's k01..k04 of an area, each from the
     # host's KowareObj file of an area the host never asks (13 file areas x 4 per stage, GU 0x4fe9c0's file IDs),
     # created by stage_alias.c stage_kobj_more_c; each file once, an area holding them must be held (4U's start state)
