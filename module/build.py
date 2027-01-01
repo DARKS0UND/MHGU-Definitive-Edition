@@ -146,6 +146,8 @@ HOOKS = [
     ('stage_nearmap', 0x61D7B0),    # cUIOQuestMap's update: the HUD map starts on the area map in the Everwood (stage_alias.c)
     ('stage_name_list', 0x614840), ('stage_name_quest', 0x6149C8),  # stage-name index stores: the alias's name
     ('stage_name_board', 0x613410),                                 # for its quests (stage_alias.c)
+    ('stage_card_board', 0x613860),  # the quest cards' stage picture: a map's own ([stage] card, stage_alias.c)
+    ('stage_card_gui', 0x61225C), ('stage_card_posted', 0x61244C),   # the same on a posted quest's card
     ('quest_unlocked', 0x3B2194),   # in 0x3b2174(_, id), before its check call: 1 for our quests (MID_EXIT)
     ('quest_clear_fix', 0x388D40),  # results-scene clear write: logs the list index of a ported quest's bit
     ('quest_group_append', 0x39BB6C),  # quest_group parser exit (r4 = the list): append the quest_append quests
@@ -1462,13 +1464,14 @@ def monsters_c(stub=False):
         nd = nodes + [[0, 0]] * (PORT_STAGE_AREAS - len(nodes))
         kx = st.get('kobj_extra', [])        # port.h kobj_n / kobj_area / kobj_file (stage_alias.c stage_kobj_more_c)
         kd = [[a, fa * 4 + fk - 1] for a, fa, fk in kx] + [[0, 0]] * (PORT_STAGE_KOBJ - len(kx))
-        out.append('    {"%s", %d, %d, 0x%x, 0x%x, %d, {%s}, {%s}, {%s}, %sf, %d, 0x%x, %d, %d, {%s}, %d, routes_%d, '
-                   '%d, 0x%x, 0x%x, %d, %d, {0x%x, 0x%x, 0x%x, 0x%x}, 0x%x, 0x%x, %d, %d, %d, {%s}, {%s}, '
-                   '%d, {%s}, {%s}, %d, %d, {%s}},'
+        out.append('    {"%s", %d, %d, 0x%x, 0x%x, %d, {%s}, {%s}, {%s}, %sf, %d, %d, 0x%x, %d, %d, {%s}, %d, '
+                   'routes_%d, %d, 0x%x, 0x%x, %d, %d, {0x%x, 0x%x, 0x%x, 0x%x}, 0x%x, 0x%x, %d, %d, %d, '
+                   '{%s}, {%s}, %d, {%s}, {%s}, %d, %d, {%s}},'
                    % (mp, t['gu_stage'], t['folder'], sum(1 << a for a in st.get('hold_kobj_areas', [])),
                       sum(1 << (kk - 48) for kk in st.get('kinds', [])), len(recs),
                       ', '.join('%rf' % float(r[0]) for r in mr), ', '.join('%d' % r[1] for r in mr),
                       ', '.join('%d' % r[2] for r in mr), repr(float(st.get('wholemap_k', 0))), board.get(mp, 0),
+                      ui_icons.cards()[0][st['card']][0] if 'card' in st else 0,
                       sum(1 << a for a in st.get('ceiling_areas', [])),
                       int('ceiling_areas' in st),   # port.h has_ceiling: an empty list = no ceiling area (not the host's)
                       int(bool(st.get('links'))),
@@ -1482,6 +1485,8 @@ def monsters_c(stub=False):
                       ', '.join(map(str, sum(st.get('starts', []), []) + [0xFF]))))
     out.append('    {0}' if not stages else '')
     out.append('};')
+    out.append('const uint8_t port_card_cells[] = {%s};' % ', '.join(     # port.h
+        '[%d] = %d' % (stage, cell[0]) for stage, cell in zip(ui_icons.CARDS_GU, ui_icons.CARD_CELLS)))
     out.append('const struct port_tour port_tours[] = {')
     pq = alloc.pkg_quests()
     for t in pq:                             # quest-list order (tools/alloc.py pkg_quests): tours, shared packages'

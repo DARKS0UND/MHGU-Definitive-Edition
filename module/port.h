@@ -48,6 +48,8 @@ struct port_stage {
     uint16_t board_name;                  /* questMessage index of its board name (a monster's [monster.append]
                                              stage_name TXTA string: Stygian Zinogre's for Heaven's Mount; or the
                                              map's own data file's, [map.append] stage_name); 0 = GU's */
+    uint8_t card;                         /* [stage] card: the GU stage whose picture has the cell of its own on the
+                                             quest cards (tools/ui_icons.py CARD_CELLS); 0 = the host map's picture */
     /* The GU monsters' area moves on the alias (maps/4u/sunken_hollow/notes/sunken-hollow.md section 18): GU reads them
      * from the host map's records, which describe the GU stage. Absent (0) = the host's, as before. */
     uint16_t ceiling;                     /* [stage] ceiling_areas: the alias's mCeilingArea mask (stage_ceiling_c) */
@@ -91,6 +93,8 @@ struct port_stage {
     uint8_t start[2 * PORT_STAGE_STARTS + 1];
 };
 extern const struct port_stage port_stages[];       /* out/port_monsters.c */
+extern const uint8_t port_card_cells[28];           /* out/port_monsters.c: `card` of GU's own stages
+                                                       (tools/ui_icons.py CARDS_GU); 0 = GU's picture */
 
 /* A quest a map or shared package owns, in quest-list order (tools/alloc.py pkg_quests): a map's Harvest Tour
  * (allocations.toml [[map]] quests, maps/<game>/<map>/package.toml [[tour]]; its intruders are GU's own, questData +0xCC..,

@@ -57,6 +57,7 @@ stage_4u = 5               # 4U stage m05: its quest-board name per language is 
 
 [stage]                    # Heaven's Mount (4U m05) as an alias of the Ruined Pinnacle (allocations.toml stage_alias,
                            # module/stage_alias.c; tools/build_heavens_mount.py)
+card = "maps/4u/heavens_mount/card.png"   # its quest card picture (own art; card_hd.png beside it: HD UI's size)
 kinds = [49, 54, 55, 56, 58]   # arc paths -> m30: mapUI, map_com, language map_com, stage, area
 ai_stage = 182             # GU's number for 4U stage 5 in GU's AI tables (em001_00_cmdtbl's op 0x2a cases, slot 133
                            # cf48dc of the Rath class, C): what the entries listing this map in allocations.toml

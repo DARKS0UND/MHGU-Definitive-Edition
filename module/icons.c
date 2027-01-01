@@ -40,7 +40,7 @@ typedef void *(*res_get_t)(void *mgr, void *dti, const char *path, uint32_t mode
 #define gui_tex_entry FN(uint8_t *(*)(void *, uint32_t), 0xb80fd0)   /* (sprite +0x78, id) -> 64-byte entry */
 #define gui_bind      FN(void (*)(void *, uint32_t), 0xa4faf0)       /* (sprite, id): GU's texture bind */
 
-enum { ATLAS_MICON, ATLAS_HUD, ATLAS_ITEM, ATLAS_N };
+enum { ATLAS_MICON, ATLAS_HUD, ATLAS_ITEM, ATLAS_CARD, ATLAS_CARD_GU, ATLAS_N };
 static const struct { uint32_t w, h; const char *path; } s_atlas[ATLAS_N][2] = {
     { { 512, 512, "mhgu_de\\micon_sd" },       /* GU's micon01 size */
       { 1024, 1024, "mhgu_de\\micon_hd" } },   /* HD UI v4's */
@@ -48,12 +48,17 @@ static const struct { uint32_t w, h; const char *path; } s_atlas[ATLAS_N][2] = {
       { 1024, 1024, "mhgu_de\\hudicon_hd" } }, /* HD UI v4's */
     { { 512, 1024, "mhgu_de\\itemicon_sd" },    /* GU's HD_cmn_icon size */
       { 1024, 2048, "mhgu_de\\itemicon_hd" } }, /* HD UI v4's */
+    { { 1024, 1024, "mhgu_de\\card_sd" },       /* GU's HD_questCounter size */
+      { 2048, 2048, "mhgu_de\\card_hdui" } },   /* HD UI v4's */
+    { { 1024, 1024, "mhgu_de\\card_gu_sd" },    /* the same for GU's own maps */
+      { 2048, 2048, "mhgu_de\\card_gu_hdui" } },
 };
 /* the HD pack's upscaled art for the HD-size atlases (hd.c), used while an HD texture mod is installed */
 static const struct { const char *path, *file; } s_hd[ATLAS_N] = {
     { "mhgu_de\\micon_hd_hd", "app:/nativeNX/mhgu_de/micon_hd_hd.tex" },
     { "mhgu_de\\hudicon_hd_hd", "app:/nativeNX/mhgu_de/hudicon_hd_hd.tex" },
     { "mhgu_de\\itemicon_hd_hd", "app:/nativeNX/mhgu_de/itemicon_hd_hd.tex" },
+    { 0, 0 }, { 0, 0 },                        /* the card pictures are drawn at HD UI's size: nothing to upscale */
 };
 static void *s_tex[ATLAS_N][2];
 static uint8_t s_tried[ATLAS_N][2];
@@ -72,7 +77,8 @@ static void *atlas(uint32_t set, const uint8_t *ref)
             s_tried[set][k] = 1;
             void *mgr = *(void **)MAIN(RES_MGR);
             res_get_t get = (*(res_get_t **)mgr)[0x30 / 4];
-            const char *path = k == 1 && hd_on() && hd_file(s_hd[set].file) ? s_hd[set].path : s_atlas[set][k].path;
+            int hd = k == 1 && s_hd[set].file && hd_on() && hd_file(s_hd[set].file);
+            const char *path = hd ? s_hd[set].path : s_atlas[set][k].path;
             s_tex[set][k] = get(mgr, (void *)MAIN(DTI_RTEXTURE), path, 1);
             logf("mhgu-de: icon atlas %s -> %x", path, (uint32_t)(uintptr_t)s_tex[set][k]);
         }
@@ -219,7 +225,11 @@ static int own(uint8_t *spr, uint32_t set, int on)
         gui_bind(spr, s_own[o].id[0]);
         return 0;
     }
-    if (o >= 0 && ours(id)) return 1;
+    if (o >= 0 && ours(id)) {
+        const void *t = FIELD(void *, s_pool[id & 0xffu], 0x28);
+        if (t == s_tex[set][0] || t == s_tex[set][1]) return 1;
+        id = s_own[o].id[0];                 /* it draws the other sheet of card pictures: from GU's entry again */
+    }
     uint8_t *e = FIELD(void *, spr, 0x78) ? gui_tex_entry(FIELD(void *, spr, 0x78), id) : 0;
     void *t = e && FIELD(void *, e, 0x28) ? atlas(set, FIELD(uint8_t *, e, 0x28)) : 0;
     uint8_t *c = t ? entry_copy(e, t) : 0;
@@ -244,3 +254,5 @@ static int own(uint8_t *spr, uint32_t set, int on)
 void icons_hud_own(uint8_t *spr, int on) { own(spr, ATLAS_HUD, on); }
 
 int icons_item_own(uint8_t *spr, int on) { return own(spr, ATLAS_ITEM, on); }
+
+int icons_card_own(uint8_t *spr, uint32_t sheet, int on) { return own(spr, ATLAS_CARD + sheet, on); }

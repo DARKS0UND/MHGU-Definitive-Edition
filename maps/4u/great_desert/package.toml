@@ -44,6 +44,7 @@ quest_map = "m06d_a01_ID"  # the installer's map: area 1, the sand sea (4U m06 h
 quest_map_cut = [0, 0, 112, 112]   # without the compass at the frame's right edge
 
 [stage]                    # the Great Desert as an alias of the Fortress (module/stage_alias.c; tools/build_great_desert.py)
+card = "maps/4u/great_desert/card.png"   # its quest card picture (own art; card_hd.png beside it: HD UI's size)
 kinds = [49, 54, 55, 56, 58]   # arc paths -> m33: mapUI, map_com, language map_com, stage, area
                            # (tools/build_great_desert_ui.py: 4U m06 has no area maps, C; it always shows its whole map,
                            # one ship picture per ship area, layout ui256: notes/plan.md "In-quest maps")

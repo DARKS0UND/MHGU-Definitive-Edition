@@ -10,3 +10,6 @@ void icons_hud_own(uint8_t *spr, int on);
 /* the same for an item icon sprite (0x54e96c, GU's HD_cmn_icon) and our item atlas (tools/ui_icons.py ITEM_ATLASES,
  * GU's unit space); returns 1 while spr draws our atlas */
 int icons_item_own(uint8_t *spr, int on);
+/* the same for the stage picture of a quest card (stage_alias.c stage_card) and a sheet of our pictures
+ * (tools/ui_icons.py CARD_ATLASES, in GU's cells of HD_questCounter); returns 1 while spr draws that sheet */
+int icons_card_own(uint8_t *spr, uint32_t sheet, int on);

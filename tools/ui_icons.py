@@ -46,7 +46,43 @@ HUD_WEB_CELL = 22
 # x = icon % 10 * 24, y = 208 + icon // 10 * 24, the kind 1 size); our atlas keeps those spots (wystone.c ITEM_SPOT)
 ITEM_ATLASES = (('itemicon_sd.tex', 2, 'rgba8'), ('itemicon_hd.tex', 4, 'bc3'))   # 4x: one block per 4U pixel
 ITEM_SPOTS = ((16, [(96 + 16 * k, 144) for k in range(4)]), (24, [(96 + 24 * k, 448) for k in range(4)]))
-FILES = [n for n, _, _ in ATLASES + HUD_ATLASES + ITEM_ATLASES]
+# Quest card pictures (icons.c icons_card_own): GU's cards show their stage with one of 16 pictures of HD_questCounter,
+# a GUI sequence each (`stmp_place` of counter_down.gui and counter_board_down.gui, which number them differently). Our
+# sheets have GU's size (1024) / HD UI v4's (2048) and a picture in the cell of a GU stage's, whose sequence shows it;
+# only the cells of the full 156 x 88 pixels. Sheet 0 = the maps' own ([stage] card), 1 = those of GU's maps (CARDS_GU).
+CARD_ATLASES = (('card_sd.tex', 0, 1024, '.png', 2), ('card_hdui.tex', 0, 2048, '_hd.png', 1),    # the art's scale in
+                ('card_gu_sd.tex', 1, 1024, '.png', 2), ('card_gu_hdui.tex', 1, 2048, '_hd.png', 1))   # it at the end
+CARD_CELLS = ((1, 0, 297), (13, 0, 653), (8, 162, 475), (12, 162, 564), (4, 164, 386), (7, 0, 475), (11, 0, 564),
+              (2, 162, 297), (3, 0, 386), (14, 162, 653), (9, 0, 742), (5, 162, 742))      # (GU stage, x, y)
+# GU's own maps whose card shows only a flag (GU stage: its picture module/cards/<name>.png, <name>_hd.png)
+CARDS_GU = {9: 'arena', 10: 'v_slayground', 15: 'f_slayground', 16: 'sanctuary', 17: 'forlorn_arena',
+            18: 'sacred_pinnacle', 19: 'ingle_isle', 20: 'polar_field', 21: 'wyverns_end', 25: 'castle_schrade',
+            26: 'fortress', 27: 'forlorn_citadel'}
+CARD_ALPHA = 128                 # GU's pictures: one colour, half transparent on the card
+FILES = [f[0] for f in ATLASES + HUD_ATLASES + ITEM_ATLASES + CARD_ATLASES]
+
+
+def cards():
+    """per sheet {picture: its CARD_CELLS entry} (the maps of one place share theirs)"""
+    stages = [paths.package_toml(mp)['stage'] for mp in alloc.stages()]
+    sheets = (sorted({st['card'] for st in stages if 'card' in st}),
+              ['module/cards/%s.png' % name for name in CARDS_GU.values()])
+    for files in sheets:
+        assert len(files) <= len(CARD_CELLS), (len(files), 'quest card pictures', len(CARD_CELLS), 'cells')
+    return [dict(zip(files, CARD_CELLS)) for files in sheets]
+
+
+def card_art(path, k):
+    """a card picture (78 x 44 blocks, HD 4 x) at k times its size: its colour everywhere, its shape as the alpha"""
+    from PIL import Image
+    a = np.asarray(Image.open(os.path.join(paths.ROOT, path)).convert('RGBA'))
+    n = 4 if path.endswith('_hd.png') else 1
+    assert a.shape == (44 * n, 78 * n, 4), (path, a.shape[1::-1], 'not', (78 * n, 44 * n))
+    solid = a[a[..., 3] == 255]
+    assert len(solid) and (solid == solid[0]).all(), (path, 'a card picture has one colour')
+    art = np.empty_like(a)
+    art[..., :3], art[..., 3] = solid[0, :3], (a[..., 3].astype(int) * CARD_ALPHA + 127) // 255
+    return art.repeat(k, 0).repeat(k, 1)
 
 
 def cells():
@@ -123,6 +159,15 @@ def build(out_dir):
                     hdtex.ui_art(cell, 'ui\\item\\%d_%d' % (x, y), s) if name == 'itemicon_hd.tex' else cell.repeat(s, 0).repeat(s, 1))
         with open(os.path.join(out_dir, name), 'wb') as f:
             f.write(tex.encode_gu(img, fmt, mips=1))
+    for name, sheet, size, ext, k in CARD_ATLASES:
+        img = np.zeros((size, size, 4), np.uint8)
+        for path, (_, x, y) in cards()[sheet].items():
+            art, u = card_art(path[:-len('.png')] + ext, k), size // 1024
+            h, w = art.shape[:2]
+            img[y * u:y * u + h + u, x * u:x * u + w + u, :3] = art[0, 0, :3]   # past the edge: no dark rim filtered in
+            img[y * u:y * u + h, x * u:x * u + w] = art
+        with open(os.path.join(out_dir, name), 'wb') as f:
+            f.write(tex.encode_gu(img, 'bc3', mips=1))
     return FILES
 
 

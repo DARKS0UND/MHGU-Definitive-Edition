@@ -260,6 +260,11 @@ pairs where possible (tools/dt_vote.py, dt_map.py, snd4u2gu.py selftest), then a
 - Map lights: the light behind the area one is in and behind the exits a marked monster is near are pieces of the map's
   GUI (0x61c318 sets them up, 0x61c70c shows them), so a redrawn map has none until they are placed: tools/mapstyle.py
   lights, mapui4u2gu.py area_layout.
+- Quest card: GU has one picture per map (cells of HD_questCounter_BM_NOMIP; ours for its twelve maps with only a flag
+  are in module/cards), and an added map shows its host's until it has its own: `card.png` (78 x 44) and `card_hd.png`
+  (312 x 176, for HD UI) beside the map's package.toml, `[stage] card`. Our own drawing, never a converted one: from
+  views of the real map, without monsters, shown to the maintainer before it goes in. tools/ui_icons.py puts them on
+  our two sheets of twelve cells, module/stage_alias.c shows them.
 - Gathering: a map's item lists (rItemPopList IPL Low / High / G) name items by ID: convert them to GU IDs, never copy
   4U's (Heaven's Mount shipped 4U's IDs up to 1.0.0: wrong items). By English name, the earlier ports' substitutes,
   and the closest GU item for a 4U-only one (no item is added for a map; maps/4u/heavens_mount/tools/

@@ -36,6 +36,7 @@ folder = 28                # its RomFS stage folder m28 = allocations.toml stage
 stage_4u = 19              # 4U stage m19: its quest-board name per language is 4U's mapName[19] (the installer's title)
 
 [stage]                    # the Battlequarters alias (allocations.toml stage_alias, module/stage_alias.c)
+card = "maps/4u/battlequarters/card.png"   # its quest card picture (own art; card_hd.png beside it: HD UI's size)
 kinds = [49, 54, 55, 56, 58]   # arc paths -> m28: mapUI, map_com, language map_com, stage, area (no night version)
 hold_kobj_areas = [2]      # arena: doors / wall and the 4U breakables stay closed / intact at quest start
 maprec = [[1.8, 17, 11], [2.0, 0, -8], [1.1, 0, -1]]   # area maps: 4U m19 a00 / a01 / a03 records {k, x, y}

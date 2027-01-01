@@ -109,6 +109,7 @@ stage_4u = 2               # 4U's m02: the installer shows 4U's own board name f
 
 [stage]                    # Sunken Hollow as an alias of the Primal Forest (module/stage_alias.c;
                            # tools/build_sunken_hollow.py, notes/sunken-hollow.md)
+card = "maps/4u/sunken_hollow/card.png"   # its quest card picture (own art; card_hd.png beside it: HD UI's size)
 kinds = [49, 54, 55, 56, 58]   # arc paths -> m31: mapUI, map_com, language map_com, stage, area
 ai_stage = 254             # GU's number for 4U stage 2 in GU's AI tables (op 0x2a cases, class stage reads; C in
                            # em001_00 / em003_00 / em009_00_cmdtbl): what the entries listing this map in

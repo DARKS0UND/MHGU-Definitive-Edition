@@ -13,6 +13,7 @@ stage_3u = 3               # MH3U's map 3: its pictures and area records
 board_name = {eng = "F. Forest", fre = "Forêt", ger = "Flutwald", ita = "Foresta", spa = "Bosque inun."}   # MH3U's own
 
 [stage]                    # the Flooded Forest as an alias of the Primal Forest (module/stage_alias.c; tools/map3u.py)
+card = "maps/3u/flooded_forest/card.png"   # its quest card picture (own art; card_hd.png beside it: HD UI's size)
 kinds = [49, 54, 55, 56, 58]   # arc paths -> m39: mapUI, map_com, language map_com, stage, area
 hold_kobj_areas = [2, 8, 9, 10]    # every area with breakables: MH3U starts with them whole, GU's quest start (command
                            # 0) would break them

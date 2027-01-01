@@ -24,6 +24,7 @@
 #include "game.h"
 #include "port.h"
 #include "frenzy.h"
+#include "icons.h"
 
 enum { R0, R1, R2, R3, R4, R5, R12, LR, SP0 };   /* SP0 = first stack argument (p2) */
 
@@ -863,7 +864,8 @@ int stage_name_quest_c(uint32_t *regs)
  * stage 24 = {1000044, 1000030, 116}; word 0x183ff74, C): 0x61340c `add r0, r1, r0, lsl #2` (r0 = the entry, r4 = the
  * quest record, stage +0x10 as above), 0x613414 `ldr r2, [r0, #8]`, then 0x55bc4c(msg, 2, r2) = the text. Hook
  * stage_name_board @0x613410 (before `mov r1, #2`; r0 is reloaded at 0x613418): r0 -> a copy of the entry with the
- * alias's name. The table's other reader 0x613860 and 0x1634804's 0x61244c read words 0 / 1 only (the stage picture). */
+ * alias's name. The table's other reader 0x613860 and 0x1634804's 0x61244c read words 0 / 1 only (the stage picture:
+ * stage_card below). */
 int stage_name_board_c(uint32_t *regs)
 {
     static uint32_t s_entry[3];
@@ -877,6 +879,48 @@ int stage_name_board_c(uint32_t *regs)
     } else {
         regs[R0] = (uint32_t)(uintptr_t)e;
     }
+    return 0;
+}
+
+/* The stage picture on a quest card (the 16 of HD_questCounter), for an alias with its own ([stage] card) and for GU's
+ * maps that only show a flag (port_card_cells): GU plays the sequence its stage's table entry names (word 0) on the
+ * card's `stmp_place` instance, whose object 1 is the sprite. Both readers load the entry with `ldr r6, [r1, r0, lsl
+ * #2]!`, r0 = 3 * stage, then its word 1, the same for every stage by day (C): the hooks there hand them the stage
+ * whose cell has our picture (a sequence's number differs between the two layouts) and point the sprite at our sheet;
+ * every other quest gets GU's back. */
+static void stage_card(uint32_t *regs, uint32_t gui, uint32_t inst, uint32_t rec)
+{
+    const struct port_stage *s = rec ? quest_stage(FIELD(uint32_t, rec, 8)) : 0;
+    uint32_t stage = rec ? FIELD(uint8_t, rec, 0x10) : 0;
+    uint32_t cell = s && stage == s->from ? s->card : 0, sheet = !cell;
+    uint8_t *spr = icons_sprite(gui, inst, 1);
+    if (!cell && stage < sizeof port_card_cells) cell = port_card_cells[stage];
+    if (spr && icons_card_own(spr, sheet, cell != 0)) regs[R0] = 3 * cell;
+}
+
+/* hook 0x613860, the quest boards' card (counter_down.gui): r4 its UI object, r5 the quest record */
+int stage_card_board_c(uint32_t *regs)
+{
+    stage_card(regs, regs[R4], 0x2d, regs[R5]);
+    return 0;
+}
+
+/* a posted quest's card (counter_board_down.gui), 0x61225c(UI object, _, index, _): its entry, then its table read at
+ * 0x61244c, where GU has the object and the record in registers a hook does not see: the record as 0x6122a0 finds it */
+static uint32_t s_posted_gui, s_posted;
+
+int stage_card_gui_c(uint32_t *regs)
+{
+    s_posted_gui = regs[R0];
+    s_posted = regs[R2];
+    return 0;
+}
+
+int stage_card_posted_c(uint32_t *regs)
+{
+    uint32_t mgr = *(volatile uint32_t *)MAIN(0x188ae38u);
+    uint32_t id = ((uint32_t (*)(uint32_t, uint32_t))MAIN(0x3bf718u))(mgr, s_posted & 0xffff);
+    stage_card(regs, s_posted_gui, 6, ((uint32_t (*)(uint32_t, uint32_t))MAIN(0x3b9fd4u))(mgr, id));
     return 0;
 }
 

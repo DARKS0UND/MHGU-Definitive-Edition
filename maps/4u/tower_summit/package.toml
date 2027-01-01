@@ -26,6 +26,7 @@ folder = 34                # its own RomFS stage folder m34 (allocations.toml st
 stage_4u = 7               # 4U stage m07: its quest-board name per language is 4U's mapName[7]
 
 [stage]                    # Tower Summit as an alias of the Sanctuary (module/stage_alias.c; tools/build_tower_summit.py)
+card = "maps/4u/tower_summit/card.png"   # its quest card picture (own art; card_hd.png beside it: HD UI's size)
 kinds = [49, 54, 55, 56, 58]   # arc paths -> m34: mapUI, map_com, language map_com, stage, area
 ai_stage = 249             # the AI-table number of 4U stage 7 on this alias: GU's own conversion of 4U's case 7
                            # (em032_00_cmdtbl g0 s22) is 0x11 = GU stage 17, a real GU stage, which tools/alloc.py

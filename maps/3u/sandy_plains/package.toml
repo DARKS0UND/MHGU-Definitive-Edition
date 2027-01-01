@@ -13,6 +13,7 @@ board_name = {eng = "S. Plains", fre = "Plaine", ger = "Sandebene", ita = "Piane
                            # MH3U's own, but in German and Spanish (cut to "SEbene", "LlaAre" there: its texts' names)
 
 [stage]                    # the Sandy Plains as an alias of the Dunes (module/stage_alias.c; tools/map3u.py)
+card = "maps/3u/sandy_plains/card.png"   # its quest card picture (own art; card_hd.png beside it: HD UI's size)
 kinds = [49, 54, 55, 56, 58]   # arc paths -> m38: mapUI, map_com, language map_com, stage, area
 hold_kobj_areas = [1, 4, 7, 8]   # every area with breakables: MH3U starts with them whole, GU's quest start (command 0)
                            # would break them

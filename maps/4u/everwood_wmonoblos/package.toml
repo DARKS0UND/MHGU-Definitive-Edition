@@ -40,6 +40,7 @@ stage_4u = 13              # 4U stage m13: its quest-board name per language is 
 chain_4u = 1021            # the 4U quest whose chain it builds (build_everwood.py CHAINS: m01021, set m13d_X)
 
 [stage]                    # Everwood as an alias of the Ruined Pinnacle (module/stage_alias.c; build_everwood.py)
+card = "maps/4u/everwood/card.png"   # its quest card picture (own art; card_hd.png beside it: HD UI's size)
 kinds = [49, 54, 55, 56, 58]   # arc paths -> m37: mapUI, map_com, language map_com, stage, area
 hold_kobj_areas = [2, 3, 4]   # the breakable rocks' areas (pieces 11 / 12 / 11): 4U starts with them intact
                            # (asserted by build_everwood.py)

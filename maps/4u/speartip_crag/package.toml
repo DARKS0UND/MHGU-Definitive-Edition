@@ -26,6 +26,7 @@ quest_map_cut = [0, 0, 64, 64]   # the installer's map: the top-left quarter of 
 
 [stage]                    # Speartip Crag as an alias of the Sanctuary (allocations.toml stage_alias,
                            # module/stage_alias.c)
+card = "maps/4u/speartip_crag/card.png"   # its quest card picture (own art; card_hd.png beside it: HD UI's size)
 kinds = [49, 54, 55, 56, 58]   # arc paths -> m29: mapUI, map_com, language map_com, stage, area
 hold_kobj_areas = [1]      # arena: the three breakables (spire k02 = mId 3) stand until Dalamadur breaks them
 maprec = [[5.0, 24, -12], [1.5, 4, -20]]   # area maps: 4U m08 a00 / a01 records {k, x, y}
