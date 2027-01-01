@@ -50,6 +50,9 @@ SWIPES = 0x20C, 0x032           # the buck that is a tail swipe: Kut-Ku's motion
 # how many frames it waits: GU runs a shot two ticks ahead of the motion, which is 5 to 1 of this one's frames at 30 to
 # 120 a second (C: the shot's frame, +0x20, beside his, +0x500)
 TURNS, SWIPE_SHOT, FOLLOW, OFF, LATE = ((0, 120, 0x8000), (18, 56, -0x7333)), 0, 12, 1.1, 3
+# .. and by how many degrees it is turned round the hunter, and how much its eye and the point it looks at are raised:
+# from Kut-Ku's side Qurupeco's long neck swings through the picture and hides them
+ROUND, LIFT = -70, (120, 30)
 SHOTS = 0.72                    # Kut-Ku's scale in GU (dtbase); his is 1
 # the ground dust of Kut-Ku's feet, falls and wings in these motions (his PSL em008_00_3, C), in the form of
 # efl3u2gu.esq's second list: {3U motion number: [(frame, joint, kind)]}
@@ -99,6 +102,12 @@ def between(a, b, share):
 
 
 unit = lambda v: v / np.linalg.norm(v, axis=-1, keepdims=True)
+
+
+def level(a):
+    """rotations (n, 3, 3) by the angles a round the vertical, for row vectors"""
+    c, s, o = np.cos(a), np.sin(a), np.zeros(len(a))
+    return np.stack([c, o, -s, o, o + 1, o, s, o, c], 1).reshape(-1, 3, 3)
 
 
 def swung(m, a, b):
@@ -247,8 +256,7 @@ def ridden_path(m, size, place, lean, turn):
     at = m.at[2] * size + np.einsum('nj,njk->nk', place + np.einsum('j,njk->nk', BODY, lean), m.turn[2])
     first, last, angle = turn
     a = np.clip((np.arange(m.n) - first) / (last - first), 0, 1) * angle * np.pi / 0x8000
-    c, s, o = np.cos(a), np.sin(a), np.zeros(m.n)
-    at = np.einsum('nj,njk->nk', at, np.stack([c, o, -s, o, o + 1, o, s, o, c], 1).reshape(-1, 3, 3))
+    at = np.einsum('nj,njk->nk', at, level(a))
     w = np.exp(-0.5 * (np.arange(-FOLLOW, FOLLOW + 1) / (FOLLOW / 2)) ** 2)
     return np.stack([np.convolve(np.pad(v, FOLLOW, 'edge'), w / w.sum(), 'valid') for v in at.T], 1)
 
@@ -260,7 +268,8 @@ def camera(d, their_mod, theirs, his_mod, his):
 
     The swipe's is mirrored, as his swipe is, and it is a close shot: on Kut-Ku, who turns evenly, the hunter stays in
     its middle. Qurupeco winds up first and turns further, and his back goes up and down three times as far, so here
-    the shot has Kut-Ku's place against the hunter and goes where they go. theirs, his: the motion lists of SWIPES"""
+    the shot has Kut-Ku's place against the hunter, but for ROUND and LIFT, and goes where they go. theirs, his: the
+    motion lists of SWIPES"""
     out = bytearray(d)
     for shot, o in enumerate(struct.unpack_from('<256I', d, 8)):
         if not o: continue
@@ -273,13 +282,13 @@ def camera(d, their_mod, theirs, his_mod, his):
                 struct.pack_into('<%df' % n, out, at, *np.multiply(struct.unpack_from('<%df' % n, d, at), (by * 2)[:n]))
 
     k, q = Motion(Skeleton(their_mod), theirs, SWIPES[0] & 0xFF), Motion(Skeleton(his_mod), his, SWIPES[1] & 0xFF)
-    level = np.repeat(np.eye(3)[None], k.n, 0)
-    there = ridden_path(k, SHOTS, np.multiply(THEIR_SEAT, SHOTS), level, TURNS[0]) * (-1, 1, 1)
+    there = ridden_path(k, SHOTS, np.multiply(THEIR_SEAT, SHOTS), level(np.zeros(k.n)), TURNS[0]) * (-1, 1, 1)
     here = ridden_path(q, 1, *seat(q), TURNS[1])
     late = np.maximum(np.arange(k.n) - LATE, 0)
     o, = struct.unpack_from('<I', d, 8 + 4 * SWIPE_SHOT)
-    for track in o + 0x2C, o + 0x50:
-        v = ((lmt.keys(lmt.track(out, track), k.n)[:, :3] - there) * OFF + here)[late]
+    for track, lift in zip((o + 0x2C, o + 0x50), LIFT):
+        v = (lmt.keys(lmt.track(out, track), k.n)[:, :3] - there) * OFF @ level(np.radians([ROUND]))[0]
+        v = (v + here + [0, lift, 0])[late]
         keys, bounds = lmt.places(v)
         out += bytes(-len(out) % 16)
         struct.pack_into('<2I4fI', out, track + 8, len(keys), len(out) + len(bounds), *v[0], 0, len(out))

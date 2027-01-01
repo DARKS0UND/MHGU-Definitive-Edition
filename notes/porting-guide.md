@@ -1103,7 +1103,9 @@ Formats and readers: `notes/3u-formats.md`. His own notes are the worked example
 
   Seat and shots can be worked out on the posed models before a game runs: GU's motions for the rider have the hands 4
   over the seat and 70 before it, whoever they sit on, and a shot's place, turn and field of view are in the camera list
-  (`mount_em094.py`, `seat()` and `camera()`). A shot that comes close has to follow your monster's back, not theirs.
+  (`mount_em094.py`, `seat()` and `camera()`). A shot that comes close has to follow your monster's back, not theirs,
+  and may need another side: ask how much of the hunter is free, not only whether they are in the picture. A longer neck
+  or tail than theirs swings through it.
 - **Send every monster of the map through every exit**, called ones too, and not only the ported one: the exits' far
   points and the reasons an exit is for are the map's, and a mistake there shows with one monster and not another.
 - **Start the High and G Rank quests too.** They may start in an area drawn from the map's own list; without `[stage]

@@ -301,7 +301,9 @@ calls them):
     scale (C: `0x1e1dc`), and runs it as fast as his motion, two ticks ahead of it (C: `0x1df60`).
   - The swipe's shot is a close one. It is mirrored, as his swipe is, and it follows the hunter: Qurupeco first winds up
     48 degrees the other way and then turns to 244, Kut-Ku turns evenly to 156, and Qurupeco's back goes up and down
-    three times as far.
+    three times as far. It is also turned 70 degrees round the hunter and raised: from Kut-Ku's side his long neck
+    swings through the picture and hides them. Drawn from the models at every frame, 84 % of the hunter is free on
+    average and never less than 68 % (Kut-Ku's own shot: 83 %, and his wing hides them for 14 of the 121 frames).
   - A hit from a jump counts on his head, neck, trunk, wings, thighs and the root of his tail, as on GU's own monsters,
     not on shins, feet and the tail's end (`NOT_MOUNTED`; C: a mount in the game on both).
 - A Kinsect gets Yian Kut-Ku's extracts from the same parts, and blastblight works on him as on GU's other monsters
