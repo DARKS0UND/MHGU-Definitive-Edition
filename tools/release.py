@@ -635,25 +635,31 @@ def moved_ids():
     r = subprocess.run(['git', '-C', ROOT, 'show', '%s:allocations.toml' % tag], capture_output=True, text=True)
     if r.returncode:
         return []
-    old = {m['name']: m for m in tomllib.loads(r.stdout).get('monster', [])}
+    old_reg, now_reg = tomllib.loads(r.stdout), alloc.load()
+    old = {m['name']: m for m in old_reg.get('monster', [])}
     now = {m['name']: m for m in alloc.monsters()}
-    names = [m['name'] for m in tomllib.loads(r.stdout).get('monster', [])]
+    names = [m['name'] for m in old_reg.get('monster', [])]
     bad = []
     if [n for n in now if n in old] != names:
         bad.append('allocations.toml: the entries shipped in %s changed order or left (registry order)' % tag)
-    # a table no entry appended to at the tag (rapidshot since 3.1.0) moves no shipped ID, whoever appends to it now
-    shipped_tables = {t for o in old.values() for t in o.get('append', {})}
     for n, o in old.items():
+        # appended records: an entry may append more (Awaken's skill tree and jewels, 7.0.0) while every shipped one
+        # keeps its place. A Notes page given late has its strings past them all, whatever its offset (tools/notes4u.py)
+        for t, v in o.get('append', {}).items() if n in now else ():
+            cur = now[n].get('append', {}).get(t, {} if isinstance(v, dict) else 0)
+            for sub, count in v.items() if isinstance(v, dict) else [(None, v)]:
+                left = (cur.get(sub, 0) if sub else cur) < count
+                if left or t != 'notes_text' and alloc.offset(n, t, sub, old_reg) != alloc.offset(n, t, sub, now_reg):
+                    bad.append('allocations.toml: %s appended %s moved since %s' % (
+                        n, ' '.join(filter(None, (t, sub))), tag))
         for k in ID_KEYS:
+            if k == 'append' and n in now: continue
             cur = now[n].get(k) if n in now else None
-            if k == 'append' and cur is not None:
-                cur = {t: v for t, v in cur.items() if t in shipped_tables}
             grown = k == 'quests' and isinstance(cur, list) and cur[:len(o.get(k, []))] == o.get(k, [])
             # a Notes page given after later ones shipped (Delex, 6.0.1) takes the next entry, icon and strings past
-            # them all (tools/alloc.py check, tools/notes4u.py), moving none of theirs
-            if k in ('ui_icon', 'notes_entry') and o.get(k) is None:
-                grown = True
-            if k == 'append' and cur and not o.get(k) and set(cur) == {'notes_text'}:
+            # them all (tools/alloc.py check, tools/notes4u.py), moving none of theirs; so do a shipped monster's first
+            # jewels (Oroshi Kirin, 7.0.0)
+            if k in ('ui_icon', 'notes_entry', 'decorations') and o.get(k) is None:
                 grown = True
             if n in now and o.get(k) != cur and not grown:      # a new quest after the shipped ones moves nothing
                 bad.append('allocations.toml: %s %s changed since %s (%s -> %s)' % (n, k, tag, o.get(k), now[n].get(k)))
@@ -661,7 +667,7 @@ def moved_ids():
         og, cg = o.get('guest_in', []), now[n].get('guest_in', []) if n in now else []
         if n in now and cg[:len(og)] != og:
             bad.append('allocations.toml: %s guest_in changed since %s (%s -> %s: append only)' % (n, tag, og, cg))
-    old_sh = {e['name']: e for e in tomllib.loads(r.stdout).get('shared', [])}   # shared packages: quests, items
+    old_sh = {e['name']: e for e in old_reg.get('shared', [])}   # shared packages: quests, items
     now_sh = {e['name']: e for e in alloc.shared()}
     for n, o in old_sh.items():
         for k in ('quests', 'items', 'append', 'append_after'):
