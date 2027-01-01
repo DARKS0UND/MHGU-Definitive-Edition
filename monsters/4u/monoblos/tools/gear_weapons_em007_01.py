@@ -21,7 +21,8 @@ Left out as not his (one Monoblos part in another line): Daimyo's Warbow II, Gre
 Enduring Surrender, Chum Scarecrows; White Monoblos' (Bamboo Dragonsbane, Ceramic Blos Lance, White Mantis, ...).
 GU has its own GS named "Executioner" (41, the bone line, model 159): his GS line carries the label " (4U)" after its
 4U names in every language (LABEL_4U; the maintainer's choice, PR #17), so the smithy lists no two entries of one name.
-Data: raw, element, affinity, defense, slots, rarity, price, sharpness, bowgun ammo = the 4U records'.
+Data: affinity, defense, slots, rarity, price, sharpness, bowgun ammo = the 4U records'; raw and element theirs on GU's
+balance (weapons4u.gu_scale).
 Stand-ins (records copied, then every 4U field set): GU Diablos' weapon of each class where GU has one (C: their recipes
 are Diablos materials): GS 124 Quarrel Hornsword, SnS 115 Studded Club, Lance 115 Diablos Lance, HBG 97 Dual Threat
 (recoil / reload / deviation / rapid fire / special ammo kept from it, logged by weapons4u); LS: GU has no Diablos LS,
@@ -106,7 +107,10 @@ def check_pwl(R, exe):
 
 def spec(R):
     exe = open(EXE, 'rb').read()
-    links = weapons4u.link_ids(gu_arc(R.read('/nativeNX/loc/arc/resident.arc')), LINKS)
+    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
+    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
+    t4 = gear4u.text4u('eng')
+    links = weapons4u.link_ids(res, LINKS)
     classes, kire = [], []
     for nn, sid, ids4u in LINES:
         ptab = weapons4u.CLASS_INFO[nn][2]
@@ -116,7 +120,8 @@ def spec(R):
         ws = [weapons4u.weapon_4u(exe, nn, ptab, i) for i in ids4u]
         for w in ws:                                     # each 4U arc's sound set: its own model's
             assert sound_set_4u(nn, w['model']) == SRQR_MODEL.get((nn, w['model']), w['model']), (nn, w['model'])
-        classes.append(dict(nn=nn, standin=sid, ids4u=ids4u, links=links.get(nn, {})))
+        raw, elem = weapons4u.gu_scale(nn, res, lres, t4, exe)
+        classes.append(dict(nn=nn, standin=sid, ids4u=ids4u, raw_scale=raw, elem_scale=elem, links=links.get(nn, {})))
         for w in ws:
             if 'sharp' in w and w['sharp'] not in kire: kire.append(w['sharp'])
     return dict(name=NAME, materials=items_em007_01.materials(R, exe), classes=classes, status=STATUS, kire_4u=kire,

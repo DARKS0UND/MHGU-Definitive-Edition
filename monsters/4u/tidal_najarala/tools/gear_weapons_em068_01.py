@@ -19,7 +19,8 @@ Lines (C, 4U v1.1 exe, 2026-11-06): the 4U weapons with a create recipe of her m
 Each first weapon has a 4U create recipe and is forged from it (no GU record touched, the user's rule for Stygian). Left out as not hers
 (one of her parts in another line's upgrade): Violet Pincer, Jajala Blade, Barroth Basher, Gaia Horizon, Weird Wacha Nakha, Monsieur Gore+,
 Diviathan Gunlance, Viand Bowfish and others (their lines are not hers).
-Data: raw, element, affinity, defense, slots, rarity, price, sharpness, bowgun ammo = the 4U records'.
+Data: affinity, defense, slots, rarity, price, sharpness, bowgun ammo = the 4U records'; raw and element theirs on GU's
+balance (weapons4u.gu_scale).
 Stand-ins (records copied, then every 4U field set): as Tigerstripe's and Monoblos' per class: SnS 44, Lance 52, HBG 97 (only ammo slot 32
 kept from it since issue #51: crouching fire, internal ammo, recoil, reload, deviation from 4U, weapons4u), LS 81, SA 14, HH 43, IG 23.
 Kinsect (C): 4U extra 1 = Impact on all three Medusa -> GU mInsectType 12 Mauldrone (insectData_eng 12; GU's own IGs are 1 Culldrone x 42, 12
@@ -119,6 +120,9 @@ def other_materials(R, exe):
 
 def spec(R):
     exe = open(EXE, 'rb').read()
+    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
+    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
+    t4 = gear4u.text4u('eng')
     classes, kire = [], []
     for nn, sid, ids4u in LINES:
         ptab = weapons4u.CLASS_INFO[nn][2]
@@ -132,7 +136,9 @@ def spec(R):
         ws = [weapons4u.weapon_4u(exe, nn, ptab, i) for i in ids4u]
         for w in ws:                                     # each 4U arc's sound set: its own model's
             assert sound_set_4u(nn, w['model']) == SRQR_MODEL.get((nn, w['model']), w['model']), (nn, w['model'])
-        classes.append(dict(nn=nn, standin=sid, ids4u=ids4u, srqr=SRQR_MODEL[nn, ws[0]['model']],
+        raw, elem = weapons4u.gu_scale(nn, res, lres, t4, exe)
+        classes.append(dict(nn=nn, standin=sid, ids4u=ids4u, raw_scale=raw, elem_scale=elem,
+                            srqr=SRQR_MODEL[nn, ws[0]['model']],
                             **({'insect': IG_INSECT, 'insect_4u': IG_INSECT_4U} if nn == 13 else {})))
         for w in ws:
             if 'sharp' in w and w['sharp'] not in kire: kire.append(w['sharp'])

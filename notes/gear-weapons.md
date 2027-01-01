@@ -441,7 +441,8 @@ Common to all 28 entries:
   - Room: the save lists upgrades by process row, 1024 per class, and the fullest class is at 1004.
 - **IG hidden sleep:** GU has no Awaken. Options: (a) visible Sleep 8/10/11 (proposed), (b) mElement 0.
 
-Per class (new ID: create / upgrade; stand-in = existing GU weapon whose mModelID/mSrqrNo to copy):
+Per class (new ID: create / upgrade; stand-in = existing GU weapon whose mModelID/mSrqrNo to copy; Raw and mElemVal are
+4U's, the mod's stand on GU's balance, weapons4u.gu_scale):
 
 | NN | IDs | Raw | Aff | mElemVal | Slots | Extras | Stand-in (ID: model) |
 |---|---|---|---|---|---|---|---|

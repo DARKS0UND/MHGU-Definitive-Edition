@@ -112,7 +112,8 @@ gen/stygian_zinogre.bin), romfs/nativeNX/arc/weapon/wNN/<model>.arc (14) and snd
 | HH 120 | Brimstren Drakesong+ | 9 | 250 | 0 | dragon 300 | 1 | Hardhorn 2, Cortex 4, Drakehold 3, I.Lagi D-Shocker 4 -> Deathly Shocker 4 |
 | HH 121 | Stygian Tristitia | 9 | 270 | 0 | dragon 360 | 1 | Drakehold 4, Dragonlocks 5, Skymerald 1, Lrg ElderDragon Bone 5 |
 
-(Short item names = the S.Zinogre / S.Zin items; rarity as 4U shows it, GU mRare = that - 1. Raw is true raw.)
+(Short item names = the S.Zinogre / S.Zin items; rarity as 4U shows it, GU mRare = that - 1. Raw is true raw; raw and
+element are 4U's here, the mod's stand on GU's balance, weapons4u.gu_scale.)
 
 From the 4U records (weapons4u): raw, affinity, defense 0, slots, rarity, prices (55000 / 95000 / 120000; LBG
 35000 / 50000; Bow 65000), elements (none hidden, no status), sharpness (20 4U entries appended to kireajiData as

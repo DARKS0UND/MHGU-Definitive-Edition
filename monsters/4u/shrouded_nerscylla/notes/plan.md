@@ -178,7 +178,7 @@ without it to thunder. Body volumes are GU's file.
     BSSolid. Other packages: the default path is unchanged (Tidal's f/432 body rebuilt byte-equal; Tidal's armor stays as
     it is). Verified in the smithy: all five pieces match.
 - Weapons: 9 lines, each first weapon forged from its 4U upgrade recipe (first_upgrade; IG added to it). Raw and element
-  scaled to GU's level per class (weapons4u.gu_scale; the earlier ports keep 4U's): her 4U 180..260 stood against GU's
+  scaled to GU's level per class (weapons4u.gu_scale): her 4U 180..260 stood against GU's
   about 310. Sharpness: mKireType holds GU's nearest rows (KIRE_NEAR, the fallback), and her 14 weapons on them read
   their own 4U row through the core (KIRX, the hook on 0xf4724; notes/gear-weapons.md section 6). Silent Eye (4U 38,
   ends at 400) keeps GU row 38, GU's copy of that entry, equal up to 400.

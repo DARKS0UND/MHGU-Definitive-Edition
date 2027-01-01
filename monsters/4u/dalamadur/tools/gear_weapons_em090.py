@@ -16,6 +16,7 @@ pair another) is the 4U records' (C).
 Choices (G unless noted; Tigerstripe / Gogmazios rules):
   - Statuses (C): Para (4U 2 -> GU 7) on GS / SnS / Lance / LS / DB / HH / CB, Blast (4U 4 -> GU 9) on Hammer / SA /
     GL / IG / Bow; no element anywhere. Hidden (Awaken) values made visible (all but SA and IG: GU has no Awaken).
+  - Raw and status values: the 4U records' on GU's balance (weapons4u.gu_scale).
   - Stand-ins: Gogmazios' (GU's Akantor / Demonlord weapons: only the recipe templates come from them on melee) except
     HBG Demonic Cannon 73 (4U deviation 0; Akantor Cannon has mBure 1), LBG Demonlord Blaster 58 (mBure 6 = 4U's).
     Kept from them (logged): bowgun ammo slot 32, the bow arc shot (not in the 4U record; Akantor Bow's). Bowgun
@@ -124,6 +125,9 @@ def other_materials(R, exe):
 
 def spec(R):
     exe = open(EXE, 'rb').read()
+    res = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))
+    lres = gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))
+    t4 = gear4u.text4u('eng')
     classes, kire = [], []
     for nn, sid, ids4u in LINES:
         ptab = weapons4u.CLASS_INFO[nn][2]
@@ -134,6 +138,7 @@ def spec(R):
         hr = ws[0]['model']
         assert all(sound_set_4u(nn, w['model']) == hr for w in ws), nn     # both arcs hold the HR model's set
         c = dict(nn=nn, standin=sid, ids4u=ids4u, srqr=hr)
+        c['raw_scale'], c['elem_scale'] = weapons4u.gu_scale(nn, res, lres, t4, exe)
         c.update({10: dict(bow=BOW), 13: dict(insect=IG_INSECT)}.get(nn, {}))
         classes.append(c)
         for w in ws:

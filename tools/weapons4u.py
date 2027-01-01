@@ -374,7 +374,7 @@ def weapon_4u(exe, nn, ptab, i):
 
 
 def gu_scale(nn, res, lres, t4, exe):
-    """(raw, element) ratio of class nn, GU's final level / the 4U value over the weapons both games have by name at 4U G rarity (8..10), medians: what a one-level weapon needs to stand on GU's balance
+    """(raw, element) ratio of class nn, GU's final level / the 4U value over the weapons both games have by name at 4U G rarity (8..10), medians: what a weapon ending at 4U's last step needs to stand on GU's balance
     (class spec raw_scale, elem_scale). 4U's G weapons end where GU's first levels do, GU's level them on (C, Shrouded Nerscylla 2026-11-06: all classes 1.16 raw, 1.11 element)"""
     short, txt, ptab, ctype = CLASS_INFO[nn]
     n, base = table(res['table\\weapon%02dBaseData' % nn], base_layout(nn))
