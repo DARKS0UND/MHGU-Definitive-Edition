@@ -84,9 +84,11 @@
 <td align="center"><img src="../.github/icons/Brute_Tigrex.png" width="72" alt=""><br>黑轟龍</td>
 <td align="center"><img src="../.github/icons/Molten_Tigrex.png" width="72" alt=""><br>熔岩轟龍</td>
 <td align="center"><img src="../.github/icons/Great_Jaggi.png" width="72" alt=""><br>狗龍王</td>
-<td align="center"><img src="../.github/icons/Frenzy.png" width="72" alt=""><br>狂龍魔物</td>
+<td align="center"><img src="../.github/icons/Qurupeco.png" width="72" alt=""><br>彩鳥</td>
 </tr>
 <tr>
+<td align="center"><img src="../.github/icons/Crimson_Qurupeco.png" width="72" alt=""><br>紅彩鳥</td>
+<td align="center"><img src="../.github/icons/Frenzy.png" width="72" alt=""><br>狂龍魔物</td>
 <td align="center"><img src="../.github/icons/Apex.png" width="72" alt=""><br>極限個體魔物</td>
 </tr>
 </table>

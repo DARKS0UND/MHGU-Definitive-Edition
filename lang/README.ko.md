@@ -96,9 +96,11 @@ MHGU가 기념작치고는 잔치 분위기가 좀 부족하다고 느낀 적 �
 <td align="center"><img src="../.github/icons/Brute_Tigrex.png" width="72" alt=""><br>티가렉스 아종</td>
 <td align="center"><img src="../.github/icons/Molten_Tigrex.png" width="72" alt=""><br>티가렉스 희소종</td>
 <td align="center"><img src="../.github/icons/Great_Jaggi.png" width="72" alt=""><br>도스재기</td>
-<td align="center"><img src="../.github/icons/Frenzy.png" width="72" alt=""><br>광룡화 몬스터</td>
+<td align="center"><img src="../.github/icons/Qurupeco.png" width="72" alt=""><br>쿠르페코</td>
 </tr>
 <tr>
+<td align="center"><img src="../.github/icons/Crimson_Qurupeco.png" width="72" alt=""><br>쿠르페코 아종</td>
+<td align="center"><img src="../.github/icons/Frenzy.png" width="72" alt=""><br>광룡화 몬스터</td>
 <td align="center"><img src="../.github/icons/Apex.png" width="72" alt=""><br>극한 개체 몬스터</td>
 </tr>
 </table>

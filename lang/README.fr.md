@@ -100,9 +100,11 @@ Le [serveur Discord](https://discord.gg/9J4H4x8Fzc), c'est là que le mod vit en
 <td align="center"><img src="../.github/icons/Brute_Tigrex.png" width="72" alt=""><br>Tigrex berserk</td>
 <td align="center"><img src="../.github/icons/Molten_Tigrex.png" width="72" alt=""><br>Tigrex magma</td>
 <td align="center"><img src="../.github/icons/Great_Jaggi.png" width="72" alt=""><br>Grand Jaggi</td>
-<td align="center"><img src="../.github/icons/Frenzy.png" width="72" alt=""><br>Monstres en furie</td>
+<td align="center"><img src="../.github/icons/Qurupeco.png" width="72" alt=""><br>Qurupeco</td>
 </tr>
 <tr>
+<td align="center"><img src="../.github/icons/Crimson_Qurupeco.png" width="72" alt=""><br>Qurupeco vermillon</td>
+<td align="center"><img src="../.github/icons/Frenzy.png" width="72" alt=""><br>Monstres en furie</td>
 <td align="center"><img src="../.github/icons/Apex.png" width="72" alt=""><br>Monstres Apex</td>
 </tr>
 </table>

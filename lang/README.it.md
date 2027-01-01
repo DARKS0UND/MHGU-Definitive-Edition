@@ -96,9 +96,11 @@ Il [server Discord](https://discord.gg/9J4H4x8Fzc) è dove la mod vive tra una r
 <td align="center"><img src="../.github/icons/Brute_Tigrex.png" width="72" alt=""><br>Tigrex brutale</td>
 <td align="center"><img src="../.github/icons/Molten_Tigrex.png" width="72" alt=""><br>Tigrex lavico</td>
 <td align="center"><img src="../.github/icons/Great_Jaggi.png" width="72" alt=""><br>Gran Jaggi</td>
-<td align="center"><img src="../.github/icons/Frenzy.png" width="72" alt=""><br>Mostri frenetici</td>
+<td align="center"><img src="../.github/icons/Qurupeco.png" width="72" alt=""><br>Qurupeco</td>
 </tr>
 <tr>
+<td align="center"><img src="../.github/icons/Crimson_Qurupeco.png" width="72" alt=""><br>Qurupeco cremisi</td>
+<td align="center"><img src="../.github/icons/Frenzy.png" width="72" alt=""><br>Mostri frenetici</td>
 <td align="center"><img src="../.github/icons/Apex.png" width="72" alt=""><br>Mostri Apex</td>
 </tr>
 </table>

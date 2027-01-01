@@ -92,9 +92,11 @@ The [Discord server](https://discord.gg/9J4H4x8Fzc) is where the mod lives betwe
 <td align="center"><img src=".github/icons/Brute_Tigrex.png" width="72" alt=""><br>Brute Tigrex</td>
 <td align="center"><img src=".github/icons/Molten_Tigrex.png" width="72" alt=""><br>Molten Tigrex</td>
 <td align="center"><img src=".github/icons/Great_Jaggi.png" width="72" alt=""><br>Great Jaggi</td>
-<td align="center"><img src=".github/icons/Frenzy.png" width="72" alt=""><br>Frenzied monsters</td>
+<td align="center"><img src=".github/icons/Qurupeco.png" width="72" alt=""><br>Qurupeco</td>
 </tr>
 <tr>
+<td align="center"><img src=".github/icons/Crimson_Qurupeco.png" width="72" alt=""><br>Crimson Qurupeco</td>
+<td align="center"><img src=".github/icons/Frenzy.png" width="72" alt=""><br>Frenzied monsters</td>
 <td align="center"><img src=".github/icons/Apex.png" width="72" alt=""><br>Apex monsters</td>
 </tr>
 </table>

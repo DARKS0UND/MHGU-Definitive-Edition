@@ -99,9 +99,11 @@ Auf dem [Discord-Server](https://discord.gg/9J4H4x8Fzc) lebt die Mod zwischen de
 <td align="center"><img src="../.github/icons/Brute_Tigrex.png" width="72" alt=""><br>Brachial-Tigrex</td>
 <td align="center"><img src="../.github/icons/Molten_Tigrex.png" width="72" alt=""><br>Magma-Tigrex</td>
 <td align="center"><img src="../.github/icons/Great_Jaggi.png" width="72" alt=""><br>Großjaggi</td>
-<td align="center"><img src="../.github/icons/Frenzy.png" width="72" alt=""><br>Monster in Raserei</td>
+<td align="center"><img src="../.github/icons/Qurupeco.png" width="72" alt=""><br>Qurupeco</td>
 </tr>
 <tr>
+<td align="center"><img src="../.github/icons/Crimson_Qurupeco.png" width="72" alt=""><br>Karmesin-Qurupeco</td>
+<td align="center"><img src="../.github/icons/Frenzy.png" width="72" alt=""><br>Monster in Raserei</td>
 <td align="center"><img src="../.github/icons/Apex.png" width="72" alt=""><br>Apex-Monster</td>
 </tr>
 </table>
