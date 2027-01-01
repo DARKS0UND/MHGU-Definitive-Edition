@@ -464,8 +464,7 @@ testable alone (a smithy check or one quest).
   dig-in). monsters/4u/shrouded_nerscylla/tools/build_em070_01_arc.py GU_FOREST / KEEP_4U.
 - **A 4U AI table can pick its selector by quest rank (Monoblos, Stygian).** Op 0x6a (GU 0x3a8d68: 3 HR, 5 G) chooses whole selectors: Monoblos burrows
   16..24 % of picks at HR and 29..51 % at G. Count a behaviour per rank before calling a log's rate wrong; test both ranks.
-- **Gear models.** tools/armor4u2gu.py (player bones 0-19 identical in both games, 20+ = cloth bones driven by the
-  CTC; MRL templates from Capcom's own 4U -> GU pairs) and tools/weapon4u2gu.py (same pipeline + material
+- **Gear models.** tools/armor4u2gu.py (4U's player bones 0-19 are GU's, 20+ = cloth bones driven by the CTC; MRL templates from Capcom's own 4U -> GU pairs) and tools/weapon4u2gu.py (same pipeline + material
   animations). Converted arcs go to monsters/<game>/<name>/romfs/nativeNX/arc/player/com/{m,f}/<model>/ and
   arc/weapon/wNN/ (its assets: notes/installer.md has the warning about gear without its monster).
   GU adds edge meshes (zero-area quads on hard edges, format 0x0CB68015) that 4U lacks: mod4u2gu
@@ -478,6 +477,10 @@ testable alone (a smithy check or one quest).
   copied animation belongs to another weapon (Dalamadur's HBG strip scrolled the wrong way and showed other parts of
   the texture sheet); the flag converts the 4U animation instead when every track maps. Gogmazios and Tigerstripe
   were built without both flags.
+  MH3U's armor is not on GU's bones: its hips (13) do not exist in GU, and its helms' feathers and hair (20+) move in
+  MH3U's code, without a CTC. GU leaves a bone it does not know at the hunter's feet, so the legs, the belt and the
+  feathers lay on the floor in game, while every picture of the model alone was right (Qurupeco, 2027-01-01).
+  tools/gear3u.py `armor` writes both (its docstring, Armor joints). Look at each helm, both sexes, on a hunter in game.
   The helm XFS (hair and face shown per hairstyle) has no derivable rule: copy a GU helm's (steps.armor xfs_from) and
   check hair in game. Pick the donor by shape, not from the set's stat template, and for each sex: 119 of the first 160
   ported helms are GU helms in other colours (same mesh, so the same XFS), and a set's two helms can be different

@@ -29,6 +29,11 @@ numbers already are GU's level (C); in G Rank it goes by what GU asks for a weap
   80 armor files and all weapons reflect less than the brightest 3 % of GU's do (C, 235 and 225 of GU's measured).
 - Model numbers: MH3U's where GU has them free, else others (`build.py` ARMOR, WEAPONS). They are no MH4U numbers, so
   the lists of the MH4U converters that go by number do not hold them: the swords' oil layer comes from `--oil-from`.
+- Feathers sway: MH3U moves a helm's loose feathers in code, GU through a file in the armor's arc, which
+  `tools/gear3u.py` writes from MH3U's own table (its docstring, Armor joints). Two hanging feathers of two joints: the
+  men's Qurupeco / U helm and both sexes' X / Z caps; one of two joints: the men's Qurupeco / U cap; one single joint:
+  the women's X / Z helm; a plume standing up: the women's Qurupeco / U helm and the men's X / Z helm. The women's
+  Qurupeco / U cap is stiff in MH3U too.
 - Helms: which hair and face parts stay visible is GU's per-helm file (XFS), taken from a GU helm. The men's helms and
   the women's hat cover all hair; the women's headbands keep it, their jester cap keeps the hair at the neck
   (`build.py` XFS_FROM).
@@ -54,4 +59,6 @@ numbers already are GU's level (C); in G Rank it goes by what GU asks for a weap
 | Gracium | Fucium Ore |
 | Rugged Pleura, Scalding Pleura | Scalding Pleura+, Flame Sac |
 
+- The feathers hang and swing by GU's rules: gravity and a cone that keeps them off the hunter, where MH3U pulls them
+  toward a rest direction and off a plane. The pose at rest is MH3U's.
 - The smoke from the vent of the second gunlance model sits 9 cm off: GU places it by model number.

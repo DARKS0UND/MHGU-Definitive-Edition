@@ -29,16 +29,30 @@ bowguns, 34 bows and the armor that 3U and GU or 4U name alike):
 The model files are the same on both consoles but for the textures' coding, 128 x 128 on both. The Wii U's are taken:
 they are in BC blocks like GU's.
 
+Armor joints (C): MH3U's body, waist and leg models hang on joint 13, the hips, which sits on joint 0 and which GU's
+hunter lacks: a part left on it lies at the hunter's feet. Capcom put it on joint 0 in all 408 such models GU took from
+MH3U. The joints from 20 on are a helm's feathers and hair. MH3U moves them in code, by the helm's kind (HELM_KINDS;
+0x5a2064 sets them up, 0x5a24d8 moves them): a rope pulled down and toward a rest direction, or a plume standing up;
+kind 0 stands still. GU moves only what the arc's sway file (CTC) names, and leaves any other joint at the hunter's
+feet. So gu_joints rebuilds the model's joints and sway_file writes the CTC:
+- a chain is MH3U's joints plus a tip: GU turns a joint so that its child's place in the model follows the chain
+  (0x9e7318), so the last needs a child. The tip lies where MH3U points the joint, its -Y axis, a plume's +Y.
+- the angle limit is the full opening of a cone around the node matrix' x axis, in the parent's space (GU 0x9e3fcc
+  keeps the cosine of its half). As on Capcom's conversions its lower edge is where the joint rests, so the feathers
+  rest as in MH3U and swing back and up. Openings, force limit and flags are those of Capcom's conversions of the same
+  kinds (S); the damping is MH3U's.
+
 Weapon sounds: a weapon's sound number is its model number (0x8949c8). 3U's request n plays the wave that GU's request
 n of the class plays, in all seven of Qurupeco's classes (C: 37 to 53 arcs each), so a sound arc is the class's own
 banks and requests (wsnd4u2gu.class_template) with the Wii U's waves. GAIN: how much louder GU's waves of the class are
 (median RMS; the classes within 1.5 dB stay).
 """
-import os, re, struct, sys
+import math, os, re, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import arcpack, items3u, paths, snd3u2gu, snd4u2gu, wsnd4u2gu   # noqa: E402
+import numpy as np                                          # noqa: E402
+import arcpack, items3u, mod as modlib, paths, snd3u2gu, snd4u2gu, wsnd4u2gu   # noqa: E402
 from quest3u import BASE, code                                  # noqa: E402
 
 ARMOR = dict(Head=0xBA6418, Body=0xBA87B8, Arm=0xBAAB88, Waist=0xBACD90, Leg=0xBAF058)
@@ -61,6 +75,13 @@ KYOKU = {0: 2, 1: 0, 2: 1}                                  # arc shot Blast, Fo
 GAIN = {9: 3.4, 10: 2.5, 12: 3.5}                           # dB
 GUN_ARCS = ('hbg/barrel/%03d/snd_wp_hbgB%03d', 'hbg/frame/%03d/snd_wp_hbgF%03d', 'hbg/stock/%03d/snd_wp_hbgS%03d')
 T_TEX, T_PRELOAD = 0x241F5DEB, 0x254A0337                   # the second: the model's hash and size, 3U only
+T_MOD, T_CTC = 0x58A15856, 0x535D969F
+HIPS = 13
+# HELMS: a pointer per sex to 8 B per model, +4 its kind; HELM_KINDS: {s8 chains, s8 first}; SWAYS: 14 B {type, row, u8
+# joints, .., +8 / +10 s16 rest direction of each}; SWAY_ROWS: 9 words {f32 2 x length, pull, damping, keep-off, rest
+# pull, gravity, ..}; SWAY_RESTS: 16-B vectors
+HELMS, HELM_KINDS, SWAYS, SWAY_ROWS, SWAY_RESTS = 0xBEABF4, 0xC43B5E, 0xC43C44, 0xC43F3C, 0xD45D28
+ROPE, PLUME = 0, 1
 
 
 class MH3U:
@@ -172,10 +193,113 @@ def source(arc):
     return [(p, t, wiiu.get((p, t), d)) for p, t, d in read(os.path.join(paths.DUMP_3DS, 'romfs')) if t != T_PRELOAD]
 
 
+def sways(sex, model):
+    """the moving chains of a helm: [dict(joints, plume, rest = unit vector, damping, single = a lone joint's length)]"""
+    at = lambda fmt, a: struct.unpack_from(fmt, code(), a - BASE)
+    kind, = at('B', at('<2I', HELMS)['mf'.index(sex)] + 8 * model + 4)
+    n, first = at('2b', HELM_KINDS + 2 * kind)
+    out, joint = [], 20
+    for k in range(first, first + n):
+        what, row, joints, rest = at('<3B5xh', SWAYS + 14 * k)
+        assert what in (ROPE, PLUME), 'MH3U helm %s %d: sway type %d' % (sex, model, what)
+        length, _, _, damping, _, to_rest, gravity = at('<7f', SWAY_ROWS + 36 * row)
+        rest = np.array(at('<3f', SWAY_RESTS + 16 * rest))
+        if what == ROPE:
+            rest = rest * to_rest + (0, -gravity, 0)
+        out.append(dict(joints=list(range(joint, joint + joints)), plume=what == PLUME, damping=damping,
+                        rest=rest / np.linalg.norm(rest), single=length + 20))      # + 20: 0x5a2d2c
+        joint += joints
+    return out
+
+
+def gu_joints(d, chains):
+    """a 3U armor MOD on GU's joints: the hips and the joints from 20 on that no chain moves go to their parent, every
+    chain gets a tip (added to its `joints`; chain `places`: each joint's place on its parent)"""
+    m = modlib.parse(d)
+    start = m['offsets']['bones']
+    bones = [dict(b, local=a, inv=i) for b, a, i in zip(m['bone_list'], m['local'], m['invbind'])]
+    slot = {b['index']: k for k, b in enumerate(bones)}
+    moved = {j for c in chains for j in c['joints']}
+    assert moved <= set(slot), 'MH3U helm without joint %s' % (moved - set(slot))
+    into = {}
+    for k, b in enumerate(bones):                   # parents come first
+        if b['index'] == HIPS or b['index'] >= 20 and b['index'] not in moved:
+            into[k] = into.get(b['parent'], b['parent'])
+    if into.get(slot.get(HIPS)) == 255:             # the model's first joint: it becomes joint 0 itself
+        bones[slot[HIPS]]['index'] = 0
+        del into[slot[HIPS]]
+    for k, parent in into.items():
+        bones[parent]['furthest'] = max(bones[parent]['furthest'], bones[k]['pdist'] + bones[k]['furthest'])
+    keep = [k for k in range(len(bones)) if k not in into]
+    new = {k: keep.index(into.get(k, k)) for k in range(len(bones))} | {255: 255}
+    bones = [dict(bones[k], parent=new[bones[k]['parent']], mirror=new[bones[k]['mirror']]) for k in keep]
+    slot = {b['index']: k for k, b in enumerate(bones)}
+    for tip, c in enumerate(chains, max(moved, default=0) + 1):
+        last = bones[slot[c['joints'][-1]]]
+        length = c['single'] if len(c['joints']) == 1 else bones[slot[c['joints'][1]]]['pdist']
+        pos = 0.0, length if c['plume'] else -length, 0.0
+        inv = last['inv'][:12] + tuple(a - b for a, b in zip(last['inv'][12:15], pos)) + last['inv'][15:]
+        bones.append(dict(index=tip, parent=slot[last['index']], mirror=len(bones), furthest=0.0, pdist=length, pos=pos,
+                          local=(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0) + pos + (1,), inv=inv))
+        c['joints'].append(tip)
+        slot[tip] = len(bones) - 1
+        c['places'] = [np.array(bones[slot[j]]['pos']) for j in c['joints']]
+    block = b''.join(struct.pack('<4B5f', b['index'], b['parent'], b['mirror'], 0, b['furthest'], b['pdist'], *b['pos'])
+                     for b in bones)
+    block += b''.join(struct.pack('<16f', *b[k]) for k in ('local', 'inv') for b in bones)
+    block += bytes(slot.get(j, 255) for j in range(256))
+    for palette in m['skin_list']:
+        block += struct.pack('<I24s', len(palette), bytes(new[k] for k in palette))
+    groups = m['offsets']['groups']
+    head = bytearray(d[:start])
+    struct.pack_into('<H', head, 6, len(bones))
+    for at in range(0x2C, 0x40, 4):                 # groups, materials, meshes, vertices, indices
+        struct.pack_into('<I', head, at, struct.unpack_from('<I', d, at)[0] + start + len(block) - groups)
+    return bytes(head) + block + d[groups:]
+
+
+def sway_file(chains):
+    """the CTC of a helm's chains, as 4U's (armor4u2gu widens it to GU's)"""
+    out = struct.pack('<4s9I', b'CTC\0', 0x16, 0, 1000, len(chains), sum(len(c['joints']) for c in chains), 0,
+                      0x3C888723, 0x3F800000, 0) + struct.pack('<3f2I', 1, 1, 1, 0x01010101, 0x0101)
+    nodes = b''
+    for c in chains:
+        gravity = 980.0 if c['plume'] else -980.0       # a plume is pulled up
+        out += struct.pack('<5I4x4f4f3f4x', len(c['joints']), 0x2304, 0xFFFFFFFF, 1, 1, 0, gravity, 0, 0,
+                           c['damping'], 1, 0.01, 1, 100, 0, 0.1)
+        limit = 0.9 if c['plume'] else 1.7
+        for k, j in enumerate(c['joints']):
+            axes = np.eye(4)
+            if j != c['joints'][-1]:
+                rest = c['places'][k + 1] / np.linalg.norm(c['places'][k + 1])
+                if not c['plume']:
+                    if k == 0:                          # a later joint's rest is its parent's already
+                        rest = turn((0, -1, 0), c['rest']) @ rest
+                    half = limit / 2                    # from the edge back and up, around the hunter's X axis
+                    rest = np.array([[1, 0, 0], [0, math.cos(half), -math.sin(half)],
+                                     [0, math.sin(half), math.cos(half)]]) @ rest
+                z = np.array([1, 0, 0]) - rest * rest[0]
+                z /= np.linalg.norm(z)
+                axes[:3, :3] = rest, np.cross(z, rest), z
+            nodes += struct.pack('<8Bf4x16f3f4x', j, 0, k == 0, 0, 1, 0, 1, 1, 5, *axes.flat, limit, 1, 1)
+    return out + nodes
+
+
+def turn(a, b):
+    """the shortest rotation of unit vector a to b"""
+    v, c = np.cross(a, b), np.dot(a, b)
+    x = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+    return np.eye(3) + x + x @ x / (1 + c)
+
+
 def armor_source(sex, part, model, gu_model):
-    """the arc of one armor part under GU's model number, in its paths and in the materials' texture names"""
+    """the arc of one armor part on GU's joints, under GU's model number in its paths and its materials' texture names"""
     old, new = rb'pl%03d\\([fm]_[a-z]+)%03d' % (model, model), rb'pl%03d\\\g<1>%03d' % (gu_model, gu_model)
     ents = source('player/mod/%s/pl%03d/%s_%s%03d' % (sex, model, sex, part, model))
+    chains = sways(sex, model) if part == 'helm' else []
+    ents = [(p, t, gu_joints(d, chains) if t == T_MOD else d) for p, t, d in ents]
+    if chains:
+        ents += [(p, T_CTC, sway_file(chains)) for p, t, _ in ents if t == T_MOD]
     return arcpack.build([(re.sub(old, new, p.encode('ascii')).decode('ascii'), t,
                            d if t == T_TEX else re.sub(old, new, d)) for p, t, d in ents])
 
