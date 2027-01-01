@@ -52,7 +52,7 @@ Sources (C unless marked):
                  11152  q11405 (G4 one-target Tigrex hunt with intruder slots; fee 2300, 4U 1700), re-staged 13 -> 5
   Money        the template's money words where its fee is not 4U's (fee_tpl: Stygian's rule)
   Boss records the role's record in a GU quest, GU Tigrex's size table / stamina bytes 9 / 10 (species_bytes) and 4U's
-               size %:
+               size % (no table where 4U has none, quest4u.size_table):
                  651    him q914 slot 0 (GU's village 9 High Rank Tigrex record); Tetsucabra q914 slot 2 (its village
                         9 High Rank intruder record)
                  1077   him q1003 slot 0 (37 / 66 / 19), Seregios q1033 slot 2 (29 / 66 / 19)
@@ -492,6 +492,7 @@ def build(R, ems, gu_item, names, zmap, others, fz, out, spec, hp_table=None):
             rows4 = ' (4U rows: %s)' % ', '.join(tr)
         if hp_table is not None and b['em'] == EM_4U: hp = hp_table
         size = DS.stats_block(q4, b['block'])[0] or 100
+        f9 = quest4u.size_table(q4, b['block'], f9)
         recs[b['slot']] = struct.pack('<HBBBBBBBHBB', named, 0, 0, role[3], hp, atk, other, role[7], size,
                                       f9, f10)
         info.append('slot %d %#x %d/%d/%d (q%d slot %d%s) size %d bytes 9 / 10 %d / %d round %d%s' % (

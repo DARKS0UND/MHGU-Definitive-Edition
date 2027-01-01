@@ -987,6 +987,9 @@ Notes: monsters/4u/tigerstripe_zamtrios/notes/ (plan, phase1-variant-map, missin
 - **Quest size / stamina bytes go by rank.** Bytes 9 / 10 of a boss record (size table, stamina) differ per rank (GU
   Seregios 18 / 1 at High Rank, 37 / 3 at hub G; village High Rank Kut-Ku 3 / 1, hub 4 / 1): take them from GU's
   records of the same board family and rank tier (species_bytes), not over every quest.
+  But a boss without a size table in the source game keeps none (`quest4u.size_table`): GU draws the size from the
+  table and then never reads the record's size % (C, 0x684b4). Until 6.3.1 such bosses came at a random size, 30 quests
+  with a size of their own (50 %, 200 %, 300 % ..) and 10 fixed at 100 % among them (Molten Tigrex has one size in 4U).
 - **A subspecies with G gear but no 4U G quest** (Blue Yian Kut-Ku: his 4U G materials come from the Everwood only):
   a hub quest is added only as a maintainer decision, and marked as an ADDITION everywhere (allocations, builder,
   notes, test docs, issue, PR). Its rank comes from GU's quests of that star, its rewards are a constructed

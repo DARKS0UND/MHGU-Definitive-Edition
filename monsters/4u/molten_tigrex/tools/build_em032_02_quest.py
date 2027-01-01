@@ -28,10 +28,10 @@ Templates (GU has no village 10 / hub 7 / G1 hunt on the Sanctuary but Amatsu's:
   11153  q11405 (G4 one-target Tigrex hunt with intruder slots, Brute's 11152 template; fee 2300, 4U 2700: the
          template's money); the slots stay empty (4U has none) and the intruder flag off; sub money q11405's own (its
          subquest wounds the head, code 1, as his)
-Boss records (Brute's rule: the role's record in a GU quest of the same star and rank, GU Tigrex's bytes 9 / 10, 4U's
-  size % 100): 1080 q1003 slot 0 (37 / 66 / 19, Brute's 1077), 10683 q10705 slot 0 (43 / 64 / 57, Brute's 10680),
-  11153 q11405 slot 0 (GU's G4 Tigrex hunt, 84 / 97 / 87: Brute's 11152). 4U's rows (+0x414):
-  m01003 34 / 60 / 108, m10714 70 / 98 / 59, m11025 65 / 109 / 87 stay unused (GU's balance, Brute's rule).
+Boss records (Brute's rule: the role's record in a GU quest of the same star and rank, GU Tigrex's byte 10; 4U's size
+  100 % without a size table: he has one size): 1080 q1003 slot 0 (37 / 66 / 19, Brute's 1077), 10683 q10705 slot 0
+  (43 / 64 / 57, Brute's 10680), 11153 q11405 slot 0 (GU's G4 Tigrex hunt, 84 / 97 / 87: Brute's 11152). 4U's rows
+  (+0x414): m01003 34 / 60 / 108, m10714 70 / 98 / 59, m11025 65 / 109 / 87 stay unused (GU's balance, Brute's rule).
 Supply box (2026-12-14, user rule "supply box as in 4U"): every quest, village and hub, takes its 4U quest's box
   through Brute's builder (quest4u.box_4u: start box, deliveries by 4U's trigger records); m01003's 4U box has no Map
   at all and stays so (no Map added; its Torch has no GU item, left out). Before: village 4U's with one Map, hub GU

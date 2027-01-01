@@ -46,8 +46,9 @@ Rows (HP / attack / other) per boss (rows()):
             floor) and its other row: a 4U quest that gives every wave boss one row set (11037: HP / other rows equal,
             attack rows by wave) keeps it in GU, the species' own GU records left out (the maintainer, 2026-11-29).
   none      the base's rows (1.0).
-  Size % = 4U's (0 -> 100). A 4U spawn count above 1 (Seltas Queen's Seltas: 99 / 5) = GU's restore count (its
-  base's, 5 as GU's Queen quests 10605 / 10727 / 11305 when the base has none).
+  Size % = 4U's (0 -> 100), no size table where 4U has none (quest4u.size_table). A 4U spawn count above 1 (Seltas
+  Queen's Seltas: 99 / 5) = GU's restore count (its base's, 5 as GU's Queen quests 10605 / 10727 / 11305 when the base
+  has none).
 Bosses and waves: 4U's spawn lists (+0x28, every list until a 0 pointer, C: the DLC files hold more data after it).
   Two bosses: rounds by (list, +0xC) (setEmMain +8, Desert Seltas'); more than two: GU's boss spawn type (+0xB2,
   quest4u.spawn_type) with quest type 5 and every round 0 (issue #53).
@@ -617,7 +618,7 @@ def build(G, H, exe, nando, gu_item, em_gu, out, k, spec_q, hp_table=None, spec=
             restore = restore if restore > 1 else COMPANION_RESTORE
         size = r4[0] or 100
         recs[b['slot']] = struct.pack('<HBBBBBBBHBB', b['gid'], 0, 0, restore, hp, atk, other, bytes_r[7], size,
-                                      bytes_r[9], bytes_r[10])
+                                      quest4u.size_table(q4, b['block'], bytes_r[9]), bytes_r[10])
         info.append('slot %d %#x %d/%d/%d restore %d size %d round %d (%s%s)' % (
             b['slot'], b['gid'], hp, atk, other, restore, size, b['round'], note,
             '' if found else '; record bytes of q%d' % bytes_q))
@@ -638,7 +639,8 @@ def build(G, H, exe, nando, gu_item, em_gu, out, k, spec_q, hp_table=None, spec=
             bq, br = found or src.nearest_record(rid, star)     # record (Savage Deviljho, 4U m00807): the hub's bytes
             rows4, rq = ((br[4], br[5], br[6]), bq) if found else G.intruder_rows(star)
             size = stats_block(q4, e['block'])[0] or 100
-            recs[slot] = struct.pack('<HBBBBBBBHBB', gid, 0, 0, 1, *rows4, br[7], size, br[9], br[10])
+            recs[slot] = struct.pack('<HBBBBBBBHBB', gid, 0, 0, 1, *rows4, br[7], size,
+                                     quest4u.size_table(q4, e['block'], br[9]), br[10])
             bosses.append(dict(em=e['em'], gid=gid, count=1, area=e['area'], pos=e['pos'] + (quest4u.degrees(e['angle']),),
                                round=0, state=e['state'], slot=slot, intruder=True))
             intr_info.append('slot %d %#x weight %d state %d rows %d/%d/%d size %d (q%d%s)' % (

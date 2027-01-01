@@ -20,7 +20,8 @@ Sources (C unless marked):
                the GU quest's. GU's HR7 Hub single Zinogre (q10735) is a Hyper quest (aura byte +3 = 1): its rows
                are the base, our boss has no aura (Stygian has no Hyper state).
   Boss record  the stand-in Zinogre (allocations.toml standin_id, swapped to 0x139 at spawn by module/main.c), rows
-               above, aura 0, size % from 4U, restore / byte 8 / size table / stamina = the GU Zinogre quest's.
+               above, aura 0, size % from 4U, restore / byte 8 / size table / stamina = the GU Zinogre quest's (no table
+               where 4U has none, quest4u.size_table).
   4U quest     text (5 languages), minutes, spawn (area, point, rotation), reward rows A / B / subquest
                (tools/items_em057_01.py materials), subquest kind.
   Subquest     {u8 type 8 = wound / sever, u16 target em, u16 code}: GU Zinogre break groups read from GU's own
@@ -367,7 +368,8 @@ def build(R, exe, gu_item, out, spec, hp_table=None, gu_names=None):
             r = (pb[4], pb[5], pb[6], pb)
         else:
             r = (hp, atk, other, b)
-        recs += struct.pack('<HBBBBBBBHBB', gid, 0, 0, r[3][3], r[0], r[1], r[2], r[3][7], size, r[3][9], r[3][10])
+        recs += struct.pack('<HBBBBBBBHBB', gid, 0, 0, r[3][3], r[0], r[1], r[2], r[3][7], size,
+                            quest4u.size_table(q4, i, r[3][9]), r[3][10])
         info.append('%#x rows %d/%d/%d size %d' % (gid, r[0], r[1], r[2], size))
     qd[0x64:0x64 + 65] = recs + bytes(65 - len(recs))
     # board icons in 4U's order (4U +0xE8 lists Stygian 50 first in every quest of his): his cell, a partner's =

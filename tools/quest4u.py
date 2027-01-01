@@ -72,6 +72,14 @@ def spawn_type(waves):
     return types[0]
 
 
+def size_table(q, block, table):
+    """the size table of a GU boss record: `table` (GU's, of the species and rank), or 0 = a fixed size where the boss
+    of 4U stat block `block` has none (its byte +2). With a table GU draws the size from it and never reads the
+    record's size % (C, 0x684b4). 4U's byte is S: all 82 of its bosses of another size than 100 % have 0, as 288 of
+    GU's 289"""
+    return table if q[STATS_4U + 8 * block + 2] else 0
+
+
 def stats_4u(q, R):
     """a 4U quest's boss stat rows (HP, attack, other) for the GU boss record, R = GU RomFS. 4U +0x34 = {u16 size %,
     u8, u8 HP, u8 attack, u8 other, u8, u8}; the spawn copies the three rows in this order to monster work +0x414..
@@ -431,8 +439,8 @@ def intruders_gu(R, qd, q4, keep, base_set, set_name):
         assert gs in INTRUDER_SLOTS and b[0] and struct.unpack_from('<H', d, 0x16F)[0] & INTRUDER_FLAG and \
             (d[0x12], d[0x13]) == (qd[0x12], qd[0x13]), ('not a GU intruder of this rank', gq, gs, hex(gid))
         size = struct.unpack_from('<H', q4, STATS_4U + 8 * e['block'])[0] or 100
-        struct.pack_into('<HBBBBBBBHBB', qd, 0x64 + 13 * slot, gid, 0, 0, b[3], b[4], b[5], b[6], b[7], size, b[9],
-                         b[10])
+        struct.pack_into('<HBBBBBBBHBB', qd, 0x64 + 13 * slot, gid, 0, 0, b[3], b[4], b[5], b[6], b[7], size,
+                         size_table(q4, e['block'], b[9]), b[10])
         se = bytearray(base_set)
         struct.pack_into('<I', se, 8, 0)
         struct.pack_into('<I4f', se, 0x0C, e['area'], degrees(e['angle']), *e['pos'])
@@ -654,7 +662,8 @@ def guest_add_check(R, guest, owner_arc, qid, q4, em4u, gu_ref, log=print):
         struct.unpack_from('<H', d, 0x16F)[0] & INTRUDER_FLAG and (d[0x12], d[0x13]) == (qd[0x12], qd[0x13]), \
         ('not a GU intruder of the guest species and this rank', gu_ref, hex(b[0]))
     size = struct.unpack_from('<H', q4, STATS_4U + 8 * e['block'])[0] or 100
-    want = (qid, g['em_id'], slot, e['weight'], b[3], b[4], b[5], b[6], b[7], size, b[9], b[10], e['area'],
+    want = (qid, g['em_id'], slot, e['weight'], b[3], b[4], b[5], b[6], b[7], size,
+            size_table(q4, e['block'], b[9]), b[10], e['area'],
             _f32(degrees(e['angle'])), *[_f32(v) for v in e['pos']])
     rows = [r for r in guest_add_rows() if r[:2] == (qid, g['em_id'])]
     assert rows == [want], ('allocations.toml guest_add row', rows, want)

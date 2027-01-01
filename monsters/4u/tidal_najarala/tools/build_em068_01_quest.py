@@ -37,7 +37,8 @@ Sources (C unless marked):
                base x r, the nearest GU row not below it. The other row is the base's.
                Her base HP (dttune, +500 on GU Najarala's as in 4U) comes on top in all of them.
   Boss record  Tidal = the stand-in Najarala (allocations.toml standin_id 0x44), swapped to 0x144 at spawn by module/main.c;
-               aura 0; size from 4U; restore / byte 8 / size table / stamina = the base record's.
+               aura 0; size from 4U; restore / byte 8 / size table / stamina = the base record's (no table where 4U
+               has none, quest4u.size_table).
   4U quest     text (5 languages), minutes, objectives, spawns (area, point, rotation), reward rows A / B / subquest.
   Subquest     4U 0x204 {em, part 2} "head" / {em, part 5} "tail" (C: the quests' own texts) -> GU type 8 {real ID, code}: GU
                Najarala's codes 1 head (q813 q10229), 3 back (q10511), 4 tail (q410 q11215), 13 head + back, 14 head + tail
@@ -300,7 +301,8 @@ def build(R, exe, gu_item, names, out, spec, hp_table=None):
         icons[me] = ICON                 # her cell; the partners' are GU's own (4U's order)
         qd[0xD6:0xDB] = bytes(icons)
     else:
-        recs = struct.pack('<HBBBBBBBHBB', BOSS_ID, 0, 0, b[3], hp, atk, other, b[7], size, b[9], b[10])
+        recs = struct.pack('<HBBBBBBBHBB', BOSS_ID, 0, 0, b[3], hp, atk, other, b[7], size,
+                           quest4u.size_table(q4, me, b[9]), b[10])
         qd[0x64:0x64 + 65] = recs + bytes(65 - len(recs))
         qd[0xD6:0xDB] = bytes([ICON, 0, 0, 0, 0])
     for i, lang in enumerate(quest4u.QLANGS):
