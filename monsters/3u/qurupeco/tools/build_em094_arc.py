@@ -66,6 +66,8 @@ HIDDEN = (2, 3, 5, 7, 9)        # mesh groups that do not show at first: broken 
 # head, tail), and the blastblight row GU gives the monsters it has from 3U (Lagiacrus, Royal Ludroth, Agnaktor,
 # Duramboros, Arzuros, Volvidon)
 EXTRACTS, BLAST = (2, 3, 3, 2, 2, 1, 1, 4), (70, 0, 0, 0, 30, 500, 100)
+# where a hit from a jump builds no mount up, by joint: his shins, feet and the end of his tail, as on GU's bird wyverns
+NOT_MOUNTED = {16, 18, 21, 23, 143}
 # what he shoots: 3U's shell records {class, number}, in the order of module/em094_shell.c
 SHELLS = [(5, 7), (5, 0x23), (1, 0xE), (10, 0), (10, 1), (3, 7), (3, 2)]
 STRONG = 0x5E                   # module/em094.h QP_STRONG
@@ -345,7 +347,7 @@ def numbers(em, donor):
     n = int(em[2:])
     src = emdata3u.load(n)
     return {26: emdata3u.attackdata(src['em_hitdata00'][1]), 28: emdata3u.hitsize(src['em_hitsize00'][1]),
-            30: emdata3u.bodydata(src['em_body00'][1]), 31: emdata3u.bodydata(src['em_cambody00'][1]),
+            30: emdata3u.bodydata(src['em_body00'][1], NOT_MOUNTED), 31: emdata3u.bodydata(src['em_cambody00'][1]),
             32: emdata3u.base(n, donor[32], 0x66, (0x5E, 0x15E), 160.0, 200.0),
             33: emdata3u.tune(n, donor[33], EXTRACTS, BLAST), 34: emdata3u.parts(n, donor[34], {1: 1, 2: 2}, 1)}
 

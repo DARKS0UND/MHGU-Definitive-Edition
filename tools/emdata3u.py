@@ -6,7 +6,9 @@ the Wii U ones hold the same data, big-endian. 4U's twin is tools/emdata4u.py.
   bodydata / cambodydata (em_body00 / em_cambody00, BDD 0x20110219): the same file in both games. The flags at +10 mean
       the same (hit, push and camera passes: 3U 0x983604, 0x9873c8, 0x986fb4; GU 0x16c0c0, 0x17cf40, 0x17f750), but for
       0x400, a volume that is only there while a timer of the monster runs (Qurupeco's alone in 3U): 0x8000 in GU, which
-      counts for shots only (0x16c4d8, its timer rec+0x5dec; Kushala's wind). The 0x200 GU adds has no reader (S).
+      counts for shots only (0x16c4d8, its timer rec+0x5dec; Kushala's wind). GU's 0x200 is new since 4U: a hit from
+      a jump on such a volume builds a mount up (0x9dc98; 0x400 while the monster's attack id is 1). GU's mountable
+      monsters have it on head, neck, trunk, wings, thighs and the root of the tail, the others on none: `off`.
   attackdata (em_hitdata00, HTD 0x20110209, 32-byte records -> HDE 0x20160121, 32-byte records): record n stays record n
       (C, 19 monsters, 651 records both games fill). Bytes 0..17 keep their place; then 3U +20 -> GU +24, +21 -> +25,
       +22 (not 0) -> +26 = 2, +24 -> +29; +28 = 6 (0xFE on the empty record 0) as emdata4u.attackdata; +12 = the flags
@@ -44,12 +46,16 @@ def load(em):
         return {name.split('\\')[-1]: (t, d) for name, t, d in arcpack.read(f.read())[1]}
 
 
-def bodydata(d):
+def bodydata(d, off=None):
+    """off: the joints whose volumes a mount does not start from (shins, feet, the tail's end); None = no volume does"""
     b = bytearray(d)
     for o in range(16, 16 + 44 * struct.unpack_from('<I', d, 8)[0], 44):
-        flags, = struct.unpack_from('<H', b, o + 10)
+        joint, flags = struct.unpack_from('<H8xH', b, o)
         if flags & 0x400:
-            struct.pack_into('<H', b, o + 10, 0x8000)
+            flags = 0x8000
+        elif off is not None and joint not in off:
+            flags |= 0x200
+        struct.pack_into('<H', b, o + 10, flags)
     return bytes(b)
 
 

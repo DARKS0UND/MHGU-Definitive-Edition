@@ -284,8 +284,10 @@ calls them):
 - **His first pant** (1/37) clears the bit that asks for it (3U 0x84e1b4 = GU 0xc2660).
 - **Flying out** (3/9): 3U's W+0xf6 = 1 is GU's this+0x73f2, which nothing in GU reads.
 - **Mounting** is newer than 3U. He takes GU's reactions in his own motions, picked the way GU's Barioth uses its own;
-  while ridden he bucks with actions 1/110 and 1/111. A Kinsect gets Yian Kut-Ku's extracts from the same parts, and
-  blastblight works on him as on GU's other monsters from 3U.
+  while ridden he bucks with actions 1/110 and 1/111. A hit from a jump counts on his head, neck, trunk, wings, thighs
+  and the root of his tail, as on GU's own monsters, not on shins, feet and the tail's end (`NOT_MOUNTED`; C: a mount in
+  the game on both). A Kinsect gets Yian Kut-Ku's extracts from the same parts, and blastblight works on him as on GU's
+  other monsters from 3U.
 - **Only Crimson roars** (C): attack record 16, the one that makes hunters cover their ears, is his alone, in 1/0, 3/10
   and 3/13. Qurupeco's same three actions have none, in 3U too.
 
