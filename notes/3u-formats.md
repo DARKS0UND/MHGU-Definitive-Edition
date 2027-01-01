@@ -214,6 +214,8 @@ exits and breakables.
 - (C) Such a layer is added to the picture's colours in 3U, to light in GU: over dark ground its strength a (vertex
   alpha x transparency) shows as a ** (1 / 2.2). `stage4u2gu.ADDED_3U` takes it to the power of 2.2. Capcom copied
   vertex alpha and vertex colour as they were on the Misty Peaks: one came out stronger, the other darker.
+- (C) A material that scrolls names three texture slots, each with a switch: the picture moves with the first one that
+  is on, often not slot 0 (`mrl_anim.parse`).
 - (C) The area's screen filter (`..-f`) differs between the consoles: the Wii U's has other fog, a colour correction and
   heat haze (`sdl.from_wiiu`). Its bloom has no threshold: a blur of the whole picture, 0.3 of it, over the picture.
 - (C) Where a High or G Rank quest starts: the header's `hfa[5]` = 1 draws an area from the map's second list

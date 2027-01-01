@@ -26,7 +26,8 @@ Layout (same in both games, decoded on 4U em089.mrl and GU em049_00 / em080_00):
           frames 0, 29, 30, 60, each track ends where the next starts; C). Parsed with var 0.
   kind 4  3U only (its maps' water, sand and clouds): 4 slots of 80 B, one per texture layer, {u32 period << 8 | on,
           f32 du, dv, 17 more that never change}, a steady scroll by (du, dv) per period; the entry's length is a
-          common multiple of the periods. Parsed as the kind-6 track of slot 0, the layer GU's material keeps (S).
+          common multiple of the periods. Parsed as the kind-6 track of the first slot that is on: Capcom moves the
+          material's one picture with it (Misty Peaks, Deserted Island: 37 of 37 with slot 0 on, 24 of 25 with slot 1).
   An entry without tracks on a constant buffer has cb list offset 0 (4U Rajang em019's texture-swap entries):
   ntracks comes from the flags.
           loop bit: 4U Solid/Liquid/Gas 0x11, transitions 0x10, Small/Large 5, SmalltoLarge 4; GU 8/9
@@ -52,7 +53,8 @@ def parse(blk):
         for t in toffs:
             cbw, kind, nk, pad = struct.unpack_from('<IBBH', blk, t)
             if kind & 0xF == 4:
-                on, du, dv = struct.unpack_from('<I2f', blk, t + 12)
+                slots = [struct.unpack_from('<I2f', blk, t + 12 + 80 * k) for k in range(nk)]
+                on, du, dv = next((s for s in slots if s[0] & 1), slots[0])
                 if on & 1: frames = on >> 8
                 keys = [(0, 0.0, 0.0, 1.0, 1.0, 0.0)] + [(frames, du, dv, 1.0, 1.0, 0.0)] * (on & 1)
                 tracks.append(dict(cb=cbw, kind=kind & 0xF0 | 6, pad=pad, var=struct.unpack_from('<I', blk, t + 8)[0],
