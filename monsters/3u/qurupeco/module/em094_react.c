@@ -4,9 +4,10 @@
  * (notes/actions.md, Reactions: both games choose by the same kinds). The tables below are 3U's with the units turned:
  * a wait is twice as long, a movement of type 2 {velocity, acceleration} becomes {v / 2 - a / 4, a / 4} (C: Capcom's
  * Great Jaggi in 4U and the 13 monsters 3U and GU share).
- * GU numbers 3U does not have (jumps, mounts) use his own motions the way GU's Barioth, whose 3U motions are numbered
- * alike, uses his: 148 a hit from a jump, 155 he falls as the hunter gets on, 187 lies struggling, 188 gets up, 161
- * gets up with the hunter on his back, 171 / 173 rears up to throw them off, 167 the long topple. */
+ * GU numbers 3U does not have (jumps, mounts) are those of GU's Yian Kut-Ku (0xd5263c, tables 0x17a2b30..), whose
+ * motions of list 3 are the same animations as Qurupeco's list 1 (tools/mount_em094.py): 148 a fall after hits from
+ * jumps, 155 (157 in the air) he falls as the hunter gets on, 187 lies there, 188 gets up, 161 gets up with the
+ * hunter on his back (162 in the air), 171 / 173 he has thrown them off, 167 the long topple when they win. */
 #include "game.h"
 #include "em094.h"
 
@@ -38,6 +39,8 @@ _Static_assert(sizeof(rx_op) == 8 && sizeof(rx_desc) == 24, "reaction tables");
 
 static const float s_shot[] = { 0, 5.1f, 0, 0, -0.1f, 0 }, s_leap[] = { 0, 35.2f, 0, 0, -0.2f, 0 };
 static const float s_drop[] = { -50, -10 }, s_glide[] = { -6, 20 }, s_twice = 2.0f;
+static const float s_hang[6], s_sink[] = { -22.5f, -2.5f };
+static const struct { float from, to; uint32_t angle; } s_turn = { 40.0f, 70.0f, 0x8000 };      /* by motion frame */
 
 /* 0xc50.. / 0xc51..: he falls out of the air */
 #define SHOT_DOWN(start, kind) \
@@ -70,14 +73,19 @@ static const rx_op t_held[] = { PLAY(130, 4, 1), NEXT };
 static const rx_op t_held_on[] = { MOTION(1, 0, 0, 0, 0x100, 0, 0), LAST };
 static const rx_op t_held_ill[] = { PLAY(130, 4, 0x100), LAST };
 static const rx_op t_flash[] = { HOLD, VAL(5, 60), PLAY(108, 2, 8), HOLD, PLAY(115, 6, 0x200), LAST };
-static const rx_op t_mount[] = { PLAY(103, 6, 1), LAST };
+#define CAMERA(shot) { 0x2e, (const uint32_t[]){ shot, 0, 0x010101ff } }
+static const rx_op t_mount[] = { VAL(0x24, 0), PLAY(329, 2, 1), VAL(0x25, 0), LAST };
 static const rx_op t_mount_air[] = { SHOT_DOWN(28, 8), { 0xe, &s_twice }, PLAY(113, 0, 1), LAST };
 static const rx_op t_mount_lies[] = { VAL(0x24, 0), WAIT(180), PLAY(105, 0, 4), VAL(0x25, 0), LAST };
-static const rx_op t_mount_rise[] = { MOTION(0, MO(107), 6, 6, 1, 0, 0), END };
-static const rx_op t_mount_up[] = { { 0x2e, (const uint32_t[]){ 0, 0, 0x010101ff } }, PLAY(107, 6, 1), END };
-static const rx_op t_mount_off[] = { PLAY(124, 15, 1), END };
-static const rx_op t_topple[] = { PLAY(102, 0, 1), WAIT(600), PLAY(104, 0, 4), PLAY(106, 4, 1), PLAY(124, 2, 1), END };
-static const rx_op t_mount_ends[] = { WAIT(60), HOLD, PLAY(124, 2, 4), LAST };
+static const rx_op t_mount_rise[] = { PLAY(107, 4, 1), END };
+static const rx_op t_mount_up[] = { CAMERA(4), PLAY(325, 4, 1), END };
+static const rx_op t_mount_up_air[] = {
+    VAL(0xb, 300), VAL(5, 148), CAMERA(2), MOTION(0, MO(323), 8, 0, 8, 2, s_hang), MOTION(1, 0, 0, 0, 2, 1, s_sink),
+    VAL(4, 0), CAMERA(3), PLAY(324, 0, 1), END };
+static const rx_op t_mount_off[] = { { 0xa, &s_turn }, PLAY(328, 10, 1), END };
+static const rx_op t_topple[] = { PLAY(102, 4, 1), WAIT(600), PLAY(104, 2, 4), PLAY(106, 4, 1), PLAY(124, 10, 1), END };
+static const rx_op t_stands[] = { PLAY(124, 10, 1), END };
+static const rx_op t_mount_ends[] = { WAIT(60), HOLD, PLAY(100, 0, 4), LAST };
 
 static const rx_op t_dies[] = { PLAY(125, 4, 1), DEAD, END };
 static const rx_op t_dies_air[] = {
@@ -93,9 +101,10 @@ static const struct { uint8_t num, flag; const rx_op *t; } s_cat10[] = {
     { 42, 0, t_para_end }, { 43, 0, t_threat }, { 68, 0, t_wake }, { 69, 0, t_wake }, { 82, 0, t_dizzy },
     { 83, 1, t_shot }, { 89, 0, t_sound }, { 96, 0, t_pit }, { 97, 0, t_pit_in }, { 98, 1, t_pit_out }, { 99, 0, t_held },
     { 100, 0, t_held_on }, { 101, 0, t_held_ill }, { 102, 0, t_held_ill }, { 110, 0, t_flash }, { 112, 0, t_threat },
-    { 148, 0, t_body }, { 150, 1, t_shot }, { 155, 0, t_mount }, { 157, 1, t_mount_air }, { 161, 0, t_mount_up },
-    { 167, 0, t_topple }, { 169, 0, t_threat }, { 171, 0, t_mount_off }, { 173, 0, t_mount_off },
-    { 187, 0, t_mount_lies }, { 188, 0, t_mount_rise }, { 189, 0, t_mount_ends }, { 190, 0, t_mount_ends }, { 197, 0, t_threat } };
+    { 148, 0, t_leg_r }, { 150, 1, t_shot }, { 155, 0, t_mount }, { 157, 1, t_mount_air }, { 161, 0, t_mount_up },
+    { 162, 1, t_mount_up_air }, { 167, 0, t_topple }, { 169, 0, t_stands }, { 171, 0, t_mount_off },
+    { 173, 0, t_mount_off }, { 187, 0, t_mount_lies }, { 188, 0, t_mount_rise }, { 189, 0, t_mount_ends },
+    { 190, 0, t_mount_ends }, { 197, 0, t_stands } };
 
 /* 0x8509a0: he starts to come down as fast as he can still brake from, 1000 above the ground */
 static void drop_start(void *self)

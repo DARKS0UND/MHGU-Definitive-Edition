@@ -223,19 +223,20 @@ GU's part numbers sit in rec+0x3b2, so his tables of the ordinary flinch are pic
 doubles (30 to 60 per second); a launch {velocity, acceleration} becomes a / 4 and v / 2 - a / 4 (GU adds the
 acceleration before it moves), as Capcom's own Great Jaggi shows (38, -5 to 20.25, -1.25); all else stays.
 
-**Numbers only GU has** (mounting and topples). What Capcom gave its own 3U monsters in GU, for ours to follow (S):
+**Numbers only GU has** (mounting and topples), after GU's Yian Kut-Ku (C: `0xd5263c`, tables `0x17a2b30..`), whose
+motions of list 3 are mostly the same animations as Qurupeco's list 1. 3xx = list 3, which `tools/mount_em094.py` makes:
 
 | GU | Table |
 |---|---|
-| 148 | the ordinary flinch |
-| 150 | the air fall |
-| 155 | a struggle that repeats while he is mounted |
-| 161 | op 0x2e, then a shake |
-| 167 | falls on his side, op 3, struggles, gets up |
-| 169, 197 | getting back on his feet (124) |
-| 171, 173 | op 0xa, then a short motion |
-| 187, 188 | op 0x24, op 3, struggle, op 0x25; then gets up |
-| 189, 190 | op 3, op 6, trapped struggle |
+| 148 | a fall after hits from jumps: 102, 4 s, 104, 106 |
+| 150 | the same out of the air |
+| 155, 157 | the hunter gets on: 329, he goes down; out of the air 112 and 113 |
+| 187, 188 | lies there 3 s (105); gets up without a hunter (107) |
+| 161, 162 | gets up with the hunter on his back: camera shot 4, 325; in the air shot 2, 323, he sinks, 324 |
+| 171, 173 | has thrown the hunter off: 328, and turns round |
+| 167 | the hunter wins: 102, 10 s, 104, 106, 124 |
+| 169, 197 | back on his feet: 124 |
+| 189, 190 | 1 s, 100 |
 
 ## Shells
 Four of 3U's shared shell classes, each with a kind number (all C, read and run; records from `arc/shell/shell.arc`,
@@ -282,11 +283,29 @@ calls them):
   own have a 0.
 - **His first pant** (1/37) clears the bit that asks for it (3U 0x84e1b4 = GU 0xc2660).
 - **Flying out** (3/9): 3U's W+0xf6 = 1 is GU's this+0x73f2, which nothing in GU reads.
-- **Mounting** is newer than 3U. He takes GU's reactions in his own motions, picked the way GU's Barioth uses its own;
-  while ridden he bucks with actions 1/110 and 1/111. A hit from a jump counts on his head, neck, trunk, wings, thighs
-  and the root of his tail, as on GU's own monsters, not on shins, feet and the tail's end (`NOT_MOUNTED`; C: a mount in
-  the game on both). A Kinsect gets Yian Kut-Ku's extracts from the same parts, and blastblight works on him as on GU's
-  other monsters from 3U.
+- **Mounting** is newer than 3U. In GU it is a set that belongs together: motions, a camera list, a grip, the shaking by
+  motion and frame, a script and reactions. Both Qurupeco have Yian Kut-Ku's, made to fit them (`tools/mount_em094.py`):
+  - Ridden, he runs Kut-Ku's script (group 13): his own tail swipe, once and 1.3 times as fast, with the camera close on
+    the hunter (1/111, shot 0), and the rampage that shakes them (1/110, motion 326, shot 5).
+  - Motions 323..326, 328 and 329 are Kut-Ku's, carried over joint by joint. The 17 reactions that Capcom keyed for both
+    birds give the turn between each pair of joints and the size (0.567); the feet are put where Kut-Ku's are, and each
+    motion starts and ends in Qurupeco's own stand or lying pose.
+  - The hunter sits behind his crest and has their hands in it. GU keeps a rider at one place of one joint (dttune
+    +0xcc, read in every frame: C, `0x2f6a34`). Kut-Ku's place, over the chest, is in Qurupeco's neck, and no other
+    stays behind the crest: it lies on his back when he stands and rises off it when he bows. So `seat()`
+    (`module/em094_fx.c`) moves it in every frame: the hands stay at a place of his chest joint, and the body lies
+    towards a place of his waist joint. While the crest stands up in the rampage, the legs hang off his back.
+    A Prowler sits at the same place, as on most of GU's monsters (C: 72 of 93 seats; 10 to 15 higher on the others).
+  - The camera list is Kut-Ku's too, as far away in the world as around him (x 0.72, his scale in GU; Qurupeco's is 1),
+    so the hunter is as large. GU puts a shot where the monster stands, turned as he faced when it began, times his
+    scale (C: `0x1e1dc`), and runs it as fast as his motion, two ticks ahead of it (C: `0x1df60`).
+  - The swipe's shot is a close one. It is mirrored, as his swipe is, and it follows the hunter: Qurupeco first winds up
+    48 degrees the other way and then turns to 244, Kut-Ku turns evenly to 156, and Qurupeco's back goes up and down
+    three times as far.
+  - A hit from a jump counts on his head, neck, trunk, wings, thighs and the root of his tail, as on GU's own monsters,
+    not on shins, feet and the tail's end (`NOT_MOUNTED`; C: a mount in the game on both).
+- A Kinsect gets Yian Kut-Ku's extracts from the same parts, and blastblight works on him as on GU's other monsters
+  from 3U.
 - **Only Crimson roars** (C): attack record 16, the one that makes hunters cover their ears, is his alone, in 1/0, 3/10
   and 3/13. Qurupeco's same three actions have none, in 3U too.
 

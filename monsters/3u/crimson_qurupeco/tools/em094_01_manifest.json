@@ -8,34 +8,36 @@
   "4": "0x11203",
   "5": "0x11204",
   "6": "0x11205",
-  "11": "0x11206",
-  "12": "0x11207",
-  "13": "0x11208",
+  "7": "0x11206",
+  "11": "0x11207",
+  "12": "0x11208",
+  "13": "0x11209",
   "14": "0x7898",
-  "15": "0x11209",
-  "16": "0x1120a",
-  "17": "0x1120b",
-  "18": "0x1120c",
-  "19": "0x1120d",
-  "20": "0x1120e",
-  "26": "0x1120f",
-  "28": "0x11210",
-  "30": "0x11211",
-  "31": "0x11212",
-  "32": "0x11213",
-  "33": "0x11214",
-  "34": "0x11215",
-  "37": "0x11216",
-  "40": "0x11217",
-  "41": "0x11218",
-  "42": "0x11219",
-  "43": "0x1121a",
-  "44": "0x1121b",
-  "46": "0x1121c",
-  "47": "0x1121d",
-  "48": "0x1121e",
-  "49": "0x1121f",
-  "50": "0x11220"
+  "15": "0x1120a",
+  "16": "0x1120b",
+  "17": "0x1120c",
+  "18": "0x1120d",
+  "19": "0x1120e",
+  "20": "0x1120f",
+  "21": "0x11210",
+  "26": "0x11211",
+  "28": "0x11212",
+  "30": "0x11213",
+  "31": "0x11214",
+  "32": "0x11215",
+  "33": "0x11216",
+  "34": "0x11217",
+  "37": "0x11218",
+  "40": "0x11219",
+  "41": "0x1121a",
+  "42": "0x1121b",
+  "43": "0x1121c",
+  "44": "0x1121d",
+  "46": "0x1121e",
+  "47": "0x1121f",
+  "48": "0x11220",
+  "49": "0x11221",
+  "50": "0x11222"
  },
  "files": [
   {
@@ -70,142 +72,152 @@
   },
   {
    "file_id": "0x11206",
+   "path": "enemy\\em094\\em094_01\\mot\\em094_01_3",
+   "type": "0x76820d81"
+  },
+  {
+   "file_id": "0x11207",
    "path": "enemy\\em094\\em094_01\\mot\\em094_01_cam",
    "type": "0x39c52040"
   },
   {
-   "file_id": "0x11207",
+   "file_id": "0x11208",
    "path": "sound\\call\\em\\em094_01",
    "type": "0x10ebe843"
   },
   {
-   "file_id": "0x11208",
+   "file_id": "0x11209",
    "path": "sound\\se\\em\\em094_01\\snd_em094_01",
    "type": "0x1bcc4966"
   },
   {
-   "file_id": "0x11209",
+   "file_id": "0x1120a",
    "path": "sound\\pts\\em\\em094_01u",
    "type": "0x4541367c"
   },
   {
-   "file_id": "0x1120a",
+   "file_id": "0x1120b",
    "path": "effect\\pel\\em\\em094_01c",
    "type": "0x5a525c16"
   },
   {
-   "file_id": "0x1120b",
+   "file_id": "0x1120c",
    "path": "effect\\pel\\em\\em094_01u",
    "type": "0x5a525c16"
   },
   {
-   "file_id": "0x1120c",
+   "file_id": "0x1120d",
    "path": "effect\\psl\\enemy\\em094\\em094_01\\mot\\em094_01_0",
    "type": "0x254309c9"
   },
   {
-   "file_id": "0x1120d",
+   "file_id": "0x1120e",
    "path": "effect\\psl\\enemy\\em094\\em094_01\\mot\\em094_01_1",
    "type": "0x254309c9"
   },
   {
-   "file_id": "0x1120e",
+   "file_id": "0x1120f",
    "path": "effect\\psl\\enemy\\em094\\em094_01\\mot\\em094_01_2",
    "type": "0x254309c9"
   },
   {
-   "file_id": "0x1120f",
+   "file_id": "0x11210",
+   "path": "effect\\psl\\enemy\\em094\\em094_01\\mot\\em094_01_3",
+   "type": "0x254309c9"
+  },
+  {
+   "file_id": "0x11211",
    "path": "enemy\\hit_data\\em094_01_attackdata",
    "type": "0x70bb64ba"
   },
   {
-   "file_id": "0x11210",
+   "file_id": "0x11212",
    "path": "enemy\\hit_data\\em094_01_hitsize",
    "type": "0x5653c1b0"
   },
   {
-   "file_id": "0x11211",
+   "file_id": "0x11213",
    "path": "enemy\\body_data\\em094_01_bodydata",
    "type": "0x1ac7b52d"
   },
   {
-   "file_id": "0x11212",
+   "file_id": "0x11214",
    "path": "enemy\\cam_body_data\\em094_01_cambodydata",
    "type": "0x1ac7b52d"
   },
   {
-   "file_id": "0x11213",
+   "file_id": "0x11215",
    "path": "enemy\\dt_base\\em094_01_dtbase",
    "type": "0x59d9c3da"
   },
   {
-   "file_id": "0x11214",
+   "file_id": "0x11216",
    "path": "enemy\\dt_tune\\em094_01_dttune",
    "type": "0x48e8ac29"
   },
   {
-   "file_id": "0x11215",
+   "file_id": "0x11217",
    "path": "enemy\\dt_base\\em094_01_dtbparts",
    "type": "0x1bbc291e"
   },
   {
-   "file_id": "0x11216",
+   "file_id": "0x11218",
    "path": "enemy\\cmd_tbl\\em094_01_cmdtbl",
    "type": "0x3aabba02"
   },
   {
-   "file_id": "0x11217",
+   "file_id": "0x11219",
    "path": "enemy\\area_link\\em094_01",
    "type": "0x4bf84f6f"
   },
   {
-   "file_id": "0x11218",
+   "file_id": "0x1121a",
    "path": "enemy\\area_eat\\em094_01",
    "type": "0x56d892d0"
   },
   {
-   "file_id": "0x11219",
+   "file_id": "0x1121b",
    "path": "enemy\\map_info\\em094_01",
    "type": "0x197e4d7a"
   },
   {
-   "file_id": "0x1121a",
+   "file_id": "0x1121c",
    "path": "enemy\\area_select\\em094_01",
    "type": "0x15e98d21"
   },
   {
-   "file_id": "0x1121b",
+   "file_id": "0x1121d",
    "path": "enemy\\area_patrol\\em094_01",
    "type": "0x0947f3c8"
   },
   {
-   "file_id": "0x1121c",
+   "file_id": "0x1121e",
    "path": "enemy\\hagi\\hagi_s0_em094_01",
    "type": "0x33a84e14"
   },
   {
-   "file_id": "0x1121d",
+   "file_id": "0x1121f",
    "path": "enemy\\hagi\\hagi_s1_em094_01",
    "type": "0x33a84e14"
   },
   {
-   "file_id": "0x1121e",
+   "file_id": "0x11220",
    "path": "enemy\\hagi\\hagi_s2_em094_01",
    "type": "0x33a84e14"
   },
   {
-   "file_id": "0x1121f",
+   "file_id": "0x11221",
    "path": "enemy\\hagi\\hagi_s3_em094_01",
    "type": "0x33a84e14"
   },
   {
-   "file_id": "0x11220",
+   "file_id": "0x11222",
    "path": "enemy\\hagi\\hagi_s4_em094_01",
    "type": "0x33a84e14"
   }
  ],
  "notes": [
-  "em051 sound: 97 waves, 166 requests (without a wave in 3U, left out: [73, 74, 76, 77, 201, 202, 203, 204, 205, 206, 207, 208, 500, 501, 1000, 1001, 1002, 1003]), 239 sound call records; commands GU lacks, left out: []",
+  "em051 sound: 97 waves, 166 requests (without a wave in 3U, left out: [73, 74, 76, 77, 201, 202, 203, 204, 205, 206, 207, 208, 500, 501, 1000, 1001, 1002, 1003]), 245 sound call records; commands GU lacks, left out: []",
   "em094_01, reachability on 4U stage 6 / GU stage 6: every 4U action reached but 2/0 (the walk to the opening of a cave); GU-only reached: [(1, 110), (1, 111)]",
   "em094_01, reachability on 4U stage 244 / GU stage 244: every 4U action reached but none; GU-only reached: [(1, 110), (1, 111)]",
   "em094_01, reachability on 4U stage 243 / GU stage 243: every 4U action reached but 2/0 (the walk to the opening of a cave); GU-only reached: [(1, 110), (1, 111)]",

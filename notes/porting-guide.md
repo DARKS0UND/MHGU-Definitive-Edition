@@ -1080,8 +1080,30 @@ Formats and readers: `notes/3u-formats.md`. His own notes are the worked example
   up. MH4U's icons only take GU's tone (`ui_icons.tone`).
 - **Being hit is not proof that his attacks work.** His blows landed and none of his shots did: 3U's joint 1000 (the
   shot itself) is 255 in GU. Try every attack once with the hunter standing in it (`MHGU_ATKTRACE=1` logs each hit).
-- **Mounting is newer than 3U**: its body volumes need GU's flag 0x200, or he flinches from jumps and is never mounted
-  (`emdata3u.bodydata`, `off` = the joints it leaves out).
+- **Mounting is newer than 3U**, and every 3U monster that GU lacks needs all of it. In GU it is a set that belongs
+  together; one part from another monster, or his own motions under a borrowed camera list, looks wrong at once:
+  - body volumes with GU's flag 0x200, or he flinches from jumps and is never mounted (`emdata3u.bodydata`, `off` = the
+    joints it leaves out);
+  - motions of their own (struggles as the hunter gets on, gets up, a rampage, throws the hunter off), a tail swipe or
+    the like between the rampages, and the reactions 148..197 that play them;
+  - the camera list (`_cam`), whose shots are as long as those motions and are scaled with the monster (dtbase): on a
+    monster of another scale they stand at the wrong distance and the hunter is out of the picture;
+  - in dttune, when he shakes the hunter (+0xc8, by motion number and frame) and where they sit (+0xcc: the place of a
+    joint, and turns). Another monster's place puts them into yours. GU reads the place in every frame (`0x2f6a34`), so
+    a module can move it where no fixed one is right on the whole motion (Qurupeco's `seat()`). Do that all the time:
+    GU's flag of a ridden monster (+0x7586) is not set yet when the per-frame slot 119 runs;
+  - the script he runs while ridden (AI group 13), the motions' sounds, dust and hit record.
+
+  Take the whole set from the GU monster he moves like, and look for animations Capcom gave both: motions of the same
+  length under other numbers. Qurupeco's list 1 is Yian Kut-Ku's list 3, which gives the turn between each pair of
+  joints and the size, and from these `monsters/3u/qurupeco/tools/mount_em094.py` makes the motions 3U has not. Film a
+  mount of the GU monster first and compare yours with it, picture by picture, thrown off and won. Who wins is in the
+  hunter (C): +0x3280 starts at 1000, a stab adds 70 (`0x2f6778`), 2000 wins; +0x3284 grows by 60 a second and by the
+  shaking (`0x2f6830`), and the hunter is thrown off when it passes the other (`0x2b8ac8`).
+
+  Seat and shots can be worked out on the posed models before a game runs: GU's motions for the rider have the hands 4
+  over the seat and 70 before it, whoever they sit on, and a shot's place, turn and field of view are in the camera list
+  (`mount_em094.py`, `seat()` and `camera()`). A shot that comes close has to follow your monster's back, not theirs.
 - **Send every monster of the map through every exit**, called ones too, and not only the ported one: the exits' far
   points and the reasons an exit is for are the map's, and a mistake there shows with one monster and not another.
 - **Start the High and G Rank quests too.** They may start in an area drawn from the map's own list; without `[stage]

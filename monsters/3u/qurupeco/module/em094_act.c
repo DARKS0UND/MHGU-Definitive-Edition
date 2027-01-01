@@ -176,11 +176,40 @@ static void qp_6a162c(void *self)
     }
 }
 
-/* one of his motions with the event that GU's Barioth sends its rider at the start of a buck */
-static void buck(void *self, uint32_t motion, uint32_t kind)
+/* Not 3U's: what he does with a hunter on his back (tools/ai_em094.py, tools/mount_em094.py), as GU's Yian Kut-Ku. He
+ * rampages to throw the hunter off (Kut-Ku's 1/7, 0xd4a7c4) .. */
+static void rampage(void *self)
 {
-    if (STEP(self) == 0) camEvent(self, kind, 255, 0, 0.0f);
-    stand(self, motion, 10.0f);
+    if (STEP(self) == 0) {
+        qp_begin(self);
+        setTargetMode(self, 0);
+        setMotion(self, MO(326), 4.0f, 0.0f);
+        camEvent(self, 5, 255, 0, 0.0f);
+        attackEx(self, 0, QP_RAMPAGE, 0);
+        return;
+    }
+    /* set by 20 of GU's monsters over the hard part of a buck, cleared every tick (0xa5374); its reader is not known */
+    if (motionCheck(self, 3, 0, 160.0f, 260.0f)) FIELD(uint8_t, self, 0x7588) = 1;
+    spinWindow(self, 192.0f, 234.0f, 0x71c7);
+    spinWindow(self, 242.0f, 300.0f, -0x71c7);
+    if (isMotionEnd(self)) qp_end(self);
+}
+
+/* .. and between two rampages he swipes his tail (1/8), once and faster than in a fight: the time for the hunter's
+ * knife */
+static void ridden_swipe(void *self)
+{
+    if (STEP(self) == 0) {
+        qp_begin(self);
+        setTargetMode(self, 0);
+        setMotion(self, MO(50), 6.0f, 0.0f);
+        attackEx(self, 0, 3, 0);
+        camEvent(self, 0, 255, 0, 0.0f);
+        setMotionSpeed(self, 1.3f);
+        return;
+    }
+    spinWindow(self, 18.0f, 56.0f, -0x7333);        /* his own turn (7/1) */
+    if (isMotionEnd(self)) qp_end(self);
 }
 
 int qp_cat1(void *self, uint32_t num)
@@ -239,9 +268,8 @@ int qp_cat1(void *self, uint32_t num)
         }
         return 1;
     case 100: qp_6a1dac(self, 1); return 1;
-    /* not 3U's: he bucks with a hunter on his back (tools/ai_em094.py), as GU's Barioth in its 1/15 and 1/16 */
-    case 110: buck(self, MO(124), 2); return 1;
-    case 111: buck(self, MO(122), 3); return 1;
+    case 110: rampage(self); return 1;
+    case 111: ridden_swipe(self); return 1;
     case 8: case 13: case 14: case 15: case 16: case 17: case 33: case 34: case 104: case 106:
         qp_6a19e4(self, 0);
         return 1;

@@ -168,6 +168,7 @@ void qp_net_set(void *self, uint8_t *in, uint32_t size);       /* slot 172 */
 #define QP_SHELL_FILE    0x111c0u
 #define QP_SHELL_FILE_01 0x11200u
 #define QP_STRONG        0x5e
+#define QP_RAMPAGE       18u    /* his attack record of MO(326) (tools/mount_em094.py), behind 3U's */
 void qp_spit(void *self, uint32_t kind, uint32_t pitch, uint32_t yaw);
 void qp_blast(void *self, float x, float y, float z);
 void qp_wind(void *self);

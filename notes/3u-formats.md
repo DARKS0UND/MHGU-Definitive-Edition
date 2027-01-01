@@ -40,7 +40,7 @@ What a 3U port starts from. Every line is marked: (C) confirmed on the EUR ROM, 
   - Mounting is newer than 3U, so its body volumes lack the flag that lets a hit from a jump build a mount up (GU
     `+10` bit `0x200`, read by `0x9dc98`): without it the monster flinches from jumps but is never mounted, whatever its
     dttune says. `bodydata(d, off)` sets it on all volumes but those of the joints in `off`: shins, feet, the end of
-    the tail.
+    the tail. What else a mount takes: `porting-guide.md`, "Mounting is newer than 3U".
   - Part breaks (row `+0x88`), look and jaw joints (`+0x94`) and carve points (table `0xc21d98`) make GU's dtbparts:
     `parts()`. 3U numbers what a break is to the rewards per monster, GU by kind (1 = head): each port maps it.
   - Mesh groups that swap on a break or a cut (row `+0x90`, read by `0x852118`) have 4U's conditions: `part_rows()`.

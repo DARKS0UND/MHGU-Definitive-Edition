@@ -266,6 +266,47 @@ void qp_sway_setup(void *self)
             jointCall(j, (uint8_t *)self + EN_JOINT_CB);
 }
 
+/* ---- where the hunter on his back sits ----
+ * GU holds them at one place of one joint (dttune +0xcc, copied to +0x7584 as he appears, read in every frame of a
+ * mount by 0x2f6a34; C). Qurupeco's crest lies on his back when he stands and rises off it when he bows, so no such
+ * place is always behind it. Here the hands, which GU's riding motions have 70 before the seat and 4 over it (measured
+ * in the game), stay in the crest, and the body lies from there towards his waist. Nothing else reads the place, so it
+ * is kept up all the time: GU's flag of a ridden monster (+0x7586) is not set yet when qp_frame runs (C: 0xadb3c). */
+#define EN_SEAT   0x75a0       /* float x 3 in the joint's frame, +0x10 three angles: GU turns by x, then y, then z */
+static void across(float *out, const float *a, const float *b)       /* the unit vector square to both */
+{
+    static const float zero[3];
+    for (uint32_t i = 0; i < 3; i++) out[i] = a[(i + 1) % 3] * b[(i + 2) % 3] - a[(i + 2) % 3] * b[(i + 1) % 3];
+    float len = qp_dist(zero, out);
+    for (uint32_t i = 0; i < 3; i++) out[i] /= len;
+}
+
+static void seat(void *self)
+{
+    static const float zero[3], hands[3] = { 0.0f, 97.0f, -35.0f };  /* joint 2, his chest: in the crest */
+    static const float lap[2] = { 74.0f, -45.0f };                   /* y and z on joint 1, his waist */
+    float chest[16], waist[16], d[3], s[3], back[3], side[3], up[3], ahead[3], size;
+    jointMtx(self, 2, chest);
+    jointMtx(self, 1, waist);
+    size = qp_dist(zero, chest);                                     /* a row of it is as long as he is big */
+    for (uint32_t i = 0; i < 3; i++)
+        d[i] = waist[12 + i] + lap[0] * waist[4 + i] + lap[1] * waist[8 + i] - chest[12 + i];
+    for (uint32_t i = 0; i < 3; i++) {                               /* in the chest's frame */
+        s[i] = dot(d, chest + 4 * i) / (size * size);
+        back[i] = dot(waist + 4, chest + 4 * i);
+    }
+    for (uint32_t i = 0; i < 3; i++) ahead[i] = (hands[i] - s[i]) / qp_dist(hands, s);
+    across(side, back, ahead);
+    across(up, ahead, side);
+    const float flat[3] = { side[0], side[1], 0.0f };
+    const float turn[3] = { atan2f_gu(up[2], ahead[2]), atan2f_gu(-side[2], qp_dist(zero, flat)),
+                            atan2f_gu(side[1], side[0]) };
+    for (uint32_t i = 0; i < 3; i++) {
+        FIELD(float, self, EN_SEAT + 4 * i) = hands[i] - (70.0f * ahead[i] + 4.0f * up[i]) / size;
+        FIELD(uint32_t, self, EN_SEAT + 0x10 + 4 * i) = (uint16_t)(int32_t)(turn[i] * 10430.378f);
+    }
+}
+
 void qp_frame(void *self)
 {
     static const uint16_t timers[] = { QP_T_CALL, QP_T_9C, QP_T_A0, QP_T_FISH };
@@ -279,6 +320,7 @@ void qp_frame(void *self)
     }
     /* 0x69c064: the end of motion 205, his throat's flinch in a song, is held (GU's this+0x13a0 = 3U's this+0xc68) */
     if (isMotionEnd(self) && curMotion(self) == MO(205)) FN(void (*)(void *), 0xc0644)(self);
+    seat(self);
     qp_call_frame(self);
     fish(self);
     own_effects(self);

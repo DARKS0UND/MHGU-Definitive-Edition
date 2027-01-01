@@ -8,9 +8,9 @@ tools/emc3u.py turns every script into GU's form. What is left to do is what GU'
     Nargacuga's kinds are cut out of their 3U scripts at the same places.
     g1 s57 does it too, after a minute against a hunter in the water (g0 s7): GU never asks for that, its move is gone.
   * PATROLS. 0x36 / 0x4d (walk route n) are GU's 0x96 / 0x97, Capcom's own change; the routes are section PT4U.
-  * RIDING. A monster with a hunter on its back runs group 13 (0x8282c), which 3U does not have. Capcom gave Barioth two
-    bucking moves and his roar there. Qurupeco bucks with two of his own motions (em094_act.c 1/110, 1/111); only
-    Crimson roars.
+  * RIDING. A monster with a hunter on its back runs group 13 (0x8282c), which 3U does not have. Both Qurupeco have
+    Yian Kut-Ku's: the rampage that shakes the hunter (em094_act.c 1/110 for his 1/7) and tail swipes (1/111 for 1/8).
+    Exhausted (S: op 0x24), he begins with a swipe.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,7 +18,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import ai4u, emc, emc3u, paths, routes3u            # noqa: E402
 
-CRIMSON = 51
 MAPS = emc3u.MAPS | {1: 6}
 SPAT_ON = b'\x6f\0\x0c'         # his own question 12 (em094_song.c qp_cond): have his target's resistances been lowered
 CALL, PREY = 0x14, bytes((0, 1, 4))     # run a script of group 1; action 1/4, he eats a fish
@@ -42,8 +41,8 @@ KINDS = {
     21: h('000311 000302 ff')}
 KINDS[19] = KINDS[18]
 EAT = 3
-RIDDEN = h('0200 020132 00016e 00016f 020132 00016f 00016e 02ff ff')
-RIDDEN_CRIMSON = h('0200 020128 00016e 00016f 020128 00016f 00016e 020114 000100 00016f 02ff ff')
+RIDDEN = h('2400 0200 020150 00016f 00016e 020114 00016f 00016f 02ff '
+           '2402 0200 020137 00016e 00016f 00016f 02011e 00016e 00016f 02010a 00016f 020105 00016f 00016f 02ff 24ff ff')
 ARRIVE = h('88 a00000 a100 ff')         # g20 s0 of every GU table
 
 
@@ -84,7 +83,7 @@ def table(em, lens):
     for kind, script in sorted((KINDS | {EAT: eating(roam, lens)}).items()):
         kinds[kind] = len(groups[1])
         groups[1].append(script)
-    groups += [[RIDDEN_CRIMSON if em == CRIMSON else RIDDEN], [], [], [], [], [], [], [ARRIVE]]
+    groups += [[RIDDEN], [], [], [], [], [], [], [ARRIVE]]
     return before, groups, kinds
 
 

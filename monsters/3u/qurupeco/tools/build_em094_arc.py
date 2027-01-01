@@ -19,7 +19,7 @@ sys.path.insert(0, HERE)
 import ai4u, alloc, arcdiff, arcpack, efl3u2gu, efl4u2gu, emc, emdata3u, emdata4u, lmt, mod4u2gu   # noqa: E402
 import mod as modlib, mrl_build, portdata, quest3u, routes3u, snd3u2gu, tex, tour4u, xfs    # noqa: E402
 from snd4u2gu import TG                             # noqa: E402
-import ai_em094, build_dalamadur_arc as DA, hagi_em094      # noqa: E402  (DA: GU's file ID and monster file tables)
+import ai_em094, build_dalamadur_arc as DA, hagi_em094, mount_em094   # noqa: E402  (DA: GU's file and monster tables)
 
 T = efl4u2gu.T
 MONSTERS = {'qurupeco': ('em003', 'em094_00'), 'crimson_qurupeco': ('em051', 'em094_01')}
@@ -129,10 +129,12 @@ def model(em, gu, rom, n3ds, wiiu):
         (dst, T['MRL'], mrl_build.build(rom, mats, paths_)), (dst, T['MOD'], mod4u2gu.convert(mod3))]
 
 
-def motions(em, gu, wiiu):
-    """{motion list: (path, type, data)}: 3U's lists 000, 100 and 200 as 0, 1 and 2"""
-    return {b: ('enemy\\%s\\%s\\mot\\%s_%d' % (gu[:5], gu, gu, b), T['LMT'],
-                lmt.from_wiiu(wiiu[('enemy\\%s\\mot\\mot_%s_%d00' % (em, em, b), T['LMT'])])) for b in range(3)}
+def motions(em, gu, wiiu, mod_, donor):
+    """{motion list: (path, type, data)}: 3U's lists 000, 100 and 200 as 0, 1 and 2, and what he does with a hunter on
+    his back, new in GU, as 3; donor: Yian Kut-Ku's files"""
+    own = {b: lmt.from_wiiu(wiiu[('enemy\\%s\\mot\\mot_%s_%d00' % (em, em, b), T['LMT'])]) for b in range(3)}
+    own[mount_em094.LIST] = mount_em094.motion_list(donor[0], donor[4 + mount_em094.LIST], mod_, own)
+    return {b: ('enemy\\%s\\%s\\mot\\%s_%d' % (gu[:5], gu, gu, b), T['LMT'], d) for b, d in own.items()}
 
 
 def named(d):
@@ -272,7 +274,7 @@ def effects(em, gu, rom, n3ds, wiiu, lists):
             grounded.add(p)
             files[(p, t)] = tinted
     sequence, feet = efl3u2gu.esq(wiiu[('effect\\esq\\em\\' + em, T_ESQ)])
-    for motion, steps in feet.items():
+    for motion, steps in (feet | mount_em094.DUST).items():
         sequence.setdefault(motion, []).extend(
             dict(frame=f, ground=0, group=36, file=efl3u2gu.FEET[kind], joint=j, mode=1, part=0, flags=3, code=0,
                  pos=(0.0,) * 3, rot=(0.0,) * 3, scl=(STEP_SCALE,) * 3) for f, j, kind in steps)
@@ -346,10 +348,13 @@ def numbers(em, donor):
     """{manifest field: data} of his hits, hit volumes, health, reactions and parts; donor: Yian Kut-Ku's"""
     n = int(em[2:])
     src = emdata3u.load(n)
-    return {26: emdata3u.attackdata(src['em_hitdata00'][1]), 28: emdata3u.hitsize(src['em_hitsize00'][1]),
+    attack, sizes = mount_em094.hits(emdata3u.attackdata(src['em_hitdata00'][1]),
+                                     emdata3u.hitsize(src['em_hitsize00'][1]), donor[26], donor[28])
+    mount = {0xC8: mount_em094.windows}
+    return {26: attack, 28: sizes,
             30: emdata3u.bodydata(src['em_body00'][1], NOT_MOUNTED), 31: emdata3u.bodydata(src['em_cambody00'][1]),
             32: emdata3u.base(n, donor[32], 0x66, (0x5E, 0x15E), 160.0, 200.0),
-            33: emdata3u.tune(n, donor[33], EXTRACTS, BLAST), 34: emdata3u.parts(n, donor[34], {1: 1, 2: 2}, 1)}
+            33: emdata3u.tune(n, donor[33], EXTRACTS, BLAST, mount), 34: emdata3u.parts(n, donor[34], {1: 1, 2: 2}, 1)}
 
 
 # the monsters of his quests he can call, large and small, by 3U em (notes/quests.md): he cries with their voices
@@ -396,12 +401,12 @@ def voice_calls(recs, em, rom):
     return out, lent
 
 
-def sound(em, gu, wiiu, rom, log):
-    """the arc entries of the sounds. Crimson's own bank holds all of Qurupeco's he uses."""
+def sound(em, gu, wiiu, rom, donor, log):
+    """the arc entries of the sounds. Crimson's own bank holds all of Qurupeco's he uses. donor: Yian Kut-Ku's files"""
     call, lent = voice_calls(snd3u2gu.call_parse(wiiu[('sound\\call\\em\\em003', snd3u2gu.T3['CALL'])]), em, rom)
     return snd3u2gu.monster_entries(dict(
         name=em, snd=os.path.join(paths.DUMP_WIIU, 'base/content/nativeCafe/arc/sound/se/em/em003/snd_%s.arc' % em),
-        call=call, voices=lent, bank='sound\\se\\em\\em003\\snd_' + em,
+        call=call + mount_em094.sounds(donor[12]), voices=lent, bank='sound\\se\\em\\em003\\snd_' + em,
         pg_wave='sound\\se\\em\\%s\\wav\\' % gu, pg_bank='sound\\se\\em\\%s\\snd_%s' % (gu, gu),
         pg_call='sound\\call\\em\\' + gu), log)
 
@@ -437,11 +442,12 @@ def main(name):
     n3ds, wiiu = sources('enemy/' + em)
 
     # his files, and which of them the game loads him by (manifest field: (path, type))
-    lists, stem = motions(em, gu, wiiu), 'enemy\\%s\\%s\\' % (gu[:5], gu)
+    stem = 'enemy\\%s\\%s\\' % (gu[:5], gu)
+    body = model(em, gu, rom, n3ds, wiiu)
+    mod_ = body[-1][2]
+    lists = motions(em, gu, wiiu, mod_, donor)
     files, records, code = effects(em, gu, rom, n3ds, wiiu, lists)
-    ents = model(em, gu, rom, n3ds, wiiu) + list(lists.values()) + [k + (d,) for k, d in files.items()] + \
-        sound(em, gu, wiiu, rom, notes)
-    mod_, = (d for p, t, d in ents if t == T['MOD'] and p == stem + 'mod\\' + gu)
+    ents = body + list(lists.values()) + [k + (d,) for k, d in files.items()] + sound(em, gu, wiiu, rom, donor, notes)
     own = {0: (stem + 'mod\\' + gu, T['MOD']), 12: ('sound\\call\\em\\' + gu, TG['CALL']),
            13: ('sound\\se\\em\\%s\\snd_%s' % (gu, gu), TG['REQ']), 15: (PTS % gu, T_PTS),
            16: (PEL % (gu, 'c'), T['PEL']), 17: (PEL % (gu, 'u'), T['PEL'])}
@@ -449,7 +455,8 @@ def main(name):
         own[4 + b] = lists[b][:2]
         own[18 + b] = ('effect\\psl\\enemy\\%s\\%s\\mot\\%s_%d' % (gu[:5], gu, gu, b), T['PSL'])
     table, kinds = scripts(em, gu, a, notes)
-    data = {3: mesh_states(donor[3], mod_), 11: donor[11], 37: table} | numbers(em, donor) | \
+    shots = mount_em094.camera(donor[11], donor[0], donor[4 + 2], mod_, lists[0][2])
+    data = {3: mesh_states(donor[3], mod_), 11: shots, 37: table} | numbers(em, donor) | \
         areas(name, rom, donor, notes) | hagi_em094.files(name)
     for k, d in data.items():
         own[k] = (theirs[k][1].replace(DONOR, gu).replace(DONOR[:5], gu[:5]), theirs[k][2])

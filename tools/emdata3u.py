@@ -229,10 +229,11 @@ def ailments(bits):
     return bits & 0x3FF | (bits >> 24 & 3) << 10
 
 
-def tune(em, donor, extracts, blast):
+def tune(em, donor, extracts, blast, mount):
     """GU dttune from the 3U status file. From the donor: what 3U does not have (mounting, the second half of the rage
     row, a fourth trap time, GU's scalars at +0xe0). extracts: the kinsect extract of each of the 8 parts, 0 = part not
-    used (GU 0x17251c, new in 4U); blast: GU's 7 u16 in place of 3U's slime, which GU set anew on every monster."""
+    used (GU 0x17251c, new in 4U); blast: GU's 7 u16 in place of 3U's slime, which GU set anew on every monster; mount:
+    rebuild's blocks for a mount: when he shakes the hunter (+0xc8, by his motions), where they sit (+0xcc)."""
     s = status(load(em)['em_status00'][1])
     parts = b''
     for i, extract in enumerate(extracts):
@@ -275,7 +276,7 @@ def tune(em, donor, extracts, blast):
         0xA4: times(s['b0'], 1, 3), 0xA8: times(s['b4'], 1, 3),
         0xB4: s['b8'][:2] + limp[0] + limp[1] * 2 + limp[2] * 2, 0xB8: struct.pack('<7H', *blast),
         0xBC: [(t,) for t in traps] + [(struct.pack('<3H', 300, 300, 300),)],
-        0xD4: focus, 0xD8: focus}
+        0xD4: focus, 0xD8: focus} | mount
     fields = {0x64: s['d0'][:4], 0xF8: bytes([end]), 0xF9: bytes([len(senses)]), 0xFA: bytes([len(ranges)] * 2),
               0xFC: bytes([1, 5, len(s['140']) // 4]), 0x100: b'\1\1',
               0x107: bytes([weights is None, 1, 1, 0]), 0x11E: bytes(4)}
@@ -384,7 +385,7 @@ def selftest():
         def block(off, fmt):
             return struct.unpack(fmt, uc.mem_read(struct.unpack_from('<I', obj, off)[0], struct.calcsize(fmt)))
         if kind == 'dttune':
-            mine = tune(em, donor, [block(0x68, '<40H')[5 * i + 4] for i in range(8)], block(0xB8, '<7H'))
+            mine = tune(em, donor, [block(0x68, '<40H')[5 * i + 4] for i in range(8)], block(0xB8, '<7H'), {})
         elif kind == 'dtbparts':
             b = block(0x64, '%dB' % (4 * obj[0x8C]))
             read, row = species(em)
