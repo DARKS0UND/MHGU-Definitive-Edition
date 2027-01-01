@@ -53,3 +53,7 @@ Island was reshaped:
 How he takes off, crosses and lands is GU's engine, and so is the
 choice to leave (0xb8568: limping, eating 0xb8034, another monster 0xb75f4, stay time). Beside a monster he called,
 `qp_call_frame` keeps the timers of the second and the third running (this+0x73fc, this+0x7400).
+
+(C) His stay time is this+0x740c outside a fight and this+0x7408 in one (3U W+0x3b4, W+0x3ac). GU halves the first for
+every monster of a quest with more than one large one (0xc87a8), as MH4U does (0x932f54); MH3U does not (0x844904).
+`whole_stay` undoes it for him and for the monster he called: a called Great Jaggi went after 15 s instead of 30.

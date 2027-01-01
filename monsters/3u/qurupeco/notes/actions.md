@@ -190,8 +190,7 @@ Instruction `6f 00 q` asks slot 76 (all C):
 | 9 | bit 0x80 of W+0x140 is set, the ground he stands on (S); no script of his asks |
 | 10, 11 | the timers this+0x1e9c, +0x1ea0 have run out |
 
-Two questions are ours: 12, his spit still works on the hunter he is after (3U's own op `4b` 0x0c), and 13, which ends
-his stay where 3U's g1 s57 ends without a next think, as GU's scripts must not.
+Question 12 is ours: his spit still works on the hunter he is after (3U's own op `4b` 0x0c).
 
 ## Reactions
 0x69b844 has tables for 33 numbers, 0x8326dc for death; every other number of category 10 ends the action. The player is

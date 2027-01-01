@@ -6,7 +6,7 @@ tools/emc3u.py turns every script into GU's form. What is left to do is what GU'
     Capcom made of them for GU's Barioth and Rathian, whose 3U scripts are the same there, and his own pieces of the way
     follow group 1 as kinds: 7 up into the air, 9 on to the next area, 8 the landing, and so on (`kinds`). Rathian's and
     Nargacuga's kinds are cut out of their 3U scripts at the same places.
-    One script leaves by itself in a fight (g1 s57, after a minute in the area): it ends his stay instead (LEAVE).
+    g1 s57 does it too, after a minute against a hunter in the water (g0 s7): GU never asks for that, its move is gone.
   * PATROLS. 0x36 / 0x4d (walk route n) are GU's 0x96 / 0x97, Capcom's own change; the routes are section PT4U.
   * RIDING. A monster with a hunter on its back runs group 13 (0x8282c), which 3U does not have. Capcom gave Barioth two
     bucking moves and his roar there. Qurupeco bucks with two of his own motions (em094_act.c 1/110, 1/111); only
@@ -21,7 +21,6 @@ import ai4u, emc, emc3u, paths, routes3u            # noqa: E402
 CRIMSON = 51
 MAPS = emc3u.MAPS | {1: 6}
 SPAT_ON = b'\x6f\0\x0c'         # his own question 12 (em094_song.c qp_cond): have his target's resistances been lowered
-LEAVE = bytes.fromhex('6f000d6f026fff')     # .. 13: his stay in the area is over
 CALL, PREY = 0x14, bytes((0, 1, 4))     # run a script of group 1; action 1/4, he eats a fish
 
 
@@ -80,8 +79,7 @@ def table(em, lens):
     groups[0][0] = b''.join(replace_arm(replace_arm(root, 0x61, [h('9e 00 00')], lens), 0x54, [], lens))
     groups[0][4] = b''.join({0x36: b'\x96', 0x4D: b'\x97'}.get(t[0], t[:1]) + t[1:] for t in roam)
     groups[0][5] = h('940000 950000 ff')
-    away = {h('14 3a'): LEAVE, h('14 10'): h('14 06')}          # picks the next area (s58), flies there (s16)
-    groups[1][57] = b''.join(away.get(t, t) for t in emc.tokens(groups[1][57], lens))
+    groups[1][57] = h('1406 ff')
     kinds = {}
     for kind, script in sorted((KINDS | {EAT: eating(roam, lens)}).items()):
         kinds[kind] = len(groups[1])

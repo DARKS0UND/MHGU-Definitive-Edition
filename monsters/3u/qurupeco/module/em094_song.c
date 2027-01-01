@@ -21,7 +21,10 @@ typedef uint32_t (*em_spawn_t)(void *, uint32_t, uint32_t, uint32_t, uint32_t, u
 #define pantShown  FN(void (*)(void *), 0xc2660)      /* [0x84e1b4] the scripts ask no more for his first pant */
 #define rand16     FN(uint32_t (*)(void), 0x496f0)
 #define targetHunter FN(const uint8_t *(*)(void *, uint32_t, uint32_t), 0xc2eb4)   /* as `4b` kind 9 asks for it */
-#define EN_STAY    0x7400                                                    /* float [W+0x3ac] ticks he stays here */
+#define EN_STAY    0x7408     /* float [W+0x3ac] ticks he stays here at most, they run in a fight only (0xc8b9c) */
+#define EN_CALM    0x740c     /* float [W+0x3b4] ticks he stays here outside a fight (0xb83ec) */
+#define EN_OTHERS  0x7400     /* float ticks until another monster here may drive him off (0xb75f4) */
+#define EN_STAYS   0x7624     /* his record of this map: +0x10 + 6 x area = u16 EN_CALM in seconds (0xc87a8) */
 #define EN_FLOOR   0x1065                                                    /* u8 [W+0x142] id of the ground under him */
 #define QUEST      (*(uint8_t **)MAIN(0x188ad90))
 #define CLOCK      FIELD(int32_t, QUEST, 0x1c)                               /* ticks left */
@@ -325,16 +328,41 @@ static void called(void *self)
     logf("quru: %x calls %x to area %u (%s)", (uint32_t)self, id, AREA(self), held_back() == id ? "held back" : "alive");
 }
 
+/* the monster he called, once it is in his area; else 0 */
+static uint8_t *called_one(void *self)
+{
+    if (!FIELD(uint8_t, self, QP_CALLED) || !FIELD(uint16_t, self, QP_CALL_EM)) return 0;
+    for (uint32_t i = 0; i < 10; i++) {
+        uint8_t *em = monster(i);
+        if (em && AREA(em) == AREA(self) && FIELD(uint16_t, em, EN_ID) == FIELD(uint16_t, self, QP_CALL_EM)) return em;
+    }
+    return 0;
+}
+
+/* GU halves EN_CALM for everyone in a quest with more than one large monster (0xc8970, MH4U's 0x932f54 too), MH3U does
+ * not (0x844904): whole again for him and the one he called, which left before it had seen a hunter */
+static void whole_stay(void *em)
+{
+    const uint8_t *stays = FIELD(const uint8_t *, em, EN_STAYS);
+    if (!stays) return;
+    float half = 30.0f * *(const uint16_t *)(stays + 0x10 + 6 * AREA(em));
+    if (FIELD(float, em, EN_CALM) == half) FIELD(float, em, EN_CALM) = 2.0f * half;
+}
+
 void qp_call_frame(void *self)
 {
     uint32_t id = FIELD(uint16_t, self, QP_CALLING);
+    uint8_t *one = called_one(self);
+    whole_stay(self);
     if (id && callTo(self, id, FIELD(uint8_t, self, QP_CALL_AREA))) FIELD(uint16_t, self, QP_CALLING) = 0;
 
     /* 0x69ea2c: beside the monster he called he goes neither to eat (GU 0xb8034, once its timer this+0x73fc is out) nor
-     * because of another monster (0xb75f4, EN_STAY), unless a dung bomb drives him off (0xc09ec [0x82f7d4]) */
-    if (!qp_cond(self, 2)) return;
+     * because of another monster (0xb75f4), unless a dung bomb drives him off (0xc09ec [0x82f7d4]) */
+    if (!one) return;
     if (FIELD(float, self, 0x73fc) < 60.0f) FIELD(float, self, 0x73fc) = 60.0f;
-    if (!FN(int (*)(void *), 0xc09ec)(self)) stay_at_least(self, 60.0f);
+    if (FIELD(float, self, EN_OTHERS) < 60.0f && !FN(int (*)(void *), 0xc09ec)(self))
+        FIELD(float, self, EN_OTHERS) = 60.0f;
+    whole_stay(one);
 }
 
 /* 1/21: up to two of the small ones that wait in his area (flag 8: only those with the given mark) */
@@ -404,15 +432,6 @@ void qp_action_start(void *self, uint32_t cat, uint32_t num)
 /* ---- slot 76 (GU 133): the scripts' `6f 00 q` ---- */
 static float health(void *self) { return (float)FIELD(int32_t, REC(self), 0x370) / (float)FIELD(int32_t, REC(self), 0x374); }
 
-static int called_is_here(void *self)
-{
-    for (uint32_t i = 0; i < 10; i++) {
-        uint8_t *em = monster(i);
-        if (em && AREA(em) == AREA(self) && FIELD(uint16_t, em, EN_ID) == FIELD(uint16_t, self, QP_CALL_EM)) return 1;
-    }
-    return 0;
-}
-
 /* 3U asks for floor 1 of the island's area 3 and the Misty Peaks' area 9: a ledge high in the cliff, 1559 to 1853 and
  * 1823 to 1975 up. In GU's collision the first is part of the ground floor (area 2 there), so by its height */
 static int on_ledge(void *self)
@@ -455,7 +474,7 @@ int qp_cond(void *self, uint32_t id)
         c = FIELD(uint8_t, self, QP_CALLED) ? 0 : to_call(self);
         return c ? c->em3u : 0;
     case 1: return (int)small_to_call(self);
-    case 2: return FIELD(uint8_t, self, QP_CALLED) && FIELD(uint16_t, self, QP_CALL_EM) && called_is_here(self);
+    case 2: return called_one(self) != 0;
     case 3: return FIELD(uint8_t, self, QP_WALKED);
     case 4: return on_ledge(self);
     case 5:
@@ -471,9 +490,6 @@ int qp_cond(void *self, uint32_t id)
         if (REC(self)[REC_TGT_KIND] != 1) return 0;
         pl = targetHunter(self, REC(self)[REC_TGT_KIND + 2], REC(self)[REC_TGT_KIND + 4]);
         return pl && (FIELD(uint32_t, pl, 0x2850) & 0xc00) != 0;
-    case 13:                                     /* for the end of 3U's g1 s57: GU's next think takes him elsewhere */
-        FIELD(float, self, EN_STAY) = 0.0f;
-        return 1;
     }
     return 0;
 }
