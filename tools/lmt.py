@@ -6,7 +6,19 @@ at load). Layout read off 4U em022 / em092 and GU em067_00 (tools/efl4u2gu.py lm
   track       0x24 bytes: u8 buffer type, usage, joint type, bone id, f32 weight, +8 buffer size, +0xc buffer,
               +0x10 f32 reference frame[4], +0x20 bounds (0x20 bytes, 0 = none)
   event block 4 groups x 0x48 bytes: u16 remap[32], u32 count, u32 pointer to count x {u32 bits, u32 frames}
+  usage       0 a bone's rotation, 1 its place, 2 its size, in its parent's frame; on bone 255 the rotation (3) and the
+              place (4) of the monster's path
+  keys        each with the frames to the next one. By buffer type: 1 (x y z) and 2 (rotation) = the reference value
+              alone; 4 = u16 x3 + u16 frames, value = bounds[4:] + bounds[:4] x v / 65535; 5 = the same in u8 / 255; 6 =
+              u64, x y z w 14-bit signed / 4095 from bit 42 down, frames from bit 56; 7 = u32, x y z w 7-bit from bit 21
+              down, bounded, frames from bit 28; 11 / 12 / 13 = u32, x / y / z = bits 0..13, w = 14..27, bounded, the
+              other two their bounds' minimum, frames from bit 28; 14 = 48-bit, x y z w 11-bit, bounded, frames from bit
+              44; 15 = 40-bit, the same in 9-bit, frames from bit 36; in 14 and 15 the bits of y and z that lie in the
+              lower word are their high ones (S: within a few codes of the reference). Checked: every track's frames
+              sum to the animation's - 1, and its first key equals the reference value
 
+  tracks(d, i), keys(track, frames) -> animation i's tracks, a track's value at every frame
+  build(anims) -> a new motion list from such values
   splice(dst, src, [(src index, dst index)]) -> dst with those animations of src appended (dst slots must be empty)
   grow(dst, n) -> dst rebuilt with n slots (the new ones empty), for a splice past its last slot
   with_tracks(dst, src, [(src index, dst index)]) -> dst rebuilt, those animations with src's tracks and dst's event block
@@ -14,6 +26,8 @@ at load). Layout read off 4U em022 / em092 and GU em067_00 (tools/efl4u2gu.py lm
       66: the same animations, but rotation keys of types 11..13 without bounds, so the Wii U files are the source
 """
 import struct
+
+import numpy as np
 
 ANIM, TRACK, BOUNDS, GROUP, GROUPS = 0x40, 0x24, 0x20, 0x48, 4
 # bytes per swapped unit of a key buffer, by buffer type. Checked on em001 / em003 / em012 against the 3DS lists: types
@@ -69,6 +83,147 @@ def _view(d, o):
             grp[0x44:0x48] = bytes(4)
             v += [bytes(grp), d[ptr:ptr + 8 * cnt] if ptr else b'-']
     return v
+
+
+def track(d, b):
+    """the track at offset b: type, usage, bone, buf, ref, bounds"""
+    bt, us, _, bid, _, bs, bo = struct.unpack_from('<BBBBfII', d, b)
+    bnd = struct.unpack_from('<I', d, b + 0x20)[0]
+    return dict(type=bt, usage=us, bone=bid, buf=d[bo:bo + bs], ref=struct.unpack_from('<4f', d, b + 0x10),
+                bounds=struct.unpack_from('<8f', d, bnd) if bnd else None)
+
+
+def tracks(d, i):
+    """(frames of animation i, its tracks)"""
+    tr, tc, nf = struct.unpack_from('<IIi', d, anims(d)[i])
+    return nf, [track(d, tr + TRACK * k) for k in range(tc)]
+
+
+def keys(t, nframes):
+    """a track's value at every frame (nframes x 4)"""
+    bt, b, B, ref = t['type'], t['buf'], t['bounds'], t['ref']
+    vals, fr = [], []
+    if bt in (1, 2) or not b:
+        return np.tile(ref, (nframes, 1))
+    if bt == 4:
+        for i in range(len(b) // 8):
+            x = struct.unpack_from('<4H', b, 8 * i)
+            vals.append([B[4 + j] + B[j] * x[j] / 65535 for j in range(3)] + [1.0]); fr.append(x[3])
+    elif bt == 5:
+        for i in range(len(b) // 4):
+            x = b[4 * i:4 * i + 4]
+            vals.append([B[4 + j] + B[j] * x[j] / 255 for j in range(3)] + [1.0]); fr.append(x[3])
+    elif bt == 6:
+        for i in range(len(b) // 8):
+            v = struct.unpack_from('<Q', b, 8 * i)[0]
+            c = [(v >> (42 - 14 * k)) & 0x3fff for k in range(4)]
+            vals.append([(x - 0x4000 if x & 0x2000 else x) / 4095 for x in c]); fr.append(v >> 56)
+    elif bt == 7:
+        for i in range(len(b) // 4):
+            v = struct.unpack_from('<I', b, 4 * i)[0]
+            vals.append([B[4 + j] + B[j] * ((v >> (21 - 7 * j)) & 127) / 127 for j in range(4)]); fr.append(v >> 28)
+    elif bt == 14:
+        for i in range(len(b) // 6):
+            k = int.from_bytes(b[6 * i:6 * i + 6], 'little')
+            c = (k & 0x7ff, (k >> 11 & 0x1f) << 6 | k >> 16 & 0x3f, (k >> 22 & 0x3ff) << 1 | k >> 32 & 1,
+                 k >> 33 & 0x7ff)
+            vals.append([B[4 + j] + B[j] * c[j] / 2047 for j in range(4)]); fr.append(k >> 44)
+    elif bt == 15:
+        for i in range(len(b) // 5):
+            x = b[5 * i:5 * i + 5]
+            c = (x[0] << 1 | x[1] & 1, (x[1] & 0xfe) << 1 | x[2] & 3, (x[2] & 0xfc) << 1 | x[3] & 7,
+                 (x[3] & 0xf8) << 1 | x[4] & 15)
+            vals.append([B[4 + j] + B[j] * c[j] / 511 for j in range(4)]); fr.append(x[4] >> 4)
+    elif bt in (11, 12, 13):
+        c = bt - 11
+        for i in range(len(b) // 4):
+            v = struct.unpack_from('<I', b, 4 * i)[0]
+            q = list(B[4:7]) + [B[7] + B[3] * ((v >> 14) & 0x3fff) / 16383]
+            q[c] = B[4 + c] + B[c] * (v & 0x3fff) / 16383
+            vals.append(q); fr.append(v >> 28)
+    else:
+        raise SystemExit('LMT buffer type %d not decoded' % bt)
+    assert sum(fr) == nframes - 1, (bt, sum(fr), nframes)
+    at = np.cumsum([0] + fr[:-1])
+    V = np.array(vals)
+    out = np.array([np.interp(np.arange(nframes), at, V[:, j]) for j in range(V.shape[1])]).T
+    if bt not in (4, 5):
+        out /= np.linalg.norm(out, axis=1, keepdims=True)
+    return out
+
+
+def _reduced(v, tol, longest):
+    """the frames of v (frames x n) to keep so that a straight line between two of them misses none by more than tol"""
+    keep = [0]
+    while keep[-1] < len(v) - 1:
+        a = keep[-1]
+        b = a + 1
+        while b + 1 < len(v) and b + 1 - a <= longest:
+            s = np.arange(1, b + 1 - a)[:, None] / (b + 1 - a)
+            if np.abs(v[a] + (v[b + 1] - v[a]) * s - v[a + 1:b + 1]).max() > tol: break
+            b += 1
+        keep.append(b)
+    return keep
+
+
+def places(v, tol=0.1):
+    """places (frames x 3) as a key buffer of type 4, left out where a line stays within tol, and its bounds"""
+    at = _reduced(v, tol, 65535)
+    low, span = v.min(0), np.ptp(v, 0)
+    codes = np.rint((v[at] - low) / np.where(span > 0, span, 1) * 65535).astype(int).tolist()
+    return b''.join(struct.pack('<4H', *c, n) for n, c in zip(np.diff(at + [at[-1]]).tolist(), codes)), \
+        struct.pack('<8f', *span, 0, *low, 0)
+
+
+def build(anims_, turn_tol=0.0005, place_tol=0.1):
+    """a motion list: for each slot None, or (frames, the path's end, {(usage, bone): values at every frame}), rotations
+    as unit quaternions x y z w whose sign does not jump, the rest as x y z. No loop, no events. What stands still
+    becomes a reference value (types 1 and 2), the rest keys of types 4 and 6, left out where a line between their
+    neighbours stays within turn_tol (a quaternion's part) or place_tol."""
+    out = bytearray(b'LMT\0' + struct.pack('<HH', 67, len(anims_)) + bytes(4 * len(anims_)))
+
+    def put(data):
+        out.extend(bytes(-len(out) % 16))
+        out.extend(data)
+        return len(out) - len(data)
+
+    for i, a in enumerate(anims_):
+        if not a: continue
+        frames, end, values = a
+        table = b''
+        for (usage, bone), v in values.items():
+            turn = usage in (0, 3)
+            assert len(v) == frames, (i, usage, bone)
+            tol = turn_tol if turn else place_tol
+            kind, buf, size, bounds = 2 if turn else 1, 0, 0, 0
+            if np.abs(v - v[0]).max() > tol:
+                if turn:
+                    kind = 6
+                    at = _reduced(v, tol, 255)
+                    codes = (np.rint(v[at] * 4095).astype(int) & 0x3FFF).tolist()
+                    data = b''.join(struct.pack('<Q', n << 56 | x << 42 | y << 28 | z << 14 | w)
+                                    for n, (x, y, z, w) in zip(np.diff(at + [at[-1]]).tolist(), codes))
+                else:
+                    kind = 4
+                    data, limits = places(v, tol)
+                    bounds = put(limits)
+                buf, size = put(data), len(data)
+            ref = list(v[0]) + ([] if turn else [1.0])
+            table += struct.pack('<4Bf2I4fI', kind, usage, 0, bone, 1.0, size, buf, *ref, bounds)
+        lists = [put(struct.pack('<2I', 0, frames)) for _ in range(GROUPS)]
+        events = put(b''.join(bytes(64) + struct.pack('<2I', 1, p) for p in lists))
+        at = put(table)
+        head = struct.pack('<2I2i8f5I', at, len(values), frames, -1, *end, 0, 0, 0, 0, 1, 0x800000, events, 0, 0, 0)
+        struct.pack_into('<I', out, 8 + 4 * i, put(head[:ANIM]))
+    out.extend(bytes(-len(out) % 16))
+    for i, a in enumerate(anims_):              # every track reads back as it was given
+        if not a: continue
+        blocks(out, anims(out)[i])
+        n, back = tracks(out, i)
+        for t, ((usage, bone), v) in zip(back, a[2].items()):
+            off = np.abs(keys(t, n)[:, :v.shape[1]] - v).max()
+            assert off < (4 * turn_tol if usage in (0, 3) else 2 * place_tol), (i, usage, bone, off)
+    return bytes(out)
 
 
 def splice(dst, src, pairs):

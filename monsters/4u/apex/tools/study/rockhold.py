@@ -10,13 +10,8 @@ turns it with that joint; GU's J / offset = the sh FUP's int 0 / vector 0 (slot 
 [sp] (0x7383b0 / 0x738400). The rock is the effect the shell starts (tools/efxpreview.py Effect, its Model units at
 t = 30), in the joint's frame at the offset.
 
-LMT v67 keys as decoded here (checked: every key's frame counts sum to the motion's frames - 1, and the first key
-equals the track's reference value): type 2 = the reference value; 4 = u16 x3 + u16 frames, value = bounds[4:] +
-bounds[:4] x v / 65535; 5 = the same with u8 / 255; 6 = u64, x y z w 14-bit signed / 4095 from bit 42 down, frames in bits 56..63; 7 = u32,
-x y z w 7-bit from bit 21 down, bounded as 4, frames bits 28..31; 11 / 12 / 13 = u32, x / y / z = bits 0..13, w = 14..27 (bounded,
-the other two = their bounds minimum), frames bits 28..31; 14 = 48-bit, x y z w 11-bit (bounded) at bits 0 / 11 / 22 / 33, the
-part of y / z in the lower u16 being their high bits (S: within a few codes of the reference), frames bits 44..47. Usage 0 = local rotation, 1 = local translation; bone 255 (root motion) is left out.
-Skinning: vertex (normalised) x inverse bind x posed joint (row vectors).
+The motion's keys: tools/lmt.py. Bone 255, the monster's path, is left out. Skinning: vertex (normalised) x inverse
+bind x posed joint (row vectors).
 """
 import json, os, struct, subprocess, sys
 
@@ -36,65 +31,6 @@ VIEWS = (('3/4 front-left', 135.0, 20.0), ('left', 90.0, 5.0))
 CELL = 300
 
 
-def keys(t, nframes):
-    """per-frame values of one track (nframes x 3 or 4)"""
-    bt, b, B, ref = t['type'], t['buf'], t['bounds'], t['ref']
-    vals, fr = [], []
-    if bt == 2 or not b:
-        return np.tile(ref, (nframes, 1))
-    if bt == 4:
-        for i in range(len(b) // 8):
-            x = struct.unpack_from('<4H', b, 8 * i)
-            vals.append([B[4 + j] + B[j] * x[j] / 65535 for j in range(3)] + [1.0]); fr.append(x[3])
-    elif bt == 5:
-        for i in range(len(b) // 4):
-            x = b[4 * i:4 * i + 4]
-            vals.append([B[4 + j] + B[j] * x[j] / 255 for j in range(3)] + [1.0]); fr.append(x[3])
-    elif bt == 6:
-        for i in range(len(b) // 8):
-            v = struct.unpack_from('<Q', b, 8 * i)[0]
-            c = [(v >> (42 - 14 * k)) & 0x3fff for k in range(4)]
-            vals.append([(x - 0x4000 if x & 0x2000 else x) / 4095 for x in c]); fr.append(v >> 56)
-    elif bt == 7:
-        for i in range(len(b) // 4):
-            v = struct.unpack_from('<I', b, 4 * i)[0]
-            vals.append([B[4 + j] + B[j] * ((v >> (21 - 7 * j)) & 127) / 127 for j in range(4)]); fr.append(v >> 28)
-    elif bt == 14:
-        for i in range(len(b) // 6):
-            k = int.from_bytes(b[6 * i:6 * i + 6], 'little')
-            c = (k & 0x7ff, (k >> 11 & 0x1f) << 6 | k >> 16 & 0x3f, (k >> 22 & 0x3ff) << 1 | k >> 32 & 1, k >> 33 & 0x7ff)
-            vals.append([B[4 + j] + B[j] * c[j] / 2047 for j in range(4)]); fr.append(k >> 44)
-    elif bt in (11, 12, 13):
-        c = bt - 11
-        for i in range(len(b) // 4):
-            v = struct.unpack_from('<I', b, 4 * i)[0]
-            q = list(B[4:7]) + [B[7] + B[3] * ((v >> 14) & 0x3fff) / 16383]
-            q[c] = B[4 + c] + B[c] * (v & 0x3fff) / 16383
-            vals.append(q); fr.append(v >> 28)
-    else:
-        raise SystemExit('LMT buffer type %d not decoded' % bt)
-    assert sum(fr) == nframes - 1, (bt, sum(fr), nframes)
-    at = np.cumsum([0] + fr[:-1])
-    V = np.array(vals)
-    out = np.array([np.interp(np.arange(nframes), at, V[:, j]) for j in range(V.shape[1])]).T
-    if bt not in (4, 5):
-        out /= np.linalg.norm(out, axis=1, keepdims=True)
-    return out
-
-
-def tracks(d, i):
-    o = lmt.anims(d)[i]
-    tr, tc, nf = struct.unpack_from('<IIi', d, o)
-    out = []
-    for k in range(tc):
-        b = tr + 0x24 * k
-        bt, us, _, bid, _, bs, bo = struct.unpack_from('<BBBBfII', d, b)
-        bnd = struct.unpack_from('<I', d, b + 0x20)[0]
-        out.append(dict(type=bt, usage=us, bone=bid, buf=d[bo:bo + bs], ref=struct.unpack_from('<4f', d, b + 0x10),
-                        bounds=struct.unpack_from('<8f', d, bnd) if bnd else None))
-    return nf, out
-
-
 def quat_rows(q):
     x, y, z, w = q
     return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w)],
@@ -104,13 +40,13 @@ def quat_rows(q):
 
 def pose(m, d, anim, frame):
     """posed world matrices (row vectors, monster frame) of every joint, by list index"""
-    nf, T = tracks(d, anim)
+    nf, T = lmt.tracks(d, anim)
     remap = m['remap']
     loc = [np.array(x).reshape(4, 4) for x in m['local']]
     for t in T:
         if t['bone'] == 255 or t['usage'] not in (0, 1): continue
         i = remap[t['bone']]
-        v = keys(t, nf)[min(frame, nf - 1)]
+        v = lmt.keys(t, nf)[min(frame, nf - 1)]
         if t['usage'] == 0: loc[i][:3, :3] = quat_rows(v)
         else: loc[i][3, :3] = v[:3]
     W = [None] * len(loc)
