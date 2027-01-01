@@ -23,11 +23,10 @@ World -> map transform (notes/port-checklist.md "Arena 4", Map UI bullet):
 Image: 4U atlas lyt\\quest\\m19\\m19aNN_ID left 128x128 at 2x (nearest), with the arrows and numbers of 4U's layout
 ui299aNN at the exits of OUR converted SIS (map_com m28.arc, target = alias area number) as GU draws them
 (tools/mapstyle.py).
-GUI: the Fortress GUIs (same internal paths -> same file IDs) with: Tex_areaNN highlight overlays (a00) moved onto our
-labels, unused ones and the fort HP icon players (AnimP_fort*) moved off-screen, HD_gmk_m26 (Fortress gimmick icons
-Tex_k*) blanked. Values from code / data, nothing by eye.
+GUI: under the Fortress GUIs' internal paths (-> same file IDs) area_layout()'s, with GU's lights on the numbers and
+without the Fortress' own icons. Values from code / data, nothing by eye.
 """
-import os, struct, sys
+import functools, itertools, os, struct, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,6 +35,7 @@ sys.path.insert(0, HERE)
 import paths
 sys.path.insert(0, paths.GU_PY)
 import arcpack, mapstyle, sis, tex
+from romfs import RomFS
 import hdtex                      # HD_TEX: upscaled textures (hd-textures branch test)
 
 GU_ROMFS = paths.GU_ROMFS
@@ -157,18 +157,19 @@ def gui_items(d):
 
 
 def gui_set_floats(d, edits):
-    """edits {instance: {param: value}} (f32 params): new values appended to the float pool, the params repointed."""
+    """edits {instance: {param: value}} (f32 params, u32 ones for an int): new values appended to their pool, the params
+    repointed."""
     H, items = gui_items(d)
     vals = [v for ps in edits.values() for v in ps.values()]
-    pool = struct.pack('<%df' % len(vals), *vals)
+    pool = b''.join(struct.pack('<I' if isinstance(v, int) else '<f', v) for v in vals)
     pool += b'\0' * (-len(pool) % 16)
     end = H[69]                         # float pool ends where the vector pool starts
     d = bytearray(d[:end] + pool + d[end:])
     k = 0
     for inst, ps in edits.items():
-        for pn in ps:
+        for pn, v in ps.items():
             i, t, _ = items[inst][pn]
-            assert t == 2, (inst, pn, t)
+            assert t == (1 if isinstance(v, int) else 2), (inst, pn, t)
             struct.pack_into('<I', d, H[45] + 20 * i + 0x10, end - H[68] + 4 * k)
             k += 1
     for j in [2] + list(range(38, 71)):  # file size + section offsets behind the insertion point (vectors, strings)
@@ -197,6 +198,26 @@ def gui_set_vec(d, edits):
             assert t == 4 and users[v] == 1, (inst, pn, t, users.get(v))
             struct.pack_into('<4f', d, H[69] + v, *vec)
     return bytes(d)
+
+
+@functools.cache
+def _lit_layout(lang):
+    ents = arcpack.read(RomFS(GU_ROMFS).read('/nativeNX/%s/arc/stage/mapUI/m23d/a03_ui_%s.arc' % (lang, lang)))[1]
+    return next(d for p, t, d in ents if t == TYPE_GUI and p.endswith('m23a03dn'))
+
+
+def area_layout(lang, name, lights):
+    """GU's layout of an area's map for the picture HD_<name>_BM_NOMIP and its lights (mapstyle.lights()). GU shows each
+    light while a marked monster is in the area its ParamValue names (0x61c318 collects them, 0x61c70c). Made from the
+    layout of m23's area 3: it has the most lights, 8, and nothing else, where a host's own also has the pictures of
+    what breaks on its map"""
+    d = _lit_layout(lang).replace(b'HD_m23a03dn', b'HD_' + name.encode())
+    own, outs = 'Tex_area03', [i for i in gui_items(d)[1] if i.startswith('Tex_area') and i != 'Tex_area03']
+    assert len(lights) - 1 <= len(outs), (name, lights)
+    unused = lights[0][0], OFFSCREEN, -OFFSCREEN, 0
+    edits = {i: {'ParamValue': area, 'PosX': float(x), 'PosY': float(y)}
+             for i, (area, x, y, _) in itertools.zip_longest([own] + outs, lights, fillvalue=unused)}
+    return gui_set_vec(gui_set_floats(d, edits), {own: {'Size': (lights[0][3], lights[0][3], 0.0, 0.0)}})
 
 
 def gui_dump(path):
@@ -308,7 +329,6 @@ def wholemap_check(img2x):
 
 
 def wholemap(preview=None):
-    from romfs import RomFS
     rf = RomFS(GU_ROMFS)
     img = wholemap_image().repeat(2, 0).repeat(2, 1)
     pts = wholemap_check(img)
@@ -390,18 +410,15 @@ def main(preview=None):
         got = (round(r4[a4][0], 4), r4[a4][1], r4[a4][2])
         assert got == MAPREC[alias] == tuple(toml_rec[alias]), ('4U record / MAPREC / package.toml', alias, got)
     assert st['wholemap_k'] == WMAP_K, ('package.toml wholemap_k', st['wholemap_k'], WMAP_K)
-    from romfs import RomFS
     rf = RomFS(GU_ROMFS)
     for alias, a4 in AREAS:
         img, labels = compose(alias, a4, MAPREC[alias])
+        lights = mapstyle.lights(img[::2, ::2], labels, alias)
         print('area %d (4U a%02d): record scale %g off %s, labels %s' % (
             alias, a4, MAPREC[alias][0], MAPREC[alias][1:], [(round(x, 1), round(y, 1), t) for x, y, t in labels]))
         # HD: 2x the GU texture, as Monkbreh's HD UI minimaps (its GUIs unchanged)
         img = hdtex.get(img, 'ui\\map\\m28a%02d' % alias, 'ui', scale=2)
         tex_img = tex.encode_gu(img, 'bc3', mips=1)
-        # GUI px from the texture centre (0x61cacc frame): 2 * (4U px - 64)
-        lab = {t: (2 * (x - 64), 2 * (y - 64)) for x, y, t in labels}
-        edits = {'AnimP_fort1': (OFFSCREEN, -OFFSCREEN), 'AnimP_fort2': (OFFSCREEN, -OFFSCREEN)}
         if preview:
             from PIL import Image
             Image.fromarray(img).save(os.path.join(preview, 'm28a%02d_map.png' % alias))
@@ -423,16 +440,8 @@ def main(preview=None):
                 base = p.split('\\')[-1]
                 if base == 'HD_m26a%02ddn_BM_NOMIP' % alias:
                     assert hdtex.active() or len(d) == len(tex_img); d = tex_img   # HD: 2x GU, GUI unchanged as in Monkbreh's pack
-                elif base == 'HD_gmk_m26_BM_NOMIP':
-                    d = blank_like(d)
                 elif base == 'm26a%02ddn' % alias and t == TYPE_GUI:
-                    _, items = gui_items(d)
-                    e = dict(edits)
-                    for inst in items:
-                        if inst.startswith('Tex_area') and inst != 'Tex_area':   # a00 exit highlights: Tex_areaNN[a]
-                            dst = int(inst[8:10])
-                            e[inst] = lab[dst] if (dst in lab and not inst.endswith('a')) else (OFFSCREEN, -OFFSCREEN)
-                    d = gui_set_pos(d, {k: v for k, v in e.items() if k in items})
+                    d = area_layout(lang, base, lights)
                 out.append((p, t, d))
             dst_path = os.path.join(OUT, lang, 'arc/stage/mapUI/m28d/a%02d_ui_%s.arc' % (alias, lang))
             os.makedirs(os.path.dirname(dst_path), exist_ok=True)

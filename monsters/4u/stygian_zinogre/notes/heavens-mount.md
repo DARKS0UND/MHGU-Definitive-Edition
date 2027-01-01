@@ -32,7 +32,7 @@ Report: dump/converted/em049/heavens_mount_report.json. Previews: build_heavens_
 | a09.arc | GU m24 a09.arc unchanged (17.6 MB copy, shipped so a request for it still finds a file) |
 | m30d.arc (GU m24d) | GU kobjs a03 k01, a04 k01 / k02, a07 k01 / k02 dropped with their models; 4U m05a06d-k01..k04 -> m24a06d-k01..k04 (hit-breakable rocks: mAt* spheres, mId 1..4, mType 13 / 14 / 15 / 0, models); 4U m05a08d-k00 -> m24a08d-k01 (mId 8, 12 actions ids 3..14 with reactType 3..6, model -s00 + 3 ScrollCollisionSbc whose SBCs ship at their 4U paths); STQR bgm_m24d = 4U str_m05 (sequence = area: 0..3 own, 4 -> a03d, 5..7 own, 8 -> a01d; GU 9 / 10 -> a01d; 0x32 = 4U's quest-start jingle, section 4 Sound), 7 opus at sound\\bgm\\map\\m30d\\wav\\m30_aNNd; battle STQR (section 4 Sound) |
 | map_com m30.arc (GU m24) | collision 5 kinds x 9 areas (4U; missing shells: a00, a04 both, a08 g00 -> main files); SIS verbatim; item pops 4U m05d (IPS verbatim; IPL low / high / g in GU item IDs since map 1.0.1: maps/4u/heavens_mount/notes/README.md, Gathering); PEL m24_000 / _100 emptied; whole-map offsets 4U (W 60000); kod = 4U state table A {6, 1..4, bits 0..3}, vital 100 (a guess); relation a01..a08 regenerated from the 4U floors; point_pos a01..a08 from the 4U SIS (section 4), a00 / way_point = GU's empty forms; area_patrol emptied; camera XFS of areas 0 / 2 / 5 / 7 / 8 removed |
-| mapUI m30d aNN_ui (5 languages) | 4U area pictures + exit labels (4U digit glyphs / camp icon); areas 0..3 at 2x with 4U records (maprec); 4..8 resampled to GU m24 records; GU exit highlights moved off-screen; a09 GU's |
+| mapUI m30d aNN_ui (5 languages) | 4U area pictures + exit labels (4U digit glyphs / camp icon); areas 0..3 at 2x with 4U records (maprec); 4..8 resampled to GU m24 records; GU's lights behind the area and its exits (mapstyle.lights); a09 GU's |
 | map_com m30_<lang> | 4U m05d_ID at 2x (k 1.0), highlights area01..08 = 4U ui255 panes, area09 off-screen; 58 / 64 SIS points on the art (every arrival; off: far section-0 points and one a06 exit at the art's edge) |
 
 Shared tools touched (additive, other monsters' outputs byte-identical: Speartip 6 files + Battlequarters 6 files
@@ -164,7 +164,7 @@ game rule, 1 x 1 grid, first BVH kept, a guess).
   detail panel reads table 0x1634c00 (hook stage_name_board @0x613410; the first two hooks alone do not reach it).
   Deviation: the board's stage picture (words 0 / 1 of 0x1634c00 / 0x1634804) stays the Ruined Pinnacle's.
 - Area maps: 4U's records for all nine areas (`maprec` in package.toml), 4U's arrows and numbers drawn as GU's
-  (tools/mapstyle.py). GU's exit highlight overlays are hidden; a02's second picture (map2) unused.
+  (tools/mapstyle.py), with its lights behind the area and its exits; a02's second picture (map2) unused.
 - Guess: kod vital 100 for the four rocks (4U keeps mLevel 1, no vital); what breaks them in GU = the same class's hit
   spheres (inferred). k01's 4U model Draw 0 is forced to 1 like every converted kobj (stage4u2gu rule).
 - Guess: a08 k00 (mId 8): its 4U trigger is not traced; GU's quest-start command 0 finds no action 0 (ids 3..14), so it

@@ -257,6 +257,9 @@ pairs where possible (tools/dt_vote.py, dt_map.py, snd4u2gu.py selftest), then a
   numbers, camp icon, the ways' colours). Both games' pictures of the maps they share are the reference: 4U m03 / m04 /
   m15 / m17 = GU 13 / 14 / 12 / 5, MH3U's Misty Peaks = GU 4. A whole map is 256 x 256: the corner map cuts it by its own
   pixels.
+- Map lights: the light behind the area one is in and behind the exits a marked monster is near are pieces of the map's
+  GUI (0x61c318 sets them up, 0x61c70c shows them), so a redrawn map has none until they are placed: tools/mapstyle.py
+  lights, mapui4u2gu.py area_layout.
 - Gathering: a map's item lists (rItemPopList IPL Low / High / G) name items by ID: convert them to GU IDs, never copy
   4U's (Heaven's Mount shipped 4U's IDs up to 1.0.0: wrong items). By English name, the earlier ports' substitutes,
   and the closest GU item for a 4U-only one (no item is added for a map; maps/4u/heavens_mount/tools/

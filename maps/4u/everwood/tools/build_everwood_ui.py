@@ -27,8 +27,9 @@
     flags 0x71110; asserted here: every side picture sits at its own UV corner (so parts compose by pasting).
     Map record per piece (0xeebe0c + 0x18 * 13, +0xc): package.toml [stage] maprec holds the chain's (asserted),
     the module swaps GU's per-area record (stage_alias.c stage_maprec), picture at 2x into HD_m24aNNdn (BC3 256 x 256).
-    GUI m24aNNdn: GU's exit highlights and animated players off-screen (GU's camp bed / box icons and exit labels are
-    baked into GU's picture, which is replaced). GU areas 5..9: no arc (GU's, unreachable).
+    GUI m24aNNdn: mapui4u2gu.area_layout(), GU's lights on the numbers of the areas with a marked monster (GU's camp
+    bed / box icons and exit labels are baked into GU's picture, which is replaced). GU areas 5..9: no arc (GU's,
+    unreachable).
   whole map: DEVIATION, drawn as GU's (tools/mapstyle.py): the areas' own shapes at the scale of GU's whole maps (60000
     units wide, an area map 20000) with their middles on package.toml [stage] wholemap_nodes, where the core puts the
     icons (stage_alias.c stage_wholeicon), and [stage] ways between their exits. 4U shows a START -> GOAL diagram there,
@@ -296,8 +297,8 @@ def wholemap(areas, st):
 # ---------------------------------------------------------------- GU arcs
 
 def write_area_maps(out, imgs, preview):
-    for k, pic in imgs.items():
-        img = pic.repeat(2, 0).repeat(2, 1)
+    for k, (pic, places) in imgs.items():
+        img, lights = pic.repeat(2, 0).repeat(2, 1), mapstyle.lights(pic, places, k)
         if preview:
             from PIL import Image
             Image.fromarray(img).save(os.path.join(preview, 'm%02da%02d_map.png' % (FOLDER, k)))
@@ -311,11 +312,7 @@ def write_area_maps(out, imgs, preview):
                 if base == 'HD_%sa%02ddn_BM_NOMIP' % (G, k):
                     assert hdtex.active() or len(d) == len(tex_img); d = tex_img; hit += 1
                 elif base == '%sa%02ddn' % (G, k) and t == T_GUI:
-                    _, items = mu.gui_items(d)
-                    e = {i: (OFFSCREEN, -OFFSCREEN) for i in items
-                         if i.startswith(('Tex_area', 'AnimP_', 'Anim_area')) and 'PosX' in items[i]}
-                    if e: d = mu.gui_set_pos(d, e)
-                    hit += 1
+                    d = mu.area_layout(lang, base, lights); hit += 1
                 res.append((p, t, d))
             assert hit == 2, ('GU a%02d_ui_%s: picture / GUI not found' % (k, lang), hit)
             dst = os.path.join(out, 'nativeNX', lang, 'arc', 'stage', 'mapUI', 'm%02dd' % FOLDER,
@@ -379,11 +376,11 @@ def main():
                                                        'rb').read())[1]}
     log = []
     areas = [compose_area(k, chain[k], r4[chain[k][1]], mc, log) for k in range(NA)]
-    imgs = {k: mapstyle.labelled(pic, labels, k)[0] for k, (pic, labels) in enumerate(areas)}
+    imgs = {k: mapstyle.labelled(pic, labels, k) for k, (pic, labels) in enumerate(areas)}
     for line in log: print(line)
     if a.preview:                                    # 4x on a dark ground, our exits as red rings
         from PIL import Image, ImageDraw
-        for k, pic in imgs.items():
+        for k, (pic, _) in imgs.items():
             rec = r4[chain[k][1]]
             kk = rec[0] * 128 / 20000
             im = Image.new('RGBA', (512, 512), (40, 40, 90, 255))

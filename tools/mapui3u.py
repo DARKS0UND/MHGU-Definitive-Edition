@@ -281,7 +281,8 @@ def picture(k, area, rec, img, width, centre, drops):       # drops: the areas o
             g = glyph(CAMP[kind])
             u, v = place(p[[0, 2]]) - np.array(g.shape[1::-1]) / 2
             put(out, g, int(round(u)), int(round(v)), taken)
-    return mapstyle.labelled(out, [(place(p), d, to in drops, None, to) for p, d, to in area.ends()], k)[0]
+    img, places = mapstyle.labelled(out, [(place(p), d, to in drops, None, to) for p, d, to in area.ends()], k)
+    return img, mapstyle.lights(img, places, k)
 
 
 def highlights(img, tables, g, areas, k_whole):
@@ -337,7 +338,9 @@ def main():
     parts = {k: piece(coloured(img), area, width, centres[file_of[k]]) for k, area in areas.items()}
     if len({(p[0][0], p[1][0]) for p in parts.values()}) < len(parts): sys.exit('two areas on one place of the picture')
     whole = whole_map(img, st['ways'], parts, drops).repeat(2, 0).repeat(2, 1)
-    pics = {k: picture(k, area, want[k], img, width, centres[file_of[k]], falls[k]) for k, area in areas.items()}
+    pics, lights = {}, {}
+    for k, area in areas.items(): pics[k], lights[k] = picture(k, area, want[k], img, width, centres[file_of[k]],
+                                                               falls[k])
     if a.preview:
         from PIL import Image
         os.makedirs(a.preview, exist_ok=True)
@@ -352,11 +355,7 @@ def main():
         for k in areas:
             def area_file(base, t, d):
                 if base == 'HD_%sa%02ddn_BM_NOMIP' % (g, k): return data[k]
-                if t != mu.TYPE_GUI: return d
-                # GU's lights on the exits' numbers stand at the Dunes' numbers: off the screen, as on every ported map
-                off = {i: (mu.OFFSCREEN, -mu.OFFSCREEN) for i, v in mu.gui_items(d)[1].items()
-                       if i.startswith(('Tex_area', 'AnimP_', 'Anim_area')) and 'PosX' in v}
-                return mu.gui_set_pos(d, off) if off else d
+                return mu.area_layout(lang, base, lights[k]) if base == '%sa%02ddn' % (g, k) else d
             swap(lang, 'mapUI/%sd' % g, 'mapUI/m%02dd/a%02d_ui' % (folder, k), 'a%02d_ui' % k, out, area_file)
 
         def whole_file(base, t, d):

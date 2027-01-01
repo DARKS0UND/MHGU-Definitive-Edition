@@ -12,7 +12,7 @@ Sunken Hollow's route (maps/4u/sunken_hollow/tools/build_sunken_hollow_ui.py, co
     128 x 128 (pane ui298aNN_map1), with the arrows and numbers of 4U's layout at the exits of OUR area info (= 4U
     m18's) as GU draws them (tools/mapstyle.py). Every GU record takes the 4U record (package.toml [stage] maprec,
     checked here against 4U's table 0xeebe0c + 0x18 * 18), picture at 2x into HD_m05aNNdn (BC3 256 x 256). GUI
-    m05aNNdn: GU's exit highlights and animated players off-screen (DEVIATION, the 4U picture carries the labels).
+    m05aNNdn: mapui4u2gu.area_layout(), GU's lights on the numbers of the areas with a marked monster.
   whole map: 4U m18d_ID 128 x 128 (pane ui268_map), k = dims[5] / W = 60000 / 60000 = 1.0 (package.toml wholemap_k);
     checked: the SIS points of the 12 areas land on the art, its ways in GU's colours (tools/mapstyle.py). 2x into
     HD_map_05dn. GUI map05dn: the highlights the host has (area01..) = 4U ui268_areaNN.
@@ -38,7 +38,7 @@ G, NGU = 'm%02d' % STAGE, 12
 UI_AREA, UI_WHOLE = 'ui298a%02d', 'ui268'            # 4U lyt names (m18aNN_map.arc / m18_map.arc)
 WMAP_W4U, WMAP_WGU = 60000, 60000                    # 4U m18 W (literal 0x659258), GU dims[5] (0x5058d0..: +0x28 =
 # r1 = 0xea60, C)
-OFFSCREEN, T_GUI = mu.OFFSCREEN, mu.TYPE_GUI
+T_GUI = mu.TYPE_GUI
 gu_arc, pane4u = hmu.gu_arc, hmu.pane4u
 
 
@@ -109,6 +109,7 @@ def main():
     # --- area maps (every area takes its 4U record: picture at 2x)
     for area in range(NGU):
         pic, labels = compose_area(area, r4[area], mc)
+        lights = mapstyle.lights(pic, labels, area)
         img = pic.repeat(2, 0).repeat(2, 1)
         print('area %d: 4U record %s, 2x, labels %s' % (area, r4[area], labels))
         if a.preview:
@@ -125,10 +126,7 @@ def main():
                 if base == 'HD_%sa%02ddn_BM_NOMIP' % (G, area):
                     assert hdtex.active() or len(d) == len(tex_img); d = tex_img; hit += 1
                 elif base == '%sa%02ddn' % (G, area) and t == T_GUI:
-                    _, items = mu.gui_items(d)
-                    e = {k: (OFFSCREEN, -OFFSCREEN) for k in items
-                         if (k.startswith(('Tex_area', 'AnimP_', 'Anim_area')) and 'PosX' in items[k])}
-                    if e: d = mu.gui_set_pos(d, e)
+                    d = mu.area_layout(lang, base, lights)
                 out.append((p, t, d))
             assert hit == 1, ('no area picture in GU a%02d_ui_%s' % (area, lang))
             dst = os.path.join(a.out, 'nativeNX', lang, 'arc', 'stage', 'mapUI', 'm%02dd' % FOLDER,

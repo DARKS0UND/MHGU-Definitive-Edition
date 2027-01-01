@@ -11,8 +11,8 @@ Heaven's Mount's route (maps/4u/heavens_mount/tools/build_heavens_mount_ui.py, i
   area maps: 4U lyt\\quest\\m02\\m02aNN_ID, left 128 x 128 (pane ui282aNN_map1), with the arrows and numbers of 4U's
     layout at the exits of OUR area info (= 4U m02's) as GU draws them (tools/mapstyle.py). A map's core maprec holds
     every area (port.h PORT_STAGE_AREAS): all 11 GU records take the 4U record (package.toml [stage] maprec, checked
-    here against 4U's table 0xeebe0c + 0x18 * 2), picture at 2x into HD_m07aNNdn (BC3 256 x 256). GUI m07aNNdn: GU's
-    exit highlights and animated players off-screen (DEVIATION, the 4U picture carries the labels).
+    here against 4U's table 0xeebe0c + 0x18 * 2), picture at 2x into HD_m07aNNdn (BC3 256 x 256). GUI m07aNNdn:
+    mapui4u2gu.area_layout(), GU's lights on the numbers of the areas with a marked monster.
   whole map: 4U m02d_ID 128 x 128 (pane ui252_map), k = dims[13] / W = 60000 / 60000 = 1.0 (package.toml
     wholemap_k); checked: the SIS points of the 11 areas land on the art, its ways in GU's colours (tools/mapstyle.py).
     2x into HD_map_07dn (GU's BC1). GUI map07dn: highlights area01..09 (GU has no area10) = 4U ui252_area01..10.
@@ -38,7 +38,7 @@ G, NGU = 'm%02d' % STAGE, 11
 UI_AREA, UI_WHOLE = 'ui282a%02d', 'ui252'            # 4U lyt names (m02aNN_map.arc / m02_map.arc)
 WMAP_W4U, WMAP_WGU = 60000, 60000                    # 4U m02 W (build_sunken_hollow.py AMAP02_WMAP), GU dims[13]
 # (0x5058d0..: dims[13] = r1 = 0xea60, C)
-OFFSCREEN, T_GUI = mu.OFFSCREEN, mu.TYPE_GUI
+T_GUI = mu.TYPE_GUI
 gu_arc, pane4u = hmu.gu_arc, hmu.pane4u
 
 
@@ -109,6 +109,7 @@ def main():
     # --- area maps (every area takes its 4U record: picture at 2x)
     for area in range(NGU):
         pic, labels = compose_area(area, r4[area], mc)
+        lights = mapstyle.lights(pic, labels, area)
         img = pic.repeat(2, 0).repeat(2, 1)
         print('area %d: 4U record %s, 2x, labels %s' % (area, r4[area], labels))
         if a.preview:
@@ -126,10 +127,7 @@ def main():
                 if base == 'HD_%sa%02ddn_BM_NOMIP' % (G, area):
                     assert hdtex.active() or len(d) == len(tex_img); d = tex_img; hit += 1   # HD: 2x GU, GUI unchanged as in Monkbreh's pack
                 elif base == '%sa%02ddn' % (G, area) and t == T_GUI:
-                    _, items = mu.gui_items(d)
-                    e = {k: (OFFSCREEN, -OFFSCREEN) for k in items
-                         if (k.startswith(('Tex_area', 'AnimP_', 'Anim_area')) and 'PosX' in items[k])}
-                    if e: d = mu.gui_set_pos(d, e)
+                    d = mu.area_layout(lang, base, lights)
                 out.append((p, t, d))
             assert hit == 1, ('no area picture in GU a%02d_ui_%s' % (area, lang))
             dst = os.path.join(a.out, 'nativeNX', lang, 'arc', 'stage', 'mapUI', 'm%02dd' % FOLDER,

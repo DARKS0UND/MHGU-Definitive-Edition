@@ -193,6 +193,15 @@ def area4u(img, lyt, ends, named=None):
     return labelled(img[:N, :N], labels4u(lyt, ends, named))
 
 
+def lights(img, places, area):
+    """GU's lights on an area's picture (128 pixels) with its numbers at `places` (labelled()): [(area, x, y, size)]
+    from the middle of its 256 pixels, one behind the area itself, first, and one behind the number of each way out.
+    The place and size of the first are the mean rule of 103 of GU's own (9 and 30 pixels off)"""
+    y, x = max(pieces((img[:, :, 3] > 128) & (img[:, :, :3].max(2) > 46)), key=lambda p: len(p[0]))
+    own = area, 2 * x.mean() - 127, 2 * y.mean() - 127, 1.39 * (np.ptp(x) + np.ptp(y))
+    return [own] + [(to, 2 * u - N, 2 * v - N, 46.0) for u, v, to in places]
+
+
 # ---------------------------------------------------------------- whole maps
 
 ROUND = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1))

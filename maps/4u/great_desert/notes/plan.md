@@ -147,8 +147,8 @@ How it was found:
   the 4U whole-map transform as its record (package.toml maprec
   [k = 20000 / W = 0.6667, off = off4U * 128 / W]: area 0 (54, 2), areas 1 / 2 (0, 0)), so the icons sit where 4U
   draws them. Area 0 (camp, no picture of its own): layer 01's picture, because all six camp info points land on it
-  with the camp offset and none on layer 02's (checked by the builder; S that 4U shows layer 01 there). GU's Fortress
-  exit highlights, fort / gimmick icon players and gimmick icons are moved off-screen / blanked (4U shows none).
+  with the camp offset and none on layer 02's (checked by the builder; S that 4U shows layer 01 there). GU's lights
+  stand behind the area and its exits (mapstyle.lights; 4U has none); the Fortress's fort and gimmick icons are gone.
   Whole map (GU has one picture per stage): layer 01's ship, wholemap_k = 60000 / 30000 = 2.0, GU's area01 / area02
   highlights and fort icons off-screen. DEVIATION: in area 2 GU's whole map still shows layer 01's picture (4U shows
   layer 02 there, S); since 2026-12-22 (#98, tested in game) Dah'ren's module shows area 2's area map there instead

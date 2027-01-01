@@ -10,8 +10,8 @@ Same route as Speartip Crag / Battlequarters (tools/mapui4u2gu.py helpers; trans
   area maps: 4U lyt\\quest\\m05\\m05aNN_ID, left 128 x 128 (pane ui285aNN_map1 UV (0, 0)-(0.5, 1)), with the arrows and
     numbers of 4U's layout as GU draws them (tools/mapstyle.py). Areas 0..8: the GU record takes the 4U record
     (package.toml [stage] maprec, checked here against 4U's table 0xeebe0c + 0x18 * 5), picture at 2x into HD_m24aNNdn
-    (BC3 256 x 256): GU px = 2 * (4U px - 64). GUI m24aNNdn: the Ruined Pinnacle's exit highlights (Tex_areaNN) and
-    animated players (Anim_area*) off-screen (no 4U counterpart placed: a DEVIATION, the 4U picture carries the labels).
+    (BC3 256 x 256): GU px = 2 * (4U px - 64). GUI m24aNNdn: mapui4u2gu.area_layout(), GU's
+    lights on the numbers of the areas with a marked monster.
   area 9 (no 4U area): GU's a09_ui_<lang>.arc unchanged.
   whole map: 4U m05d_ID 128 x 128 (pane ui255_map UV (0, 0)-(1, 1)), its ways in GU's colours (tools/mapstyle.py), 4U
     icon transform (0xb832ac: u = (x + off + W / 2) / W * 128, W 60000) = GU's with k = dims[24] / W = 60000 / 60000 =
@@ -137,6 +137,7 @@ def main():
             print('area %d: GU a%02d_ui unchanged (no 4U area)' % (area, area))
             continue
         pic, labels = compose_area(area, r4[area], mc)
+        lights = mapstyle.lights(pic, labels, area)
         img = pic.repeat(2, 0).repeat(2, 1)
         print('area %d: 4U record %s, labels %s' % (area, r4[area], labels))
         if a.preview:
@@ -153,10 +154,7 @@ def main():
                 if base == 'HD_%sa%02ddn_BM_NOMIP' % (G, area):
                     assert hdtex.active() or len(d) == len(tex_img); d = tex_img   # HD: 2x GU, GUI unchanged as in Monkbreh's pack
                 elif base == '%sa%02ddn' % (G, area) and t == T_GUI:
-                    _, items = mu.gui_items(d)
-                    e = {k: (OFFSCREEN, -OFFSCREEN) for k in items
-                         if (k.startswith(('Tex_area', 'AnimP_', 'Anim_area')) and 'PosX' in items[k])}
-                    if e: d = mu.gui_set_pos(d, e)
+                    d = mu.area_layout(lang, base, lights)
                 out.append((p, t, d))
             dst = os.path.join(a.out, 'nativeNX', lang, 'arc', 'stage', 'mapUI', 'm%02dd' % FOLDER,
                                'a%02d_ui_%s.arc' % (area, lang))

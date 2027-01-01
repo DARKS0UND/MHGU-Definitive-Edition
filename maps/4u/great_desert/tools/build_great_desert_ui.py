@@ -26,8 +26,7 @@ GU (route of tools/mapui4u2gu.py, transforms in module/stage_alias.c): GU's HUD 
     picture with that offset (S: which layer 4U shows in the camp is not traced).
   - areas 1 / 2: layer 01 / 02 (every area-info point of the area on its picture, checked here).
   - both pictures get GU's black edge, area 1's sand also the darker rim every GU area has inside it (framed()).
-  - GUI m26aNNdn: GU's exit highlights, the fort / gimmick icon players and the gimmick icons (HD_gmk_m26 blanked)
-    off-screen: 4U's ui256 has none of them.
+  - GUI m26aNNdn: mapui4u2gu.area_layout(), GU's light on the area while a marked monster is there (no numbers here).
   whole map: GU has one whole-map picture per stage, 4U two layers by area: the picture is area 1's (layer 01, the
   ship stand of the fight's start), k = dims[26] / W = 60000 / 30000 = 2.0 (package.toml wholemap_k). DEVIATION: in
   area 2 GU's whole map still shows area 1's ship. GUI map26dn: highlights area01 / area02 and the fort icon players
@@ -169,6 +168,7 @@ def main():
     layers = {n: framed(img, n) for n, img in layers.items()}
     for area in range(NGU):
         img = layers[PICS[area]].repeat(2, 0).repeat(2, 1)
+        lights = mapstyle.lights(layers[PICS[area]], [], area)
         print('area %d: record k %.4f off (%d, %d), 4U %s at 2x' % (area, recs[area][0], recs[area][1],
                                                                      recs[area][2], LAYERS[PICS[area]]))
         if a.preview:
@@ -177,7 +177,6 @@ def main():
             Image.fromarray(img).save(os.path.join(a.preview, 'm%02da%02d_map.png' % (FOLDER, area)))
         img = hdtex.get(img, 'ui\\map\\m%02da%02d' % (FOLDER, area), 'ui', scale=2)   # HD: 2x the GU texture, as Monkbreh's HD UI minimaps
         tex_img = tex.encode_gu(img, 'bc3', mips=1)
-        moved = []
         for lang in LANGS:
             ents = arcpack.read(gu_arc('%s/arc/stage/mapUI/%sd/a%02d_ui_%s.arc' % (lang, G, area, lang)))[1]
             out, hit = [], 0
@@ -185,17 +184,14 @@ def main():
                 base = p.split('\\')[-1]
                 if base == 'HD_%sa%02ddn_BM_NOMIP' % (G, area):
                     assert hdtex.active() or len(d) == len(tex_img); d = tex_img; hit += 1
-                elif base == 'HD_gmk_%s_BM_NOMIP' % G:
-                    d = mu.blank_like(d)
                 elif base == '%sa%02ddn' % (G, area) and t == T_GUI:
-                    d, moved = gui_offscreen(d, ('Tex_area', 'Tex_k', 'AnimP_', 'Anim_area'))
+                    d = mu.area_layout(lang, base, lights)
                 out.append((p, t, d))
             assert hit == 1, ('no area picture in GU a%02d_ui_%s' % (area, lang))
             dst = os.path.join(a.out, 'nativeNX', lang, 'arc', 'stage', 'mapUI', 'm%02dd' % FOLDER,
                                'a%02d_ui_%s.arc' % (area, lang))
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             open(dst, 'wb').write(arcpack.build(out))
-        print('  GUI off-screen:', ' '.join(moved))
     # --- whole map
     img2 = layers[WHOLE_LAYER].repeat(2, 0).repeat(2, 1)
     if a.preview:
