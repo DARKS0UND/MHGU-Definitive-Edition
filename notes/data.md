@@ -87,6 +87,11 @@ words 0x1839b38..). Not finished.
   Shah / Gogmazios quests: 0, shown here as '?'.
   MH3U: the Wii U sheet `td_icon_m_ID_eng` (arc/ID/ID_cock_eng.arc, 1024x1024), 112-pixel cells, 9 per row, index i
   at column i % 9, row i // 9 (allocations.toml icon_3u; tools/ui_icons.py sheet_3u).
+- HD art (`module/icons/`, only in the HD pack: `*_hd_hd.tex`): `4u_<icon_4u>.png` 144 px, `tar.png`, `item_<x>_<y>.png`.
+  The shapes are Capcom's Monster Hunter 10th anniversary icons, which HD UI's own are too, and Monster Hunter Stories 2's
+  for Monoblos, White Monoblos, Black Diablos, Plum Daimyo Hermitaur and '?'; neither has Dalamadur's and Shah's tail,
+  Delex, OUTBREAK, the tar or the Wystones, which are drawn. The colours are MH4U's (after `tone()`), and where a drawing
+  has an eye, a tooth, a horn or a claw smaller than MH4U's pixels, MH4U's size counts.
 - Users: menus/results/Hunter's Notes/quest counter GUIs (14 .gui files name micon00/01), the target camera / enemy
   panel (0x657044 -> setter, IDs {2,7}); the map does not (map = shape atlas + size class, already relocated).
 

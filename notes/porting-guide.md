@@ -1092,7 +1092,8 @@ Formats and readers: `notes/3u-formats.md`. His own notes are the worked example
 - **An icon from 3U is a draft.** 3U draws its icons smooth, 112 pixels wide, with an outline; GU's are pixel art of 36
   without one. `tools/icon3u.py` turns one into the other, and the result was accepted for both Qurupeco only. For
   every later port, put it beside GU's own icons, show it to the maintainer, and draw it by hand where it does not hold
-  up. MH4U's icons only take GU's tone (`ui_icons.tone`).
+  up. MH4U's icons only take GU's tone (`ui_icons.tone`), but the HD pack needs the same icon drawn at 144 pixels,
+  `module/icons/4u_<icon_4u>.png` (`notes/data.md`, HUD icon): shown to the maintainer too.
 - **Being hit is not proof that his attacks work.** His blows landed and none of his shots did: 3U's joint 1000 (the
   shot itself) is 255 in GU. Try every attack once with the hunter standing in it (`MHGU_ATKTRACE=1` logs each hit).
 - **Mounting is newer than 3U**, and every 3U monster that GU lacks needs all of it. In GU it is a set that belongs

@@ -53,12 +53,12 @@ static const struct { uint32_t w, h; const char *path; } s_atlas[ATLAS_N][2] = {
     { { 1024, 1024, "mhgu_de\\card_gu_sd" },    /* the same for GU's own maps */
       { 2048, 2048, "mhgu_de\\card_gu_hdui" } },
 };
-/* the HD pack's upscaled art for the HD-size atlases (hd.c), used while an HD texture mod is installed */
+/* the HD pack's icons for the HD-size atlases (module/icons, hd.c), used while an HD texture mod is installed */
 static const struct { const char *path, *file; } s_hd[ATLAS_N] = {
     { "mhgu_de\\micon_hd_hd", "app:/nativeNX/mhgu_de/micon_hd_hd.tex" },
     { "mhgu_de\\hudicon_hd_hd", "app:/nativeNX/mhgu_de/hudicon_hd_hd.tex" },
     { "mhgu_de\\itemicon_hd_hd", "app:/nativeNX/mhgu_de/itemicon_hd_hd.tex" },
-    { 0, 0 }, { 0, 0 },                        /* the card pictures are drawn at HD UI's size: nothing to upscale */
+    { 0, 0 }, { 0, 0 },                        /* the card pictures are drawn at HD UI's size already */
 };
 static void *s_tex[ATLAS_N][2];
 static uint8_t s_tried[ATLAS_N][2];

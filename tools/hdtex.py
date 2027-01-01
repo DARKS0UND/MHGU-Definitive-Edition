@@ -9,12 +9,13 @@
   HD_TEX_GRAB=<dir>   the converters save each 4U texture they use as <dir>/<kind>/<name>.png (the build is unchanged)
 
   python3 tools/hdtex.py grab [OUT]               every package's texture steps with HD_TEX_GRAB=OUT (default
-                                                  dump/hd/src), plus the icon atlases of tools/ui_icons.py
+                                                  dump/hd/src)
   python3 tools/hdtex.py pack HD OUT              the HD pack: every package's texture steps with HD_TEX=HD (the
                                                   upscale's OUT); each texture that changes -> OUT/romfs/<its
                                                   path>_hd[N].tex + mhgu_de/hd_files.lst, an arc whose effect lists
-                                                  or animations change too -> <path>_hd.arc, the HD icon atlases ->
-                                                  <name>_hd.tex (module/hd.c, icons.c); then the normal build again,
+                                                  or animations change too -> <path>_hd.arc, the icon atlases with
+                                                  the icons of module/icons -> <name>_hd.tex (module/hd.c, icons.c,
+                                                  tools/ui_icons.py); then the normal build again,
                                                   checked to give back every file
   PYTHON tools/hdtex.py upscale SRC OUT MODEL     SRC/<kind>/*.png -> OUT/<kind>/*.png at 4x through MODEL (a 4x
                                                   spandrel model file, e.g. 4x-UltraSharpV2.safetensors); PYTHON = one
@@ -25,7 +26,7 @@
 
 Kinds: body = model textures (monster, stage, armor, weapons): RGB through the model, alpha (specular mask / cut-out)
 Lanczos, normal maps (*_NM*) Lanczos only (a model bends the vectors); efx = effect textures: RGB and alpha through
-the model (soft sprites), clamped at build time (get); ui = minimaps and icons: RGB and alpha through the model, edge
+the model (soft sprites), clamped at build time (get); ui = minimaps: RGB and alpha through the model, edge
 padding (they do not tile). The PNGs are game data: keep them under dump/.
 """
 import os, sys
@@ -145,12 +146,6 @@ def get(img, path, kind='body', clamp=False, scale=SCALE):
     return out
 
 
-def ui_art(img, key, s):
-    """4U ui art at s x: its upscale under HD_TEX, else nearest neighbour (as the SD atlases)"""
-    hd = get(img, key, 'ui', scale=s)
-    return hd if hd is not img else img.repeat(s, 0).repeat(s, 1)
-
-
 # ------------------------------------------------------------------ grab
 
 TEX_STEPS = ('arc', 'arcs', 'armor', 'weapons', 'stage', 'mapui', 'ui', 'models')   # the steps that convert 4U textures
@@ -195,14 +190,9 @@ def _build_all(env, jobs=4):
 
 
 def grab(out):
-    import tempfile
     env = dict(os.environ, HD_TEX_GRAB=os.path.abspath(out))
     env.pop('HD_TEX', None)
     failed = _build_all(env, jobs=1)                # packages compare their textures in the same PNG files
-    os.environ['HD_TEX_GRAB'] = env['HD_TEX_GRAB']
-    import ui_icons
-    with tempfile.TemporaryDirectory() as t:
-        ui_icons.build(t)
     for k in KINDS:
         p = os.path.join(out, k)
         print('%s: %d textures' % (k, len(os.listdir(p)) if os.path.isdir(p) else 0))

@@ -17,3 +17,4 @@ name).
 - [Jeremiah V10](https://fanonmonsterhunter.fandom.com/wiki/User:Jeremiah_V10), for the Crimson Fatalis icon
   ([Crimson Fatalis FourthGen Icon](https://fanonmonsterhunter.fandom.com/wiki/File:Crimson_Fatalis_FourthGen_Icon_by_Jeremiah_V10.png),
   Monster Hunter Fanon wiki)
+- The HD icons (`module/icons`) are inspired by [Monkbreh's MHGU HD Project](https://github.com/Monkbreh/MHGU-HD-Project).

@@ -17,6 +17,9 @@ Cells: 0 = 4U's "?" (quest boards of 4U quests whose icon is 0), then every allo
 block, 7 columns; 98.. = the right block, 7 columns from x 256), nearest-neighbour scaled. A 3U port has icon_3u
 instead: its cell in the Wii U's `td_icon_m_ID_eng` (1024x1024, 9 columns of 112 pixels, twice the 3DS's), redrawn by
 icon3u.py. Both get GU's tone (tone()).
+
+The HD pack (tools/hdtex.py pack) has the 4U art drawn at HD UI's size instead, in the same colours: module/icons/
+4u_<icon_4u>.png, tar.png and item_<x>_<y>.png (x, y = ITEM_SPOTS).
 """
 import functools, os, sys
 import numpy as np
@@ -26,7 +29,7 @@ sys.path.insert(0, HERE)
 import alloc, icon3u, paths
 sys.path.insert(0, paths.GU_PY)
 import arcpack, tex
-import hdtex                      # HD_TEX: upscaled textures (hd-textures branch test)
+import hdtex                      # HD_TEX: the HD pack's build
 
 SRC_4U = os.path.join(paths.ROOT, 'dump/4u/romfs/eng/data/core_common.arc')
 SRC_3U = os.path.join(paths.DUMP_WIIU, 'base/content/nativeCafe/arc/ID/ID_cock_eng.arc')
@@ -136,6 +139,15 @@ def spread(art):
     return np.dstack([rgb.round().astype(np.uint8), art[..., 3]])
 
 
+def drawn(name, w, h):
+    """the HD pack's icon module/icons/<name>.png"""
+    from PIL import Image
+    path = os.path.join(paths.ROOT, 'module/icons', name + '.png')
+    img = np.asarray(Image.open(path).convert('RGBA'))
+    assert img.shape == (h, w, 4), (path, img.shape[1::-1], 'not', (w, h))
+    return img
+
+
 @functools.cache
 def sheet_3u():
     with open(SRC_3U, 'rb') as f:
@@ -160,10 +172,12 @@ def build(out_dir):
             if key == 'icon_3u':
                 img[y:y + cell, x:x + cell] = icon_3u(i, cell)
                 continue
+            if name == 'micon_hd.tex' and hdtex.active():
+                img[y:y + cell, x:x + cell] = drawn('4u_%d' % i, cell, cell)
+                continue
             art = icon_4u(src, i)
-            img[y:y + cell, x:x + cell] = (hdtex.ui_art(spread(art), 'ui\\micon\\%d' % i, cell // 36)
-                                           if name == 'micon_hd.tex'
-                                           else art.repeat(cell // 36, 0).repeat(cell // 36, 1))
+            if name == 'micon_hd.tex': art = spread(art)
+            img[y:y + cell, x:x + cell] = art.repeat(cell // 36, 0).repeat(cell // 36, 1)
         with open(os.path.join(out_dir, name), 'wb') as f:
             f.write(tex.encode_gu(img, 'bc3', mips=1))
     _, e = arcpack.read(open(SRC_4U, 'rb').read())
@@ -173,7 +187,7 @@ def build(out_dir):
     for name, size, s in HUD_ATLASES:
         img = np.zeros((size, size, 4), np.uint8)
         x, y = (HUD_WEB_CELL % 10) * 12 * s, (HUD_WEB_CELL // 10) * 16 * s
-        img[y:y + 16 * s, x:x + 12 * s] = (hdtex.ui_art(art, 'ui\\hud\\tar', s) if name == 'hudicon_hd.tex'
+        img[y:y + 16 * s, x:x + 12 * s] = (drawn('tar', 12 * s, 16 * s) if hdtex.active() and name == 'hudicon_hd.tex'
                                            else art.repeat(s, 0).repeat(s, 1))
         with open(os.path.join(out_dir, name), 'wb') as f:
             f.write(tex.encode_gu(img, 'bc3', mips=1))
@@ -185,7 +199,8 @@ def build(out_dir):
             for x, y in spots:
                 cell = la[y:y + c, x:x + c]
                 img[y * s:(y + c) * s, x * s:(x + c) * s] = (
-                    hdtex.ui_art(cell, 'ui\\item\\%d_%d' % (x, y), s) if name == 'itemicon_hd.tex' else cell.repeat(s, 0).repeat(s, 1))
+                    drawn('item_%d_%d' % (x, y), c * s, c * s) if hdtex.active() and name == 'itemicon_hd.tex'
+                    else cell.repeat(s, 0).repeat(s, 1))
         with open(os.path.join(out_dir, name), 'wb') as f:
             f.write(tex.encode_gu(img, fmt, mips=1))
     for name, sheet, size, ext, k in CARD_ATLASES:
