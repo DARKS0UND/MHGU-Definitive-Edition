@@ -42,7 +42,7 @@ sys.path.insert(0, HERE)
 import paths
 sys.path.insert(0, paths.GU_PY)
 import arcpack, tex, mod as modlib, mod4u2gu, mrl, mrl_build, ctr
-import hdtex
+import efl3u2gu, hdtex
 
 ROM_4U = paths.ROM_4U
 SRC_EM089 = os.path.join(ROOT, 'dump/4u/romfs/data/em089.arc')
@@ -459,6 +459,8 @@ def convert_efl(d, log=None, soil=M19A03_AREA_SOIL):
         blk = d[o:o + size]
         if k and k[0] == 1:
             blk = unit_4u_to_gu(blk, k[1], area, block_area)
+            if k[1] == 1 and blk[3] != 1 and not any(blk[0x16:0x18]):      # GU shows nothing of such a strip
+                blk = blk[:0x16] + struct.pack('<H', efl3u2gu.STRIP_EDGE) + blk[0x18:]
             if k[1] in (0, 1, 2) and hdtex.has_efx(blk[0x70:blk.index(b'\0', 0x70)].decode('ascii')):
                 blk = hd_unit(blk, k[1])
         if k == (1, 9):

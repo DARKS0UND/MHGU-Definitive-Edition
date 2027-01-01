@@ -96,7 +96,8 @@ What a 3U port starts from. Every line is marked: (C) confirmed on the EUR ROM, 
   fourth byte of the strip's vertices (0xa59bd8, 0xa74838, 0xaba5cc); it may be (G) the depth over which an effect
   fades where it meets the ground. On film: with 0 only alpha (blend 1) and no blend (16) show, of the eight tried;
   with 1 to 255 adding shows as well. Sheets and billboards show with 0 too. 241 of MH3U's 416 strips aren't alpha, 6
-  of GU's 421, all six with a value: `tools/efl3u2gu.py` gives MH3U's the least of these, 5.
+  of GU's 421, all six with a value: `tools/efl3u2gu.py` gives MH3U's the least of these, 5, `tools/efl4u2gu.py` MH4U's
+  too.
 - (C) MRL (3DS): 4U's layout and constants, other record numbers (3U's own shader package). `tools/mrl.py` picks the
   package by the hash in the file: all 409 enemy files read with a blend state and a colour map in every material.
 - (C) ESQ (`effect\esq\em\emNNN`, 0x20110217; `tools/efl3u2gu.py` esq()): which effect a monster plays, when and where;
