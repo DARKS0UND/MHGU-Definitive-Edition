@@ -351,7 +351,6 @@ static struct pick *cached(uint32_t en, uint32_t from, uint32_t to)
                                    *         script (AW_KIND1), u8 collision off (AW_NO_COLL)} */
 #define AW_KIND1      18
 #define AW_NO_COLL    19          /* 1 = 4U's step script walks this leg through the stage's walls (leave4u.py STEP_NO_COLL) */
-#define REC_NO_COLL   0x918       /* u8 1 = no stage collision this frame (0xa62d4 skips 0xa71ac): GU's twin of 4U W+0x978 */
 #define FN_FOLLOW     0x97130u    /* GU's route follower (enemy) -> 1 arrived at +0xb9e0 */
 #define FN_PLAN       0xb4b10u    /* (enemy, 1): the path to +0xb9e0 (the setup's call 0x8f0f4) */
 #define FN_RAY        0x182f70u   /* (col, from, to, area, pos out, normal out, info out, kind, mask, x) -> 1 = a hit */

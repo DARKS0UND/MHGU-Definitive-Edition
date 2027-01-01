@@ -40,9 +40,9 @@ Sections (written by the monster tools, consumed by module/*.c):
         dump for the entries tools/leave4u.py places() names (format there)                          (area4u.c)
   SP4U  u32 n, n x 24-B {u16 em ID, u8 GU map, u8 area, u8 kind (0 sleep, 1 eat), u8 variant, u16 4U yaw (0xffff
         none), 3 f32 position, u32 0}: 4U's own sleep / eat spots (tools/spots4u.py)                   (spots4u.c)
-  PT4U  u32 n, n x {u16 em ID, u8 GU map, u8 area (0xff = the place mark), u8 4U route, u8 steps, 2 pad} + steps x
-        {f32 x, y, z, radius, u8 far script, u8 arrive script, u8 4U own point, u8 0}: 4U's patrol routes (emd word 7;
-        tools/patrol4u.py; only entries with places)                                                  (patrol4u.c)
+  PT4U  u32 n, n x {u16 em ID, u8 GU map, u8 area (0xff = the place mark), u8 4U route, u8 steps, u8 area it came from,
+        u8 chance} + steps x {f32 x, y, z, radius, u8 far script, u8 arrive script, u8 4U own point, u8 1 = through the
+        stage's walls}: 4U's patrol routes (emd word 7; tools/patrol4u.py; only entries with places)  (patrol4u.c)
   RT4U  u32 n, n x {u16 em ID, u8 GU map, u8 area (0xff = the place mark), u8 4U route, u8 head, u8 steps, u8 caller
         group, u8 caller script, 3 pad} + steps x {f32 x, y, z, radius, u8 start flag, u8 tag, u8 step script, u8 own
         point}: 4U's route walks inside an area, op 06 (tools/route4u.py; only its WALKS)             (route4u.c)

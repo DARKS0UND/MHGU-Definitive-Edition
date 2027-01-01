@@ -177,7 +177,11 @@ monster's work, [this+0x1a48].
   In GU only Volvidon's walks still switch it off; `routes3u.THROUGH` does it for the others (`module/area4u.c`,
   AW_NO_COLL). For another walker, look for that call in the walks its step scripts play.
 - (C) Op `36 n flags` (0x849eec, 0x845298): walks round n of the area. Flag 1 = backwards, 2 = backwards when W+0xe6
-  bit 0 is set, 4 = from the nearest point.
+  bit 0 is set, 4 = from the nearest point. After the last point the round is dropped (0x847be0) and the script picks
+  the next one. This walk, too, goes through the walls for both Deviljho (2/0, 2/6, 2/9), Great Jaggi (2/4), Volvidon
+  (7/105) and Duramboros (2/24), not for Stygian Zinogre (2/21): `routes3u.ROUNDS_THROUGH`, `module/patrol4u.c
+  patrol4u_frame`. No round crosses a wall that stops a monster, but the way to its first point does where a monster
+  comes in outside the wall around the walkable ground (27 of 147 arrivals on the three maps ported).
 - (C) Op `01 a b c d` (0x842a7c), the target, b = 5: c 8 = own point d; 0x0a = 500 ahead, d / 256 of a turn from where
   it looks; 0x0b = the same as a direction of the map; 0x0c / 0x0d = d x 100 away.
 - (C) Op 0x03 (0x841a4c): `03 01 Z` goes to area Z, `03 02 Z` stops at the first area on the way it may stay in. 4U's

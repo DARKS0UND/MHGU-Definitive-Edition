@@ -246,6 +246,7 @@ void area4u_walks_in(uint32_t en);  /* the walk_areas rule made the move a walk:
 uint32_t area4u_fly_stage(uint32_t en);
 void area4u_fly_watch(uint32_t en);
 void area4u_leg_frame(uint32_t en);
+void patrol4u_frame(uint32_t en);   /* 3U's rounds through a wall (patrol4u.c) */
 uint32_t area4u_where(uint32_t en);
 /* 4U's start-step ray of a route step (area4u.c, 4U 0x92ef9c): 1 sees, 0 not, -1 cannot test */
 int area4u_sees(uint32_t en, const uint8_t *st);

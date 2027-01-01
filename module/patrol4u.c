@@ -42,6 +42,7 @@
  * (op 0x22: W+0xaea, GU's +0x73f7), by how near it is to one of its own points (op 0x18: Rathian walks one from the end
  * she is at) and by chance (op 0x02), anew after each round, where GU's tables always ask for round 0 (chosen();
  * tools/routes3u.py picks).
+ * Some of 3U's monsters walk their rounds through the stage's walls, too (WALLS_OFF; patrol4u_frame).
  * Our route objects only; every other monster, map and call runs GU's code unchanged.
  * Multiplayer: op 0x96 / 0x97 run in the AI interpreter, on the controlling machine only (+0x7420, 4U W+0x1d9; the
  * same path as the other 4U lookups, area4u.c); the walk and the scripts' actions travel as GU's own (the target and
@@ -76,7 +77,8 @@ enum { R0, R1, R2, R3, R4, R5, R12, LR, SP0 };
 #define NEAR          0xff        /* there: walked while the monster is within CHANCE x 100 of the round's last step,
                                    * which is that point and no step */
 #define CHANCE        7           /* its byte: percent; 0 = the round the think asks for */
-#define STEP_SIZE     20          /* '<4fBBBx' */
+#define STEP_SIZE     20          /* '<4fBBBB' */
+#define WALLS_OFF     19          /* its last byte: 1 = the walk to it goes through the stage's walls */
 #define MAX_STEPS     16
 #define SLOTS         8
 #define PATROL4U_LOGS 32
@@ -266,6 +268,17 @@ int patrol4u_lookup_c(uint32_t *regs)
 int patrol4u_first_c(uint32_t *regs)
 {
     return ours(regs[R4]) != 0;
+}
+
+/* Every frame, from stage_walk_watch_c as area4u_leg_frame: 3U's walk action calls 0x83db24, which skips the stage's
+ * collision for the frame (tools/routes3u.py ROUNDS_THROUGH). Great Jaggi comes from area 7 into 5 of the Sandy Plains
+ * with an invisible wall between him and the first point of his round */
+void patrol4u_frame(uint32_t en)
+{
+    struct route *r = ours(en);
+    uint32_t idx = FIELD(uint8_t, en, EN_IDX);
+    if (r && idx < r->head[3] && r->steps[idx * STEP_SIZE + WALLS_OFF] && FIELD(uint8_t, en, EN_ACT_CAT) == 2)
+        FIELD(uint8_t, FIELD(uint32_t, en, EN_RECORD), REC_NO_COLL) = 1;
 }
 
 int patrol4u_dist_c(uint32_t *regs)

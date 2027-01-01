@@ -279,6 +279,7 @@ typedef int (*think_blocked_t)(void *self);
 #define REC_STEP0   0x1a1    /* action step bytes rec+0x1a1..0x1a3 (cleared by setAction) [4U W+0x144..0x146] */
 #define REC_STEP1   0x1a2
 #define REC_STEP2   0x1a3
+#define REC_NO_COLL 0x918    /* u8 1 = no stage collision this frame (0xa62d4 skips 0xa71ac) [4U W+0x978] */
 #define EN_THINK_REQ 0x72f0  /* u8: 1 = AI think requested (set by the action-end slots via 0x82510) */
 #define EN_CMDTBL   0x75f4   /* rEnemyCmd (manifest field 37) set through callback 0x70a5c; AI groups = +0x68 */
 #define EN_RECORD   0x1428   /* enemy record pointer (HP at rec+0x370) */

@@ -64,6 +64,10 @@ DIGS = {6: {0}, 7: {1}, 71: {1}}
 # W+0x978). In GU only Volvidon's still do, and Great Jaggi's way from area 2 to 4 of the Sandy Plains crosses a wall at
 # (347, -1069). Diablos' and Uragaan's keep it on in 3U too
 THROUGH = {7, 12, 44, 46, 71, 72}
+# ... and to its walking rounds (Deviljho's 2/0, 2/6 and 2/9, Great Jaggi's 2/4, Volvidon's 7/105, Duramboros' 2/24):
+# it comes into an area outside the invisible wall around the ground one walks on. Stygian Zinogre's walk there, 2/21,
+# keeps the collision on
+ROUNDS_THROUGH = THROUGH - {72}
 OWN_POINTS = 127                                # the area_patrol record `01 00 05 08 n` takes point n of (GU 0x69e664)
 
 
@@ -314,9 +318,9 @@ def patrols(name):
                     if own[n] != theirs[n] and (em, n) not in CHANGED and (em, n) not in INSTEAD:
                         raise ValueError('monster %d on %s: GU has another script %d in its rounds' % (em, name, n))
                 route = [(p, *(INSTEAD.get((em, n), n) for n in scripts)) for p, *scripts in route]
-                steps = [points[area][p] + (far, near, p) for p, far, near in route]
-                if isinstance(came, tuple): steps.append(points[area][came[1]] + (0, 0, came[1]))
-                out.append(((em_id, where, _gu_areas(stage)[area], i), steps, 'its own scripts'))
+                steps = [points[area][p] + (far, near, p, em in ROUNDS_THROUGH) for p, far, near in route]
+                if isinstance(came, tuple): steps.append(points[area][came[1]] + (0, 0, came[1], 0))
+                out.append(((em_id, where, _gu_areas(stage)[area], i), steps, ['its own scripts']))
     return out
 
 

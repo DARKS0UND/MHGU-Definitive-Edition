@@ -43,12 +43,13 @@ the proof), GU's patrol stays there and the core logs it.
 Section PT4U: u32 n, n x {u16 em ID, u8 where (as leave4u.places), u8 GU area (leave4u.gu_area; 0xff = the place
 mark), u8 4U route index, u8 steps, u8 area it came from, u8 chance (both 0 but on a 3U map: tools/routes3u.py picks;
 0xff there: the last step is the point it must be within chance x 100 of)}
-+ steps x {f32 x, y, z, radius, u8 far script, u8 arrive script, u8 4U own
-point, u8 0} (8 B + 20 B each). Each place of the entry has one mark (area 0xff, 0 steps): there every op 0x96 takes
-4U's routes only, and a (area, index) without one is 4U's "no route" (0x36 found none: 0x97 does nothing), never GU's
-lookup, in an area where word 7 has a route. In an area where it has none, the core runs GU's patrol (core 5.1.0 part
-34, PR 89 update: a think kept in GU's language asks op 0x96 in every area, and 4U's "no route" there left the monster
-standing until it saw a hunter; 4U's own tables run another script there, S for GU's patrol as its stand-in).
++ steps x {f32 x, y, z, radius, u8 far script, u8 arrive script, u8 4U own point, u8 1 = through the stage's walls
+(3U's rounds, tools/routes3u.py ROUNDS_THROUGH)} (8 B + 20 B each). Each place of the entry has one mark (area 0xff, 0
+steps): there every op 0x96 takes 4U's routes only, and a (area, index) without one is 4U's "no route" (0x36 found
+none: 0x97 does nothing), never GU's lookup, in an area where word 7 has a route. In an area where it has none, the core
+runs GU's patrol (core 5.1.0 part 34, PR 89 update: a think kept in GU's language asks op 0x96 in every area, and 4U's
+"no route" there left the monster standing until it saw a hunter; 4U's own tables run another script there, S for GU's
+patrol as its stand-in).
 """
 import os, struct, sys
 
@@ -60,7 +61,7 @@ import emc, emdata4u, leave4u, routes4u, spots4u          # noqa: E402
 
 TAG = 'PT4U'
 HEAD = struct.Struct('<HBBBBBB')
-STEP = struct.Struct('<4fBBBx')
+STEP = struct.Struct('<4fBBBB')
 MARK = 0xff                        # area byte of a place mark
 W7 = 7                             # emd word 7: the patrol routes
 OP_PATROL4U, OP_STEP4U = 0x36, 0x4d
@@ -213,7 +214,7 @@ def place_routes(em_id, where, e4, stage, notes):
                     b = bind(e4, s, red[1][s], built)
                     assert b, (e4, stage, a, ri, 'script %d cannot be bound (NOT_BUILT lists such places)' % s)
                     how.append('s%d %s %s' % (s, b[1], b[0]))
-                steps.append(tuple(pts[p]) + (far, arr, p))
+                steps.append(tuple(pts[p]) + (far, arr, p, 0))
             out.append(((em_id, where, g(a), ri), steps, sorted(set(how))))
     return out
 
@@ -292,7 +293,7 @@ def table(name):
             print('  em %x at %d: 4U\'s patrol only' % (h[0], h[1]))
             continue
         print('  em %x at %d area %d route %d: %d steps  %s' % (h[0], h[1], h[2], h[3], len(steps), '; '.join(how)))
-        for x, y, z, r, far, arr, p in steps:
+        for x, y, z, r, far, arr, p, _ in steps:
             print('      own point %2d (%9.1f %9.1f %9.1f) r %6.1f  far s%d  arrive s%d' % (p, x, y, z, r, far, arr))
     for n in notes: print('  NOTE %s' % n)
 
