@@ -19,8 +19,10 @@
 #include "game.h"
 #include "port.h"
 #include "modsave.h"
+#include "frenzy.h"      /* HI_ENTRY */
 
 enum { R0, R1, R2, R3, R4, R5, R12, LR };
+#define STACK(regs) ((uint8_t *)&(regs)[8])   /* the hooked function's sp: the trampoline pushed 8 words */
 
 /* element alloc(size, align) / free(base) / ctor(e) -> e / parse(e, reader), main offsets; in-memory record size */
 struct tbl_cls { uint32_t alloc, free, ctor, parse; uint16_t size; };
@@ -695,8 +697,7 @@ int gear_pwl_c(uint32_t *regs)
 
 /* 0xe0da0(skills, id) -> has skill: bit id of [skills+0x188]+0x3dc (11 words, 352 bits, C). GU combined skills are
  * explicit ORs at each check site (e.g. 0x2fb854: 217 || 319); a ported compound skill (SKIL entry 16 B: skill,
- * grants[3], 0xffffffff = none) answers yes for the GU skills it grants (Gogmazios: Enlightened Blade = Element Atk
- * Up 76 + Status Atk +1 79; GU has no Awaken). */
+ * grants[3], 0xffffffff = none) answers yes for the skills it grants (tools/gear4u.py ENLIGHTENED_GRANTS). */
 int gear_has_skill_c(uint32_t *regs)
 {
     /* Looked up once: the game calls this check 87 times a frame in town and ~34000 times a second in a hunt, and a
@@ -734,5 +735,88 @@ int gear_has_skill_c(uint32_t *regs)
             return 1;
         }
     }
+    return 0;
+}
+
+/* MH4U's hidden elements and statuses: a ported weapon whose record has LATENT on its element byte (tools/weapons4u.py)
+ * only has them with Awaken (tools/gear4u.py OWN_SKILLS). GU reads that byte in 0xdb984(box entry, hand) alone (C). The
+ * hunter's final stats, which hits, skills and the status screen go by, come from a list 0xdee34 writes together with
+ * the skills: a sleeping element is taken out of it at 0xe2db4, its only reader (C). */
+#define LATENT 0x80u
+#define AWAKEN 329u
+#define DUAL_BLADES 18u
+#define SWITCH_AXE 15u
+#define PANEL_END 0x586a34                      /* of the equipment panel 0x586574 */
+#define GEAR_GREY 11                            /* GU's colour (0x560e90) 95, 95, 95; 4U's is 100, 100, 100 */
+#define GEAR_ELEMENT_SLOT 38                    /* vt+0x98; the Dual Blades' hands: vt+0xa4, +0xa8 */
+#define GEAR_ELEMENT_DB_SLOT 41
+#define PARAMS_WEAPON 0x14                      /* the weapon's box entry in a hunter's stats */
+#define PARAMS_RAW(p, k) FIELD(int16_t, p, 0x14c + 2 * (k))     /* 3, 4 = both hands' elements, 5, 6 = the values */
+typedef uint32_t (*gear_skill_t)(const uint8_t *params, uint32_t skill);
+typedef uint32_t (*gear_element_t)(const uint8_t *entry, uint32_t hand);
+typedef uint32_t (*gear_phial_t)(const uint8_t *entry);
+#define awake(params) FN(gear_skill_t, 0xe0da0)(params, AWAKEN)
+#define elementValue  FN(gear_element_t, 0xdba5c)
+#define phialType     FN(gear_phial_t, 0xdcac4)   /* mBinType: 0 power, 1 element, 2..5 a status or dragon */
+
+/* the element a weapon hides in that hand, 0 = none */
+static uint32_t latent_element(const uint8_t *entry, uint32_t hand)
+{
+    uint32_t cat = FIELD(uint16_t, entry, 4) & 0x1f, id = FIELD(uint16_t, entry, 6), e;
+    void *obj;
+    if (!WEAPON_CAT(cat) || id < ms_gu_weapons(cat - 7) || (hand && cat != DUAL_BLADES)) return 0;
+    obj = gearObject(EQUIP_MGR, cat, id);
+    if (!obj) return 0;
+    e = gear_ask(obj, cat == DUAL_BLADES ? GEAR_ELEMENT_DB_SLOT + hand : GEAR_ELEMENT_SLOT) & 0xff;
+    return e & LATENT ? e & ~LATENT : 0;
+}
+
+/* 0xdb984: the element without its mark. The two status pages (return addresses below) ask it for the weapon worn and
+ * take the value from the final stats: none there while it sleeps. The equipment panel (0x586574) has one place for an
+ * element and for the status in a Switch Axe's phial (0xdcac4: 2 to 5), which is the same one: the phial's stays. */
+int gear_element_c(uint32_t *regs)
+{
+    const uint8_t *entry = (const uint8_t *)regs[R0];
+    uint32_t e = latent_element(entry, regs[R1]), from = regs[LR] - MAIN_BASE;
+    if (!e) return 0;
+    if (from == 0x5a5830 || from == 0x5a5910 || from == 0x5ebfbc || from == 0x5ec088)
+        e = awake(entry - PARAMS_WEAPON) ? e : 0;
+    if ((FIELD(uint16_t, entry, 4) & 0x1f) == SWITCH_AXE && from > 0x586574 && from < PANEL_END)
+        e = phialType(entry) >= 2 ? 0 : e;
+    regs[R0] = e;
+    return 1;
+}
+
+int gear_latent_c(uint32_t *regs)               /* 0xe2db4(params, ..) */
+{
+    uint8_t *params = (uint8_t *)regs[R0];
+    for (uint32_t hand = 0; hand < 2; hand++)
+        if (latent_element(params + PARAMS_WEAPON, hand) && !awake(params))
+            PARAMS_RAW(params, 3 + hand) = PARAMS_RAW(params, 5 + hand) = 0;
+    return 0;
+}
+
+/* 0x4d0788(.., hunter, skill): is a skill of use with the weapon worn? 0 = its name in grey. Awaken: only for one that
+ * hides something. GU's code goes by the skill's ID here (skillData's 2) and does not know ours. */
+int gear_skill_use_c(uint32_t *regs)
+{
+    const uint8_t *entry = (const uint8_t *)regs[R2] + 4 + PARAMS_WEAPON;
+    if (regs[R3] != AWAKEN) return 0;
+    regs[R0] = latent_element(entry, 0) || latent_element(entry, 1);
+    return 1;
+}
+
+/* 0x58683c: an element row of the equipment panel, about to be drawn (r5 = hand, r8 / r9 = the colours of its value and
+ * name, r10 = panel, sp+0x28 = box entry, sp+0x30 = value). 4U shows a hidden element in grey while the hunter lacks
+ * Awaken. Worn gear (panel +0x50 & 0x8000, its hunter +0xb8) gets its value from the final stats, 0 then. */
+HI_ENTRY(gear_latent_row)
+{
+    const uint8_t *entry = FIELD(const uint8_t *, STACK(regs), 0x28), *panel = (const uint8_t *)hi[4];
+    const uint8_t *hunter = FIELD(uint32_t, panel, 0x50) & 0x8000 ? FIELD(const uint8_t *, panel, 0xb8) : 0;
+    if (!latent_element(entry, regs[R5])) return 0;
+    if (!hunter) hunter = FIELD(const uint8_t *, FIELD(uint8_t *, *(uint8_t **)PLAYER_ROOT, 0x58), 0x13c4);
+    if (awake(hunter + 4)) return 0;
+    FIELD(uint32_t, STACK(regs), 0x30) = elementValue(entry, regs[R5]);
+    ((uint32_t *)hi)[2] = ((uint32_t *)hi)[3] = GEAR_GREY;
     return 0;
 }

@@ -16,9 +16,8 @@ Choices, for review:
     names: GU / MH3U of the set of that tier. GU's growth rows then differ by rarity, so the first level is set for the
     last one to keep MH3U's relation (U ends as S does, Z as X does).
   - Resistances, slots, skill points, rarity, price, dye, armor sounds (cloth; X and Z shell): MH3U's.
-DEVIATIONS: Awaken (FreeElemnt, 4 points on the Blademaster X set) has no GU tree, dropped as in the MH4U ports; GU has
-no Killer Beetle: Hercudrome, a beetle of the same rarity. Wyvern Stone and Lrg Wyvern Stone are GU's gems under their
-MH3U names (C: one name in the other languages). No scraps (weapons4u.NO_SCRAP).
+DEVIATION: GU has no Killer Beetle: Hercudrome, a beetle of the same rarity. Wyvern Stone and Lrg Wyvern Stone are GU's
+gems under their MH3U names (C: one name in the other languages). No scraps (weapons4u.NO_SCRAP).
 """
 import os, struct, sys
 
@@ -41,7 +40,6 @@ PAIRS = [('Qurupeco', (16, 16, 15, 17, 17), (25, 26), (103, 104), (18, 115), {},
           {'Hyper Lagiacrus Piel': 'C.Peco Shard', 'Lagiacrus Mantle': 'Lrg Wyvern Gem'}, 'Lagiacrus')]
 GU_SETS = {103: 'Kut-Ku Helm', 307: 'Kut-Ku Helm S', 809: 'Kut-Ku Helm X', 452: 'Lagiacrus Helm S',
            918: 'Lagiacrus Helm X', 115: 'Ludroth Helm', 327: 'Ludroth Helm S', 821: 'Ludroth Helm X'}
-DROPPED_TREES = {'FreeElemnt'}
 SUBSTITUTES = {'Killer Beetle': 'Hercudrome', 'Wyvern Stone': 'Wyvern Gem', 'Lrg Wyvern Stone': 'Lrg Wyvern Gem'}
 
 
@@ -73,7 +71,7 @@ def armor_specs(R, game):
             recipes.append([(SUBSTITUTES.get(item, item), n) for item, n in game.armor_recipe(part, k)])
         specs.append(dict(template=template, model=model, parts=parts, defense=defense, recipes=recipes,
                           level_swap=swap, template_word=word,
-                          tree=lambda _, tree: None if tree in DROPPED_TREES else trees[tree]))
+                          tree=lambda _, tree: trees[tree]))
     return specs
 
 

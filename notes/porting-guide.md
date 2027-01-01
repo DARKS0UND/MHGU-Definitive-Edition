@@ -341,11 +341,13 @@ testable alone (a smithy check or one quest).
   a fix per model (gear_pwl 0x272910). A material template from another weapon class can miss what the class's code
   plays on it: a CB blade's animated type-30 material needs two animation entries (issue #45, tools/weapon4u2gu.py).
   Skills with no GU equivalent: new tree / skill records plus a has-skill hook
-  (0xe0da0) that answers yes for the GU skills it combines.
+  (0xe0da0) that answers yes for the GU skills it combines. 4U's Awaken, and the elements it brings out, are in:
+  notes/gear-weapons.md section 8, "Hidden elements and statuses".
 - **Descriptions.** 4U gear descriptions are not indexed by ID: u16 index tables per part / class in the 4U exe
   (EXP_4U in both gear tools). Find such tables by vote over the gear GU took from 4U (GU text = 4U text).
 - **Decorations.** decoData record k = item 2638 + k (getter 0x194230 accepts up to 2899, bound = loaded count);
-  decoCreate rows bit-mapped in the save (288 bits, 275 used). Many 4U G decorations (Arcane, Honed, Cutting...)
+  decoCreate rows bit-mapped in the save (288 bits: GU 275, ours 7). The smithy lists one once its first two materials
+  have each been obtained once (0x6f2db0, C). Many 4U G decorations (Arcane, Honed, Cutting...)
   are reward-only in 4U: check the 4U recipe table (0xf553e0) before porting a recipe, and say so when a recipe is a
   port choice.
 - **Hunter's Notes.** module/notes.c + notes_em089.py (section NOTE: list record, unlock record, anchor entry; texts
@@ -861,10 +863,8 @@ Notes: monsters/4u/tigerstripe_zamtrios/notes/ (plan, phase1-variant-map, missin
   package's data files ship with the core, installed or not, so a recipe that names an item another port appends
   (B.Gravios Pallium, Black Gravios') names that item: the builder lists the port in OTHER_PORTS and adds its
   Materials. GU substitutes are left for items no monster port appends (the Apex package's Twisted Stouthorn stays
-  Diablos Hardhorn). A ported skill two packages need (Arcana: Gogmazios' armor, today the only one) is one shared builder
-  (tools/gear4u.py arcana) whose records each package ships at the same IDs: module/gear.c appends a TBLA / TXTA
-  block only while the table still has the block's base count, so the first package loaded adds it and the copy is
-  skipped.
+  Diablos Hardhorn). A skill GU lacks is there once for every package (tools/gear4u.py `OWN_SKILLS`, in Gogmazios' data
+  file), and `armors` finds its tree by 4U's name.
 - A variant that borrows GU's shots borrows GU's look too: GU Crimson's fireball impacts are Capcom's own GU files
   (light clods where 4U draws a few near-black chunks), so the reported "rocks" were GU's, not the 4U effect
   first blamed (em117_202). Before blaming a converted effect, list every shell the variant posts and the PEL list-2

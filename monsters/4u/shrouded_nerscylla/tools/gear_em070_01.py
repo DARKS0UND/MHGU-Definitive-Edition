@@ -11,7 +11,7 @@ Choices (the rules of Black Gravios', Monoblos' and Tidal Najarala's armor, list
   - Template: GU Nerscylla Helm X / Cap X (855 / 856, G rank, the same species): max level, limit levels, defense table, sound, look.
   - Defense: 4U defense x the GU / 4U ratio of the same species' G set: 4U Nerscylla X (ANCHORS) -> GU Nerscylla X (855 / 856: 110 / 66).
     Scaled on GU's balance, as the user asked ("Skaliere ... Waffen und Rüstungen wenn nötig auf MHGU Niveau").
-  - Skills by GU tree name; a 4U tree GU lacks is dropped (DROPPED_TREES), a DEVIATION.
+  - Skills by GU tree name.
   - Level rows: the template's, Nerscylla's own materials swapped for hers (LEVEL_SWAP).
   - Recipe items GU lacks: SUBSTITUTES (G, listed for review).
   - Default dye = 4U's colour index.
@@ -30,7 +30,6 @@ PAIRS = [('Nerscylla Z', [524, 528, 512, 512, 520], (855, 856), (434, 435),
           {'Nerscylla Cortex': 'S.Nerscylla Cortex', 'Nerscylla Scishorn': 'S.Nerscylla Scishorn',
            'Nerscylla Hardclaw': 'S.Nerscylla Hardclaw', 'Nerscylla Surspike': 'S.Nerscylla Surspike'})]
 TREE_4U_GU = {'CritStatus': 'Crit Status'}
-DROPPED_TREES = {'FreeElemnt'}           # as Tigerstripe's, Monoblos' and Tidal's: GU has no hidden elements
 TEMPLATE_WORD = None                     # hers contain the word too: tools/gear4u.py checks the swaps' sources below
 SUBSTITUTES = {}
 
@@ -59,7 +58,6 @@ def armor_specs(R, exe, mats):
     anch = anchors(t4)
 
     def tree(tree4, name):
-        if name in DROPPED_TREES: return None
         return gtree[TREE_4U_GU.get(name, name)]
     specs = []
     for pair, parts, tpl, model, swap in PAIRS:

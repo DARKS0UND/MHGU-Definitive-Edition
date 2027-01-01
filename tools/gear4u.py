@@ -51,7 +51,7 @@ sys.path.insert(0, HERE)
 import paths
 sys.path.insert(0, paths.GU_PY)
 import alloc                                        # noqa: E402
-from items4u import EXE, EXE_BASE, LANGS, msg4u as text4u, gu_text as gu_str   # noqa: E402,F401 (users import them)
+from items4u import EXE, EXE_BASE, ITEM_TABLE, LANGS, msg4u as text4u, gu_text as gu_str   # noqa: E402,F401 (for users)
 from build_assets import RomFS, arc as gu_arc, gmd  # noqa: E402
 
 GU_ROMFS = paths.GU_ROMFS
@@ -144,6 +144,7 @@ def armors(name, materials, specs, R=None, exe=None, game=None):
     bs = gu_arc(R.read('/nativeNX/arc/facility/blacksmith.arc'))
     names = gu_item_names(R, materials, game.text('eng')['itemName'])
     st4 = game.text('eng')['skillType']
+    gu_tree = lambda spec, tree4: OWN_TREES.get(st4[tree4]) or spec['tree'](tree4, st4[tree4])
     series = res['table\\armorSeriesData']
     first = cnt(series) + alloc.offset(name, 'armor_series')
     singles = [s for s in specs if s.get('single')]
@@ -183,7 +184,7 @@ def armors(name, materials, specs, R=None, exe=None, game=None):
         struct.pack_into('5b', r, 23, *res)
         r[28:103] = bytes(75)
         for part, x in enumerate(p):
-            kept = [(spec['tree'](tree4, st4[tree4]), pts) for tree4, pts in x['skills']]
+            kept = [(gu_tree(spec, tree4), pts) for tree4, pts in x['skills']]
             for j, (tree, pts) in enumerate([s for s in kept if s[0] is not None]):
                 struct.pack_into('<Hb', r, 28 + 15 * part + 3 * j, tree, pts)
         r[103] = p[0]['rare'] - 1
@@ -205,7 +206,7 @@ def armors(name, materials, specs, R=None, exe=None, game=None):
         r[21] = r[22] = 0
         struct.pack_into('5b', r, 23, *x['res'])
         r[28:103] = bytes(75)
-        kept = [(spec['tree'](tree4, st4[tree4]), pts) for tree4, pts in x['skills']]
+        kept = [(gu_tree(spec, tree4), pts) for tree4, pts in x['skills']]
         for k, (tree, pts) in enumerate([s for s in kept if s[0] is not None]):
             struct.pack_into('<Hb', r, 28 + 3 * k, tree, pts)
         r[103] = x['rare'] - 1
@@ -316,34 +317,76 @@ def armors(name, materials, specs, R=None, exe=None, game=None):
     return tables, texts
 
 
-# 4U's Arcana tree (140; +10 = Enlightened Blade 273 = Awaken + Element Atk Up + Status Atk Up) as GU tree 206 / skill
-# 328 (the v1.0 table counts), first ported for Gogmazios (monsters/4u/gogmazios/tools/gear_em089.py). Its effect is
-# module/gear.c's has-skill hook: SKIL answers yes for Element Atk Up 76 and Status Atk +1 79 (GU has no Awaken).
+# 4U's skill trees GU lacks, as GU trees 206.. with skills 328.. (the v1.0 table counts). Gogmazios' package ships them
+# for every port (monsters/4u/gogmazios/tools/gear_em089.py): its records are the first in the append order, all later
+# gear chains on them. What the skills do is module/gear.c's: Enlightened Blade (SKIL) answers yes for the skills it
+# holds in 4U, gear_element_c and gear_latent_c ask for Awaken.
 CLS_SKILL_TYPE = (0x4cd4e0, 0x4cd51c, 0x4cd548, 0x4cda28, 24)
 CLS_SKILL = (0x4cc3fc, 0x4cc438, 0x4cc464, 0x4ccc10, 24)
-ARCANA_4U, ENLIGHTENED_4U = 140, 273     # 4U tree / skill ids
-ARCANA_TREE, ARCANA_SKILL = 206, 328     # GU ids
-ARCANA_GRANTS = (76, 79)                 # Element Atk Up, Status Atk +1
-ELEMENTALITY = 319                       # GU compound skill whose per-class bytes the new skill copies
+TREE_FIRST, SKILL_FIRST = 206, 328
+# (4U tree, its +10 skill, the GU skill whose per-class bytes that gets): Arcana = Enlightened Blade, as the compound
+# Elementality; FreeElemnt = Awaken, as Element Atk Up (2 = a stronger skill holds it, C: GU's pairs)
+OWN_SKILLS = ((140, 273, 319), (17, 17, 76))
+OWN_TREES = {'Arcana': TREE_FIRST, 'FreeElemnt': TREE_FIRST + 1}         # by 4U's (and MH3U's) tree name
+ENLIGHTENED_GRANTS = (76, 79, SKILL_FIRST + 1)                           # Element Atk Up, Status Atk +1, Awaken
 
 
-def arcana(res):
-    """([TBLA tables], [TXTA texts], SKIL section) of the Arcana tree and Enlightened Blade (res = GU resident.arc).
-    Every package whose gear has Arcana ships these same records at the same IDs: module/gear.c appends a block only
-    while its table / GMD still has the block's base count, so the first package loaded adds them and the others'
-    copies are skipped (logged). No package needs another, and once all ship as one mod the copies become one."""
+def own_skills(res):
+    """([TBLA tables], [TXTA texts], SKIL section) of OWN_SKILLS (res = GU resident.arc)"""
     import portdata
     tt, ts = res['table\\skillTypeData'], res['table\\skillData']
-    assert cnt(tt) == ARCANA_TREE and cnt(ts) == ARCANA_SKILL
-    tree = struct.pack('<IB7H', ARCANA_TREE, 0, 0, 0, 0, ARCANA_SKILL, ARCANA_SKILL, ARCANA_SKILL, ARCANA_SKILL)
-    skill = struct.pack('<I', ARCANA_SKILL) + ts[8 + 18 * ELEMENTALITY + 4: 8 + 18 * (ELEMENTALITY + 1)]
-    tables = [dict(path='table\\skillTypeData', cls=CLS_SKILL_TYPE, rec_bytes=19, base=ARCANA_TREE, records=tree),
-              dict(path='table\\skillData', cls=CLS_SKILL, rec_bytes=18, base=ARCANA_SKILL, records=skill)]
+    assert cnt(tt) == TREE_FIRST and cnt(ts) == SKILL_FIRST
     t4 = [text4u(lang) for lang in LANGS]     # tree name + description, skill name + description
-    texts = [('skillTypeData', ARCANA_TREE * 2, [[gu_str(t['skillType'][ARCANA_4U]),
-                                                  gu_str(t['skillTypeExp'][ARCANA_4U])] for t in t4]),
-             ('skillData', ARCANA_SKILL * 2, [[gu_str(t['skillName'][ENLIGHTENED_4U]),
-                                              gu_str(t['skillExp'][ENLIGHTENED_4U])] for t in t4])]
-    skil = portdata.Section('SKIL')       # Enlightened Blade answers yes for ARCANA_GRANTS (module/gear.c)
-    skil.u32(1, ARCANA_SKILL, *(ARCANA_GRANTS + (0xFFFFFFFF,) * (3 - len(ARCANA_GRANTS))))
+    trees = skills = b''
+    for k, (_, _, like) in enumerate(OWN_SKILLS):
+        trees += struct.pack('<IB7H', TREE_FIRST + k, 0, 0, 0, 0, *[SKILL_FIRST + k] * 4)
+        skills += struct.pack('<I', SKILL_FIRST + k) + ts[8 + 18 * like + 4: 8 + 18 * (like + 1)]
+    tables = [dict(path='table\\skillTypeData', cls=CLS_SKILL_TYPE, rec_bytes=19, base=TREE_FIRST, records=trees),
+              dict(path='table\\skillData', cls=CLS_SKILL, rec_bytes=18, base=SKILL_FIRST, records=skills)]
+    texts = [('skillTypeData', TREE_FIRST * 2, [[gu_str(t[c][tree]) for tree, _, _ in OWN_SKILLS
+                                                 for c in ('skillType', 'skillTypeExp')] for t in t4]),
+             ('skillData', SKILL_FIRST * 2, [[gu_str(t[c][skill]) for _, skill, _ in OWN_SKILLS
+                                              for c in ('skillName', 'skillExp')] for t in t4])]
+    skil = portdata.Section('SKIL')
+    skil.u32(1, SKILL_FIRST, *ENLIGHTENED_GRANTS)
     return tables, texts, skil
+
+
+# Jewels. 4U decoration table: 8-B records {u16 item, u8 size, u8 tree, s8 points, u8 tree, s8 points, u8 0}, record =
+# the item record's u16 at +10, minus 1 (C). GU: decoData (resident.arc, 5 B): size, u8 tree, s8 points, u8 tree, s8
+# points, record k = item 2638 + k; decoCreate (blacksmith.arc, 16 B): u16 item, u16 how many of its first materials
+# the hunter must have obtained once for the smithy to list it (0x6f2db0, C), 4 x {u16 item, u8 count}
+CLS_DECO = (0x184140, 0x18417c, 0x1841a8, 0x184484, 12)
+CLS_DECO_CREATE = (0x4aacd4, 0x4aad10, 0x4aad3c, 0x4ab294, 20)
+DECO_4U, DECO_ITEM0 = 0xf578dc, 2638
+DECO_CREATE_4U = (0xf553e0, 229)         # 4U's jewel recipes, 24 B: +6 u16 item, +8 4 x {u16 item, u16 count}
+DECO_OBTAINED = 2                        # as 242 of GU's 275 recipes; 4U's first byte is 2 in all 229 (C)
+
+
+def jewel_recipe_4u(exe, item):
+    """4U recipe of a jewel -> [(4U item, count)]"""
+    rows = [struct.unpack_from('<9H', exe, DECO_CREATE_4U[0] + 24 * i + 6 - EXE_BASE) for i in range(DECO_CREATE_4U[1])]
+    v, = [r[1:] for r in rows if r[0] == item]
+    return [(it, c) for it, c in zip(v[0::2], v[1::2]) if it]
+
+
+def jewels(name, decos, recipes, names, R, exe):
+    """[TBLA tables] of a package's jewels [(4U item, GU item)]: 4U's size and points, recipes = {4U item: [(item name,
+    count)]}"""
+    dd = gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))['table\\decoData']
+    dc = gu_arc(R.read('/nativeNX/arc/facility/blacksmith.arc'))['table\\decoCreate']
+    st4 = text4u('eng')['skillType']
+    st = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\skillTypeData_eng'])[0::2]
+    tree = lambda t: OWN_TREES.get(st4[t]) or st.index(st4[t])
+    off = alloc.offset(name, 'decoration')
+    deco = crt = b''
+    for i, (k4, gu) in enumerate(decos):
+        assert gu == DECO_ITEM0 + cnt(dd) + off + i, (gu, cnt(dd), off)
+        k = struct.unpack_from('<H', exe, ITEM_TABLE - EXE_BASE + 20 * k4 + 10)[0] - 1
+        it, size, t1, p1, t2, p2 = struct.unpack_from('<HBBbBb', exe, DECO_4U - EXE_BASE + 8 * k)
+        assert it == k4, (it, k4)
+        deco += struct.pack('<BBbBb', size, tree(t1), p1, tree(t2) if t2 else 0, p2)
+        crt += struct.pack('<HH', gu, DECO_OBTAINED) + b''.join(struct.pack('<HB', names[n], c) for n, c in recipes[k4])
+        crt += bytes(12 - 3 * len(recipes[k4]))
+    return [dict(path='table\\decoData', cls=CLS_DECO, rec_bytes=5, base=cnt(dd) + off, records=deco),
+            dict(path='table\\decoCreate', cls=CLS_DECO_CREATE, rec_bytes=16, base=cnt(dc) + off, records=crt)]

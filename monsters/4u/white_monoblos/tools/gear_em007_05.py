@@ -28,7 +28,6 @@ import gear_em007_01 as MBG                         # noqa: E402  (Monoblos' arm
 NAME = 'white_monoblos'
 PAIRS = [('Monodevil', [676, 680, 664, 664, 672], (976, 977), (372, 373), 'G',
           {'Hyper Diablos Cortex': 'W.Monoblos Cortex', 'Diablos Hardhorn': 'Argent Stouthorn'})]
-DROPPED_TREES = {'FreeElemnt'}
 TREE_4U_GU = {'Constitutn': 'Constitution'}   # 4U's 10-character tree name, GU's full one (the other ports', C)
 TEMPLATE_WORD = 'Diablos'        # no Diablos material may stay in the level rows (after PAIRS' swaps)
 
@@ -41,7 +40,6 @@ def armor_specs(R, exe):
     gtree = {gst[i]: i // 2 for i in range(0, len(gst), 2)}
 
     def tree(tree4, name):
-        if name in DROPPED_TREES: return None
         return gtree[TREE_4U_GU.get(name, name)]
     specs = []
     for pair, parts, tpl, model, tier, swap in PAIRS:

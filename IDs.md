@@ -606,6 +606,9 @@ Decorations are items too.
 | 2890 | Arcane Jwl 2 | Gogmazios |
 | 2891 | Arcane Jwl 3 | Gogmazios |
 | 2892 | True Arcane Jwl 3 | Gogmazios |
+| 2893 | Release Jewel 2 | Oroshi Kirin |
+| 2894 | Catalyst Jewel 3 | Oroshi Kirin |
+| 2895 | TrueCatalystJwl 3 | Oroshi Kirin |
 | 2905 | Studio Pass | MHXX Events |
 | 2906 | Lazy Egg | MHXX Events |
 | 2921 | Studio X Pass | MHXX Events |
@@ -1771,7 +1774,9 @@ The model numbers the hunter gear claims.
 | Kind | ID | Name | From |
 | --- | --- | --- | --- |
 | Skill tree | 206 | Arcana | Gogmazios |
+| Skill tree | 207 | FreeElemnt | Gogmazios |
 | Skill | 328 | Enlightened Blade | Gogmazios |
+| Skill | 329 | Awaken | Gogmazios |
 | Palico skill | 60 | Fillet Lunch | MHXX Events |
 | Palico skill | 61 | Lazybones | MHXX Events |
 | Palico skill | 62 | Songstress | MHXX Events |
@@ -1911,8 +1916,8 @@ The model numbers the hunter gear claims.
 | armorCreateA04 | 548..599 |
 | armorProcessA00 | 5162..5546 |
 | armorSeriesData | 1287..1391 |
-| decoCreate | 275..278 |
-| decoData | 251..254 |
+| decoCreate | 275..281 |
+| decoData | 251..257 |
 | itemCategoryTypeData | 338..349 |
 | itemData | 2991..3246 |
 | kireajiData | 164..255 |
@@ -1921,8 +1926,8 @@ The model numbers the hunter gear claims.
 | otWeaponCreate | 508..511 |
 | otWeaponData | 509..512 |
 | rapidshotData | 55..57 |
-| skillData | 328 |
-| skillTypeData | 206 |
+| skillData | 328..329 |
+| skillTypeData | 206..207 |
 | weapon00BaseData | 137..182 |
 | weapon00LevelData | 959..1027 |
 | weapon00MsgData | 137..182 |

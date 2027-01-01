@@ -129,7 +129,7 @@ stay).
   has none).
 - Armor (tools/gear_berserk.py): 4U Tetsucabra Z, models 428 / 429, template GU Tetsucabra X (817 / 818), defense 80 /
   43 -> 105 / 62 (Tetsucabra X's GU / 4U ratio), the template's 6 level rows with Hyper Tetsu. Shard -> B.Tetsucabra
-  Shard; FreeElemnt dropped (GU has no hidden elements); Rhenoplos Bone -> Large Herbivore Bone; colour 4U's 0x10. The
+  Shard; Rhenoplos Bone -> Large Herbivore Bone; colour 4U's 0x10. The
   20 model arcs with --opaque-tint: 2 tinted materials (female helm and arms 428) had FTransparencyAlpha and now take
   plain FTransparency (the build log), the others had it already. Not yet seen in the smithy.
 - Weapons (tools/gear_weapons_berserk.py): GS Rampage Blade -> Temperline, HBG Tetsu Pyrotechnus -> Pyropinnacle, LS
@@ -154,7 +154,7 @@ stay).
   mod's store (module/gear.c). Removal leaves the save as GU's.
 
 ## Deviations
-- Normal map left out; area colour one median for two maps; frenzy of 11141's intruders left out; FreeElemnt dropped;
+- Normal map left out; area colour one median for two maps; frenzy of 11141's intruders left out;
   Rhenoplos Bone -> Large Herbivore Bone; Strong Armor Sphere -> King Armor Sphere; nectars left out; raw / element on
   GU's balance.
 

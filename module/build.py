@@ -297,7 +297,9 @@ HOOKS = [
     ('gear_ot_armor', 0x12DE48), ('gear_ot_weapon', 0x12E31C), ('gear_ot_create', 0x4C5834),   # Palico gear tables
     ('ot_forge_list', 0x73F0E4),   # the Palico forge's list builder, replaced: the module's list, past GU's 527 (gear.c)
     ('ot_forge_wpage', 0x73F404), ('ot_forge_apage', 0x73F638),   # its weapon / armor page fills read that list
-    ('gear_has_skill', 0xE0DA0),   # (skills, id) -> has skill: Enlightened Blade counts as Element / Status Atk Up
+    ('gear_has_skill', 0xE0DA0),   # (skills, id) -> has skill: Enlightened Blade holds Element / Status Atk Up, Awaken
+    ('gear_element', 0xDB984), ('gear_latent', 0xE2DB4),           # 4U's hidden elements: gear.c
+    ('gear_latent_row', 0x58683C), ('gear_skill_use', 0x4D0788),   # the same: equipment panel, skill list
     ('em067_01_act', 0xF78F98),    # uEm067_00 slot 125 action dispatcher: Tigerstripe (variant 1) action / motion
                                    # log (monsters/4u/tigerstripe_zamtrios/module/em067_01_diag.c)
     ('em067_01_post', 0x48C4F0),   # shell request post: no 2/7 tremor for Tigerstripe, as 4U (em067_01_gaps.c);
@@ -891,7 +893,7 @@ WORD_PATCHES = [
     (0x7F29C, 0xE3A010FD, 0xE3A010DD),
 ]
 # The status screen's skill pages take tree 206 and skill 328 (GU's own counts) as "none" beside 0, and those are Arcana
-# and Enlightened Blade (gear4u.py arcana): the list ended at Arcana's row, so with Arcana sorted first it was empty
+# and Enlightened Blade (gear4u.py OWN_SKILLS): the list ended at Arcana's row, so with Arcana sorted first it was empty
 # (player report, Kujula set + Arcane jewels). GU's code and tables never write either value, so 0 alone marks the end:
 # each `cmp #206` / `cmp #328` tests 0 instead. Not 0x6287dc / 0x628938: those rows hold items (0x194228), item 206
 WORD_PATCHES += [(s, w, w & ~0xFFF) for s, w in (
@@ -901,7 +903,8 @@ WORD_PATCHES += [(s, w, w & ~0xFFF) for s, w in (
     (0x631A54, 0x135300CE), (0x631A7C, 0x135300CE), (0x631BB0, 0x135500CE), (0x631C38, 0x135300CE),   # the rows
     (0x631C70, 0x135300CE), (0x631E6C, 0x13510F52), (0x631EA0, 0x13500F52), (0x631FC0, 0xE3500F52),
     (0x632458, 0x13530F52), (0x632484, 0x13570F52))]                                    # the description's skills
-WORD_PATCHES.append((0x632274, 0xE35000CC, cmp_imm(0xE35000CC, 205)))    # the description: tree - 1 > 204 = none
+# The same pages know no tree past GU's last: the name (0x63204c) and the description (0x632274, tree - 1), up to ours
+WORD_PATCHES += [(0x63204C, 0xE35000CD, cmp_imm(0xE35000CD, 206)), (0x632274, 0xE35000CC, cmp_imm(0xE35000CC, 206))]
 # The full Item Box everywhere (the maintainer's cheat, built in): the limited boxes (action point type 0xf, each
 # village's main area) open uUIItemBox in mode 1, five of the house box's nine rows (table 0x16502f4). The interact
 # handler 0x297f24's case 4 passes that mode to 0x55e854 from r1 (`str r1, [sp]`; its second argument is unused): 1 -> 0

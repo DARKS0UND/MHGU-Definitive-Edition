@@ -141,7 +141,7 @@ build_gog_quest.py). Dalamadur: the same wrappers in monsters/4u/dalamadur/tools
 - tools/gear4u.armors (several pairs; armor() = one pair, Gogmazios / Tigerstripe gen/ byte-identical);
   monsters/4u/dalamadur/tools/gear_em090.py (choices in its docstring).
 - Templates Akantor HR / Akantor X. Defense (issue #50): HR 75 / 38, EX 79 / 40 (= HR x GU's EX / S ratio), X 134 /
-  81, Z 137 / 82 (Ukanlos X / Kushala X anchors added). PunishDraw -> GU 'Punish Draw', FreeElemnt dropped.
+  81, Z 137 / 82 (Ukanlos X / Kushala X anchors added). PunishDraw -> GU 'Punish Draw'.
 - allocations armor_series 8 / create 4 / process 28 / models 193..453.
 - Models: armor build step (80 arcs, tools/armor4u2gu.py; 4U m_arm298's untextured Scene_Material -> null slots,
   Capcom's rule from GU m/008/leg; Gogmazios / Tigerstripe arcs identical).

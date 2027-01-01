@@ -14,14 +14,13 @@ Armor (choices, user 2026-10-20):
     tools/gear4u.py). Default dye = 4U's colour 0x36 (gold ff 91 41; the template's icy 0x0b made it silver, test
     2026-10-21).
   - Defense: 4U 86 / 46 x GU / 4U Zamtrios X (102 / 84, 61 / 45) -> 104 / 62.
-  - Skills by name (Stam Recov, Rec Speed, Tremor Res, Bleeding); 4U FreeElemnt (Awaken, 5 points on the set, no
-    skill at 5) has no GU tree: left out.
+  - Skills by name (Stam Recov, Rec Speed, Tremor Res, Bleeding, FreeElemnt).
   - Recipes: 4U's; Meaty Piel (4U Zamite G hide, no GU item) -> Meaty Hide+ (GU's Zamite hide).
   - Model: 4U 436 / 437 (unused in GU; arcs from tools/armor4u2gu.py).
 Weapons (choices, user 2026-10-20): the 17 Kiranico lists + the Lance line its 4U tables tie to Tigerstripe
   (Carnelian Lance -> Crystalis). Each line is its own tree (4U's first weapons upgrade from 4U G-rank Zamtrios
   weapons GU lacks): first weapon from its create recipe, then the upgrades. Paralysis (4U status 2 -> GU mElement
-  7); the Lance's hidden 4U paralysis made visible (GU has no Awaken). G Rank raw on GU's balance (weapons4u.gu_raw).
+  7), the Lance's hidden as in 4U. G Rank raw on GU's balance (weapons4u.gu_raw).
   Stand-ins: GU's Zamtrios-line weapons (Sharfin
   Sword, Meaty Press, Omnivicious, Notched Tyrant, Deepbuster, Ice Cold Alighter, Cool Cleavers); IG Deep Blue
   Glaive, CB Akantor C. Blade (GU has no Zamtrios IG / CB line). Bows (kiranico page data, 2026-10-20): no element,
@@ -43,7 +42,6 @@ NAME = 'tigerstripe_zamtrios'
 PARA = 7                                 # GU mElement paralysis (4U status 2)
 TEMPLATE = (851, 852)                    # GU Zamtrios Helm X / Cap X
 TEMPLATE_DEF = (102, 61)
-DROPPED_TREES = {'FreeElemnt'}
 ARMOR_SUBST = {'Meaty Piel': 'Meaty Hide+'}
 SUBSTITUTES = {'Rhenoplos Bone': 'Large Herbivore Bone', 'B.Tigrex Hardfang': 'Tigrex Hardfang',
                'Dire Blastheart': 'Tigrex Mantle'}
@@ -89,7 +87,6 @@ def armor_spec(R):
     gst = gmd(gu_arc(R.read('/nativeNX/eng/arc/resident_eng.arc'))['eng\\table\\skillTypeData_eng'])
     gtree = {gst[i]: i // 2 for i in range(0, len(gst), 2)}
     def tree(tree4, name):
-        if name in DROPPED_TREES: return None
         return gtree[name]
     parts = [528, 532, 516, 516, 524]
     recipes = []

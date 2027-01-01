@@ -12,9 +12,7 @@ Choices (the rules of Black Gravios', Monoblos', Tidal Najarala's, Shrouded Ners
     defense table, sound, look.
   - Defense: 4U defense x the GU / 4U ratio of the template's set: 4U Tetsucabra Helm X / Cap X (ANCHORS: 78 / 42) -> GU Tetsucabra X
     (102 / 61): 105 / 62. Scaled on GU's balance, as the user asked ("Skaliere ... Waffen und Rüstungen wenn nötig auf MHGU Niveau").
-  - Skills by GU tree name: Bomb Boost, Hearing, Guard Up, Sharpener (Blademaster), Reload Spd (Gunner) are GU's trees (C); 4U FreeElemnt
-    (Awaken, +2 on the Faulds / Coat and Greaves / Leggings) has no GU tree (GU has no hidden elements): dropped, a DEVIATION (Monoblos',
-    Tidal's, Shrouded Nerscylla's rule).
+  - Skills by GU tree name: Bomb Boost, Hearing, Guard Up, Sharpener (Blademaster), Reload Spd (Gunner) are GU's (C).
   - Level rows: the template's 6 (levels 2..7), the Tetsucabra's own level-6 material swapped for its own (LEVEL_SWAP: GU's rows ask Hyper
     Tetsu. Shard; GU has no Hyper Berserk Tetsucabra, as the Desert Seltas Queen's Hyper S.Queen Cortex); the armor spheres and Paddock Cream
     (one of its 4U carves too) stay.
@@ -33,7 +31,6 @@ NAME = 'berserk_tetsucabra'
 # (pair, 4U Blademaster IDs head / body / arms / waist / legs, GU template pair, model pair, level-row swaps)
 PAIRS = [('Tetsucabra Z', [520, 524, 508, 508, 516], (817, 818), (428, 429), {'Hyper Tetsu. Shard': 'B.Tetsucabra Shard'})]
 TREE_4U_GU = {}
-DROPPED_TREES = {'FreeElemnt'}           # as Monoblos', Tidal's and Shrouded Nerscylla's: GU has no hidden elements
 TEMPLATE_WORD = 'Tetsu.'                 # no level-row material of the normal Tetsucabra may stay (GU's rows write 'Tetsu.'; 'B.Tetsucabra
                                          # ...' is one word)
 SUBSTITUTES = {'Rhenoplos Bone': 'Large Herbivore Bone'}
@@ -63,7 +60,6 @@ def armor_specs(R, exe):
     anch = anchors(t4)
 
     def tree(tree4, name):
-        if name in DROPPED_TREES: return None
         return gtree[TREE_4U_GU.get(name, name)]
     specs = []
     for pair, parts, tpl, model, swap in PAIRS:

@@ -1,6 +1,6 @@
 """items_em011_01.py : Oroshi Kirin materials and break rewards for module/items.c and module/gear.c -> data file sections
-TBLA + TXTA (its 4 items APPENDED after Dah'ren Mohran's, notes/items-append.md) and BUI4 (tools/portdata.py,
-tools/items4u.py).
+TBLA + TXTA (its 4 items APPENDED after Dah'ren Mohran's, notes/items-append.md), ITEM (its jewels, in DUMMY
+decorations) and BUI4 (tools/portdata.py, tools/items4u.py).
 2026-12-15: its items moved to GU 3191..3194 (upstream's palico scraps took 3112..3136, never released); the IDs
 below are the 0.2.0 / 0.4.0 ones (3150..3153 = now 3191..3194).
 0.4.0 (2026-12-14, the user's decision): Kirin Icehorn (4U 632) added as GU 3153 for the High Rank gear (Kirin U,
@@ -51,6 +51,8 @@ OTHER_4U_GU = {217: 332,     # Novacrystal
                1453: 1531,   # Platinum Mane
                1602: 467,    # Cryo Sac
                1638: 333}    # Purecrystal
+# 4U's FreeElemnt jewels (4U id, GU id): two of the three are made of his materials (gear_em011_01.py)
+DECOS = [(1073, 2893), (1074, 2894), (1833, 2895)]      # Release Jewel 2, Catalyst Jewel 3, TrueCatalystJwl 3
 NO_GU_4U = {1464, 1554}             # R.Basarios Fellwing, Argent Stouthorn
                                     # (recipe items of monsters GU lacks: gear_em011_01.py SUBSTITUTES)
 BREAK_GROUPS = [(0, 20)]                                 # (4U group, GU cond): horn
@@ -87,7 +89,7 @@ def materials(R=None, exe=None):
     R = R or RomFS(paths.GU_ROMFS)
     exe = exe or open(EXE, 'rb').read()
     check_other(R)
-    return items4u.Materials(NAME, [(k, c) for k, c in categories(R, exe).items()], (), OTHER_4U_GU, NO_GU_4U)
+    return items4u.Materials(NAME, [(k, c) for k, c in categories(R, exe).items()], DECOS, OTHER_4U_GU, NO_GU_4U)
 
 
 def main():
@@ -95,7 +97,7 @@ def main():
     exe = open(EXE, 'rb').read()
     text = {lang: text_4u(lang) for lang in LANGS}
     m = materials(R, exe)
-    out = list(m.append_sections(exe, text, R))
+    out = [*m.append_sections(exe, text, R), m.item_section(exe, text)]
     for rank in RANKS_4U:
         brk = items4u.breaks_em(exe, EM4U, BREAK_GROUPS, rank, m.gu_item)
         assert len(brk) == len(BREAK_GROUPS) and all(i is not None for _, es in brk for _, _, i in es), rank

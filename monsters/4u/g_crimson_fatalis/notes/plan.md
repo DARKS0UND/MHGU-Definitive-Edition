@@ -312,7 +312,7 @@ gear_weapons_em013_06.py: the rules are in their docstrings). Recipe items GU la
   + Elemental 10, Constitution -10: Capcom's conversion, Arcana -> Elemental, EX C.Fatalis Ticket recipes). So the port
   has no GX pair and no Crimson Fatalis Ticket item (items_em013_06.py: no appended item, BUI4 only;
   tools/items4u.Materials accepts a monster without an item range; gear_em013_06.py: Wroth only, no SKIL; 11499's row
-  A without the ticket). The Arcana records (tools/gear4u.py arcana: tree 206 / skill 328) ship with Gogmazios only.
+  A without the ticket). The Arcana records (tools/gear4u.py own_skills: tree 206 / skill 328) ship with Gogmazios only.
 - Breaks: 4U em117's G groups 0..3 = GU Crimson's own bui_s4 record (conds 20 / 30 / 40 / 50, the same items and
   chances) -> BUI4 (GU has no record for 0x60d).
 - Armor Wroth: template GU Fatalis Crimson; defense by the ratio of the G elder X sets both games name (Kushala /

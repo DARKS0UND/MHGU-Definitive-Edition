@@ -1,6 +1,7 @@
 """gear_em011_01.py : the Kirin Z armor (4U, 1 series pair, 10 pieces, crafted from Oroshi Kirin's G materials in 4U)
 as records appended to GU's loaded tables -> data file sections TBLA / TXTA of the oroshi_kirin entry
-(gen/*-armor.sec, tools/portdata.py; module/gear.c). Formats, 4U records and the shared rules: tools/gear4u.py.
+(gen/*-armor.sec, tools/portdata.py; module/gear.c), with 4U's FreeElemnt jewels (items_em011_01.py DECOS, 4U's own
+recipes). Formats, 4U records and the shared rules: tools/gear4u.py.
 Models: build.py step armor (tools/armor4u2gu.py, the arcs pl_{m,f}_<part>379).
   gear_em011_01.py          write the sections
   gear_em011_01.py show     print them only
@@ -122,6 +123,9 @@ def main():
     for (pair, *_), s in zip(PAIRS, specs):
         print('%-12s defense %s' % (pair, s['defense']))
     tables, texts = gear4u.armors(NAME, mats, specs, R, exe)
+    n4 = text4u('eng')['itemName']
+    recipes = {k: [(n4[i], c) for i, c in gear4u.jewel_recipe_4u(exe, k)] for k, _ in items_em011_01.DECOS}
+    tables += gear4u.jewels(NAME, items_em011_01.DECOS, recipes, gear4u.gu_item_names(R, mats), R, exe)
     secs = [portdata.tbla(tables), portdata.txta(texts)]
     if sys.argv[1:] == ['show']:
         for s in secs: print(s.tag, portdata.decode(s.tag, s.bytes()))

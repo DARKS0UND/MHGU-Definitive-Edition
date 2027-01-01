@@ -156,7 +156,8 @@ hidden or not unknown). Full spec: notes/gear-weapons.md.
 ## 4. Skills
 - The set's signature tree is Arcana (4U tree 140): +10..+25 = skill "Enlightened Blade" = Awaken + Element Atk Up +
   Status Atk Up.
-  - GU has no Awaken, and GU compound skills are code (skillData holds only per-class flags).
+  - GU has no Awaken: ported too (2027-01-01, notes/gear-weapons.md section 8). GU compound skills are code (skillData
+    holds only per-class flags).
   - Decos: Arcane Jewel 1 / 2 / 3, True Arcane Jewel 3 (4U items 1838-1841, values not decoded).
 - Faithful option (M):
   - Append skill tree 206 + skill 328 + names.
@@ -164,7 +165,7 @@ hidden or not unknown). Full spec: notes/gear-weapons.md.
     located: start from compound skill 319.
   - Arcane decos into the dummy decoration items 2889..2899 = decoData records 251+ (13 deco-list bits free).
     Implemented for 2889-2892; 4U has no recipe for them (reward-only), so the recipes are a port choice.
-  - Awaken: GU weapons have no hidden element; Gogmazios weapons' status may be the 4U-hidden kind. Open decision.
+  - Awaken: of his weapons, the Insect Glaives' Sleep is hidden, as in 4U.
 - Zero-code fallback (not faithful): give the set GU's Elemental (32) + Status (33) trees.
 - Other trees map to existing GU trees (Expert 70, Artillery 90, Sharpener 34, Dead Eye 66, Normal Up 48, Normal S+
   52, Reload 45; Avarice: not settled, 135 / 137 / 199 to choose).

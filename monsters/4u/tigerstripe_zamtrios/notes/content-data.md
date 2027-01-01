@@ -157,7 +157,7 @@ entries 33 / 29 / 30 / 31 / 32. Blademaster = even id, Gunner = id + 1 (same rec
 | Stam Recov (100) | 80 | 1 / 4 / 1 / 1 / 3 | 2 / 4 / 1 / 1 / 2 | 10 |
 | Rec Speed (111) | 118 | 4 / 4 / 2 / 3 / 2 | same | 15 |
 | Tremor Res (123) | 7 | 2 / 1 / 3 / 2 / 2 | same | 10 |
-| FreeElemnt (17) = Awaken tree | none in GU | 3 / - / 2 / - / - | same | 5 |
+| FreeElemnt (17) = Awaken tree | ours, 207 | 3 / - / 2 / - / - | same | 5 |
 | Bleeding (135) | 17 | -4 / -1 / -2 / -2 / -1 | same | -10 |
 
 - Descriptions: 4U HeadExp etc. via the EXP_4U index tables of gear_em089 resolve to TS texts (e.g. head "Head armor made
@@ -281,6 +281,6 @@ upgrade / IG recipes) and the two exe reward lists of section 4.
 8. IG tree (72 -> 73 -> 74) and Sand Fauchard's parent: not in the IG upgrade table; Kiranico.
 9. Kiranico's TS weapon list lacks the Lance line Carnelian Lance / Crystalis that 4U's tables tie to TS (create + both
    upgrades use TS mats): port it or not (open decision).
-10. FreeElemnt (Awaken) +5 on the Z set has no GU tree (no skill at +5 anyway); Meaty Piel (head, arms) has no GU item:
+10. Meaty Piel (head, arms) has no GU item:
     substitute needed (e.g. GU Meaty Hide+ 940 is rarity 6).
 11. Crown sizes (Kiranico page, inferred): mini < 1474.0, large > 1777.9, king > 1869.1; 4U size table byte 0x1c = 28 not mapped to GU.

@@ -1742,8 +1742,12 @@ volcano = { board = "火山", full = "火山" }   # GU's own word for its Volcan
 "questMessage.131" = { text = "火山", en = "8ea2c5b5" }
 "skillData.656" = { text = "覺醒之刃", en = "a06174c2" }
 "skillData.657" = { text = "解放武器潛藏的屬性，\r\n並強化屬性攻擊及\r\n狀態異常攻擊。", en = "546db951" }
+"skillData.658" = { text = "屬性覺醒", en = "d17c35cf" }
+"skillData.659" = { text = "解放部分無屬性武器\r\n潛藏屬性的技能。", en = "fa7e5648" }
 "skillTypeData.412" = { text = "覺醒", en = "d60d2102" }
 "skillTypeData.413" = { text = "解放武器潛藏的屬性，\r\n並強化屬性攻擊及\r\n狀態異常攻擊的技能。", en = "b0de1f55" }
+"skillTypeData.414" = { text = "屬性解放", en = "d5a59fcd" }
+"skillTypeData.415" = { text = "解放部分無屬性武器\r\n潛藏屬性的技能。", en = "fa7e5648" }
 "weapon00MsgData.822" = { text = "哀傷的墓碑", en = "d972cb08" }
 "weapon00MsgData.823" = { text = "怪誕的孤獨墜入冥界的黑暗，\r\n再也不會被任何人記起。", en = "f42f3be2" }
 "weapon00MsgData.824" = { text = "忘卻的陶片", en = "f99e1543" }
@@ -5156,6 +5160,12 @@ volcano = { board = "火山", full = "火山" }   # GU's own word for its Volcan
 "2891.name" = { text = "覺醒珠【3】", en = "ef065762" }
 "2892.desc" = { text = "提升覺醒技能\r\n的裝飾品。", en = "e5a1637e" }
 "2892.name" = { text = "真覺醒珠【3】", en = "40c59f40" }
+"2893.desc" = { text = "提升屬性解放技能\r\n的裝飾品。", en = "21dc7ffc" }
+"2893.name" = { text = "解放珠【2】", en = "1e02e21a" }
+"2894.desc" = { text = "提升屬性解放技能\r\n的裝飾品。", en = "21dc7ffc" }
+"2894.name" = { text = "解放珠【3】", en = "014d085b" }
+"2895.desc" = { text = "提升屬性解放技能\r\n的裝飾品。", en = "21dc7ffc" }
+"2895.name" = { text = "真解放珠【3】", en = "2e2d88ac" }
 "2977.desc" = { text = "鱗片縫隙間不斷滲出\r\n重龍骨油，\r\n整片鱗都被油覆蓋著。", en = "96c0526a" }
 "2977.name" = { text = "巨戟龍的城牆鱗", en = "b2a53ac4" }
 "2978.desc" = { text = "插滿無數武器的甲殼。\r\n每一把都是想奪其性命\r\n卻徒勞無功的證明。", en = "7dc1c827" }

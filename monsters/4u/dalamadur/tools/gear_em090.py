@@ -16,9 +16,7 @@ Choices (the rules of Gogmazios' / Tigerstripe's armor, user OK 2026-10-21; list
     #50): GU weakened the EX sets (4U EX Kaiser / EX Kushala 81 -> GU 70 / 76), so that ratio put EX Rebellion (4U
     81) below plain Rebellion (4U 69); GU keeps every EX set just above its species' S set (EX_OVER_S, x 1.06), so
     EX Rebellion = HR Rebellion's GU defense x that ratio: 79 / 40.
-  - Skills by GU tree name; 4U PunishDraw = GU 'Punish Draw' (41, +10 = Punishing Draw, C); FreeElemnt (Awaken)
-    has no GU tree: dropped (as Tigerstripe), so Rebellion Z keeps Status Res 10, Edgemaster 3 / SteadyHand 3,
-    Expert -15, PunishDraw / Rapid Fire 10.
+  - Skills by GU tree name; 4U PunishDraw = GU 'Punish Draw' (41, +10 = Punishing Draw, C).
   - Level rows: the template's; Akantor Gem -> Skyblade Gem (HR), Great Wyvern Crystal -> Skyblade Drgnsphire (G,
     as Gogmazios' Dragonsphire). Scraps given back: GU's rule (tools/gear4u.py): Dalamadur Scrap+ (HR, EX), Heavy
     Dalamadur Scrap (X), Hvy S.Dalamadur Scrap (Z, Shah materials; the maintainer's decision, 2026-12-14).
@@ -52,7 +50,6 @@ ANCHORS = {'HR': ([(132, 590), (338, 594), (280, 570), (240, 560)], [(133, 591),
 # Glare S / EX Kushala Glare
 EX_OVER_S = ([(570, 572), (560, 562)], [(571, 573), (561, 563)])
 TREE_4U_GU = {'PunishDraw': 'Punish Draw'}
-DROPPED_TREES = {'FreeElemnt'}
 TEMPLATE_WORD = 'Akantor'
 
 
@@ -85,7 +82,6 @@ def armor_specs(R, exe):
     gtree = {gst[i]: i // 2 for i in range(0, len(gst), 2)}
 
     def tree(tree4, name):
-        if name in DROPPED_TREES: return None
         return gtree[TREE_4U_GU.get(name, name)]
     specs = []
     for pair, parts, tpl, model, tier, swap in PAIRS:

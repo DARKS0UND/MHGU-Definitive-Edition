@@ -15,7 +15,7 @@ G weapon from an HR one) -> 101 -> 102 (Dalamadur-named). The two-model split (H
 pair another) is the 4U records' (C).
 Choices (G unless noted; Tigerstripe / Gogmazios rules):
   - Statuses (C): Para (4U 2 -> GU 7) on GS / SnS / Lance / LS / DB / HH / CB, Blast (4U 4 -> GU 9) on Hammer / SA /
-    GL / IG / Bow; no element anywhere. Hidden (Awaken) values made visible (all but SA and IG: GU has no Awaken).
+    GL / IG / Bow, all but SA's and IG's hidden until Awaken (weapons4u.LATENT); no element anywhere.
   - G Rank raw on GU's balance (weapons4u.gu_raw); the statuses at their 4U values.
   - Stand-ins: Gogmazios' (GU's Akantor / Demonlord weapons: only the recipe templates come from them on melee) except
     HBG Demonic Cannon 73 (4U deviation 0; Akantor Cannon has mBure 1), LBG Demonlord Blaster 58 (mBure 6 = 4U's).

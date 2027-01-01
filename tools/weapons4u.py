@@ -76,8 +76,8 @@ Rules (notes section 8; port choices made for Gogmazios, kept for every monster)
     from tools/wsnd4u2gu.py); mSndMaterial 1; mRare = 4U rarity - 1; mPrice = the 4U price; mPriceChangeLv 0,
     mColorIndex 0, mNamed 0, mSpecialSkill 0, mSortID = after GU's and the earlier monsters'.
   - Attack: 4U's below G Rank, on GU's balance in G Rank (gu_raw; notes/gear-weapons.md section 8).
-  - Element / status (melee and bows): the 4U value (value / 10 in both games), hidden (negative, needs Awaken)
-    made visible (GU has no Awaken); statuses through spec status, a weapon with both: refused. DB: mElement1 = the
+  - Element / status (melee and bows): the 4U value (value / 10 in both games); one 4U hides (negative, needs Awaken)
+    with LATENT on its element byte; statuses through spec status, a weapon with both: refused. DB: mElement1 = the
     record's, mElement2 = its DB2_4U entry's (S: the GU same-name dual DBs keep that order).
   - Sharpness: the monster's 4U entries appended to kireajiData; mKireLevel = 2 x the 4U level. The table is full
     (mKireType is a byte, 256 rows): spec kire_reuse takes GU's row where it holds the same values, kire_near the
@@ -120,6 +120,7 @@ CREATE_4U = (0xf3f000, 0xf55400)
 AMMO_4U = {6: 0xfb2bf4, 4: 0xfb4739}     # bowgun ammo count records (39 B: 4U ammo index -> clip size), per class
 NOTES_4U = 0xf31da4                      # HH note sets, 50 x 3 colours (= GU table\fueMusicData)
 ELEMENT_4U = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5}   # 4U element -> GU mElement (fire, water, thunder, dragon, ice)
+LATENT = 0x80                            # on an element byte: works only with Awaken (module/gear.c gear_element_c)
 # DB second element (C: read by 0x2f8a00 / 0x2f8d64, DB only, index = the melee record's +17 via 0x2f81c4): 4 B per
 # index {u8 element, s8 value, u8 status, s8 value} (the melee record's types and units); index 0 = none. Indexes 1..30
 # are the 28 4U dual-element DBs (Twin Nails 1 blast record + ice 40 here: the GU same-name weapons all have mElement2)
@@ -137,8 +138,9 @@ RAPID_4U = 0xe05f54     # LBG rapid-fire rows, 12 B: u32 4U ammo index, f32 powe
 # specs; [2] / [3] element coatings: GU only; [11]: set on every GU row)
 COATING_4U = {1: (0, 1), 2: (5,), 3: (6,), 4: (7,), 5: (4,), 6: (10,), 7: (8,), 8: (9,)}
 # SA status phial types 2..5 = Para, Dragon, Exhaust, Poison (4U's numbers = GU's): 4U keeps the phial's strength as the
-# record's hidden (negative) status or element of that kind (C: every 4U SA of these types), GU in mBinElementValue
-# with mElement 0 (C: all its 202 rows of these types; mElementValue = the same value on 154, 0 on the rest)
+# record's hidden (negative) status or element of that kind (C: every 4U SA of these types), so Awaken gives the whole
+# axe that status; GU in mBinElementValue with mElement 0 (C: all its 202 rows of these types; mElementValue = the same
+# value on 154, 0 on the rest). On a hit the phial replaces the weapon's own (C, GU 0x2b76cc)
 PHIAL_4U = {2: (0, 2), 3: (4, 0), 4: (0, 0), 5: (0, 1)}    # phial type -> the record's (element +12, status +14)
 SND_MATERIAL = 1
 # GU NN -> short name, 4U text class, 4U equipment pointer-table index, 4U create-recipe type
@@ -384,8 +386,8 @@ _PRICES = {}
 
 def price_terms(b, r, slash):
     """what GU weighs a weapon's raw against (b, r: its BaseData and LevelData, slash: its sharpness row's 7 mSlash,
-    None for a gun or bow): the last colour of its bar and how long it is, affinity below and above 0, element, status,
-    slots, defense"""
+    None for a gun or bow): the last colour of its bar and how long it is, affinity below and above 0, element, status
+    (a LATENT one costs nothing), slots, defense"""
     top = length = 0
     if slash:
         ends = [min(e, 150 + 25 * r['mKireLevel']) for e in slash]
@@ -394,8 +396,8 @@ def price_terms(b, r, slash):
     aff = r['mAffinity'] - 256 * (r['mAffinity'] > 127)
     elem, value = b.get('mElement', b.get('mElement1', 0)), r.get('mElementValue', r.get('mElementValue1', 0))
     return [1, *(top == c for c in (2, 3, 4, 6)), *(length * (top == c) for c in (3, 4, 5, 6)), min(aff, 0),
-            max(aff, 0), 0 < elem < 6, value * (0 < elem < 6), elem > 5, value * (elem > 5), r['mSlotCount'],
-            r['mDefense']]
+            max(aff, 0), 0 < elem < 6, value * (0 < elem < 6), 5 < elem < LATENT, value * (5 < elem < LATENT),
+            r['mSlotCount'], r['mDefense']]
 
 
 def gu_prices(res, nn):
@@ -419,35 +421,33 @@ def gu_prices(res, nn):
 
 def gu_raw(res, game, nn, w, b, r):
     """raw of a G Rank weapon's last level (w: its 4U record, b, r: its rows here): as far above GU's average as it
-    stood above its own game's (GU_GAP), and no less than GU's price for its stats. An element or status 4U hides is
-    always on here, GU having no Awaken, and costs what GU asks for one."""
+    stood above its own game's (GU_GAP), and no less than GU's price for its stats"""
     slash = tuple(game.kire(w['sharp']).values()) if 'mKireType' in r else None
-    price = lambda b: float(gu_prices(res, nn) @ price_terms(b, r, slash))
-    raw = w['raw'] + game.GU_GAP[KIND[nn]]
-    if (w.get('elem_value') or w.get('value') or 0) < 0: raw -= price(dict(b, mElement=0)) - price(b)
-    return max(price(b), raw)
+    return max(float(gu_prices(res, nn) @ price_terms(b, r, slash)), w['raw'] + game.GU_GAP[KIND[nn]])
 
 
 def elem_status(w, status):
     """(GU mElement, value / 10) of a 4U record: its element, else its status (spec status: 4U -> GU), else none"""
+    latent = LATENT * (w['elem_value'] < 0 or w['value'] < 0)
     if w['elem'] and w['status']:
         sys.exit('4U weapon with element %d and status %d: not supported' % (w['elem'], w['status']))
     if w['elem']:
-        return ELEMENT_4U[w['elem']], abs(w['elem_value'])
+        return ELEMENT_4U[w['elem']] | latent, abs(w['elem_value'])
     if w['status']:
-        return status[w['status']], abs(w['value'])
+        return status[w['status']] | latent, abs(w['value'])
     return 0, 0
 
 
 def db_second_4u(exe, w, status):
     """(GU mElement2, value / 10) of a 4U DB record: its +17 indexes DB2_4U (0 = single element); the entry's element,
-    else its status (spec status: 4U -> GU), visible as the first one"""
+    else its status (spec status: 4U -> GU)"""
     if not w['extra']:
         return 0, 0
     et, ev, st, sv = struct.unpack_from('<BbBb', exe, DB2_4U + 4 * w['extra'] - EXE_BASE)
     if bool(et) == bool(st):
         sys.exit('4U DB second element %d: element %d and status %d' % (w['extra'], et, st))
-    return (ELEMENT_4U[et], abs(ev)) if et else (status[st], abs(sv))
+    k, v = (ELEMENT_4U[et], ev) if et else (status[st], sv)
+    return k | LATENT * (v < 0), abs(v)
 
 
 def ammo_4u(w):
@@ -828,7 +828,7 @@ def build(spec, exact=None):
                 for j in range(4): r['mCShotKind[%d]' % j] = cshot[j]
                 for j in range(12): r['mLoadEnableBottle[%d]' % j] = bottles[j]
             else:
-                elem, val = elem_status(w, status)               # 4U hidden (negative) -> visible
+                elem, val = elem_status(w, status)
                 r.update(mKireType=kire_row[w['sharp']] if w['sharp'] in kire_row else kn + kire_4u.index(w['sharp']),
                          mKireLevel=2 * w['kire'])
                 if exact is not None and w['sharp'] in near:
@@ -864,9 +864,8 @@ def build(spec, exact=None):
                         if nn != 8 or PHIAL_4U.get(w['extra']) != (w['elem'], w['status']) or hidden >= 0:
                             sys.exit('%s %d: 4U phial type %d with element %d / status %d, value %d: not a status '
                                      'phial of PHIAL_4U' % (short, i4, w['extra'], w['elem'], w['status'], hidden))
-                        val = -hidden
-                        b['mBinType'], b['mElement'] = w['extra'], 0
-                        r['mElementValue'] = r['mBinElementValue'] = val
+                        b['mBinType'] = w['extra']
+                        r['mElementValue'] = r['mBinElementValue'] = -hidden
                 elif nn == 9:                                    # 4U (level - 1) * 3 + type (Normal, Long, Wide)
                     b['mShootType'], r['mShootLevel'] = w['extra'] % 3, w['extra'] // 3
                 elif nn == 12 and 'hh' in cs:
@@ -1053,11 +1052,12 @@ def write_hooks(hooks_txt):
 def show(summary, log, kire, tables, hooks, status):
     for short, i, name, b, r, mats, k in summary:
         elem = r.get('mElementValue', r.get('mElementValue1', 0))
-        el = b.get('mElement', b.get('mElement1'))
+        el = b.get('mElement', b.get('mElement1', 0))
         sharp = 'kire %d/%d' % (r['mKireType'], r['mKireLevel']) if 'mKireType' in r else '-'
         print('%-6s %3d %-22s raw %d aff %d status %s slots %d %s model %d/%d price %d derive %s  %s %s' % (
             short, i, name, r['mAttack'], struct.unpack('b', bytes([r['mAffinity']]))[0],
-            '%d:%d' % (el, elem * 10) if el in status.values() else '-', r['mSlotCount'], sharp,
+            ('(%d:%d)' if el & LATENT else '%d:%d') % (el & ~LATENT, elem * 10) if el & ~LATENT in status.values()
+            else '-', r['mSlotCount'], sharp,
             b['mModelID'], b['mSrqrNo'], b['mPrice'], '%d@Lv%d' % (b['mDeriveID[0]'], b['mDeriveLv[0]']) if b['mDeriveID[0]'] else '-',
             'create' if k == 0 else 'upgrade', ', '.join('%s %d' % m for m in mats)))
     print('kireaji appended:', [tuple(k.values()) for k in kire])

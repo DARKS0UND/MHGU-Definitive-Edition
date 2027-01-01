@@ -439,8 +439,23 @@ Common to all 28 entries:
     create rows are above level 1.
   - KIRX holds a step's own sharpness twice: for the tree's level and for the retired record.
   - Room: the save lists upgrades by process row, 1024 per class, and the fullest class is at 1004.
-- **Hidden elements and statuses** (4U's and 3U's negative values): always on, GU having no Awaken skill (C: none in its
-  texts; the armor sets that give it, as Rebellion Z, lose those points).
+- **Hidden elements and statuses** (4U's and 3U's negative values, 2027-01-01): asleep until the hunter has Awaken, as
+  in 4U. GU has neither (C: none in its texts), so both are ours:
+  - The mark is `LATENT` (0x80) on the record's element byte (mElement; Dual Blades mElement1 / 2), the value beside it
+    as for a visible one. 61 of MH4U's 254 ported weapons have it; no weapon's levels mix hidden and visible ones.
+  - Skill tree 207 FreeElemnt, +10 = skill 329 Awaken (tools/gear4u.py `OWN_SKILLS`, with Gogmazios' armor for every
+    package); Enlightened Blade holds it (`ENLIGHTENED_GRANTS`). The armor sets that give it have their points, and 4U's
+    three jewels are in Oroshi Kirin's package, with 4U's recipes.
+  - module/gear.c: 0xdb984, GU's only reader of the byte (C), answers the element without the mark. The hunter's final
+    stats come from a list 0xdee34 writes together with the skills and 0xe2db4 alone reads (C): a sleeping element is
+    emptied there, so hits, shots, the status screen, what a skill is worth and a partner's copy go without it.
+  - The equipment panel shows a sleeping one in grey (hook 0x58683c: GU's colour 11, 95, 95, 95; 4U 0x272194: 100, 100,
+    100 without skills 17 / 273). The skill list has Awaken in white only with a weapon that hides something (0x4d0788:
+    GU's code goes by skill ID, C).
+  - A Switch Axe with a status phial has that status hidden in 4U, as the phial's strength: Awaken gives it to the axe
+    mode too. On a phial's hit GU takes the phial's instead (0x2b76cc), never both (C). The panel names the phial's
+    status alone, as on GU's own such axes (one place for both values); the status screen shows the axe's once awake.
+  - A core from before reads the mark as an element GU lacks: the packages need the core that has it (`requires_core`).
 - **Attack** (weapons4u `gu_raw`, 2027-01-01). Below G Rank the source's value. In G Rank a weapon's last level stands
   as far above GU's average as it stood above its own game's, and never below the average; its earlier G Rank levels
   keep the source's proportion to it, and no step loses attack.
@@ -464,7 +479,7 @@ Common to all 28 entries:
   - Checked against Capcom's own conversions, the 153 weapons that end under one name in MH4U's G Rank and in GU (C):
     83 % come out within 20 of GU's attack, 14 off on average. With one factor per class, the rule up to 6.3.1, it was
     52 % and 34: Capcom raised the weak ones a lot (220 -> 310) and the best hardly (Fatalis' dual blades 290 -> 290).
-  - Hidden ones cost what GU asks for them, as they are always on.
+  - Hidden ones cost nothing: without the skill they are not there.
   - Element and status values stay the source's. MH3U's elements are on GU's level (mean 31.9 and 32.1 over the G Rank
     finals), MH4U's are higher (39.6), which the list takes off the attack.
 

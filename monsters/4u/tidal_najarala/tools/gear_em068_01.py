@@ -11,7 +11,7 @@ Choices (the rules of Black Gravios' and Monoblos' armor, listed for review):
   - Template: GU Najarala Helm X / Cap X (867 / 868, G rank, the same species): max level, limit levels, defense table, sound, look.
   - Defense: 4U defense x the GU / 4U ratio of the same species' G set: 4U Najarala X (530 / 531: 86 / 46) -> GU Najarala X (867 / 868: 112
     / 67). So 4U Z 88 / 47 -> 115 / 68. Scaled on GU's balance, as the user asked ("skaliere ... die Werte der Rüstung").
-  - Skills by GU tree name; a 4U tree GU lacks is dropped (DROPPED_TREES), a DEVIATION.
+  - Skills by GU tree name.
   - Level rows: the template's, Najarala's own materials swapped for hers (LEVEL_SWAP).
   - Recipe items GU lacks: SUBSTITUTES (G, listed for review), Tigerstripe's rules: Rhenoplos Bone -> Large Herbivore Bone.
   - Default dye = 4U's colour index.
@@ -31,7 +31,6 @@ PAIRS = [('Najarala Z', [532, 536, 520, 520, 528], (867, 868), (432, 433),
            'Najarala Ampsounder': 'T.Najarala Splasher', 'Hyper Najarala Cortex': 'T.Najarala Cortex'})]
 ANCHORS = ([(530, 867)], [(531, 868)])   # (4U head ID, GU series), Blademaster, Gunner
 TREE_4U_GU = {'PunishDraw': 'Punish Draw'}
-DROPPED_TREES = {'FreeElemnt'}           # as Tigerstripe's and Monoblos': GU has no hidden elements
 TEMPLATE_WORD = None                     # hers contain the word too: tools/gear4u.py checks the swaps' sources below
 SUBSTITUTES = {'Rhenoplos Bone': 'Large Herbivore Bone'}
 
@@ -53,7 +52,6 @@ def armor_specs(R, exe, mats):
     gtree = {gst[i]: i // 2 for i in range(0, len(gst), 2)}
 
     def tree(tree4, name):
-        if name in DROPPED_TREES: return None
         return gtree[TREE_4U_GU.get(name, name)]
     specs = []
     for pair, parts, tpl, model, swap in PAIRS:

@@ -36,7 +36,6 @@ numbers already are GU's level (C); in G Rank it goes by what GU asks for a weap
   the difference between both games' weapons of those classes. The other classes are as loud as GU's.
 
 ## Deviations
-- The Awaken skill points of Qurupeco X are dropped: GU has no such skill tree.
 - The first weapons of five lines are upgrades of other weapons in MH3U. They are forged here, from that upgrade's
   materials: GU's own weapons stay untouched.
 - Upgrades into other monsters' weapons (Lagiacrus, Rathalos, Zinogre, Brachydios, Uragaan, Plesioth, Nibelsnarf) are

@@ -202,8 +202,10 @@ class Materials:
         return None if k in self.no_gu else self.other[k]
 
     def every(self):
-        """(4U id, GU id, category, 4U record type, DUMMY icon, DUMMY sell) of each material and decoration"""
-        return [(k, self.gu_first + i, cat, 0, DUMMY_ICON, DUMMY_SELL) for i, (k, cat) in enumerate(self.items)] + \
+        """(4U id, GU id, category, 4U record type, DUMMY icon, DUMMY sell) of each material and decoration in a DUMMY
+        slot (materials past GU's last item: append_sections)"""
+        return [(k, self.gu_first + i, cat, 0, DUMMY_ICON, DUMMY_SELL) for i, (k, cat) in enumerate(self.items)
+                if self.gu_first < alloc.GU_ITEMS] + \
                [(k, gu, 0, 3, DECO_DUMMY_ICON, DECO_DUMMY_SELL) for k, gu in self.decos]
 
     def item_section(self, exe, text, log=print):
@@ -234,7 +236,6 @@ class Materials:
         byte +9 kept; e.g. the Pure Frenzy Crystal from GU's Vile Frenzy Crystal)."""
         import gear4u
         from romfs import RomFS
-        assert not self.decos, 'decorations are not appended'
         R = R or RomFS(gear4u.GU_ROMFS)
         d = gear4u.gu_arc(R.read('/nativeNX/loc/arc/resident.arc'))['table\\itemData']
         n_gu = struct.unpack_from('<I', d, 4)[0]

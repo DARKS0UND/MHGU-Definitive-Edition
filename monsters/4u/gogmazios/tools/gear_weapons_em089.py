@@ -10,7 +10,7 @@ Choices (notes section 8 unless noted):
   - IG line Messenger's Mark -> Luminary's Mark -> Limbo Lacrimosa (83 -> 84 -> 85).
   - Stand-ins = GU's Akantor weapons (sound sets reused, records copied).
   - mRare 9, mPrice = the 4U price (the brief's 80000 / 130000, IG 60000 / 120000 / 130000: checked), Sleep
-    (mElement 8) at the 4U value / 10; the IG's hidden 4U sleep made visible. Raw on GU's balance (weapons4u.gu_raw).
+    (mElement 8) at the 4U value / 10, the IG's hidden until Awaken. Raw on GU's balance (weapons4u.gu_raw).
   - Sharpness: 4U entries 88 / 100 / 89 appended to kireajiData as 164 / 165 / 166, mKireLevel = 2 x 4U level (12).
   - Recipes checked against notes/content-plan.md "Appendix" (+ IG upgrades).
   - Bowguns: ammo per kiranico (notes section 7); bow coatings Power Lv1/2, Sleep, Blast (+ [10], [11]).
@@ -96,7 +96,8 @@ def check(summary):
         assert b['mRare'] == 9 and r['mDefense'] == 0, (short, i)
         assert b['mPrice'] == PRICES.get((nn, k), 80000 if k == 0 else 130000), (short, i, b['mPrice'])
         if 'mKireLevel' in r:
-            assert r['mKireLevel'] == 12 and b.get('mElement', b.get('mElement1')) == SLEEP, (short, i)
+            sleep = SLEEP | (weapons4u.LATENT if short == 'IG' else 0)
+            assert r['mKireLevel'] == 12 and b.get('mElement', b.get('mElement1')) == sleep, (short, i)
 
 
 def main():

@@ -285,7 +285,7 @@ q10768 (49 / 82 / 84, x1.57 / x4.70), G4 q11448 (107 / 108 / 97, x3.85 / x7.90).
 - Armor (tools/gear_em007_01.py): Mono S (4U 668 672 656 656 664, models 368 / 369) and Mono X (670 674 658 658 666, 370
   / 371); templates GU Diablos 738 / 739 and Diablos X 976 / 977; defense via 4U Diablos X -> GU Diablos X (a guess) and
   4U Gravios S -> GU Gravios (HR: 4U has no Diablos S); level rows: Majestic Horn -> Scarlet Finehorn, Hyper Diablos
-  Cortex -> Monoblos Cortex, Diablos Hardhorn -> Scarlet Stouthorn; FreeElemnt (Awaken) dropped (GU has no such tree).
+  Cortex -> Monoblos Cortex, Diablos Hardhorn -> Scarlet Stouthorn.
   Defense: S 57 / 29 -> 58 / 29, X 96 / 52 -> 124 / 73.
 - Weapons (tools/gear_weapons_em007_01.py): 5 lines, 14 weapons (GU IDs GS 147-148, SnS 143-145, Lance 142-145, HBG
   120-121, LS 137-139), stand-ins GU Diablos' (GS 124, SnS 115, Lance 115, HBG 97) and LS 81 Centenarian Dagger;

@@ -14,7 +14,7 @@ Choices (the rules of Black Gravios' armor, listed for review):
   - Defense: 4U defense x the GU / 4U ratio of a plain set of the same tier. G: 4U Diablos X (682 / 683) -> GU Diablos
     X (976 / 977). HR: 4U has no Diablos S set (C: its Diablos heads are 74 / 75 rarity 3, 684 / 685 rarity 8 defense 1,
     682 / 683 X, 688 / 689 Z), so Black Gravios' HR anchor: 4U Gravios S (216 / 217) -> GU Gravios (730 / 731).
-  - Skills by GU tree name; 4U FreeElemnt (Awaken) has no GU tree (GU has no hidden elements): dropped, a DEVIATION.
+  - Skills by GU tree name.
   - Level rows: the templates' (Diablos 9 levels, Diablos X 5), Diablos' own materials swapped for his: Majestic Horn ->
     Scarlet Finehorn (his HR horn), Hyper Diablos Cortex -> Monoblos Cortex (GU has no Hyper Monoblos, as Black
     Gravios' Hyper Gravios Cortex), Diablos Hardhorn -> Scarlet Stouthorn (his G horn).
@@ -37,9 +37,6 @@ PAIRS = [('Mono S', [668, 672, 656, 656, 664], (738, 739), (368, 369), 'HR', {'M
 ANCHORS = {'HR': ([(216, 730)], [(217, 731)]),
            'G': ([(682, 976)], [(683, 977)])}
 TREE_4U_GU = {}
-# 4U FreeElemnt (Awaken: hidden weapon elements usable): GU has no hidden elements and no such tree (C: GU skillTypeData
-# has no Awaken / FreeElemnt): dropped, a DEVIATION
-DROPPED_TREES = {'FreeElemnt'}
 TEMPLATE_WORD = 'Diablos'        # no Diablos material may stay in the level rows (after PAIRS' swaps)
 SUBSTITUTES = {}
 
@@ -61,7 +58,6 @@ def armor_specs(R, exe, mats):
     gtree = {gst[i]: i // 2 for i in range(0, len(gst), 2)}
 
     def tree(tree4, name):
-        if name in DROPPED_TREES: return None
         return gtree[TREE_4U_GU.get(name, name)]
     specs = []
     for pair, parts, tpl, model, tier, swap in PAIRS:
