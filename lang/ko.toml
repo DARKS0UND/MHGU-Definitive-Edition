@@ -132,301 +132,301 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "HN_MonsterListMsg.250" = { text = "독특한 깃털을 지닌 조룡종.\r\n가슴의 발성 기관으로 다른 몬스터의\r\n울음소리를 흉내 내 불러들인 뒤,\r\n그 틈을 타 달아나는 것으로 유명하다.\r\n속성 내성을 떨어뜨리는\r\n위험한 체액을 뱉기도 한다.", en = "7e9e5332" }
 "HN_MonsterListMsg.251" = { text = "선명한 진홍색 깃털을 지닌\r\n쿠르페코 아종.\r\n원종처럼 흉내와 춤에 능하다.\r\n날개의 부싯돌로 전기를 일으켜\r\n강한 전격이나 눈부신 섬광으로\r\n방출한다.", en = "b7995b2f" }
 "QuestMsg.14" = { text = "격룡선의 내구치", en = "8cd5ad39" }
-"armorSeriesData.12870" = { text = "고그 헬름", en = "cd764068" }
-"armorSeriesData.12871" = { text = "고그 메일", en = "9eaad6ee" }
-"armorSeriesData.12872" = { text = "고그 암", en = "302bf2bb" }
-"armorSeriesData.12873" = { text = "고그 펄드", en = "e56a6970" }
-"armorSeriesData.12874" = { text = "고그 그리브", en = "9722e5cf" }
+"armorSeriesData.12870" = { text = "고그헬름", en = "cd764068" }
+"armorSeriesData.12871" = { text = "고그메일", en = "9eaad6ee" }
+"armorSeriesData.12872" = { text = "고그암", en = "302bf2bb" }
+"armorSeriesData.12873" = { text = "고그펄드", en = "e56a6970" }
+"armorSeriesData.12874" = { text = "고그그리브", en = "9722e5cf" }
 "armorSeriesData.12875" = { text = "명계에서 기어 나온 기괴한 얼굴.\r\n두 눈에는 절망이 타오른다.", en = "a4c8483d" }
 "armorSeriesData.12876" = { text = "명계의 사자가 두르는 어둠의 겉옷.\r\n그들은 어둠의 사명을 위해\r\n세상에 태어났다.", en = "ec564696" }
 "armorSeriesData.12877" = { text = "명계에서 현세로 기어 돌아온 칠흑의 팔.\r\n남은 빛을 모조리 으스러뜨린다.", en = "f537c728" }
 "armorSeriesData.12878" = { text = "기괴한 사자를 감싸는 한 조각 어둠.\r\n그 실은 먹잇감을 그림자 속으로 끌어들인다.", en = "8eefd08a" }
 "armorSeriesData.12879" = { text = "명계 사자의 다리 장비.\r\n배어 나오는 어둠이 순결한 대지를 더럽힌다.", en = "93905fbe" }
-"armorSeriesData.12880" = { text = "마고그 캡", en = "0ec44c30" }
-"armorSeriesData.12881" = { text = "마고그 리지스트", en = "2e00a777" }
-"armorSeriesData.12882" = { text = "마고그 가드", en = "fe314e8f" }
-"armorSeriesData.12883" = { text = "마고그 코트", en = "95f95407" }
-"armorSeriesData.12884" = { text = "마고그 레깅스", en = "291cad61" }
+"armorSeriesData.12880" = { text = "마고그캡", en = "0ec44c30" }
+"armorSeriesData.12881" = { text = "마고그리지스트", en = "2e00a777" }
+"armorSeriesData.12882" = { text = "마고그가드", en = "fe314e8f" }
+"armorSeriesData.12883" = { text = "마고그코트", en = "95f95407" }
+"armorSeriesData.12884" = { text = "마고그레깅스", en = "291cad61" }
 "armorSeriesData.12885" = { text = "명계의 사자가 영혼을 심연으로\r\n끌고 갈 때 쓰는 기괴한 가면.", en = "9750242a" }
 "armorSeriesData.12886" = { text = "하늘이 명계의 사자에게 입힌 옷.\r\n그들의 사악한 영혼을 억누른다.", en = "1daf489f" }
 "armorSeriesData.12887" = { text = "명계 사자의 왼손 발톱.\r\n어둠의 늪을 기어가 먹잇감을 덮친다.", en = "dc9a31b8" }
 "armorSeriesData.12888" = { text = "기괴한 사자의 수의.\r\n대낮을 어둠으로 바꾸고 생명의 빛을 끈다.", en = "ae8d60e5" }
 "armorSeriesData.12889" = { text = "어둠의 사자의 다리 장비.\r\n발밑의 대지가 갈라져 깊은 그림자가 생긴다.", en = "c3022574" }
-"armorSeriesData.12890" = { text = "자보아Z 헬름", en = "888e52af" }
-"armorSeriesData.12891" = { text = "자보아Z 메일", en = "1f42dab4" }
-"armorSeriesData.12892" = { text = "자보아Z 암", en = "2f372460" }
-"armorSeriesData.12893" = { text = "자보아Z 펄드", en = "703aefea" }
-"armorSeriesData.12894" = { text = "자보아Z 그리브", en = "a7a6ce6a" }
+"armorSeriesData.12890" = { text = "자보아Z헬름", en = "888e52af" }
+"armorSeriesData.12891" = { text = "자보아Z메일", en = "1f42dab4" }
+"armorSeriesData.12892" = { text = "자보아Z암", en = "2f372460" }
+"armorSeriesData.12893" = { text = "자보아Z펄드", en = "703aefea" }
+"armorSeriesData.12894" = { text = "자보아Z그리브", en = "a7a6ce6a" }
 "armorSeriesData.12895" = { text = "탄력 넘치는 자보아자길 아종 소재의\r\n머리 장비. 혹독한 기후에서 비할 데 없다.", en = "caad6a1c" }
 "armorSeriesData.12896" = { text = "자보아자길 아종 소재의 몸통 장비.\r\n폭발하는 기세에 적은 절망하며 달아난다.", en = "d3f5afbf" }
 "armorSeriesData.12897" = { text = "자보아자길 아종 소재의 팔 장비.\r\n저항을 줄여 먹잇감을 농락할 수 있다.", en = "3f73c96f" }
 "armorSeriesData.12898" = { text = "자보아자길 아종 소재의 허리 장비.\r\n정제된 형태가 움직임을 우아하게 한다.", en = "803ff746" }
 "armorSeriesData.12899" = { text = "자보아자길 아종 소재의 다리 장비.\r\n최상의 탄성 소재가 운동 능력을 높인다.", en = "0d46b594" }
-"armorSeriesData.12900" = { text = "자보아Z 캡", en = "3276f2c5" }
-"armorSeriesData.12901" = { text = "자보아Z 리지스트", en = "9db0d247" }
-"armorSeriesData.12902" = { text = "자보아Z 가드", en = "ce64f43d" }
-"armorSeriesData.12903" = { text = "자보아Z 코트", en = "fb8f8243" }
-"armorSeriesData.12904" = { text = "자보아Z 레깅스", en = "7fdb07a0" }
+"armorSeriesData.12900" = { text = "자보아Z캡", en = "3276f2c5" }
+"armorSeriesData.12901" = { text = "자보아Z리지스트", en = "9db0d247" }
+"armorSeriesData.12902" = { text = "자보아Z가드", en = "ce64f43d" }
+"armorSeriesData.12903" = { text = "자보아Z코트", en = "fb8f8243" }
+"armorSeriesData.12904" = { text = "자보아Z레깅스", en = "7fdb07a0" }
 "armorSeriesData.12905" = { text = "탄력 넘치는 자보아자길 아종 소재의\r\n머리 장비. 보는 자는 용기를 잃는다.", en = "40ee916a" }
 "armorSeriesData.12906" = { text = "자보아자길 아종 소재의 몸통 장비.\r\n번개 같은 갑편이 헌터를 앞으로 내몬다.", en = "34e36edd" }
 "armorSeriesData.12907" = { text = "자보아자길 아종 소재의 팔 장비.\r\n사나운 장식에 적은 투지를 잃는다.", en = "ded35181" }
 "armorSeriesData.12908" = { text = "자보아자길 아종 소재의 허리 장비.\r\n두터운 갑편이 움직이는 요새로 만든다.", en = "0772f4d7" }
 "armorSeriesData.12909" = { text = "자보아자길 아종 소재의 다리 장비.\r\n편안한 착용감이 진정한 잠재력을 끌어낸다.", en = "439792e9" }
-"armorSeriesData.12910" = { text = "리벨리언 헬름", en = "847024a6" }
-"armorSeriesData.12911" = { text = "리벨리언 메일", en = "6997263e" }
-"armorSeriesData.12912" = { text = "리벨리언 암", en = "6973214d" }
-"armorSeriesData.12913" = { text = "리벨리언 코일", en = "5209a6bf" }
-"armorSeriesData.12914" = { text = "리벨리언 그리브", en = "8b964e53" }
+"armorSeriesData.12910" = { text = "리벨리언헬름", en = "847024a6" }
+"armorSeriesData.12911" = { text = "리벨리언메일", en = "6997263e" }
+"armorSeriesData.12912" = { text = "리벨리언암", en = "6973214d" }
+"armorSeriesData.12913" = { text = "리벨리언코일", en = "5209a6bf" }
+"armorSeriesData.12914" = { text = "리벨리언그리브", en = "8b964e53" }
 "armorSeriesData.12915" = { text = "현실이 된 전설을 지켜보라.\r\n이는 사왕룡을 토벌한 영웅의 증표다.", en = "4eed7ee0" }
 "armorSeriesData.12916" = { text = "그대의 소원을 말하라.\r\n조물주가 천 개의 검으로 그대를 지키리라.", en = "090ea7ab" }
 "armorSeriesData.12917" = { text = "긍지를 가져라. 조물주는 그대가\r\n사왕룡의 팔에 걸맞다고 인정했다.", en = "e7c02dc6" }
 "armorSeriesData.12918" = { text = "바라는 바를 말하라.\r\n바다를 삼키는 거수가 용의 숨결로 감싸리라.", en = "aa8f8221" }
 "armorSeriesData.12919" = { text = "생각하는 바를 말하라.\r\n그대가 구하는 것은 용의\r\n부동의 두 다리인가?", en = "0309e58c" }
-"armorSeriesData.12920" = { text = "라이엇 캡", en = "2dc5f499" }
-"armorSeriesData.12921" = { text = "라이엇 리지스트", en = "44f6e3e2" }
-"armorSeriesData.12922" = { text = "라이엇 가드", en = "80d79c80" }
-"armorSeriesData.12923" = { text = "라이엇 코트", en = "01bb4503" }
-"armorSeriesData.12924" = { text = "라이엇 레깅스", en = "37211ad2" }
+"armorSeriesData.12920" = { text = "라이엇캡", en = "2dc5f499" }
+"armorSeriesData.12921" = { text = "라이엇리지스트", en = "44f6e3e2" }
+"armorSeriesData.12922" = { text = "라이엇가드", en = "80d79c80" }
+"armorSeriesData.12923" = { text = "라이엇코트", en = "01bb4503" }
+"armorSeriesData.12924" = { text = "라이엇레깅스", en = "37211ad2" }
 "armorSeriesData.12925" = { text = "겸손하라. 이 관을 쓰는 헌터는\r\n전설이라 할 시련을 통과했다.", en = "c0a5300a" }
 "armorSeriesData.12926" = { text = "긍지를 숨기지 마라. 이는 시간의 초석,\r\n그대의 목숨을 지키리라.", en = "eceebdfe" }
 "armorSeriesData.12927" = { text = "굳셈을 보여라. 두 팔은 거대한 칼날처럼\r\n모든 해치려는 자를 물리쳐야 한다.", en = "41ae7999" }
 "armorSeriesData.12928" = { text = "위엄을 보여라. 영원의 용의 비늘이\r\n그대를 재앙에서 지키리라.", en = "1ceebd09" }
 "armorSeriesData.12929" = { text = "풍류를 보여라.\r\n그대의 발자취가 산과 전설을 만들게 하라.", en = "344c86a3" }
-"armorSeriesData.12930" = { text = "EX리벨리언 헬름", en = "a02c06ad" }
-"armorSeriesData.12931" = { text = "EX리벨리언 메일", en = "35d558b5" }
-"armorSeriesData.12932" = { text = "EX리벨리언 암", en = "4ef63403" }
-"armorSeriesData.12933" = { text = "EX리벨리언 코일", en = "f50dc557" }
-"armorSeriesData.12934" = { text = "EX리벨리언 그리브", en = "ce662610" }
+"armorSeriesData.12930" = { text = "EX리벨리언헬름", en = "a02c06ad" }
+"armorSeriesData.12931" = { text = "EX리벨리언메일", en = "35d558b5" }
+"armorSeriesData.12932" = { text = "EX리벨리언암", en = "4ef63403" }
+"armorSeriesData.12933" = { text = "EX리벨리언코일", en = "f50dc557" }
+"armorSeriesData.12934" = { text = "EX리벨리언그리브", en = "ce662610" }
 "armorSeriesData.12935" = { text = "사왕룡 소재로 만든 진귀한 머리 장비.\r\n전혀 새로운 성능을 선보인다.", en = "b3b82bfe" }
 "armorSeriesData.12936" = { text = "사왕룡 소재로 만든 진귀한 몸통 장비.\r\n전혀 새로운 성능을 선보인다.", en = "c358c0e7" }
 "armorSeriesData.12937" = { text = "사왕룡 소재로 만든 진귀한 팔 장비.\r\n전혀 새로운 성능을 선보인다.", en = "e7b21f47" }
 "armorSeriesData.12938" = { text = "사왕룡 소재로 만든 진귀한 허리 장비.\r\n전혀 새로운 성능을 선보인다.", en = "942a5506" }
 "armorSeriesData.12939" = { text = "사왕룡 소재로 만든 진귀한 다리 장비.\r\n전혀 새로운 성능을 선보인다.", en = "1baae881" }
-"armorSeriesData.12940" = { text = "EX라이엇 캡", en = "725932df" }
-"armorSeriesData.12941" = { text = "EX라이엇 리지스트", en = "a7bd6663" }
-"armorSeriesData.12942" = { text = "EX라이엇 가드", en = "8c6332e9" }
-"armorSeriesData.12943" = { text = "EX라이엇 코트", en = "30394f88" }
-"armorSeriesData.12944" = { text = "EX라이엇 레깅스", en = "7df6a6cf" }
+"armorSeriesData.12940" = { text = "EX라이엇캡", en = "725932df" }
+"armorSeriesData.12941" = { text = "EX라이엇리지스트", en = "a7bd6663" }
+"armorSeriesData.12942" = { text = "EX라이엇가드", en = "8c6332e9" }
+"armorSeriesData.12943" = { text = "EX라이엇코트", en = "30394f88" }
+"armorSeriesData.12944" = { text = "EX라이엇레깅스", en = "7df6a6cf" }
 "armorSeriesData.12945" = { text = "사왕룡 소재로 만든 진귀한 머리 장비.\r\n전혀 새로운 성능을 선보인다.", en = "b3b82bfe" }
 "armorSeriesData.12946" = { text = "사왕룡 소재로 만든 진귀한 몸통 장비.\r\n전혀 새로운 성능을 선보인다.", en = "c358c0e7" }
 "armorSeriesData.12947" = { text = "사왕룡 소재로 만든 진귀한 팔 장비.\r\n전혀 새로운 성능을 선보인다.", en = "e7b21f47" }
 "armorSeriesData.12948" = { text = "사왕룡 소재로 만든 진귀한 허리 장비.\r\n전혀 새로운 성능을 선보인다.", en = "942a5506" }
 "armorSeriesData.12949" = { text = "사왕룡 소재로 만든 진귀한 다리 장비.\r\n전혀 새로운 성능을 선보인다.", en = "1baae881" }
-"armorSeriesData.12950" = { text = "리벨리언X 헬름", en = "8efb9242" }
-"armorSeriesData.12951" = { text = "리벨리언X 메일", en = "ab00a385" }
-"armorSeriesData.12952" = { text = "리벨리언X 암", en = "7d835dc4" }
-"armorSeriesData.12953" = { text = "리벨리언X 코일", en = "a396c1c6" }
-"armorSeriesData.12954" = { text = "리벨리언X 그리브", en = "9eb45825" }
+"armorSeriesData.12950" = { text = "리벨리언X헬름", en = "8efb9242" }
+"armorSeriesData.12951" = { text = "리벨리언X메일", en = "ab00a385" }
+"armorSeriesData.12952" = { text = "리벨리언X암", en = "7d835dc4" }
+"armorSeriesData.12953" = { text = "리벨리언X코일", en = "a396c1c6" }
+"armorSeriesData.12954" = { text = "리벨리언X그리브", en = "9eb45825" }
 "armorSeriesData.12955" = { text = "거대한 뱀을 정복한 자여, 축복받으라.\r\n그대의 용맹한 업적은 길이 전해지리라.", en = "a25dc71a" }
 "armorSeriesData.12956" = { text = "천지를 다스리는 자여, 칭송받으라.\r\n천 개의 검의 반짝임에서 빛이 태어난다.", en = "e9f6f67f" }
 "armorSeriesData.12957" = { text = "하늘에서 내려온 전사여, 우러름받으라.\r\n세상의 모든 영광이 그대에게 돌아간다.", en = "2147629d" }
 "armorSeriesData.12958" = { text = "대해를 지배하는 자여, 기뻐하라.\r\n그대는 만물의 시초라 불리리라.", en = "124c4c34" }
 "armorSeriesData.12959" = { text = "창공을 뒤흔드는 자여, 찬미받으라.\r\n그대는 우주 만유의 상징이다.", en = "3fab95fd" }
-"armorSeriesData.12960" = { text = "라이엇X 캡", en = "4dbf8501" }
-"armorSeriesData.12961" = { text = "라이엇X 리지스트", en = "1137d2ff" }
-"armorSeriesData.12962" = { text = "라이엇X 가드", en = "926a585c" }
-"armorSeriesData.12963" = { text = "라이엇X 코트", en = "d5873be1" }
-"armorSeriesData.12964" = { text = "라이엇X 레깅스", en = "1bdc9a5e" }
+"armorSeriesData.12960" = { text = "라이엇X캡", en = "4dbf8501" }
+"armorSeriesData.12961" = { text = "라이엇X리지스트", en = "1137d2ff" }
+"armorSeriesData.12962" = { text = "라이엇X가드", en = "926a585c" }
+"armorSeriesData.12963" = { text = "라이엇X코트", en = "d5873be1" }
+"armorSeriesData.12964" = { text = "라이엇X레깅스", en = "1bdc9a5e" }
 "armorSeriesData.12965" = { text = "거대한 뱀을 이긴 자여, 자랑하라.\r\n역사는 그대로부터 진정 시작된다.", en = "84aaa3c6" }
 "armorSeriesData.12966" = { text = "지고한 자여, 순결하라.\r\n그대의 생명은 이제 만물에 흐른다.", en = "d39472f8" }
 "armorSeriesData.12967" = { text = "비할 데 없는 마음의 소유자여, 공정하라.\r\n그대는 신처럼 군림하리라.", en = "511f82a8" }
 "armorSeriesData.12968" = { text = "영원의 시간을 끝낸 자여, 강건하라.\r\n그대는 세상에서 재앙을 없앴다.", en = "7a167ae3" }
 "armorSeriesData.12969" = { text = "산과 강을 넘은 자여, 용감하라.\r\n그대는 이미 전설이 되었다.", en = "adfdd3b9" }
-"armorSeriesData.12970" = { text = "리벨리언Z 헬름", en = "275a55e1" }
-"armorSeriesData.12971" = { text = "리벨리언Z 메일", en = "99d5fc82" }
-"armorSeriesData.12972" = { text = "리벨리언Z 암", en = "7c7b02b9" }
-"armorSeriesData.12973" = { text = "리벨리언Z 코일", en = "8e9818a4" }
-"armorSeriesData.12974" = { text = "리벨리언Z 그리브", en = "c9a39e43" }
+"armorSeriesData.12970" = { text = "리벨리언Z헬름", en = "275a55e1" }
+"armorSeriesData.12971" = { text = "리벨리언Z메일", en = "99d5fc82" }
+"armorSeriesData.12972" = { text = "리벨리언Z암", en = "7c7b02b9" }
+"armorSeriesData.12973" = { text = "리벨리언Z코일", en = "8e9818a4" }
+"armorSeriesData.12974" = { text = "리벨리언Z그리브", en = "c9a39e43" }
 "armorSeriesData.12975" = { text = "하늘의 둘도 없는 별이여, 길을 밝혀 다오.\r\n새벽까지 그대와 함께하게 해 다오.", en = "f78fede7" }
 "armorSeriesData.12976" = { text = "대지에 솟은 높은 산이여, 지키고 길러 다오.\r\n그대의 아침 햇살을 쬐게 해 다오.", en = "8e632d97" }
 "armorSeriesData.12977" = { text = "뙤약볕에 무성한 큰 나무여,\r\n키우고 치유해 다오.\r\n그대의 바람이 한낮에 스치게 해 다오.", en = "e885d179" }
 "armorSeriesData.12978" = { text = "드넓은 호수여, 백성을 품어 채워 다오.\r\n치유의 황혼에 젖게 해 다오.", en = "52f32029" }
 "armorSeriesData.12979" = { text = "하늘을 떠받친 거대한 기둥이여, 들어 올려\r\n구원해 다오. 그대의 노을을 쬐게 해 다오.", en = "8087f959" }
-"armorSeriesData.12980" = { text = "라이엇Z 캡", en = "d15e6e09" }
-"armorSeriesData.12981" = { text = "라이엇Z 리지스트", en = "4cd7e175" }
-"armorSeriesData.12982" = { text = "라이엇Z 가드", en = "a6501eb3" }
-"armorSeriesData.12983" = { text = "라이엇Z 코트", en = "1ee82cb5" }
-"armorSeriesData.12984" = { text = "라이엇Z 레깅스", en = "22568ddc" }
+"armorSeriesData.12980" = { text = "라이엇Z캡", en = "d15e6e09" }
+"armorSeriesData.12981" = { text = "라이엇Z리지스트", en = "4cd7e175" }
+"armorSeriesData.12982" = { text = "라이엇Z가드", en = "a6501eb3" }
+"armorSeriesData.12983" = { text = "라이엇Z코트", en = "1ee82cb5" }
+"armorSeriesData.12984" = { text = "라이엇Z레깅스", en = "22568ddc" }
 "armorSeriesData.12985" = { text = "지평선의 희망의 빛이여,\r\n사랑으로 안아 다오.\r\n하루의 끝에 그대에게 돌아가게 해 다오.", en = "f1ffff6b" }
 "armorSeriesData.12986" = { text = "신성한 수호의 언덕이여, 구원을 내려 다오.\r\n생명을 주는 석양을 쬐게 해 다오.", en = "dcf559ed" }
 "armorSeriesData.12987" = { text = "대지를 덮은 푸른 풀이여, 비호해 다오.\r\n고요한 황혼 속에 쉬게 해 다오.", en = "dd8c609b" }
 "armorSeriesData.12988" = { text = "별을 비추는 맑은 샘이여,\r\n적시고 치유해 다오.\r\n세상이 그대의 보름달에 젖게 해 다오.", en = "44c6dfbf" }
 "armorSeriesData.12989" = { text = "빛의 계단이여, 우리를 구해 다오.\r\n그대를 타고 밤하늘을 넘어 내일에 닿게.", en = "9eab5a37" }
-"armorSeriesData.12990" = { text = "진오우U 헬름", en = "ad9ecfde" }
-"armorSeriesData.12991" = { text = "진오우U 메일", en = "a294919c" }
-"armorSeriesData.12992" = { text = "진오우U 암", en = "f88f687a" }
-"armorSeriesData.12993" = { text = "진오우U 펄드", en = "7506a3d9" }
-"armorSeriesData.12994" = { text = "진오우U 그리브", en = "7edd8a59" }
+"armorSeriesData.12990" = { text = "진오우U헬름", en = "ad9ecfde" }
+"armorSeriesData.12991" = { text = "진오우U메일", en = "a294919c" }
+"armorSeriesData.12992" = { text = "진오우U암", en = "f88f687a" }
+"armorSeriesData.12993" = { text = "진오우U펄드", en = "7506a3d9" }
+"armorSeriesData.12994" = { text = "진오우U그리브", en = "7edd8a59" }
 "armorSeriesData.12995" = { text = "진오우거 아종 토벌의 증표, 머리 장비.\r\n용속성 공격에 강한 내성이 있다.", en = "70b3b1a2" }
 "armorSeriesData.12996" = { text = "진오우거 아종 토벌의 증표, 몸통 장비.\r\n고룡의 공격을 효과적으로 막는다.", en = "82190f75" }
 "armorSeriesData.12997" = { text = "진오우거 아종 토벌의 증표, 팔 장비.\r\n날뛰는 고룡처럼 공격하게 해 준다.", en = "9f9e7250" }
 "armorSeriesData.12998" = { text = "진오우거 아종 토벌의 증표, 허리 장비.\r\n그 몬스터의 강건한 사지로 만들었다.", en = "2dab28d7" }
 "armorSeriesData.12999" = { text = "진오우거 아종 토벌의 증표, 다리 장비.\r\n그 강대한 짐승처럼 다리가 강해진다.", en = "c3ac9714" }
-"armorSeriesData.13000" = { text = "진오우U 캡", en = "5ced25d6" }
-"armorSeriesData.13001" = { text = "진오우U 리지스트", en = "ea5d26d7" }
-"armorSeriesData.13002" = { text = "진오우U 가드", en = "2d02faa4" }
-"armorSeriesData.13003" = { text = "진오우U 코트", en = "be10a096" }
-"armorSeriesData.13004" = { text = "진오우U 레깅스", en = "108b4a01" }
+"armorSeriesData.13000" = { text = "진오우U캡", en = "5ced25d6" }
+"armorSeriesData.13001" = { text = "진오우U리지스트", en = "ea5d26d7" }
+"armorSeriesData.13002" = { text = "진오우U가드", en = "2d02faa4" }
+"armorSeriesData.13003" = { text = "진오우U코트", en = "be10a096" }
+"armorSeriesData.13004" = { text = "진오우U레깅스", en = "108b4a01" }
 "armorSeriesData.13005" = { text = "진오우거 아종 토벌의 증표, 머리 장비.\r\n흉포한 짐승도 그 용속성\r\n에너지를 두려워한다.", en = "44af798c" }
 "armorSeriesData.13006" = { text = "진오우거 아종 토벌의 증표, 몸통 장비.\r\n위부터 아래까지 희귀한\r\n이빨과 발톱이 박혔다.", en = "bd84a777" }
 "armorSeriesData.13007" = { text = "진오우거 아종 토벌의 증표, 팔 장비.\r\n탄환과 화살에 용속성 에너지를 싣는다.", en = "bb5d7a48" }
 "armorSeriesData.13008" = { text = "진오우거 아종 토벌의 증표, 허리 장비.\r\n도약력으로 이름난 사지로 만들었다.", en = "c1f4a8b9" }
 "armorSeriesData.13009" = { text = "진오우거 아종 토벌의 증표, 다리 장비.\r\n비룡처럼 다리가 강해진다.", en = "72b566a9" }
-"armorSeriesData.13010" = { text = "진오우Z 헬름", en = "1db08531" }
-"armorSeriesData.13011" = { text = "진오우Z 메일", en = "4fb15402" }
-"armorSeriesData.13012" = { text = "진오우Z 암", en = "8a28ca50" }
-"armorSeriesData.13013" = { text = "진오우Z 펄드", en = "88bbb479" }
-"armorSeriesData.13014" = { text = "진오우Z 그리브", en = "22796945" }
+"armorSeriesData.13010" = { text = "진오우Z헬름", en = "1db08531" }
+"armorSeriesData.13011" = { text = "진오우Z메일", en = "4fb15402" }
+"armorSeriesData.13012" = { text = "진오우Z암", en = "8a28ca50" }
+"armorSeriesData.13013" = { text = "진오우Z펄드", en = "88bbb479" }
+"armorSeriesData.13014" = { text = "진오우Z그리브", en = "22796945" }
 "armorSeriesData.13015" = { text = "지옥에서 온 강력한 투구.\r\n용의 검은 구름이 마지막 빛을 삼킨다.", en = "b77fa1b8" }
 "armorSeriesData.13016" = { text = "칠흑의 갑편으로 만든 진오우거 아종 갑옷.\r\n마음속에서 악을 벌하라고 부추긴다.", en = "4ff804b1" }
 "armorSeriesData.13017" = { text = "진오우거 아종의 분노처럼 날랜 완갑.\r\n출격하면 모든 것을 어둠에 감싼다.", en = "eaf856a4" }
 "armorSeriesData.13018" = { text = "지옥 문지기의 허리 장비.\r\n적의 마지막 의지까지 가차 없이 지운다.", en = "d817bb57" }
 "armorSeriesData.13019" = { text = "지옥의 다리 장비. 지옥의 심연에서\r\n천계의 가장 높은 봉우리를 뛰어넘는다.", en = "047ec6a7" }
-"armorSeriesData.13020" = { text = "진오우Z 캡", en = "7eb917fe" }
-"armorSeriesData.13021" = { text = "진오우Z 리지스트", en = "e50a3fa7" }
-"armorSeriesData.13022" = { text = "진오우Z 가드", en = "53a1aa1d" }
-"armorSeriesData.13023" = { text = "진오우Z 코트", en = "19af9124" }
-"armorSeriesData.13024" = { text = "진오우Z 레깅스", en = "9d87a426" }
+"armorSeriesData.13020" = { text = "진오우Z캡", en = "7eb917fe" }
+"armorSeriesData.13021" = { text = "진오우Z리지스트", en = "e50a3fa7" }
+"armorSeriesData.13022" = { text = "진오우Z가드", en = "53a1aa1d" }
+"armorSeriesData.13023" = { text = "진오우Z코트", en = "19af9124" }
+"armorSeriesData.13024" = { text = "진오우Z레깅스", en = "9d87a426" }
 "armorSeriesData.13025" = { text = "지옥의 털로 장식한 강력한 투구.\r\n천둥이 울리면 용의 폭풍\r\n구름이 대지를 덮는다.", en = "95050c23" }
 "armorSeriesData.13026" = { text = "노기가 끓는 지옥의 갑옷.\r\n공기를 뒤흔들어 보는 자를 떨게 한다.", en = "c59c986c" }
 "armorSeriesData.13027" = { text = "지옥 용의 숨결이 깃든 완갑.\r\n늘 경계하며 엄히 벌한다.", en = "7e1929bd" }
 "armorSeriesData.13028" = { text = "지옥의 허리 장비. 이를 걸친 문지기는\r\n가장 잔혹한 고문도 견딘다고 한다.", en = "1033fd52" }
 "armorSeriesData.13029" = { text = "지옥의 문을 걷어차 여는 다리 장비.\r\n대지를 가르고 하늘을 뒤흔든다.", en = "1f566bff" }
-"armorSeriesData.13030" = { text = "그라비드U 헬름", en = "fea2c8e9" }
-"armorSeriesData.13031" = { text = "그라비드U 메일", en = "cdee2668" }
-"armorSeriesData.13032" = { text = "그라비드U 암", en = "d1e3ebd6" }
-"armorSeriesData.13033" = { text = "그라비드U 펄드", en = "c17a4e9e" }
-"armorSeriesData.13034" = { text = "그라비드U 그리브", en = "69303e74" }
+"armorSeriesData.13030" = { text = "그라비드U헬름", en = "fea2c8e9" }
+"armorSeriesData.13031" = { text = "그라비드U메일", en = "cdee2668" }
+"armorSeriesData.13032" = { text = "그라비드U암", en = "d1e3ebd6" }
+"armorSeriesData.13033" = { text = "그라비드U펄드", en = "c17a4e9e" }
+"armorSeriesData.13034" = { text = "그라비드U그리브", en = "69303e74" }
 "armorSeriesData.13035" = { text = "그라비모스 아종 소재의 바위처럼 단단한\r\n머리 장비. 몬스터의 공격을 완전히 막는다.", en = "19802999" }
 "armorSeriesData.13036" = { text = "그라비모스 아종 소재의 몸통 장비.\r\n어설픈 공격자는 오히려 다친다.", en = "ccbd024e" }
 "armorSeriesData.13037" = { text = "그라비모스 아종 소재의 팔 장비.\r\n몬스터가 강하면 장비도\r\n강하다. 긴말 필요 없다.", en = "912f8b30" }
 "armorSeriesData.13038" = { text = "그라비모스 아종 소재의 허리 장비.\r\n크고 무겁다. 방어구란 이래야 한다.", en = "ae6068a0" }
 "armorSeriesData.13039" = { text = "그라비모스 아종 소재의 다리 장비.\r\n요새의 성문처럼 견고하다.", en = "902b50a8" }
-"armorSeriesData.13040" = { text = "그라비드U 캡", en = "f11db542" }
-"armorSeriesData.13041" = { text = "그라비드U 리지스트", en = "29ddb7b5" }
-"armorSeriesData.13042" = { text = "그라비드U 가드", en = "3ae8ea7e" }
-"armorSeriesData.13043" = { text = "그라비드U 코트", en = "79bdd38b" }
-"armorSeriesData.13044" = { text = "그라비드U 레깅스", en = "2635c58b" }
+"armorSeriesData.13040" = { text = "그라비드U캡", en = "f11db542" }
+"armorSeriesData.13041" = { text = "그라비드U리지스트", en = "29ddb7b5" }
+"armorSeriesData.13042" = { text = "그라비드U가드", en = "3ae8ea7e" }
+"armorSeriesData.13043" = { text = "그라비드U코트", en = "79bdd38b" }
+"armorSeriesData.13044" = { text = "그라비드U레깅스", en = "2635c58b" }
 "armorSeriesData.13045" = { text = "그라비모스 아종 소재의 머리 장비.\r\n쓰기만 해도 누가 대장인지 증명된다.", en = "abbb0bbc" }
 "armorSeriesData.13046" = { text = "그라비모스 아종 소재의 몸통 장비.\r\n속성 방어를 중시했다.", en = "cf81fca3" }
 "armorSeriesData.13047" = { text = "그라비모스 아종 소재의 팔 장비.\r\n덩치는 크지만 의외로 움직이기 편하다.", en = "5a4c6f7f" }
 "armorSeriesData.13048" = { text = "그라비모스 아종 소재의 허리 장비.\r\n집 바닥이 꺼질 만큼 무겁다.", en = "363bda88" }
 "armorSeriesData.13049" = { text = "그라비모스 아종 소재의 방어구.\r\n반석처럼 든든한 느낌을 준다.", en = "c110492b" }
-"armorSeriesData.13050" = { text = "그라비드Z 헬름", en = "d095a9e9" }
-"armorSeriesData.13051" = { text = "그라비드Z 메일", en = "633fd0e3" }
-"armorSeriesData.13052" = { text = "그라비드Z 암", en = "f0f02d97" }
-"armorSeriesData.13053" = { text = "그라비드Z 펄드", en = "bdff51db" }
-"armorSeriesData.13054" = { text = "그라비드Z 그리브", en = "9aea8a75" }
+"armorSeriesData.13050" = { text = "그라비드Z헬름", en = "d095a9e9" }
+"armorSeriesData.13051" = { text = "그라비드Z메일", en = "633fd0e3" }
+"armorSeriesData.13052" = { text = "그라비드Z암", en = "f0f02d97" }
+"armorSeriesData.13053" = { text = "그라비드Z펄드", en = "bdff51db" }
+"armorSeriesData.13054" = { text = "그라비드Z그리브", en = "9aea8a75" }
 "armorSeriesData.13055" = { text = "그라비모스 아종 소재의 바위처럼 단단한\r\n머리 장비. 몬스터의 공격을 완전히 막는다.", en = "19802999" }
 "armorSeriesData.13056" = { text = "그라비모스 아종 소재의 몸통 장비.\r\n어설픈 공격자는 오히려 다친다.", en = "ccbd024e" }
 "armorSeriesData.13057" = { text = "그라비모스 아종 소재의 팔 장비.\r\n몬스터가 강하면 장비도\r\n강하다. 긴말 필요 없다.", en = "912f8b30" }
 "armorSeriesData.13058" = { text = "그라비모스 아종 소재의 허리 장비.\r\n크고 무겁다. 방어구란 이래야 한다.", en = "ae6068a0" }
 "armorSeriesData.13059" = { text = "그라비모스 아종 소재의 다리 장비.\r\n요새의 성문처럼 견고하다.", en = "902b50a8" }
-"armorSeriesData.13060" = { text = "그라비드Z 캡", en = "b425c6b2" }
-"armorSeriesData.13061" = { text = "그라비드Z 리지스트", en = "54cf8f7c" }
-"armorSeriesData.13062" = { text = "그라비드Z 가드", en = "bea8b33f" }
-"armorSeriesData.13063" = { text = "그라비드Z 코트", en = "fc611745" }
-"armorSeriesData.13064" = { text = "그라비드Z 레깅스", en = "3b9309d7" }
+"armorSeriesData.13060" = { text = "그라비드Z캡", en = "b425c6b2" }
+"armorSeriesData.13061" = { text = "그라비드Z리지스트", en = "54cf8f7c" }
+"armorSeriesData.13062" = { text = "그라비드Z가드", en = "bea8b33f" }
+"armorSeriesData.13063" = { text = "그라비드Z코트", en = "fc611745" }
+"armorSeriesData.13064" = { text = "그라비드Z레깅스", en = "3b9309d7" }
 "armorSeriesData.13065" = { text = "그라비모스 아종 소재의 머리 장비.\r\n쓰기만 해도 누가 대장인지 증명된다.", en = "abbb0bbc" }
 "armorSeriesData.13066" = { text = "그라비모스 아종 소재의 몸통 장비.\r\n속성 방어를 중시했다.", en = "cf81fca3" }
 "armorSeriesData.13067" = { text = "그라비모스 아종 소재의 팔 장비.\r\n덩치는 크지만 의외로 움직이기 편하다.", en = "5a4c6f7f" }
 "armorSeriesData.13068" = { text = "그라비모스 아종 소재의 허리 장비.\r\n집 바닥이 꺼질 만큼 무겁다.", en = "363bda88" }
 "armorSeriesData.13069" = { text = "그라비모스 아종 소재의 방어구.\r\n반석처럼 든든한 느낌을 준다.", en = "c110492b" }
-"armorSeriesData.13070" = { text = "모노블로S 헬름", en = "4f868971" }
-"armorSeriesData.13071" = { text = "모노블로S 메일", en = "334a1bc4" }
-"armorSeriesData.13072" = { text = "모노블로S 암", en = "4eda0027" }
-"armorSeriesData.13073" = { text = "모노블로S 코일", en = "592c5b39" }
-"armorSeriesData.13074" = { text = "모노블로S 그리브", en = "2a300344" }
+"armorSeriesData.13070" = { text = "모노블로S헬름", en = "4f868971" }
+"armorSeriesData.13071" = { text = "모노블로S메일", en = "334a1bc4" }
+"armorSeriesData.13072" = { text = "모노블로S암", en = "4eda0027" }
+"armorSeriesData.13073" = { text = "모노블로S코일", en = "592c5b39" }
+"armorSeriesData.13074" = { text = "모노블로S그리브", en = "2a300344" }
 "armorSeriesData.13075" = { text = "모래에 닦인 모노블로스 소재의 머리 장비.\r\n진홍의 뿔에 고고한 헌터의 긍지가 빛난다.", en = "3406ed78" }
 "armorSeriesData.13076" = { text = "모래에 닦인 모노블로스 소재의 몸통 장비.\r\n불같은 진홍 뿔은 헌터의 자랑이다.", en = "75081934" }
 "armorSeriesData.13077" = { text = "모래에 닦인 모노블로스 소재의 팔 장비.\r\n날카롭고 맹렬한 찌르기를 펼칠 수 있다.", en = "85240bfb" }
 "armorSeriesData.13078" = { text = "모래에 닦인 모노블로스 소재의 허리 장비.\r\n튼튼한 뿔이 헌터의 혼을 지킨다.", en = "f61a298f" }
 "armorSeriesData.13079" = { text = "모래에 닦인 모노블로스 소재의 다리 장비.\r\n헌터가 살아남아 전설이 된 증거.", en = "f637931b" }
-"armorSeriesData.13080" = { text = "모노블로S 캡", en = "bc005ad3" }
-"armorSeriesData.13081" = { text = "모노블로S 리지스트", en = "cf5de653" }
-"armorSeriesData.13082" = { text = "모노블로S 가드", en = "75a8638b" }
-"armorSeriesData.13083" = { text = "모노블로S 코트", en = "e88330be" }
-"armorSeriesData.13084" = { text = "모노블로S 레깅스", en = "9dea6f74" }
+"armorSeriesData.13080" = { text = "모노블로S캡", en = "bc005ad3" }
+"armorSeriesData.13081" = { text = "모노블로S리지스트", en = "cf5de653" }
+"armorSeriesData.13082" = { text = "모노블로S가드", en = "75a8638b" }
+"armorSeriesData.13083" = { text = "모노블로S코트", en = "e88330be" }
+"armorSeriesData.13084" = { text = "모노블로S레깅스", en = "9dea6f74" }
 "armorSeriesData.13085" = { text = "모래에 닦인 모노블로스 소재의 머리 장비.\r\n외뿔은 비할 데 없는 헌터의 상징이다.", en = "554bb44a" }
 "armorSeriesData.13086" = { text = "모래에 닦인 모노블로스 소재의 몸통 장비.\r\n헌터의 꺾이지 않는 결의가 깃들었다.", en = "08c19b88" }
 "armorSeriesData.13087" = { text = "모래에 닦인 모노블로스 소재의 팔 장비.\r\n굳건히 막은 뒤 꿰뚫는 일격을 날린다.", en = "b41a9bed" }
 "armorSeriesData.13088" = { text = "모래에 닦인 모노블로스 소재의 허리 장비.\r\n그 뿔이 파수병처럼 헌터를 지킨다.", en = "99520a55" }
 "armorSeriesData.13089" = { text = "모래에 닦인 모노블로스 소재의 다리 장비.\r\n진홍의 혼이 역사에 발자취를 새긴다.", en = "e5da70de" }
-"armorSeriesData.13090" = { text = "모노블로X 헬름", en = "396b8958" }
-"armorSeriesData.13091" = { text = "모노블로X 메일", en = "2f31c479" }
-"armorSeriesData.13092" = { text = "모노블로X 암", en = "a519fe75" }
-"armorSeriesData.13093" = { text = "모노블로X 코일", en = "73e12c0d" }
-"armorSeriesData.13094" = { text = "모노블로X 그리브", en = "93c04d43" }
+"armorSeriesData.13090" = { text = "모노블로X헬름", en = "396b8958" }
+"armorSeriesData.13091" = { text = "모노블로X메일", en = "2f31c479" }
+"armorSeriesData.13092" = { text = "모노블로X암", en = "a519fe75" }
+"armorSeriesData.13093" = { text = "모노블로X코일", en = "73e12c0d" }
+"armorSeriesData.13094" = { text = "모노블로X그리브", en = "93c04d43" }
 "armorSeriesData.13095" = { text = "모노블로스의 머리 장비, 영웅의 상징.\r\n하늘을 찌르는 진홍 뿔이\r\n장엄한 의지를 깨운다.", en = "828ada35" }
 "armorSeriesData.13096" = { text = "모노블로스의 몸통 장비, 영웅의 상징.\r\n강한 맥동이 헌터에게 사나움을 불어넣는다.", en = "6b0516b3" }
 "armorSeriesData.13097" = { text = "모노블로스의 팔 장비, 영웅의 상징.\r\n타고난 긍지가 헌터를\r\n살아 있는 전설로 만든다.", en = "fbfaedfa" }
 "armorSeriesData.13098" = { text = "모노블로스의 허리 장비, 영웅의 상징.\r\n혹독한 환경에서 단련된\r\n갑편이 헌터를 지킨다.", en = "f94fde6b" }
 "armorSeriesData.13099" = { text = "모노블로스의 다리 장비, 영웅의 상징.\r\n꺾이지 않는 그 모습은 대대로 칭송되리라.", en = "7136524f" }
-"armorSeriesData.13100" = { text = "모노블로X 캡", en = "3218e5a7" }
-"armorSeriesData.13101" = { text = "모노블로X 리지스트", en = "f7db8a65" }
-"armorSeriesData.13102" = { text = "모노블로X 가드", en = "e7f0007f" }
-"armorSeriesData.13103" = { text = "모노블로X 코트", en = "77703fb0" }
-"armorSeriesData.13104" = { text = "모노블로X 레깅스", en = "0d2b9470" }
+"armorSeriesData.13100" = { text = "모노블로X캡", en = "3218e5a7" }
+"armorSeriesData.13101" = { text = "모노블로X리지스트", en = "f7db8a65" }
+"armorSeriesData.13102" = { text = "모노블로X가드", en = "e7f0007f" }
+"armorSeriesData.13103" = { text = "모노블로X코트", en = "77703fb0" }
+"armorSeriesData.13104" = { text = "모노블로X레깅스", en = "0d2b9470" }
 "armorSeriesData.13105" = { text = "모노블로스의 머리 장비, 영웅의 상징.\r\n빛나는 진홍 뿔이 전설의 도래를 알린다.", en = "83872cb1" }
 "armorSeriesData.13106" = { text = "모노블로스의 몸통 장비.\r\n착용자의 혼이 굳셀수록 더 단단해진다.", en = "cc4952dd" }
 "armorSeriesData.13107" = { text = "모노블로스의 팔 장비, 영웅의 상징.\r\n오래 검증된 강도가 공격에 힘을 싣는다.", en = "3361d632" }
 "armorSeriesData.13108" = { text = "모노블로스의 허리 장비, 영웅의 상징.\r\n늘어선 단단한 갑편이\r\n온갖 공격을 튕겨 낸다.", en = "663a0fd8" }
 "armorSeriesData.13109" = { text = "모노블로스의 다리 장비, 영웅의 상징.\r\n걸음마다 고고한 헌터의 역사가 된다.", en = "f44f12aa" }
-"armorSeriesData.13110" = { text = "가라라Z 헬름", en = "f32bb007" }
-"armorSeriesData.13111" = { text = "가라라Z 메일", en = "44d18c0d" }
-"armorSeriesData.13112" = { text = "가라라Z 암", en = "9ccc1745" }
-"armorSeriesData.13113" = { text = "가라라Z 펄드", en = "f48bc89e" }
-"armorSeriesData.13114" = { text = "가라라Z 그리브", en = "c7b86e93" }
+"armorSeriesData.13110" = { text = "가라라Z헬름", en = "f32bb007" }
+"armorSeriesData.13111" = { text = "가라라Z메일", en = "44d18c0d" }
+"armorSeriesData.13112" = { text = "가라라Z암", en = "9ccc1745" }
+"armorSeriesData.13113" = { text = "가라라Z펄드", en = "f48bc89e" }
+"armorSeriesData.13114" = { text = "가라라Z그리브", en = "c7b86e93" }
 "armorSeriesData.13115" = { text = "예부터 성유물로 여겨 온 머리 장비.\r\n가라라아자라 아종의\r\n정결함이 사악을 쫓는다.", en = "8764b6f6" }
 "armorSeriesData.13116" = { text = "서슬 퍼런 기운의 뛰어난 몸통 장비.\r\n전사 족장에 걸맞은 위엄이 흐른다.", en = "445ead4e" }
 "armorSeriesData.13117" = { text = "아름다운 가라라아자라 아종 소재의\r\n팔 장비. 시간의 밀물과 썰물을 보여 준다.", en = "b8172c6d" }
 "armorSeriesData.13118" = { text = "눈부신 그러데이션의 허리 장비.\r\n행운의 별처럼 헌터를 영광으로 이끈다.", en = "05509f65" }
 "armorSeriesData.13119" = { text = "혹독한 기후에 익숙한 부족이 만든\r\n다리 장비. 용맹한 영웅에게 어울린다.", en = "5571be9c" }
-"armorSeriesData.13120" = { text = "가라라Z 캡", en = "72443a7a" }
-"armorSeriesData.13121" = { text = "가라라Z 리지스트", en = "38986b77" }
-"armorSeriesData.13122" = { text = "가라라Z 가드", en = "8e775911" }
-"armorSeriesData.13123" = { text = "가라라Z 코트", en = "2837d1fa" }
-"armorSeriesData.13124" = { text = "가라라Z 레깅스", en = "8580a3a6" }
+"armorSeriesData.13120" = { text = "가라라Z캡", en = "72443a7a" }
+"armorSeriesData.13121" = { text = "가라라Z리지스트", en = "38986b77" }
+"armorSeriesData.13122" = { text = "가라라Z가드", en = "8e775911" }
+"armorSeriesData.13123" = { text = "가라라Z코트", en = "2837d1fa" }
+"armorSeriesData.13124" = { text = "가라라Z레깅스", en = "8580a3a6" }
 "armorSeriesData.13125" = { text = "족장의 머리 장비.\r\n장엄한 장식이 신성한 빛을 뿜는다.", en = "80a6400d" }
 "armorSeriesData.13126" = { text = "새 전통을 연 몸통 장비.\r\n“나가의 금빛 눈”은 영웅에게 어울린다.", en = "9bf97809" }
 "armorSeriesData.13127" = { text = "부족 전통의 튼튼한 팔 장비.\r\n일찍이 비할 데 없는 전설의 영웅을 구했다.", en = "3eb98a16" }
 "armorSeriesData.13128" = { text = "독특한 소재를 극한까지 살린 아름다운\r\n허리 장비. 이 찬란한 장식은 족장의 것.", en = "43dca818" }
 "armorSeriesData.13129" = { text = "긍지 높은 영웅에게 바치는 다리 장비.\r\n축복받은 설계가 불패를 약속한다.", en = "12783c81" }
-"armorSeriesData.13130" = { text = "스큐라Z 헬름", en = "49beb553" }
-"armorSeriesData.13131" = { text = "스큐라Z 메일", en = "0f198af7" }
-"armorSeriesData.13132" = { text = "스큐라Z 암", en = "7dd8970b" }
-"armorSeriesData.13133" = { text = "스큐라Z 펄드", en = "e272b9d9" }
-"armorSeriesData.13134" = { text = "스큐라Z 그리브", en = "f0593fc0" }
+"armorSeriesData.13130" = { text = "스큐라Z헬름", en = "49beb553" }
+"armorSeriesData.13131" = { text = "스큐라Z메일", en = "0f198af7" }
+"armorSeriesData.13132" = { text = "스큐라Z암", en = "7dd8970b" }
+"armorSeriesData.13133" = { text = "스큐라Z펄드", en = "e272b9d9" }
+"armorSeriesData.13134" = { text = "스큐라Z그리브", en = "f0593fc0" }
 "armorSeriesData.13135" = { text = "네르스큐라 아종 소재의\r\n위엄 있는 머리 장비.\r\n긍지 높은 기사가 쓰면 희망의 등대가 된다.", en = "0f31af4a" }
 "armorSeriesData.13136" = { text = "네르스큐라 아종 소재의\r\n위엄 있는 몸통 장비.\r\n기묘한 갑편이 먹잇감을 현혹한다.", en = "24432786" }
 "armorSeriesData.13137" = { text = "네르스큐라 아종 소재의 위엄 있는 팔 장비.\r\n정교한 단련이 공격을 우아하게 한다.", en = "0a6a030d" }
 "armorSeriesData.13138" = { text = "네르스큐라 아종 소재의 허리 장비.\r\n갑편을 갈고닦아 깃털처럼 가볍다.", en = "5b8144c0" }
 "armorSeriesData.13139" = { text = "네르스큐라 아종 소재의 다리 장비.\r\n관절 구조는 최첨단 설계다.", en = "afdc4ebf" }
-"armorSeriesData.13140" = { text = "스큐라Z 캡", en = "0a15b9a6" }
-"armorSeriesData.13141" = { text = "스큐라Z 리지스트", en = "1b6e5651" }
-"armorSeriesData.13142" = { text = "스큐라Z 가드", en = "d979eab0" }
-"armorSeriesData.13143" = { text = "스큐라Z 코트", en = "f02961f6" }
-"armorSeriesData.13144" = { text = "스큐라Z 레깅스", en = "0fe3a5ee" }
+"armorSeriesData.13140" = { text = "스큐라Z캡", en = "0a15b9a6" }
+"armorSeriesData.13141" = { text = "스큐라Z리지스트", en = "1b6e5651" }
+"armorSeriesData.13142" = { text = "스큐라Z가드", en = "d979eab0" }
+"armorSeriesData.13143" = { text = "스큐라Z코트", en = "f02961f6" }
+"armorSeriesData.13144" = { text = "스큐라Z레깅스", en = "0fe3a5ee" }
 "armorSeriesData.13145" = { text = "네르스큐라 아종 소재의\r\n위엄 있는 머리 장비.\r\n좌우 대칭은 지고한 기사도의 상징이다.", en = "be87d0b2" }
 "armorSeriesData.13146" = { text = "네르스큐라 아종 소재의\r\n위엄 있는 몸통 장비.\r\n빈틈이 없어 적의 간담을 서늘하게 한다.", en = "ec2b26bd" }
 "armorSeriesData.13147" = { text = "네르스큐라 아종 소재의 팔 장비.\r\n움직임을 방해하는 요소를 모두 없앴다.", en = "88e28fbb" }
 "armorSeriesData.13148" = { text = "네르스큐라 아종 소재의 허리 장비.\r\n깃발 같은 진주 광택에 절로 숙연해진다.", en = "0eeb6757" }
 "armorSeriesData.13149" = { text = "네르스큐라 아종 소재의 다리 장비.\r\n한 장씩 보강해 기동성을 극한까지 높였다.", en = "7632539f" }
-"armorSeriesData.13150" = { text = "셀타스Z 헬름", en = "be94faff" }
-"armorSeriesData.13151" = { text = "셀타스Z 메일", en = "b021c66b" }
-"armorSeriesData.13152" = { text = "셀타스Z 암", en = "ddb7ff20" }
-"armorSeriesData.13153" = { text = "셀타스Z 펄드", en = "7ee01a26" }
-"armorSeriesData.13154" = { text = "셀타스Z 그리브", en = "fbacda28" }
+"armorSeriesData.13150" = { text = "셀타스Z헬름", en = "be94faff" }
+"armorSeriesData.13151" = { text = "셀타스Z메일", en = "b021c66b" }
+"armorSeriesData.13152" = { text = "셀타스Z암", en = "ddb7ff20" }
+"armorSeriesData.13153" = { text = "셀타스Z펄드", en = "7ee01a26" }
+"armorSeriesData.13154" = { text = "셀타스Z그리브", en = "fbacda28" }
 "armorSeriesData.13155" = { text = "전사의 정의의 외침처럼 하늘을 가른다.\r\n출격하라, 황금의 구세주!", en = "53483484" }
 "armorSeriesData.13156" = { text = "빛나는 날개가 정의의 마음에 맞춰 떤다.\r\n출격하라, 황금의 구세주!", en = "9fe092b5" }
 "armorSeriesData.13157" = { text = "신조차 닿지 못할 힘을 주는 갑옷.\r\n출격하라, 황금의 구세주!", en = "92e03c92" }
 "armorSeriesData.13158" = { text = "음속을 넘는 속도가 정의감을 굳건히 한다.\r\n출격하라, 황금의 구세주!", en = "3b1dd64a" }
 "armorSeriesData.13159" = { text = "정의를 위해 거룡도 평지로 만드는\r\n걸어 다니는 병기. 출격하라, 황금의 구세주!", en = "06da6b43" }
-"armorSeriesData.13160" = { text = "셀타스Z 캡", en = "d6e76ef1" }
-"armorSeriesData.13161" = { text = "셀타스Z 리지스트", en = "5520b4b4" }
-"armorSeriesData.13162" = { text = "셀타스Z 가드", en = "734e31f6" }
-"armorSeriesData.13163" = { text = "셀타스Z 코트", en = "03f23d58" }
-"armorSeriesData.13164" = { text = "셀타스Z 레깅스", en = "58027e24" }
+"armorSeriesData.13160" = { text = "셀타스Z캡", en = "d6e76ef1" }
+"armorSeriesData.13161" = { text = "셀타스Z리지스트", en = "5520b4b4" }
+"armorSeriesData.13162" = { text = "셀타스Z가드", en = "734e31f6" }
+"armorSeriesData.13163" = { text = "셀타스Z코트", en = "03f23d58" }
+"armorSeriesData.13164" = { text = "셀타스Z레깅스", en = "58027e24" }
 "armorSeriesData.13165" = { text = "몸에 걸치는 꿈이 마침내 이뤄졌다.\r\n두 눈에 정의의 빛이 넘친다. 출격하라!", en = "f6391e46" }
 "armorSeriesData.13166" = { text = "힘을 밖으로 드러내는 긍지의 정의 망토.\r\n출격하라, 황금의 구세주!", en = "9ca0920e" }
 "armorSeriesData.13167" = { text = "정의의 화살처럼 대지를 꿰뚫는 불멸의 팔.\r\n출격하라, 황금의 구세주!", en = "cd2b9623" }
@@ -442,331 +442,331 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "armorSeriesData.13177" = { text = "붉은 발톱으로 재앙을 불러\r\n마지막 안식처로 이끄는 팔 장비.", en = "69a50dab" }
 "armorSeriesData.13178" = { text = "형언할 수 없는 죄로 착용자를 저주해\r\n붉은 비탄의 용광로로 만드는 허리 장비.", en = "0f8446b9" }
 "armorSeriesData.13179" = { text = "걸음이 붉은 유성과 같아\r\n종말이 다가옴을 알리는 다리 장비.", en = "60109df1" }
-"armorSeriesData.13180" = { text = "로스 페이스", en = "6e45ddb4" }
-"armorSeriesData.13181" = { text = "로스 스킨", en = "fce10f03" }
-"armorSeriesData.13182" = { text = "로스 피스트", en = "88d9d640" }
-"armorSeriesData.13183" = { text = "로스 스케일", en = "f083bde8" }
-"armorSeriesData.13184" = { text = "로스 레그", en = "6f5c17b1" }
+"armorSeriesData.13180" = { text = "로스페이스", en = "6e45ddb4" }
+"armorSeriesData.13181" = { text = "로스스킨", en = "fce10f03" }
+"armorSeriesData.13182" = { text = "로스피스트", en = "88d9d640" }
+"armorSeriesData.13183" = { text = "로스스케일", en = "f083bde8" }
+"armorSeriesData.13184" = { text = "로스레그", en = "6f5c17b1" }
 "armorSeriesData.13185" = { text = "태고에서 깨어나 붉은 뿔로\r\n죄 많은 세상을 찢는 머리 장비.", en = "8f87d80f" }
 "armorSeriesData.13186" = { text = "붉은 불과 끝없는 분노에 떨며\r\n더는 지배받지 않는 몸통 장비.", en = "9347517d" }
 "armorSeriesData.13187" = { text = "복수를 갈망하는 붉은 발톱으로 찢고 태워\r\n파멸의 교향곡을 연주하는 팔 장비.", en = "5be6dcd9" }
 "armorSeriesData.13188" = { text = "재앙을 부르는 붉은 분노의 날개로\r\n허공을 불태우는 허리 장비.", en = "dc70bdb3" }
 "armorSeriesData.13189" = { text = "최후의 전쟁으로 이끄는 다리 장비.\r\n그 뜨거운 절정은 세상의 황혼이리라.", en = "eeb5f150" }
-"armorSeriesData.13190" = { text = "디아블로Z 헬름", en = "4b5484f9" }
-"armorSeriesData.13191" = { text = "디아블로Z 메일", en = "22b2c0a4" }
-"armorSeriesData.13192" = { text = "디아블로Z 암", en = "6fc4dd8b" }
-"armorSeriesData.13193" = { text = "디아블로Z 코일", en = "8a9c23cf" }
-"armorSeriesData.13194" = { text = "디아블로Z 그리브", en = "debf51b0" }
+"armorSeriesData.13190" = { text = "디아블로Z헬름", en = "4b5484f9" }
+"armorSeriesData.13191" = { text = "디아블로Z메일", en = "22b2c0a4" }
+"armorSeriesData.13192" = { text = "디아블로Z암", en = "6fc4dd8b" }
+"armorSeriesData.13193" = { text = "디아블로Z코일", en = "8a9c23cf" }
+"armorSeriesData.13194" = { text = "디아블로Z그리브", en = "debf51b0" }
 "armorSeriesData.13195" = { text = "디아블로스 아종의 갑각으로 만든 머리 장비.\r\n그 뿔은 강철도 쉽게 꿰뚫는다.", en = "7eb55dfa" }
 "armorSeriesData.13196" = { text = "디아블로스 아종의 갑각으로 만든 몸통 장비.\r\n깃든 힘은 만물을 재로 만들 정도다.", en = "440422fa" }
 "armorSeriesData.13197" = { text = "디아블로스 아종의 갑각으로 만든 팔 장비.\r\n이를 낀 자가 맨손으로 거수의 뿔을 꺾었다.", en = "45d5b5eb" }
 "armorSeriesData.13198" = { text = "디아블로스 아종의 갑각으로 만든 허리 장비.\r\n비룡의 뿔도 부러뜨릴 만큼 단단하다.", en = "d6b64055" }
 "armorSeriesData.13199" = { text = "디아블로스 아종의 갑각으로 만든 다리 장비.\r\n뛰어난 안정성으로 압도적인 공격을 펼친다.", en = "4568c2b6" }
-"armorSeriesData.13200" = { text = "디아블로Z 캡", en = "f94157f6" }
-"armorSeriesData.13201" = { text = "디아블로Z 리지스트", en = "1bc48424" }
-"armorSeriesData.13202" = { text = "디아블로Z 가드", en = "e05dc9fb" }
-"armorSeriesData.13203" = { text = "디아블로Z 코트", en = "3152dadf" }
-"armorSeriesData.13204" = { text = "디아블로Z 레깅스", en = "e8de7844" }
+"armorSeriesData.13200" = { text = "디아블로Z캡", en = "f94157f6" }
+"armorSeriesData.13201" = { text = "디아블로Z리지스트", en = "1bc48424" }
+"armorSeriesData.13202" = { text = "디아블로Z가드", en = "e05dc9fb" }
+"armorSeriesData.13203" = { text = "디아블로Z코트", en = "3152dadf" }
+"armorSeriesData.13204" = { text = "디아블로Z레깅스", en = "e8de7844" }
 "armorSeriesData.13205" = { text = "디아블로스 아종의 갑각으로 만든 머리 장비.\r\n웅장한 뿔은 거수를 정복한 증거다.", en = "fd43c60d" }
 "armorSeriesData.13206" = { text = "디아블로스 아종의 갑각으로 만든 몸통 장비.\r\n어떤 접근전에서도 뛰어난 방호를 제공한다.", en = "3931f4ee" }
 "armorSeriesData.13207" = { text = "디아블로스 아종의 갑각으로 만든 팔 장비.\r\n겉은 수수해도 강대한 힘으로 귀히 여겨진다.", en = "e2e45ef2" }
 "armorSeriesData.13208" = { text = "디아블로스 아종의 갑각으로 만든 허리 장비.\r\n등을 충분히 보호해 준다.", en = "59263f66" }
 "armorSeriesData.13209" = { text = "디아블로스 아종의 갑각으로 만든 다리 장비.\r\n모래땅에서도 든든히 설 수 있다.", en = "8e881815" }
-"armorSeriesData.13210" = { text = "쿡크U 헬름", en = "6119596e" }
-"armorSeriesData.13211" = { text = "쿡크U 메일", en = "78abb7c7" }
-"armorSeriesData.13212" = { text = "쿡크U 암", en = "deef2d59" }
-"armorSeriesData.13213" = { text = "쿡크U 펄드", en = "3caf3c8c" }
-"armorSeriesData.13214" = { text = "쿡크U 그리브", en = "a21bb6ac" }
+"armorSeriesData.13210" = { text = "쿡크U헬름", en = "6119596e" }
+"armorSeriesData.13211" = { text = "쿡크U메일", en = "78abb7c7" }
+"armorSeriesData.13212" = { text = "쿡크U암", en = "deef2d59" }
+"armorSeriesData.13213" = { text = "쿡크U펄드", en = "3caf3c8c" }
+"armorSeriesData.13214" = { text = "쿡크U그리브", en = "a21bb6ac" }
 "armorSeriesData.13215" = { text = "상질의 얀쿡크 아종 소재 머리 장비.\r\n생각보다 훨씬 튼튼하다.", en = "986bca83" }
 "armorSeriesData.13216" = { text = "얀쿡크 아종 소재의 몸통 장비.\r\n독특한 색채가 대륙을 떠올리게 한다.", en = "068dba85" }
 "armorSeriesData.13217" = { text = "이세계의 푸른빛을 두른 팔 장비.\r\n두꺼운 갑각은 비룡의 이빨도 튕겨 낸다.", en = "3d233f82" }
 "armorSeriesData.13218" = { text = "얀쿡크 아종으로 만든 허리 장비.\r\n가시에 손가락 찔리지 않게 조심!", en = "ec52ddb9" }
 "armorSeriesData.13219" = { text = "얀쿡크 아종의 다리 장비.\r\n기동성을 중시한 설계는 기다릴 가치가 있다.", en = "5b7b532a" }
-"armorSeriesData.13220" = { text = "쿡크U 캡", en = "37f3d4f9" }
-"armorSeriesData.13221" = { text = "쿡크U 리지스트", en = "59b2f1e9" }
-"armorSeriesData.13222" = { text = "쿡크U 가드", en = "e27b1bac" }
-"armorSeriesData.13223" = { text = "쿡크U 코트", en = "0605e51a" }
-"armorSeriesData.13224" = { text = "쿡크U 레깅스", en = "4357901c" }
+"armorSeriesData.13220" = { text = "쿡크U캡", en = "37f3d4f9" }
+"armorSeriesData.13221" = { text = "쿡크U리지스트", en = "59b2f1e9" }
+"armorSeriesData.13222" = { text = "쿡크U가드", en = "e27b1bac" }
+"armorSeriesData.13223" = { text = "쿡크U코트", en = "0605e51a" }
+"armorSeriesData.13224" = { text = "쿡크U레깅스", en = "4357901c" }
 "armorSeriesData.13225" = { text = "질긴 얀쿡크 아종 갑각에 깃털을 장식한\r\n머리 장비. 진정한 솜씨가 돋보인다.", en = "e5a7d8f8" }
 "armorSeriesData.13226" = { text = "얀쿡크 아종 소재의 몸통 장비.\r\n튼튼하지만 보기보다 가볍다.", en = "77beb1b9" }
 "armorSeriesData.13227" = { text = "얀쿡크 아종 소재의 팔 장비.\r\n놀랄 만큼 가벼워 오래 쓰기 좋다.", en = "29e89334" }
 "armorSeriesData.13228" = { text = "가시 돋친 바위 같은 얀쿡크 아종의\r\n갑각으로 만든 허리 장비.", en = "c6f85d47" }
 "armorSeriesData.13229" = { text = "얀쿡크 아종으로 만든 다리 장비.\r\n이국적이고 기동성이 뛰어난 설계.", en = "a8a4bed8" }
-"armorSeriesData.13230" = { text = "쿡크Z 헬름", en = "46ee632e" }
-"armorSeriesData.13231" = { text = "쿡크Z 메일", en = "39dd9071" }
-"armorSeriesData.13232" = { text = "쿡크Z 암", en = "c141f91c" }
-"armorSeriesData.13233" = { text = "쿡크Z 펄드", en = "8ee60e3c" }
-"armorSeriesData.13234" = { text = "쿡크Z 그리브", en = "ef62825a" }
+"armorSeriesData.13230" = { text = "쿡크Z헬름", en = "46ee632e" }
+"armorSeriesData.13231" = { text = "쿡크Z메일", en = "39dd9071" }
+"armorSeriesData.13232" = { text = "쿡크Z암", en = "c141f91c" }
+"armorSeriesData.13233" = { text = "쿡크Z펄드", en = "8ee60e3c" }
+"armorSeriesData.13234" = { text = "쿡크Z그리브", en = "ef62825a" }
 "armorSeriesData.13235" = { text = "상질의 얀쿡크 아종 소재 머리 장비.\r\n장식이 사냥터의 바람에 나부낀다.", en = "5037b5f7" }
 "armorSeriesData.13236" = { text = "상질의 얀쿡크 아종 소재 몸통 장비.\r\n독특한 색채는 이국에서 길조로 여겨진다.", en = "7d19bea1" }
 "armorSeriesData.13237" = { text = "상질의 얀쿡크 아종 소재 팔 장비.\r\n소맷부리를 여미는 데 특별한 솜씨가 든다.", en = "9c430e63" }
 "armorSeriesData.13238" = { text = "상질의 얀쿡크 아종 소재 허리 장비.\r\n민속풍 무늬가 헌터의 투지를 북돋운다.", en = "e2b086d4" }
 "armorSeriesData.13239" = { text = "상질의 얀쿡크 아종 소재 다리 장비.\r\n장갑은 두껍지만 기동성도 잃지 않았다.", en = "507458dd" }
-"armorSeriesData.13240" = { text = "쿡크Z 캡", en = "6461c00e" }
-"armorSeriesData.13241" = { text = "쿡크Z 리지스트", en = "9fd8ee2e" }
-"armorSeriesData.13242" = { text = "쿡크Z 가드", en = "bcf7048e" }
-"armorSeriesData.13243" = { text = "쿡크Z 코트", en = "a330de94" }
-"armorSeriesData.13244" = { text = "쿡크Z 레깅스", en = "ef0072f4" }
+"armorSeriesData.13240" = { text = "쿡크Z캡", en = "6461c00e" }
+"armorSeriesData.13241" = { text = "쿡크Z리지스트", en = "9fd8ee2e" }
+"armorSeriesData.13242" = { text = "쿡크Z가드", en = "bcf7048e" }
+"armorSeriesData.13243" = { text = "쿡크Z코트", en = "a330de94" }
+"armorSeriesData.13244" = { text = "쿡크Z레깅스", en = "ef0072f4" }
 "armorSeriesData.13245" = { text = "상질의 얀쿡크 아종 소재 머리 장비.\r\n이 색은 흔들리지 않는 헌터를 상징한다.", en = "e2ff42dc" }
 "armorSeriesData.13246" = { text = "상질의 얀쿡크 아종 소재 몸통 장비.\r\n기묘한 형태가 거센 기세를 낳는다.", en = "945553c2" }
 "armorSeriesData.13247" = { text = "상질의 얀쿡크 아종 소재 팔 장비.\r\n끈과 테두리 장식에 정성을 쏟았다.", en = "5e88dab6" }
 "armorSeriesData.13248" = { text = "상질의 얀쿡크 아종 소재 허리 장비.\r\n무늬는 그 지방의 전통을 따랐다.", en = "98ee0f24" }
 "armorSeriesData.13249" = { text = "상질의 얀쿡크 아종 소재 다리 장비.\r\n교묘한 구조로 기동성을 극한까지 살렸다.", en = "d76e93b6" }
-"armorSeriesData.13250" = { text = "푸루푸루U 헬름", en = "e602793f" }
-"armorSeriesData.13251" = { text = "푸루푸루U 메일", en = "3290b305" }
-"armorSeriesData.13252" = { text = "푸루푸루U 암", en = "a1ab4152" }
-"armorSeriesData.13253" = { text = "푸루푸루U 펄드", en = "d058031c" }
-"armorSeriesData.13254" = { text = "푸루푸루U 그리브", en = "6237e8e3" }
+"armorSeriesData.13250" = { text = "푸루푸루U헬름", en = "e602793f" }
+"armorSeriesData.13251" = { text = "푸루푸루U메일", en = "3290b305" }
+"armorSeriesData.13252" = { text = "푸루푸루U암", en = "a1ab4152" }
+"armorSeriesData.13253" = { text = "푸루푸루U펄드", en = "d058031c" }
+"armorSeriesData.13254" = { text = "푸루푸루U그리브", en = "6237e8e3" }
 "armorSeriesData.13255" = { text = "푸루푸루 아종의 가죽을 덮은 머리 장비.\r\n시야가 좀 나쁘다……", en = "3bb90a02" }
 "armorSeriesData.13256" = { text = "푸루푸루 아종의 가죽을 덮은 몸통 장비.\r\n입으면 제 살갗처럼 착 붙는다.", en = "04d0ce6a" }
 "armorSeriesData.13257" = { text = "푸루푸루 아종의 가죽을 덮은 팔 장비.\r\n서늘한 소재가 의외로 쾌적하다.", en = "b8d7f8c9" }
 "armorSeriesData.13258" = { text = "푸루푸루 아종의 가죽을 덮은 허리 장비.\r\n입으면 제 살갗처럼 착 붙는다.", en = "1f67f2c1" }
 "armorSeriesData.13259" = { text = "푸루푸루 아종의 가죽을 덮은 다리 장비.\r\n서늘한 소재가 의외로 쾌적하다.", en = "6e56cff0" }
-"armorSeriesData.13260" = { text = "푸루푸루U 캡", en = "7fe25ad2" }
-"armorSeriesData.13261" = { text = "푸루푸루U 리지스트", en = "8f02141e" }
-"armorSeriesData.13262" = { text = "푸루푸루U 가드", en = "80872d3c" }
-"armorSeriesData.13263" = { text = "푸루푸루U 코트", en = "9122b69a" }
-"armorSeriesData.13264" = { text = "푸루푸루U 레깅스", en = "7f24650d" }
+"armorSeriesData.13260" = { text = "푸루푸루U캡", en = "7fe25ad2" }
+"armorSeriesData.13261" = { text = "푸루푸루U리지스트", en = "8f02141e" }
+"armorSeriesData.13262" = { text = "푸루푸루U가드", en = "80872d3c" }
+"armorSeriesData.13263" = { text = "푸루푸루U코트", en = "9122b69a" }
+"armorSeriesData.13264" = { text = "푸루푸루U레깅스", en = "7f24650d" }
 "armorSeriesData.13265" = { text = "푸루푸루 아종의 가죽을 덮은 머리 장비.\r\n어쩐지 오싹해진다……", en = "7f4bc4ac" }
 "armorSeriesData.13266" = { text = "푸루푸루 아종의 가죽을 덮은 몸통 장비.\r\n촉촉한 감촉이 착 달라붙는다……", en = "4e79d529" }
 "armorSeriesData.13267" = { text = "푸루푸루 아종의 가죽을 덮은 팔 장비.\r\n이 묘한 감촉에 빠질지도……", en = "c2f61c9b" }
 "armorSeriesData.13268" = { text = "푸루푸루 아종의 가죽을 덮은 허리 장비.\r\n조금만 참으면 감촉이 의외로 중독적……", en = "1059b3cb" }
 "armorSeriesData.13269" = { text = "푸루푸루 아종의 가죽을 덮은 다리 장비.\r\n묘한 감촉에 빠질지도……", en = "d4d5a7c4" }
-"armorSeriesData.13270" = { text = "푸루푸루Z 헬름", en = "bd19be36" }
-"armorSeriesData.13271" = { text = "푸루푸루Z 메일", en = "18ad730f" }
-"armorSeriesData.13272" = { text = "푸루푸루Z 암", en = "278d560a" }
-"armorSeriesData.13273" = { text = "푸루푸루Z 펄드", en = "5d62b71c" }
-"armorSeriesData.13274" = { text = "푸루푸루Z 그리브", en = "b830fdda" }
+"armorSeriesData.13270" = { text = "푸루푸루Z헬름", en = "bd19be36" }
+"armorSeriesData.13271" = { text = "푸루푸루Z메일", en = "18ad730f" }
+"armorSeriesData.13272" = { text = "푸루푸루Z암", en = "278d560a" }
+"armorSeriesData.13273" = { text = "푸루푸루Z펄드", en = "5d62b71c" }
+"armorSeriesData.13274" = { text = "푸루푸루Z그리브", en = "b830fdda" }
 "armorSeriesData.13275" = { text = "푸루푸루 아종의 가죽으로 덮은 머리 장비.\r\n아무리 봐도 기괴하다.", en = "9b8afbc9" }
 "armorSeriesData.13276" = { text = "푸루푸루 아종의 가죽을 덮은 몸통 장비.\r\n입으면 제 살갗처럼 착 붙는다.", en = "04d0ce6a" }
 "armorSeriesData.13277" = { text = "푸루푸루 아종의 가죽을 덮은 팔 장비.\r\n서늘한 소재가 의외로 쾌적하다.", en = "b8d7f8c9" }
 "armorSeriesData.13278" = { text = "푸루푸루 아종의 가죽을 덮은 허리 장비.\r\n입으면 제 살갗처럼 착 붙는다.", en = "1f67f2c1" }
 "armorSeriesData.13279" = { text = "푸루푸루 아종의 가죽을 덮은 다리 장비.\r\n서늘한 소재가 의외로 쾌적하다.", en = "6e56cff0" }
-"armorSeriesData.13280" = { text = "푸루푸루Z 캡", en = "e6b7d4a2" }
-"armorSeriesData.13281" = { text = "푸루푸루Z 리지스트", en = "02e57d08" }
-"armorSeriesData.13282" = { text = "푸루푸루Z 가드", en = "478f2c1d" }
-"armorSeriesData.13283" = { text = "푸루푸루Z 코트", en = "a0fca4eb" }
-"armorSeriesData.13284" = { text = "푸루푸루Z 레깅스", en = "a54f44a5" }
+"armorSeriesData.13280" = { text = "푸루푸루Z캡", en = "e6b7d4a2" }
+"armorSeriesData.13281" = { text = "푸루푸루Z리지스트", en = "02e57d08" }
+"armorSeriesData.13282" = { text = "푸루푸루Z가드", en = "478f2c1d" }
+"armorSeriesData.13283" = { text = "푸루푸루Z코트", en = "a0fca4eb" }
+"armorSeriesData.13284" = { text = "푸루푸루Z레깅스", en = "a54f44a5" }
 "armorSeriesData.13285" = { text = "푸루푸루 아종의 가죽으로 덮은 머리 장비.\r\n어쩐지 신비한 기운이 감돈다.", en = "dc7829c9" }
 "armorSeriesData.13286" = { text = "푸루푸루 아종의 가죽을 덮은 몸통 장비.\r\n촉촉한 감촉이 착 달라붙는다……", en = "4e79d529" }
 "armorSeriesData.13287" = { text = "푸루푸루 아종의 가죽을 덮은 팔 장비.\r\n이 묘한 감촉에 빠질지도……", en = "c2f61c9b" }
 "armorSeriesData.13288" = { text = "푸루푸루 아종의 가죽을 덮은 허리 장비.\r\n조금만 참으면 감촉이 의외로 중독적……", en = "1059b3cb" }
 "armorSeriesData.13289" = { text = "푸루푸루 아종의 가죽을 덮은 다리 장비.\r\n묘한 감촉에 빠질지도……", en = "d4d5a7c4" }
-"armorSeriesData.13290" = { text = "게리오스U 헬름", en = "7022e12b" }
-"armorSeriesData.13291" = { text = "게리오스U 메일", en = "85621a6e" }
-"armorSeriesData.13292" = { text = "게리오스U 암", en = "e4b8db60" }
-"armorSeriesData.13293" = { text = "게리오스U 펄드", en = "4755889e" }
-"armorSeriesData.13294" = { text = "게리오스U 그리브", en = "41be6420" }
+"armorSeriesData.13290" = { text = "게리오스U헬름", en = "7022e12b" }
+"armorSeriesData.13291" = { text = "게리오스U메일", en = "85621a6e" }
+"armorSeriesData.13292" = { text = "게리오스U암", en = "e4b8db60" }
+"armorSeriesData.13293" = { text = "게리오스U펄드", en = "4755889e" }
+"armorSeriesData.13294" = { text = "게리오스U그리브", en = "41be6420" }
 "armorSeriesData.13295" = { text = "게리오스 아종의 가죽을 덮은 머리 장비.\r\n탄력 있는 가죽이 공격의\r\n충격을 누그러뜨린다.", en = "fe3fa2ee" }
 "armorSeriesData.13296" = { text = "게리오스 아종 소재의 몸통 장비.\r\n고무질 가죽이 물리 공격을 누그러뜨린다.", en = "71a48300" }
 "armorSeriesData.13297" = { text = "게리오스 아종의 가죽을 덮은 팔 장비.\r\n맷집이 좋아 웬만한 공격엔 끄떡없다.", en = "26b30c0c" }
 "armorSeriesData.13298" = { text = "두꺼운 게리오스 아종 가죽을 덮은\r\n허리 장비. 공격을 튕겨 낸다.", en = "084709ab" }
 "armorSeriesData.13299" = { text = "게리오스 아종 가죽과 광석을 합친\r\n다리 장비. 금속 방어구보다 편하다.", en = "f377bd04" }
-"armorSeriesData.13300" = { text = "게리오스U 캡", en = "0522cf51" }
-"armorSeriesData.13301" = { text = "게리오스U 리지스트", en = "c03c7986" }
-"armorSeriesData.13302" = { text = "게리오스U 가드", en = "b120ad0f" }
-"armorSeriesData.13303" = { text = "게리오스U 코트", en = "3f1b28f3" }
-"armorSeriesData.13304" = { text = "게리오스U 레깅스", en = "feb09923" }
+"armorSeriesData.13300" = { text = "게리오스U캡", en = "0522cf51" }
+"armorSeriesData.13301" = { text = "게리오스U리지스트", en = "c03c7986" }
+"armorSeriesData.13302" = { text = "게리오스U가드", en = "b120ad0f" }
+"armorSeriesData.13303" = { text = "게리오스U코트", en = "3f1b28f3" }
+"armorSeriesData.13304" = { text = "게리오스U레깅스", en = "feb09923" }
 "armorSeriesData.13305" = { text = "게리오스 아종의 가죽을 덮은 머리 장비.\r\n독특한 외관에 형언하기 힘든 압박감이 있다.", en = "8289a10e" }
 "armorSeriesData.13306" = { text = "게리오스 아종의 가죽을 덮은 몸통 장비.\r\n높은 번개 내성을 내세운 고무질 방어구.", en = "9253567c" }
 "armorSeriesData.13307" = { text = "게리오스 아종의 가죽을 덮은 팔 장비.\r\n내성치는 다소 고르지\r\n않지만 방어력은 충분하다.", en = "ede5196a" }
 "armorSeriesData.13308" = { text = "게리오스 아종의 가죽을 덮은 허리 장비.\r\n번개와 물 속성 내성이 뛰어나다.", en = "8a259495" }
 "armorSeriesData.13309" = { text = "게리오스 아종 가죽과 광석으로 만든\r\n다리 장비. 고무질 가죽이\r\n번개 내성을 높인다.", en = "abe22474" }
-"armorSeriesData.13310" = { text = "게리오스Z 헬름", en = "2d1fbfcc" }
-"armorSeriesData.13311" = { text = "게리오스Z 메일", en = "01c3f935" }
-"armorSeriesData.13312" = { text = "게리오스Z 암", en = "b0dd3cc2" }
-"armorSeriesData.13313" = { text = "게리오스Z 펄드", en = "43a846e6" }
-"armorSeriesData.13314" = { text = "게리오스Z 그리브", en = "b6db1a20" }
+"armorSeriesData.13310" = { text = "게리오스Z헬름", en = "2d1fbfcc" }
+"armorSeriesData.13311" = { text = "게리오스Z메일", en = "01c3f935" }
+"armorSeriesData.13312" = { text = "게리오스Z암", en = "b0dd3cc2" }
+"armorSeriesData.13313" = { text = "게리오스Z펄드", en = "43a846e6" }
+"armorSeriesData.13314" = { text = "게리오스Z그리브", en = "b6db1a20" }
 "armorSeriesData.13315" = { text = "게리오스 아종의 가죽을 덮은 머리 장비.\r\n탄력 있는 가죽이 공격의\r\n충격을 누그러뜨린다.", en = "fe3fa2ee" }
 "armorSeriesData.13316" = { text = "게리오스 아종 소재의 몸통 장비.\r\n고무질 가죽이 물리 공격을 누그러뜨린다.", en = "71a48300" }
 "armorSeriesData.13317" = { text = "게리오스 아종의 가죽을 덮은 팔 장비.\r\n맷집이 좋아 웬만한 공격엔 끄떡없다.", en = "26b30c0c" }
 "armorSeriesData.13318" = { text = "두꺼운 게리오스 아종 가죽을 덮은\r\n허리 장비. 공격을 튕겨 낸다.", en = "084709ab" }
 "armorSeriesData.13319" = { text = "게리오스 아종 가죽과 광석을 합친\r\n다리 장비. 금속 방어구보다 편하다.", en = "f377bd04" }
-"armorSeriesData.13320" = { text = "게리오스Z 캡", en = "99be5b26" }
-"armorSeriesData.13321" = { text = "게리오스Z 리지스트", en = "a4df2c5b" }
-"armorSeriesData.13322" = { text = "게리오스Z 가드", en = "d3766b45" }
-"armorSeriesData.13323" = { text = "게리오스Z 코트", en = "4d19a728" }
-"armorSeriesData.13324" = { text = "게리오스Z 레깅스", en = "2b82f459" }
+"armorSeriesData.13320" = { text = "게리오스Z캡", en = "99be5b26" }
+"armorSeriesData.13321" = { text = "게리오스Z리지스트", en = "a4df2c5b" }
+"armorSeriesData.13322" = { text = "게리오스Z가드", en = "d3766b45" }
+"armorSeriesData.13323" = { text = "게리오스Z코트", en = "4d19a728" }
+"armorSeriesData.13324" = { text = "게리오스Z레깅스", en = "2b82f459" }
 "armorSeriesData.13325" = { text = "게리오스 아종의 가죽을 덮은 머리 장비.\r\n독특한 외관에 형언하기 힘든 압박감이 있다.", en = "8289a10e" }
 "armorSeriesData.13326" = { text = "게리오스 아종의 가죽을 덮은 몸통 장비.\r\n높은 번개 내성을 내세운 고무질 방어구.", en = "9253567c" }
 "armorSeriesData.13327" = { text = "게리오스 아종의 가죽을 덮은 팔 장비.\r\n내성치는 다소 고르지\r\n않지만 방어력은 충분하다.", en = "ede5196a" }
 "armorSeriesData.13328" = { text = "게리오스 아종의 가죽을 덮은 허리 장비.\r\n번개와 물 속성 내성이 뛰어나다.", en = "8a259495" }
 "armorSeriesData.13329" = { text = "게리오스 아종 가죽과 광석으로 만든\r\n다리 장비. 고무질 가죽이\r\n번개 내성을 높인다.", en = "abe22474" }
-"armorSeriesData.13330" = { text = "리오하트 헬름", en = "da9a4568" }
-"armorSeriesData.13331" = { text = "리오하트 메일", en = "c11212ed" }
-"armorSeriesData.13332" = { text = "리오하트 암", en = "62d4bca8" }
-"armorSeriesData.13333" = { text = "리오하트 코일", en = "e80fcfa8" }
-"armorSeriesData.13334" = { text = "리오하트 그리브", en = "797ac30c" }
+"armorSeriesData.13330" = { text = "리오하트헬름", en = "da9a4568" }
+"armorSeriesData.13331" = { text = "리오하트메일", en = "c11212ed" }
+"armorSeriesData.13332" = { text = "리오하트암", en = "62d4bca8" }
+"armorSeriesData.13333" = { text = "리오하트코일", en = "e80fcfa8" }
+"armorSeriesData.13334" = { text = "리오하트그리브", en = "797ac30c" }
 "armorSeriesData.13335" = { text = "여왕에게 걸맞은 머리 장비, 보는 이 모두를\r\n사로잡는다. 방어력은 강철 벽 같다.", en = "6431c7f8" }
 "armorSeriesData.13336" = { text = "밤의 모닥불처럼 빛나는 분홍색 몸통 장비.\r\n온기와 힘을 뿜는다.", en = "2c509c48" }
 "armorSeriesData.13337" = { text = "황혼의 잔광처럼 빛나는 팔 장비.\r\n도전하는 자는 모두 낙조를 맞으리라.", en = "d1c24958" }
 "armorSeriesData.13338" = { text = "비할 데 없이 아름다운 허리 장비.\r\n강도와 균형도 발군이다.", en = "c93b9a25" }
 "armorSeriesData.13339" = { text = "분홍 비룡의 힘이 깃든 다리 장비.\r\n착용자의 움직임은 기름에 번지는 불길 같다.", en = "bee08d38" }
-"armorSeriesData.13340" = { text = "리오하트 캡", en = "acb51b64" }
-"armorSeriesData.13341" = { text = "리오하트 리지스트", en = "b3462e93" }
-"armorSeriesData.13342" = { text = "리오하트 가드", en = "8fccb66b" }
-"armorSeriesData.13343" = { text = "리오하트 코트", en = "5cf751fe" }
-"armorSeriesData.13344" = { text = "리오하트 레깅스", en = "6d80cb7e" }
+"armorSeriesData.13340" = { text = "리오하트캡", en = "acb51b64" }
+"armorSeriesData.13341" = { text = "리오하트리지스트", en = "b3462e93" }
+"armorSeriesData.13342" = { text = "리오하트가드", en = "8fccb66b" }
+"armorSeriesData.13343" = { text = "리오하트코트", en = "5cf751fe" }
+"armorSeriesData.13344" = { text = "리오하트레깅스", en = "6d80cb7e" }
 "armorSeriesData.13345" = { text = "귀히 여겨지는 전설의 머리 장비.\r\n정교한 설계 자체가 장관이다.", en = "e014ccaf" }
 "armorSeriesData.13346" = { text = "흩날리는 꽃잎 같은 분홍색 몸통 장비.\r\n이에 홀린 자는 머지않아 무덤에 잠든다.", en = "7a98e0ce" }
 "armorSeriesData.13347" = { text = "팔 장비 위에 햇살이 반짝이면\r\n리오레이아 아종마저 동료가 된 듯하다.", en = "b32f81db" }
 "armorSeriesData.13348" = { text = "암화룡에게 바치고자 만든 허리 장비.\r\n화내성이 높아 다가오는 불이 꺼진다.", en = "1c0e50c0" }
 "armorSeriesData.13349" = { text = "분홍색 다리 장비. 방어와 지지력은\r\n육지의 여왕에 걸맞다.", en = "f4e2e2dd" }
-"armorSeriesData.13350" = { text = "리오하트Z 헬름", en = "11728674" }
-"armorSeriesData.13351" = { text = "리오하트Z 메일", en = "8c2447da" }
-"armorSeriesData.13352" = { text = "리오하트Z 암", en = "050e801f" }
-"armorSeriesData.13353" = { text = "리오하트Z 코일", en = "a682c3b3" }
-"armorSeriesData.13354" = { text = "리오하트Z 그리브", en = "f80ec496" }
+"armorSeriesData.13350" = { text = "리오하트Z헬름", en = "11728674" }
+"armorSeriesData.13351" = { text = "리오하트Z메일", en = "8c2447da" }
+"armorSeriesData.13352" = { text = "리오하트Z암", en = "050e801f" }
+"armorSeriesData.13353" = { text = "리오하트Z코일", en = "a682c3b3" }
+"armorSeriesData.13354" = { text = "리오하트Z그리브", en = "f80ec496" }
 "armorSeriesData.13355" = { text = "리오레이아 아종 소재의 머리 장비.\r\n비룡의 풍압에도 겨냥이 흔들리지 않는다.", en = "62df0779" }
 "armorSeriesData.13356" = { text = "리오레이아 아종 소재의 몸통 장비.\r\n헌터에게 갖가지 불의 힘을 준다.", en = "38b24c37" }
 "armorSeriesData.13357" = { text = "리오레이아 아종 소재의 팔 장비.\r\n은은한 빛이 고귀한 여왕\r\n비룡을 떠올리게 한다.", en = "7f018d69" }
 "armorSeriesData.13358" = { text = "리오레이아 아종 소재의 허리 장비.\r\n부드럽지만 놀랄 만큼 질기다.", en = "a9e8b97e" }
 "armorSeriesData.13359" = { text = "리오레이아 아종 소재의 다리 장비.\r\n그녀의 강한 도약과 같은 힘이 있다.", en = "e69f6fe2" }
-"armorSeriesData.13360" = { text = "리오하트Z 캡", en = "05378433" }
-"armorSeriesData.13361" = { text = "리오하트Z 리지스트", en = "630045b1" }
-"armorSeriesData.13362" = { text = "리오하트Z 가드", en = "cbacbf39" }
-"armorSeriesData.13363" = { text = "리오하트Z 코트", en = "97f67e95" }
-"armorSeriesData.13364" = { text = "리오하트Z 레깅스", en = "023c56a0" }
+"armorSeriesData.13360" = { text = "리오하트Z캡", en = "05378433" }
+"armorSeriesData.13361" = { text = "리오하트Z리지스트", en = "630045b1" }
+"armorSeriesData.13362" = { text = "리오하트Z가드", en = "cbacbf39" }
+"armorSeriesData.13363" = { text = "리오하트Z코트", en = "97f67e95" }
+"armorSeriesData.13364" = { text = "리오하트Z레깅스", en = "023c56a0" }
 "armorSeriesData.13365" = { text = "리오레이아 아종 소재의 머리 장비.\r\n여왕의 은총이 풍압에서 지켜 준다.", en = "1a2af3c2" }
 "armorSeriesData.13366" = { text = "리오레이아 아종 소재의 몸통 장비.\r\n비룡의 방어력은 광풍도\r\n산들바람으로 만든다.", en = "d6b3e6ab" }
 "armorSeriesData.13367" = { text = "리오레이아 아종 소재의 팔 장비.\r\n분화하는 화산의 바위도 받아 낸다.", en = "36946fad" }
 "armorSeriesData.13368" = { text = "리오레이아 아종 소재의 허리 장비.\r\n헌터의 필수품을 담아 둘 수 있다.", en = "ba7c9e17" }
 "armorSeriesData.13369" = { text = "리오레이아 아종 소재의 다리 장비.\r\n여왕 비룡의 두 다리를 본떠 설계했다.", en = "070e7ddf" }
-"armorSeriesData.13370" = { text = "리오소울 헬름", en = "e16e0c9f" }
-"armorSeriesData.13371" = { text = "리오소울 메일", en = "a4b9f3f4" }
-"armorSeriesData.13372" = { text = "리오소울 암", en = "85c1f42e" }
-"armorSeriesData.13373" = { text = "리오소울 코일", en = "e981895e" }
-"armorSeriesData.13374" = { text = "리오소울 그리브", en = "f5f29d07" }
+"armorSeriesData.13370" = { text = "리오소울헬름", en = "e16e0c9f" }
+"armorSeriesData.13371" = { text = "리오소울메일", en = "a4b9f3f4" }
+"armorSeriesData.13372" = { text = "리오소울암", en = "85c1f42e" }
+"armorSeriesData.13373" = { text = "리오소울코일", en = "e981895e" }
+"armorSeriesData.13374" = { text = "리오소울그리브", en = "f5f29d07" }
 "armorSeriesData.13375" = { text = "황혼빛 머리 장비.\r\n이를 쓴 자를 본 짐승은 새벽을 보지 못한다.", en = "442cc6a0" }
 "armorSeriesData.13376" = { text = "절대적인 힘이 깃든 창람색 몸통 장비.\r\n착용자는 역사에 이름을 남길 운명이다.", en = "5372d560" }
 "armorSeriesData.13377" = { text = "무기를 휘두르면 창람색 궤적을\r\n남기는 팔 장비.", en = "e4d899e9" }
 "armorSeriesData.13378" = { text = "창공의 왕을 떠올리게 하는 허리 장비.\r\n강대한 불과 바람의 힘이 숨어 있다.", en = "46570a4b" }
 "armorSeriesData.13379" = { text = "푸른 비룡에게서 얻은 다리 장비.\r\n깊은 빛깔이 밤하늘에 녹아든다.", en = "1c7b0c92" }
-"armorSeriesData.13380" = { text = "리오소울 캡", en = "39d573f8" }
-"armorSeriesData.13381" = { text = "리오소울 리지스트", en = "0c69ff13" }
-"armorSeriesData.13382" = { text = "리오소울 가드", en = "40cb4a5b" }
-"armorSeriesData.13383" = { text = "리오소울 코트", en = "772844bf" }
-"armorSeriesData.13384" = { text = "리오소울 레깅스", en = "e9dbac66" }
+"armorSeriesData.13380" = { text = "리오소울캡", en = "39d573f8" }
+"armorSeriesData.13381" = { text = "리오소울리지스트", en = "0c69ff13" }
+"armorSeriesData.13382" = { text = "리오소울가드", en = "40cb4a5b" }
+"armorSeriesData.13383" = { text = "리오소울코트", en = "772844bf" }
+"armorSeriesData.13384" = { text = "리오소울레깅스", en = "e9dbac66" }
 "armorSeriesData.13385" = { text = "한밤의 빛깔을 띤 머리 장비.\r\n그 강대함은 마성이라 할 수밖에 없다.", en = "5a93aab2" }
 "armorSeriesData.13386" = { text = "놀라운 힘을 지닌 창람색 몸통 장비.\r\n방어력은 다른 방어구를 훨씬 뛰어넘는다.", en = "3dee9c22" }
 "armorSeriesData.13387" = { text = "심해 해구 빛깔의 팔 장비.\r\n먹잇감을 끌어들이는 심연처럼 새카맣다.", en = "466adce4" }
 "armorSeriesData.13388" = { text = "비룡 왕의 허리 장비.\r\n물리와 속성 공격 모두에 강하다.", en = "3d58dcee" }
 "armorSeriesData.13389" = { text = "창공의 왕을 떠올리게 하는 다리 장비.\r\n이름난 헌터도 꿈꾸는 진귀품이다.", en = "73d4ada5" }
-"armorSeriesData.13390" = { text = "리오소울Z 헬름", en = "6b4072de" }
-"armorSeriesData.13391" = { text = "리오소울Z 메일", en = "d519b728" }
-"armorSeriesData.13392" = { text = "리오소울Z 암", en = "c785398b" }
-"armorSeriesData.13393" = { text = "리오소울Z 코일", en = "959a1644" }
-"armorSeriesData.13394" = { text = "리오소울Z 그리브", en = "80e5c7ee" }
+"armorSeriesData.13390" = { text = "리오소울Z헬름", en = "6b4072de" }
+"armorSeriesData.13391" = { text = "리오소울Z메일", en = "d519b728" }
+"armorSeriesData.13392" = { text = "리오소울Z암", en = "c785398b" }
+"armorSeriesData.13393" = { text = "리오소울Z코일", en = "959a1644" }
+"armorSeriesData.13394" = { text = "리오소울Z그리브", en = "80e5c7ee" }
 "armorSeriesData.13395" = { text = "리오레우스 아종 소재의 머리 장비.\r\n방어력과 집중력을 높여 준다.", en = "0b563b29" }
 "armorSeriesData.13396" = { text = "리오레우스 아종의 중갑각으로 만든\r\n몸통 장비. 불과 번개 공격에 끄떡없다.", en = "476c1e52" }
 "armorSeriesData.13397" = { text = "리오레우스 아종 소재의 팔 장비.\r\n비룡 일족의 힘이 깃들었다.", en = "e87b6e9e" }
 "armorSeriesData.13398" = { text = "리오레우스 아종 갑각의 허리 장비.\r\n소재 덕분에 튼튼하면서도 가볍다.", en = "308640ff" }
 "armorSeriesData.13399" = { text = "리오레우스 아종 갑각의 다리 장비.\r\n걸음을 더욱 든든하게 한다.", en = "fcedcd5a" }
-"armorSeriesData.13400" = { text = "리오소울Z 캡", en = "2327708d" }
-"armorSeriesData.13401" = { text = "리오소울Z 리지스트", en = "e15118e2" }
-"armorSeriesData.13402" = { text = "리오소울Z 가드", en = "86d33e82" }
-"armorSeriesData.13403" = { text = "리오소울Z 코트", en = "50595061" }
-"armorSeriesData.13404" = { text = "리오소울Z 레깅스", en = "127291aa" }
+"armorSeriesData.13400" = { text = "리오소울Z캡", en = "2327708d" }
+"armorSeriesData.13401" = { text = "리오소울Z리지스트", en = "e15118e2" }
+"armorSeriesData.13402" = { text = "리오소울Z가드", en = "86d33e82" }
+"armorSeriesData.13403" = { text = "리오소울Z코트", en = "50595061" }
+"armorSeriesData.13404" = { text = "리오소울Z레깅스", en = "127291aa" }
 "armorSeriesData.13405" = { text = "리오레우스 아종 소재의 머리 장비.\r\n착용자에게 넓은 시야를 준다.", en = "560f0836" }
 "armorSeriesData.13406" = { text = "리오레우스 아종의 가장 단단한\r\n비늘만으로 만든 몸통 장비.", en = "38d420d7" }
 "armorSeriesData.13407" = { text = "리오레우스 아종 소재의 팔 장비.\r\n고대의 위대한 비룡을 떠올리게 한다.", en = "ef585de2" }
 "armorSeriesData.13408" = { text = "리오레우스 아종 갑각의 허리 장비.\r\n빛깔이 헌터의 강철 같은 의지를 닮았다.", en = "dad660dc" }
 "armorSeriesData.13409" = { text = "리오레우스 아종 갑각의 다리 장비.\r\n왕다운 외관이 위대한 비룡을 떠올리게 한다.", en = "46381e5c" }
-"armorSeriesData.13410" = { text = "콩가U 헬름", en = "c3c6d4fe" }
-"armorSeriesData.13411" = { text = "콩가U 메일", en = "429daa01" }
-"armorSeriesData.13412" = { text = "콩가U 암", en = "e5fc36c4" }
-"armorSeriesData.13413" = { text = "콩가U 펄드", en = "5f865acb" }
-"armorSeriesData.13414" = { text = "콩가U 그리브", en = "c2e22e17" }
+"armorSeriesData.13410" = { text = "콩가U헬름", en = "c3c6d4fe" }
+"armorSeriesData.13411" = { text = "콩가U메일", en = "429daa01" }
+"armorSeriesData.13412" = { text = "콩가U암", en = "e5fc36c4" }
+"armorSeriesData.13413" = { text = "콩가U펄드", en = "5f865acb" }
+"armorSeriesData.13414" = { text = "콩가U그리브", en = "c2e22e17" }
 "armorSeriesData.13415" = { text = "녹모수 소재의 머리 장비.\r\n곤두선 갈기가 “내가\r\n바로 야성!”이라 외친다.", en = "4ee5d839" }
 "armorSeriesData.13416" = { text = "녹모수 소재의 몸통 장비.\r\n드러난 살갗이 거친 풍모를 보여 준다.", en = "079a245f" }
 "armorSeriesData.13417" = { text = "녹모수 소재의 팔 장비.\r\n만듦새는 거칠어도 쉽게 망가지지 않는다.", en = "8a7842dd" }
 "armorSeriesData.13418" = { text = "녹모수 소재의 허리 장비.\r\n착용자 영혼의 야성을 일깨운다.", en = "7273058a" }
 "armorSeriesData.13419" = { text = "녹모수 소재의 다리 장비.\r\n속으로 광란의 잔치를 즐기는 이에게 딱.", en = "6e80cfd1" }
-"armorSeriesData.13420" = { text = "콩가U 캡", en = "e3254c8a" }
-"armorSeriesData.13421" = { text = "콩가U 리지스트", en = "a2a35c74" }
-"armorSeriesData.13422" = { text = "콩가U 가드", en = "dea4412c" }
-"armorSeriesData.13423" = { text = "콩가U 코트", en = "8789d809" }
-"armorSeriesData.13424" = { text = "콩가U 레깅스", en = "f9952440" }
+"armorSeriesData.13420" = { text = "콩가U캡", en = "e3254c8a" }
+"armorSeriesData.13421" = { text = "콩가U리지스트", en = "a2a35c74" }
+"armorSeriesData.13422" = { text = "콩가U가드", en = "dea4412c" }
+"armorSeriesData.13423" = { text = "콩가U코트", en = "8789d809" }
+"armorSeriesData.13424" = { text = "콩가U레깅스", en = "f9952440" }
 "armorSeriesData.13425" = { text = "녹모수 소재의 머리 장비.\r\n보는 이마다 “징그러워!”라고 외친다.", en = "6571cae0" }
 "armorSeriesData.13426" = { text = "녹모수 소재의 몸통 장비.\r\n대담한 설계라 가리는 게 거의 없다.", en = "e325a6c1" }
 "armorSeriesData.13427" = { text = "녹모수 소재의 팔 장비.\r\n해골을 본뜬 외관에 불길한 기운이 가득하다.", en = "8102eaae" }
 "armorSeriesData.13428" = { text = "녹모수 소재의 허리 장비.\r\n복슬복슬하지만 절대 껴안기엔 좋지 않다.", en = "a19a59a0" }
 "armorSeriesData.13429" = { text = "녹모수 소재의 다리 장비.\r\n예쁘진 않아도 필요한 성능은 다 갖췄다.", en = "942e1b91" }
-"armorSeriesData.13430" = { text = "콩가Z 헬름", en = "cb8e951d" }
-"armorSeriesData.13431" = { text = "콩가Z 메일", en = "66dd42df" }
-"armorSeriesData.13432" = { text = "콩가Z 암", en = "9d437c24" }
-"armorSeriesData.13433" = { text = "콩가Z 펄드", en = "8d4f7c68" }
-"armorSeriesData.13434" = { text = "콩가Z 그리브", en = "67854af0" }
+"armorSeriesData.13430" = { text = "콩가Z헬름", en = "cb8e951d" }
+"armorSeriesData.13431" = { text = "콩가Z메일", en = "66dd42df" }
+"armorSeriesData.13432" = { text = "콩가Z암", en = "9d437c24" }
+"armorSeriesData.13433" = { text = "콩가Z펄드", en = "8d4f7c68" }
+"armorSeriesData.13434" = { text = "콩가Z그리브", en = "67854af0" }
 "armorSeriesData.13435" = { text = "녹모수 소재의 머리 장비.\r\n곤두선 갈기가 “내가\r\n바로 야성!”이라 외친다.", en = "4ee5d839" }
 "armorSeriesData.13436" = { text = "녹모수 소재의 몸통 장비.\r\n드러난 살갗이 거친 풍모를 보여 준다.", en = "079a245f" }
 "armorSeriesData.13437" = { text = "녹모수 소재의 팔 장비.\r\n만듦새는 거칠어도 쉽게 망가지지 않는다.", en = "8a7842dd" }
 "armorSeriesData.13438" = { text = "녹모수 소재의 허리 장비.\r\n착용자 영혼의 야성을 일깨운다.", en = "7273058a" }
 "armorSeriesData.13439" = { text = "녹모수 소재의 다리 장비.\r\n속으로 광란의 잔치를 즐기는 이에게 딱.", en = "6e80cfd1" }
-"armorSeriesData.13440" = { text = "콩가Z 캡", en = "003d6cc0" }
-"armorSeriesData.13441" = { text = "콩가Z 리지스트", en = "71ed4c27" }
-"armorSeriesData.13442" = { text = "콩가Z 가드", en = "b6d52d87" }
-"armorSeriesData.13443" = { text = "콩가Z 코트", en = "7867e3be" }
-"armorSeriesData.13444" = { text = "콩가Z 레깅스", en = "f85f4f87" }
+"armorSeriesData.13440" = { text = "콩가Z캡", en = "003d6cc0" }
+"armorSeriesData.13441" = { text = "콩가Z리지스트", en = "71ed4c27" }
+"armorSeriesData.13442" = { text = "콩가Z가드", en = "b6d52d87" }
+"armorSeriesData.13443" = { text = "콩가Z코트", en = "7867e3be" }
+"armorSeriesData.13444" = { text = "콩가Z레깅스", en = "f85f4f87" }
 "armorSeriesData.13445" = { text = "녹모수 소재의 머리 장비.\r\n보는 이마다 “징그러워!”라고 외친다.", en = "6571cae0" }
 "armorSeriesData.13446" = { text = "녹모수 소재의 몸통 장비.\r\n대담한 설계라 가리는 게 거의 없다.", en = "e325a6c1" }
 "armorSeriesData.13447" = { text = "녹모수 소재의 팔 장비.\r\n해골을 본뜬 외관에 불길한 기운이 가득하다.", en = "8102eaae" }
 "armorSeriesData.13448" = { text = "녹모수 소재의 허리 장비.\r\n복슬복슬하지만 절대 껴안기엔 좋지 않다.", en = "a19a59a0" }
 "armorSeriesData.13449" = { text = "녹모수 소재의 다리 장비.\r\n예쁘진 않아도 필요한 성능은 다 갖췄다.", en = "942e1b91" }
-"armorSeriesData.13450" = { text = "카브라Z 헬름", en = "195650ae" }
-"armorSeriesData.13451" = { text = "카브라Z 메일", en = "e6a01035" }
-"armorSeriesData.13452" = { text = "카브라Z 암", en = "8e7ba509" }
-"armorSeriesData.13453" = { text = "카브라Z 펄드", en = "2aaafe4a" }
-"armorSeriesData.13454" = { text = "카브라Z 그리브", en = "4b78e8aa" }
+"armorSeriesData.13450" = { text = "카브라Z헬름", en = "195650ae" }
+"armorSeriesData.13451" = { text = "카브라Z메일", en = "e6a01035" }
+"armorSeriesData.13452" = { text = "카브라Z암", en = "8e7ba509" }
+"armorSeriesData.13453" = { text = "카브라Z펄드", en = "2aaafe4a" }
+"armorSeriesData.13454" = { text = "카브라Z그리브", en = "4b78e8aa" }
 "armorSeriesData.13455" = { text = "질긴 테츠카브라 아종 소재의 투구.\r\n적의 모든 빈틈을 꿰뚫어 본다.", en = "9f731708" }
 "armorSeriesData.13456" = { text = "질긴 테츠카브라 아종 소재의 몸통 장비.\r\n투혼이 타오른다.", en = "15e2822a" }
 "armorSeriesData.13457" = { text = "질긴 테츠카브라 아종 소재의 완갑.\r\n강한 두 주먹은 모든 것을 물리친다.", en = "f1e1425b" }
 "armorSeriesData.13458" = { text = "튼튼한 테츠카브라 아종 소재의 허리 장비.\r\n입으면 온갖 공포와 작별한다.", en = "48cb2d22" }
 "armorSeriesData.13459" = { text = "질긴 테츠카브라 아종 소재의 다리 장비.\r\n신고서 용감히 새 땅에 발을 들여라.", en = "519f2111" }
-"armorSeriesData.13460" = { text = "카브라Z 캡", en = "2b2b8aed" }
-"armorSeriesData.13461" = { text = "카브라Z 리지스트", en = "0c0f103b" }
-"armorSeriesData.13462" = { text = "카브라Z 가드", en = "c4b08e81" }
-"armorSeriesData.13463" = { text = "카브라Z 코트", en = "f74b40fb" }
-"armorSeriesData.13464" = { text = "카브라Z 레깅스", en = "a1ca2d73" }
+"armorSeriesData.13460" = { text = "카브라Z캡", en = "2b2b8aed" }
+"armorSeriesData.13461" = { text = "카브라Z리지스트", en = "0c0f103b" }
+"armorSeriesData.13462" = { text = "카브라Z가드", en = "c4b08e81" }
+"armorSeriesData.13463" = { text = "카브라Z코트", en = "f74b40fb" }
+"armorSeriesData.13464" = { text = "카브라Z레깅스", en = "a1ca2d73" }
 "armorSeriesData.13465" = { text = "질긴 테츠카브라 아종 소재의 머리 장비.\r\n눈빛만으로 적을 꿰뚫는다.", en = "d60ad2af" }
 "armorSeriesData.13466" = { text = "질긴 테츠카브라 아종 소재의 몸통 장비.\r\n역경 속에서도 두려움이 없다.", en = "7b8cf920" }
 "armorSeriesData.13467" = { text = "질긴 테츠카브라 아종 소재의 완갑.\r\n그 솜씨에는 악귀도 감탄한다.", en = "5850e2c2" }
 "armorSeriesData.13468" = { text = "질긴 테츠카브라 아종 소재의 허리 장비.\r\n마침내 진정한 방어를 얻었다.", en = "3ae534a2" }
 "armorSeriesData.13469" = { text = "질긴 테츠카브라 아종 소재의 다리 장비.\r\n끝없는 땅이 그대를 기다린다.", en = "8235c6d5" }
-"armorSeriesData.13470" = { text = "케차Z 헬름", en = "1655420e" }
-"armorSeriesData.13471" = { text = "케차Z 메일", en = "20b4a514" }
-"armorSeriesData.13472" = { text = "케차Z 암", en = "b63ce2ad" }
-"armorSeriesData.13473" = { text = "케차Z 펄드", en = "54f31033" }
-"armorSeriesData.13474" = { text = "케차Z 그리브", en = "da01ea3b" }
+"armorSeriesData.13470" = { text = "케차Z헬름", en = "1655420e" }
+"armorSeriesData.13471" = { text = "케차Z메일", en = "20b4a514" }
+"armorSeriesData.13472" = { text = "케차Z암", en = "b63ce2ad" }
+"armorSeriesData.13473" = { text = "케차Z펄드", en = "54f31033" }
+"armorSeriesData.13474" = { text = "케차Z그리브", en = "da01ea3b" }
 "armorSeriesData.13475" = { text = "케차와차 아종 소재의 머리 장비.\r\n풍성하고 투명에 가까운 털이 품격 있다.", en = "cf86ad77" }
 "armorSeriesData.13476" = { text = "케차와차 아종 소재의 몸통 장비.\r\n당당한 어깨 갑옷을 높이 세워라.", en = "adf50d3a" }
 "armorSeriesData.13477" = { text = "케차와차 아종 소재의 팔 장비.\r\n아름다운 무늬에서 눈을 뗄 수 없다.", en = "d1009cb4" }
 "armorSeriesData.13478" = { text = "케차와차 아종 소재의 허리 장비.\r\n어느 장군이 이를 입고 황제를 알현했다.", en = "6f973820" }
 "armorSeriesData.13479" = { text = "케차와차 아종 소재의 다리 장비.\r\n아주 가벼워 헌터의 발목을 잡지 않는다.", en = "95f2f498" }
-"armorSeriesData.13480" = { text = "케차Z 캡", en = "327f35f9" }
-"armorSeriesData.13481" = { text = "케차Z 리지스트", en = "97d0e994" }
-"armorSeriesData.13482" = { text = "케차Z 가드", en = "ef07ca7c" }
-"armorSeriesData.13483" = { text = "케차Z 코트", en = "28c7a659" }
-"armorSeriesData.13484" = { text = "케차Z 레깅스", en = "7a0badab" }
+"armorSeriesData.13480" = { text = "케차Z캡", en = "327f35f9" }
+"armorSeriesData.13481" = { text = "케차Z리지스트", en = "97d0e994" }
+"armorSeriesData.13482" = { text = "케차Z가드", en = "ef07ca7c" }
+"armorSeriesData.13483" = { text = "케차Z코트", en = "28c7a659" }
+"armorSeriesData.13484" = { text = "케차Z레깅스", en = "7a0badab" }
 "armorSeriesData.13485" = { text = "케차와차 아종 소재의 머리 장비.\r\n귀 덮개 설계가 집중을 돕는다.", en = "b4d6d45a" }
 "armorSeriesData.13486" = { text = "케차와차 아종 소재의 몸통 장비.\r\n무늬가 귀여운 모양을 이룬다.", en = "20494937" }
 "armorSeriesData.13487" = { text = "케차와차 아종 소재의 팔 장비.\r\n남다른 두께가 조준을 안정시킨다.", en = "bd2445f8" }
 "armorSeriesData.13488" = { text = "케차와차 아종 소재의 허리 장비.\r\n강철처럼 튼튼한데 착용감은 편하다.", en = "635c44a7" }
 "armorSeriesData.13489" = { text = "케차와차 아종 소재의 다리 장비.\r\n열혈 헌터가 대륙을\r\n성큼성큼 가로지르게 한다.", en = "ac34327f" }
-"armorSeriesData.13490" = { text = "자자미Z 헬름", en = "c9b82559" }
-"armorSeriesData.13491" = { text = "자자미Z 메일", en = "d0eba02b" }
-"armorSeriesData.13492" = { text = "자자미Z 암", en = "7b3b4900" }
-"armorSeriesData.13493" = { text = "자자미Z 펄드", en = "3649105b" }
-"armorSeriesData.13494" = { text = "자자미Z 그리브", en = "27bbb111" }
+"armorSeriesData.13490" = { text = "자자미Z헬름", en = "c9b82559" }
+"armorSeriesData.13491" = { text = "자자미Z메일", en = "d0eba02b" }
+"armorSeriesData.13492" = { text = "자자미Z암", en = "7b3b4900" }
+"armorSeriesData.13493" = { text = "자자미Z펄드", en = "3649105b" }
+"armorSeriesData.13494" = { text = "자자미Z그리브", en = "27bbb111" }
 "armorSeriesData.13495" = { text = "다이묘자자미 아종 소재의 머리 장비.\r\n최상급 소재가 모든 충격을 누그러뜨린다.", en = "3d274da1" }
 "armorSeriesData.13496" = { text = "다이묘자자미 아종 소재의 몸통 장비.\r\n모든 대결을 승리로 끝맺게 한다.", en = "fe093256" }
 "armorSeriesData.13497" = { text = "다이묘자자미 아종 소재의 팔 장비.\r\n뛰어난 이음새로 움직임이 자유롭다.", en = "0c20856a" }
 "armorSeriesData.13498" = { text = "다이묘자자미 아종 소재의 허리 장비.\r\n치밀한 설계가 강한 힘을 낸다.", en = "2600b224" }
 "armorSeriesData.13499" = { text = "다이묘자자미 아종 소재의 다리 장비.\r\n우아한 방어구로 승리를\r\n향해 걸음을 재촉한다.", en = "000d5c21" }
-"armorSeriesData.13500" = { text = "자자미Z 캡", en = "4285f890" }
-"armorSeriesData.13501" = { text = "자자미Z 리지스트", en = "a6e4c573" }
-"armorSeriesData.13502" = { text = "자자미Z 가드", en = "1be87e59" }
-"armorSeriesData.13503" = { text = "자자미Z 코트", en = "32887777" }
-"armorSeriesData.13504" = { text = "자자미Z 레깅스", en = "800b4612" }
+"armorSeriesData.13500" = { text = "자자미Z캡", en = "4285f890" }
+"armorSeriesData.13501" = { text = "자자미Z리지스트", en = "a6e4c573" }
+"armorSeriesData.13502" = { text = "자자미Z가드", en = "1be87e59" }
+"armorSeriesData.13503" = { text = "자자미Z코트", en = "32887777" }
+"armorSeriesData.13504" = { text = "자자미Z레깅스", en = "800b4612" }
 "armorSeriesData.13505" = { text = "다이묘자자미 아종 소재의 머리 장비.\r\n먼저 마음의 집중을 찾으면 승리가 따른다.", en = "e2c11c57" }
 "armorSeriesData.13506" = { text = "다이묘자자미 아종 소재의 몸통 장비.\r\n겹겹의 갑편으로 만든 진정한 일품.", en = "2d748fbf" }
 "armorSeriesData.13507" = { text = "다이묘자자미 아종 소재의 팔 장비.\r\n묵직한 타격을 굳건히 막는다.", en = "edd88bd6" }
@@ -872,187 +872,187 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "armorSeriesData.13607" = { text = "이만한 명성은 따를 자가 없다.\r\n두르고서 백전백승의 군신이 되어라.", en = "bba3ea4a" }
 "armorSeriesData.13608" = { text = "군신의 갑옷에는 정벌의 역사가 남아 있다.\r\n구석구석 위엄이 가득하다.", en = "697b3534" }
 "armorSeriesData.13609" = { text = "걸음마다 군신의 용맹과 자손의\r\n영원한 번영을 바란 마음을 전한다.", en = "ae3eb0b8" }
-"armorSeriesData.13610" = { text = "키린Z 혼", en = "870e6b56" }
-"armorSeriesData.13611" = { text = "키린Z 베스트", en = "cc665029" }
-"armorSeriesData.13612" = { text = "키린Z 롱 암", en = "63856cf4" }
-"armorSeriesData.13613" = { text = "키린Z 후프", en = "ae06b022" }
-"armorSeriesData.13614" = { text = "키린Z 레그 가드", en = "563802e2" }
+"armorSeriesData.13610" = { text = "키린Z혼", en = "870e6b56" }
+"armorSeriesData.13611" = { text = "키린Z베스트", en = "cc665029" }
+"armorSeriesData.13612" = { text = "키린Z롱암", en = "63856cf4" }
+"armorSeriesData.13613" = { text = "키린Z후프", en = "ae06b022" }
+"armorSeriesData.13614" = { text = "키린Z레그가드", en = "563802e2" }
 "armorSeriesData.13615" = { text = "허환수를 숭배하는 자의 뿔 장식.\r\n차가운 혼이 닿는 자를 침묵시킨다.", en = "c54a8b5f" }
 "armorSeriesData.13616" = { text = "허환수의 차가운 혼이 깃든 제례복.\r\n모든 위협을 얼려 버린다.", en = "9d54c2be" }
 "armorSeriesData.13617" = { text = "휘두르면 허공에\r\n정화의 바람이 이는 완갑.", en = "126fa07d" }
 "armorSeriesData.13618" = { text = "허환수의 얼어붙은 숨결로 짠 갑옷.\r\n바람이 그 속의 한겨울을 풀어놓는다.", en = "275c0e95" }
 "armorSeriesData.13619" = { text = "허환수의 각반. 눈보라를 뚫고 가면\r\n만발한 꽃이 앞에서 기다린다.", en = "70a54140" }
-"armorSeriesData.13620" = { text = "키린Z 코르노", en = "85cedcd0" }
-"armorSeriesData.13621" = { text = "키린Z 케이프", en = "7a668542" }
-"armorSeriesData.13622" = { text = "키린Z 글러브", en = "58bc5d8b" }
-"armorSeriesData.13623" = { text = "키린Z 쇼츠", en = "a5b77da9" }
-"armorSeriesData.13624" = { text = "키린Z 부츠", en = "7ee595a0" }
+"armorSeriesData.13620" = { text = "키린Z코르노", en = "85cedcd0" }
+"armorSeriesData.13621" = { text = "키린Z케이프", en = "7a668542" }
+"armorSeriesData.13622" = { text = "키린Z글러브", en = "58bc5d8b" }
+"armorSeriesData.13623" = { text = "키린Z쇼츠", en = "a5b77da9" }
+"armorSeriesData.13624" = { text = "키린Z부츠", en = "7ee595a0" }
 "armorSeriesData.13625" = { text = "허환수를 부리는 자의 뿔 장식.\r\n서늘한 빛이 정신을 집중시킨다.", en = "67371f8f" }
 "armorSeriesData.13626" = { text = "허환수의 차가운 원념이 깃든 제례복.\r\n이를 얼음 속에 봉인했다.", en = "cffd58c7" }
 "armorSeriesData.13627" = { text = "정화의 일격으로\r\n대지를 두드리는 완갑.", en = "763f9320" }
 "armorSeriesData.13628" = { text = "허환수의 차디찬 숨결로 짠 갑옷.\r\n바람을 타고 대지를 감돈다.", en = "be6634e2" }
 "armorSeriesData.13629" = { text = "허환수의 각반. 얼음 장막 너머에는\r\n온갖 꽃이 어지러운 풍경이 있다고 한다.", en = "f9feadab" }
-"armorSeriesData.13630" = { text = "키린U 혼", en = "c0b41f1a" }
-"armorSeriesData.13631" = { text = "키린U 베스트", en = "85c843b9" }
-"armorSeriesData.13632" = { text = "키린U 롱 암", en = "a61d08ce" }
-"armorSeriesData.13633" = { text = "키린U 후프", en = "8be2ba82" }
-"armorSeriesData.13634" = { text = "키린U 레그 가드", en = "3cc01e98" }
+"armorSeriesData.13630" = { text = "키린U혼", en = "c0b41f1a" }
+"armorSeriesData.13631" = { text = "키린U베스트", en = "85c843b9" }
+"armorSeriesData.13632" = { text = "키린U롱암", en = "a61d08ce" }
+"armorSeriesData.13633" = { text = "키린U후프", en = "8be2ba82" }
+"armorSeriesData.13634" = { text = "키린U레그가드", en = "3cc01e98" }
 "armorSeriesData.13635" = { text = "세상을 다시 얼릴 수 있다는 서리 뿔.\r\n쓰면 모든 적을 얼려 버린다.", en = "363c923a" }
 "armorSeriesData.13636" = { text = "얼어붙은 하늘로 짠 짙은 보랏빛 상의.\r\n모든 공격을 차갑게 막아 낸다.", en = "26864b6f" }
 "armorSeriesData.13637" = { text = "짙은 보랏빛 완갑. 무기가 마치\r\n영하의 자연력으로 변한 듯하다.", en = "69f857c2" }
 "armorSeriesData.13638" = { text = "얼음 제왕의 허리띠.\r\n냉기로 몸을 감싸 머리를 맑게 한다.", en = "1860990f" }
 "armorSeriesData.13639" = { text = "깃털처럼 가벼운 각반. 주위의 수증기를\r\n얼려 방어를 굳힌다.", en = "b0a52374" }
-"armorSeriesData.13640" = { text = "키린U 코르노", en = "c8c2301b" }
-"armorSeriesData.13641" = { text = "키린U 케이프", en = "5bce0fb2" }
-"armorSeriesData.13642" = { text = "키린U 글러브", en = "dc75d6ed" }
-"armorSeriesData.13643" = { text = "키린U 쇼츠", en = "4a8d2484" }
-"armorSeriesData.13644" = { text = "키린U 부츠", en = "1c0d8451" }
+"armorSeriesData.13640" = { text = "키린U코르노", en = "c8c2301b" }
+"armorSeriesData.13641" = { text = "키린U케이프", en = "5bce0fb2" }
+"armorSeriesData.13642" = { text = "키린U글러브", en = "dc75d6ed" }
+"armorSeriesData.13643" = { text = "키린U쇼츠", en = "4a8d2484" }
+"armorSeriesData.13644" = { text = "키린U부츠", en = "1c0d8451" }
 "armorSeriesData.13645" = { text = "얼음 키린 같은 눈에 띄는 관.\r\n날씨를 다루는 힘을 준다고 한다.", en = "1bc2ddbc" }
 "armorSeriesData.13646" = { text = "한밤의 태양처럼 드리운 짙은 보랏빛 망토.\r\n덤벼드는 자를 얼린다.", en = "2c5755f1" }
 "armorSeriesData.13647" = { text = "차가운 옅은 회색 완갑.\r\n신성한 빛을 무기에 불어넣는다.", en = "cef80ae2" }
 "armorSeriesData.13648" = { text = "동방의 눈보라 같은 허리 갑옷.\r\n신의 가호를 가져온다고 한다.", en = "7b40fcd8" }
 "armorSeriesData.13649" = { text = "유서 깊은 각반.\r\n시간을 건널 때 매 순간을 얼린다고 한다.", en = "89aa29ac" }
-"armorSeriesData.13650" = { text = "모노데블 헬름", en = "a38a078e" }
-"armorSeriesData.13651" = { text = "모노데블 메일", en = "c3870590" }
-"armorSeriesData.13652" = { text = "모노데블 암", en = "d0515006" }
-"armorSeriesData.13653" = { text = "모노데블 코일", en = "dcbdeceb" }
-"armorSeriesData.13654" = { text = "모노데블 그리브", en = "71fdc00d" }
+"armorSeriesData.13650" = { text = "모노데블헬름", en = "a38a078e" }
+"armorSeriesData.13651" = { text = "모노데블메일", en = "c3870590" }
+"armorSeriesData.13652" = { text = "모노데블암", en = "d0515006" }
+"armorSeriesData.13653" = { text = "모노데블코일", en = "dcbdeceb" }
+"armorSeriesData.13654" = { text = "모노데블그리브", en = "71fdc00d" }
 "armorSeriesData.13655" = { text = "모노블로스 아종 소재의 은백색 머리 장비.\r\n불굴의 혼이 순수한 광채를 더한다.", en = "ea7e0060" }
 "armorSeriesData.13656" = { text = "모노블로스 아종 소재의 은백색 몸통 장비.\r\n악마의 두 날개와 웃음소리가 퍼진다……", en = "fcee42a9" }
 "armorSeriesData.13657" = { text = "모노블로스 아종 소재의 은백색 팔 장비.\r\n깃든 열혈의 혼이 먹잇감을 삼킨다.", en = "a9d916b8" }
 "armorSeriesData.13658" = { text = "모노블로스 아종 소재의 은백색 허리 장비.\r\n신성한 갑편엔 흠집 하나 나지 않는다.", en = "34e465b9" }
 "armorSeriesData.13659" = { text = "모노블로스 아종 소재의 은백색 다리 장비.\r\n악마의 강림이 영웅의 탄생을 예고한다.", en = "1cea213b" }
-"armorSeriesData.13660" = { text = "모노데블 캡", en = "28534139" }
-"armorSeriesData.13661" = { text = "모노데블 리지스트", en = "64afeae5" }
-"armorSeriesData.13662" = { text = "모노데블 가드", en = "5e4c54cb" }
-"armorSeriesData.13663" = { text = "모노데블 코트", en = "83adb02e" }
-"armorSeriesData.13664" = { text = "모노데블 레깅스", en = "a144d1a9" }
+"armorSeriesData.13660" = { text = "모노데블캡", en = "28534139" }
+"armorSeriesData.13661" = { text = "모노데블리지스트", en = "64afeae5" }
+"armorSeriesData.13662" = { text = "모노데블가드", en = "5e4c54cb" }
+"armorSeriesData.13663" = { text = "모노데블코트", en = "83adb02e" }
+"armorSeriesData.13664" = { text = "모노데블레깅스", en = "a144d1a9" }
 "armorSeriesData.13665" = { text = "모노블로스 아종 소재의 은백색 머리 장비.\r\n먼저 적을 현혹하고, 그다음 쳐부순다.", en = "e7ffd2bb" }
 "armorSeriesData.13666" = { text = "모노블로스 아종 소재의 은백색 몸통 장비.\r\n두툼한 뿔이 악마 같은 내구를 준다.", en = "34854c94" }
 "armorSeriesData.13667" = { text = "모노블로스 아종 소재의 은백색 팔 장비.\r\n눈부신 빛이 눈먼 먹잇감을 명중시킨다.", en = "353a9d3d" }
 "armorSeriesData.13668" = { text = "모노블로스 아종 소재의 은백색 허리 장비.\r\n긍지 높고 고독한\r\n아름다움으로 적을 물리친다.", en = "0c404f52" }
 "armorSeriesData.13669" = { text = "모노블로스 아종 소재의 은백색 다리 장비.\r\n눈부신 갑편이 영웅의 길을 비춘다.", en = "755201db" }
-"armorSeriesData.13670" = { text = "렉스U 헬름", en = "d9b497b1" }
-"armorSeriesData.13671" = { text = "렉스U 메일", en = "813197c8" }
-"armorSeriesData.13672" = { text = "렉스U 암", en = "5b8ccd45" }
-"armorSeriesData.13673" = { text = "렉스U 펄드", en = "7f742cd3" }
-"armorSeriesData.13674" = { text = "렉스U 그리브", en = "ab93d345" }
+"armorSeriesData.13670" = { text = "렉스U헬름", en = "d9b497b1" }
+"armorSeriesData.13671" = { text = "렉스U메일", en = "813197c8" }
+"armorSeriesData.13672" = { text = "렉스U암", en = "5b8ccd45" }
+"armorSeriesData.13673" = { text = "렉스U펄드", en = "7f742cd3" }
+"armorSeriesData.13674" = { text = "렉스U그리브", en = "ab93d345" }
 "armorSeriesData.13675" = { text = "티가렉스 아종 소재의 머리 방어구.\r\n착용자를 파멸의 힘으로 만든다.", en = "3cb48527" }
 "armorSeriesData.13676" = { text = "티가렉스 아종 소재의 가슴 방어구.\r\n맹수를 제압한 자만이 입을 수 있다.", en = "3a570e60" }
 "armorSeriesData.13677" = { text = "티가렉스 아종 소재의 완갑.\r\n사납고 질겨 이 세상 것이 아닌 듯하다.", en = "be2396a5" }
 "armorSeriesData.13678" = { text = "티가렉스 아종 소재의 허리 방어구.\r\n그 날카로운 발톱에 목숨을 맡겨도 좋다.", en = "c199bfc0" }
 "armorSeriesData.13679" = { text = "티가렉스 아종 소재의 다리 방어구.\r\n내디딜 때마다 대지가 비명을 지른다.", en = "d36baf4d" }
-"armorSeriesData.13680" = { text = "렉스U 캡", en = "3908f733" }
-"armorSeriesData.13681" = { text = "렉스U 리지스트", en = "56f0810b" }
-"armorSeriesData.13682" = { text = "렉스U 가드", en = "7aaceed2" }
-"armorSeriesData.13683" = { text = "렉스U 코트", en = "24ac83f5" }
-"armorSeriesData.13684" = { text = "렉스U 레깅스", en = "04fc7c96" }
+"armorSeriesData.13680" = { text = "렉스U캡", en = "3908f733" }
+"armorSeriesData.13681" = { text = "렉스U리지스트", en = "56f0810b" }
+"armorSeriesData.13682" = { text = "렉스U가드", en = "7aaceed2" }
+"armorSeriesData.13683" = { text = "렉스U코트", en = "24ac83f5" }
+"armorSeriesData.13684" = { text = "렉스U레깅스", en = "04fc7c96" }
 "armorSeriesData.13685" = { text = "티가렉스 아종 소재의 머리 방어구.\r\n착용자는 일찌감치 두려움을 버렸다.", en = "58134b72" }
 "armorSeriesData.13686" = { text = "티가렉스 아종 소재의 가슴 방어구.\r\n남은 냄새가 두려움을 자아낸다.", en = "db0bfbb8" }
 "armorSeriesData.13687" = { text = "티가렉스 아종 소재의 수갑.\r\n먹잇감을 움츠러들게 해 굴복시킨다.", en = "8be2efbc" }
 "armorSeriesData.13688" = { text = "티가렉스 아종 소재의 허리 방어구.\r\n입으면 두려움 자체를 이긴다.", en = "cea5c370" }
 "armorSeriesData.13689" = { text = "티가렉스 아종 소재의 다리 방어구.\r\n걸음마다 맹수의 기세가 실린다.", en = "d73340fb" }
-"armorSeriesData.13690" = { text = "렉스Z 헬름", en = "e937e453" }
-"armorSeriesData.13691" = { text = "렉스Z 메일", en = "eab50ace" }
-"armorSeriesData.13692" = { text = "렉스Z 암", en = "7a6170e5" }
-"armorSeriesData.13693" = { text = "렉스Z 펄드", en = "5e55a5c8" }
-"armorSeriesData.13694" = { text = "렉스Z 그리브", en = "b497077d" }
+"armorSeriesData.13690" = { text = "렉스Z헬름", en = "e937e453" }
+"armorSeriesData.13691" = { text = "렉스Z메일", en = "eab50ace" }
+"armorSeriesData.13692" = { text = "렉스Z암", en = "7a6170e5" }
+"armorSeriesData.13693" = { text = "렉스Z펄드", en = "5e55a5c8" }
+"armorSeriesData.13694" = { text = "렉스Z그리브", en = "b497077d" }
 "armorSeriesData.13695" = { text = "먹잇감을 노려보기 위한 튼튼한 머리 방어구.\r\n티가렉스 아종의 포효가 어둠을 흔든다.", en = "2ae0ffb0" }
 "armorSeriesData.13696" = { text = "티가렉스 아종의 흉포한 의지가 깃든\r\n가슴 방어구. 맥동이 뼈를\r\n울리며 먹이를 갈구한다.", en = "33293163" }
 "armorSeriesData.13697" = { text = "티가렉스 아종의 발톱처럼 치명적인 완갑.\r\n노려진 먹잇감은 자비로도 구할 수 없다.", en = "34b3a363" }
 "armorSeriesData.13698" = { text = "맹수의 힘을 다 가두지 못하는 티가렉스\r\n아종의 허리 방어구. 타고난 헌터의 증표.", en = "66da3e9e" }
 "armorSeriesData.13699" = { text = "흉포한 다리 방어구. 찢어발길 때\r\n대지와 먹잇감이 함께 비명을 지른다.", en = "7a1f419e" }
-"armorSeriesData.13700" = { text = "렉스Z 캡", en = "a43b8cb2" }
-"armorSeriesData.13701" = { text = "렉스Z 리지스트", en = "385f4e55" }
-"armorSeriesData.13702" = { text = "렉스Z 가드", en = "021c407f" }
-"armorSeriesData.13703" = { text = "렉스Z 코트", en = "2470143f" }
-"armorSeriesData.13704" = { text = "렉스Z 레깅스", en = "12eef9a7" }
+"armorSeriesData.13700" = { text = "렉스Z캡", en = "a43b8cb2" }
+"armorSeriesData.13701" = { text = "렉스Z리지스트", en = "385f4e55" }
+"armorSeriesData.13702" = { text = "렉스Z가드", en = "021c407f" }
+"armorSeriesData.13703" = { text = "렉스Z코트", en = "2470143f" }
+"armorSeriesData.13704" = { text = "렉스Z레깅스", en = "12eef9a7" }
 "armorSeriesData.13705" = { text = "수렵 본능이 깃든 머리 방어구.\r\n포효가 정적을 찢고 이빨이 먹이를 부순다.", en = "2153f730" }
 "armorSeriesData.13706" = { text = "절망처럼 새카만 가슴 방어구.\r\n먹잇감의 생명을 갉아 더욱 어두워진다……", en = "887583a9" }
 "armorSeriesData.13707" = { text = "칠흑의 흉포한 완갑.\r\n돌벽도 살처럼 쉽게 찢는다.", en = "26dd06fb" }
 "armorSeriesData.13708" = { text = "야성을 띤 허리 방어구. 튼튼해\r\n먹이에게 돌진할 때의 충격을 견딘다.", en = "33626c11" }
 "armorSeriesData.13709" = { text = "티가렉스 아종에 걸맞은 다리 방어구.\r\n대지를 짓밟아 어두운 심연을 드러낸다.", en = "0b79896c" }
-"armorSeriesData.13710" = { text = "엑스제로 헬름", en = "7f277865" }
-"armorSeriesData.13711" = { text = "엑스제로 메일", en = "7d2a7b5b" }
-"armorSeriesData.13712" = { text = "엑스제로 암", en = "4246eed6" }
-"armorSeriesData.13713" = { text = "엑스제로 코일", en = "9028d3ad" }
-"armorSeriesData.13714" = { text = "엑스제로 그리브", en = "dbc94e3c" }
+"armorSeriesData.13710" = { text = "엑스제로헬름", en = "7f277865" }
+"armorSeriesData.13711" = { text = "엑스제로메일", en = "7d2a7b5b" }
+"armorSeriesData.13712" = { text = "엑스제로암", en = "4246eed6" }
+"armorSeriesData.13713" = { text = "엑스제로코일", en = "9028d3ad" }
+"armorSeriesData.13714" = { text = "엑스제로그리브", en = "dbc94e3c" }
 "armorSeriesData.13715" = { text = "힘이 세상을 지배한다. 티가렉스 희소종의\r\n눈에 우리는 죽어 갈 살덩이일 뿐.", en = "eb02b816" }
 "armorSeriesData.13716" = { text = "날카로운 발톱을 장식한 가슴 방어구.\r\n착용자의 혼이 티가렉스 희소종과 통한다.", en = "7e88a8ee" }
 "armorSeriesData.13717" = { text = "티가렉스 희소종의 발톱을 본뜬 방어구.\r\n먹잇감이 고통 속에 최후를 맞게 한다.", en = "bf2d0994" }
 "armorSeriesData.13718" = { text = "티가렉스 희소종 소재의 강인한 허리 방어구.\r\n마음을 공격성으로 채운다.", en = "29c36a78" }
 "armorSeriesData.13719" = { text = "티가렉스 희소종으로\r\n만든 뛰어난 다리 방어구.\r\n가엾은 대지를 찢는다.", en = "a88aea29" }
-"armorSeriesData.13720" = { text = "엑스제로 캡", en = "37358cc1" }
-"armorSeriesData.13721" = { text = "엑스제로 리지스트", en = "37e4c1bc" }
-"armorSeriesData.13722" = { text = "엑스제로 가드", en = "634588ff" }
-"armorSeriesData.13723" = { text = "엑스제로 코트", en = "9663ab5e" }
-"armorSeriesData.13724" = { text = "엑스제로 레깅스", en = "e6bd5354" }
+"armorSeriesData.13720" = { text = "엑스제로캡", en = "37358cc1" }
+"armorSeriesData.13721" = { text = "엑스제로리지스트", en = "37e4c1bc" }
+"armorSeriesData.13722" = { text = "엑스제로가드", en = "634588ff" }
+"armorSeriesData.13723" = { text = "엑스제로코트", en = "9663ab5e" }
+"armorSeriesData.13724" = { text = "엑스제로레깅스", en = "e6bd5354" }
 "armorSeriesData.13725" = { text = "티가렉스 희소종으로\r\n만든 튼튼한 머리 방어구.\r\n그 포효가 늘 귓가에 맴돈다.", en = "d2b4c381" }
 "armorSeriesData.13726" = { text = "발톱이 빼곡한 가슴 방어구.\r\n착용자에게 티가렉스\r\n희소종의 분노를 입힌다.", en = "8612f36e" }
 "armorSeriesData.13727" = { text = "티가렉스 희소종의 발톱을 본뜬 방어구.\r\n먹잇감이 고통 속에 최후를 맞게 한다.", en = "bf2d0994" }
 "armorSeriesData.13728" = { text = "티가렉스 희소종 소재의 강인한 허리 방어구.\r\n폭군의 통치를 끝내는 이에게 바친다.", en = "c39b0f38" }
 "armorSeriesData.13729" = { text = "티가렉스 희소종과 싸워 기적처럼 이긴 자만\r\n입을 자격이 있는 다리 방어구.", en = "af1f1d16" }
-"armorSeriesData.13730" = { text = "엑스제로Z 헬름", en = "a0b0561b" }
-"armorSeriesData.13731" = { text = "엑스제로Z 메일", en = "330453eb" }
-"armorSeriesData.13732" = { text = "엑스제로Z 암", en = "81c45e86" }
-"armorSeriesData.13733" = { text = "엑스제로Z 코일", en = "0b3a96b2" }
-"armorSeriesData.13734" = { text = "엑스제로Z 그리브", en = "b21bfdd9" }
+"armorSeriesData.13730" = { text = "엑스제로Z헬름", en = "a0b0561b" }
+"armorSeriesData.13731" = { text = "엑스제로Z메일", en = "330453eb" }
+"armorSeriesData.13732" = { text = "엑스제로Z암", en = "81c45e86" }
+"armorSeriesData.13733" = { text = "엑스제로Z코일", en = "0b3a96b2" }
+"armorSeriesData.13734" = { text = "엑스제로Z그리브", en = "b21bfdd9" }
 "armorSeriesData.13735" = { text = "흑의 지혜가 먹이를 몰아넣고 홍의 분노가\r\n삼킨다. 어둠 속엔 차가운\r\n두 눈만이 응시한다.", en = "4d1f8d77" }
 "armorSeriesData.13736" = { text = "흑의 갈증이 육신을 괴롭히고 홍의 피가\r\n달랜다. 잔혹한 혼이 마음의 암화를 지핀다.", en = "c6961079" }
 "armorSeriesData.13737" = { text = "흑의 흉포가 두 팔에 차고 홍의 본능이\r\n움직인다. 타는 발톱이 살을 찢는다.", en = "04af2a19" }
 "armorSeriesData.13738" = { text = "흑의 집념이 뼈를 흔들고 홍의 격정이\r\n뛰게 한다. 사악한 칼날이 뽑힌다.", en = "8fb18922" }
 "armorSeriesData.13739" = { text = "검은 그림자가 대지를 덮고 붉은 업화가\r\n태워 버린다. 더는 왕을 섬기는 자 없다.", en = "82dd29ed" }
-"armorSeriesData.13740" = { text = "엑스제로Z 캡", en = "d3d2528e" }
-"armorSeriesData.13741" = { text = "엑스제로Z 리지스트", en = "10f5eb6f" }
-"armorSeriesData.13742" = { text = "엑스제로Z 가드", en = "710eeb95" }
-"armorSeriesData.13743" = { text = "엑스제로Z 코트", en = "e82f579c" }
-"armorSeriesData.13744" = { text = "엑스제로Z 레깅스", en = "9e21668a" }
+"armorSeriesData.13740" = { text = "엑스제로Z캡", en = "d3d2528e" }
+"armorSeriesData.13741" = { text = "엑스제로Z리지스트", en = "10f5eb6f" }
+"armorSeriesData.13742" = { text = "엑스제로Z가드", en = "710eeb95" }
+"armorSeriesData.13743" = { text = "엑스제로Z코트", en = "e82f579c" }
+"armorSeriesData.13744" = { text = "엑스제로Z레깅스", en = "9e21668a" }
 "armorSeriesData.13745" = { text = "전율을 부르는 머리 방어구. 탐욕의 붉은색과\r\n지혜의 검은색이 광기의 향연을 이룬다.", en = "d5ac62a8" }
 "armorSeriesData.13746" = { text = "붉은빛을 내며 끊임없이 맥동하는\r\n방어구. 마치 선혈을 갈구하는 듯하다.", en = "7ffeba37" }
 "armorSeriesData.13747" = { text = "먹이를 갈망해 뒤틀리는 갈고리발톱.\r\n홍의 충동과 흑의 광기가\r\n역겨운 만찬이 된다.", en = "f2c2f57d" }
 "armorSeriesData.13748" = { text = "뜨겁고 굶주린 분노. 홍의 광채와 흑의 힘이\r\n하늘을 찢는 포효가 된다.", en = "56e34660" }
 "armorSeriesData.13749" = { text = "정복자가 걸음마다 대지를\r\n태운다. 홍의 열정과\r\n흑의 탐욕이 잿더미 제단을 쌓는다.", en = "bf422b30" }
-"armorSeriesData.13750" = { text = "재기 헬름【4U】", en = "ab3c448f" }
-"armorSeriesData.13751" = { text = "재기 메일【4U】", en = "fe5f35aa" }
-"armorSeriesData.13752" = { text = "재기 암【4U】", en = "2b9d6690" }
-"armorSeriesData.13753" = { text = "재기 펄드【4U】", en = "838e2baf" }
-"armorSeriesData.13754" = { text = "재기 그리브【4U】", en = "2f500f07" }
+"armorSeriesData.13750" = { text = "재기헬름【4U】", en = "ab3c448f" }
+"armorSeriesData.13751" = { text = "재기메일【4U】", en = "fe5f35aa" }
+"armorSeriesData.13752" = { text = "재기암【4U】", en = "2b9d6690" }
+"armorSeriesData.13753" = { text = "재기펄드【4U】", en = "838e2baf" }
+"armorSeriesData.13754" = { text = "재기그리브【4U】", en = "2f500f07" }
 "armorSeriesData.13755" = { text = "재기 소재를 쓴 머리 방어구.\r\n값은 싸지만 튼튼하고 믿음직하다.", en = "82fc7698" }
 "armorSeriesData.13756" = { text = "재기 소재를 쓴 가슴 방어구.\r\n유연한 가죽이 좋은 보호를 해 준다.", en = "f593dc18" }
 "armorSeriesData.13757" = { text = "재기 소재를 쓴 팔 장비.\r\n실용성을 중시해 설계했다.", en = "524f85f2" }
 "armorSeriesData.13758" = { text = "재기 소재를 쓴 허리 방어구.\r\n재기의 아름다운 가죽을 대담하게 살렸다.", en = "0abd1041" }
 "armorSeriesData.13759" = { text = "재기 소재를 쓴 다리 방어구.\r\n높은 기동성을 위해 만들었다.", en = "f6e56e12" }
-"armorSeriesData.13760" = { text = "재기 캡【4U】", en = "e47447ca" }
-"armorSeriesData.13761" = { text = "재기 리지스트【4U】", en = "cd9d1972" }
-"armorSeriesData.13762" = { text = "재기 가드【4U】", en = "26cb5352" }
-"armorSeriesData.13763" = { text = "재기 코트【4U】", en = "e8c8bb0f" }
-"armorSeriesData.13764" = { text = "재기 레깅스【4U】", en = "7ba888fe" }
+"armorSeriesData.13760" = { text = "재기캡【4U】", en = "e47447ca" }
+"armorSeriesData.13761" = { text = "재기리지스트【4U】", en = "cd9d1972" }
+"armorSeriesData.13762" = { text = "재기가드【4U】", en = "26cb5352" }
+"armorSeriesData.13763" = { text = "재기코트【4U】", en = "e8c8bb0f" }
+"armorSeriesData.13764" = { text = "재기레깅스【4U】", en = "7ba888fe" }
 "armorSeriesData.13765" = { text = "재기 소재를 쓴 머리 방어구.\r\n고글이 사수의 눈을 지켜 준다.", en = "bfcc90f7" }
 "armorSeriesData.13766" = { text = "재기 소재를 쓴 가슴 방어구.\r\n두꺼운 가죽이 충격을 잘 막아 준다.", en = "933c736a" }
 "armorSeriesData.13767" = { text = "재기 소재를 쓴 보호 장갑.\r\n두 손의 정밀한 동작이 편하게 설계했다.", en = "adcf5adf" }
 "armorSeriesData.13768" = { text = "재기 소재를 쓴 허리 방어구.\r\n화려한 무늬가 눈길을 끈다.", en = "ceb5a941" }
 "armorSeriesData.13769" = { text = "재기 소재를 쓴 다리 방어구.\r\n충격을 지면으로 분산하도록 설계했다.", en = "968133bc" }
-"armorSeriesData.13770" = { text = "재기S 헬름【4U】", en = "2101c7fe" }
-"armorSeriesData.13771" = { text = "재기S 메일【4U】", en = "8d19efbb" }
-"armorSeriesData.13772" = { text = "재기S 암【4U】", en = "945da056" }
-"armorSeriesData.13773" = { text = "재기S 펄드【4U】", en = "71acf127" }
-"armorSeriesData.13774" = { text = "재기S 그리브【4U】", en = "388d86b3" }
+"armorSeriesData.13770" = { text = "재기S헬름【4U】", en = "2101c7fe" }
+"armorSeriesData.13771" = { text = "재기S메일【4U】", en = "8d19efbb" }
+"armorSeriesData.13772" = { text = "재기S암【4U】", en = "945da056" }
+"armorSeriesData.13773" = { text = "재기S펄드【4U】", en = "71acf127" }
+"armorSeriesData.13774" = { text = "재기S그리브【4U】", en = "388d86b3" }
 "armorSeriesData.13775" = { text = "재기 소재를 쓴 머리 방어구.\r\n믿음직한 양질의 방어력을 제공한다.", en = "bd26fdca" }
 "armorSeriesData.13776" = { text = "재기 소재를 쓴 가슴 방어구.\r\n유연한 가죽이 좋은 보호를 해 준다.", en = "f593dc18" }
 "armorSeriesData.13777" = { text = "재기 소재를 쓴 팔 장비.\r\n실용성을 중시해 설계했다.", en = "524f85f2" }
 "armorSeriesData.13778" = { text = "재기 소재를 쓴 허리 방어구.\r\n재기의 아름다운 가죽을 대담하게 살렸다.", en = "0abd1041" }
 "armorSeriesData.13779" = { text = "재기 소재를 쓴 다리 방어구.\r\n높은 기동성을 위해 만들었다.", en = "f6e56e12" }
-"armorSeriesData.13780" = { text = "재기S 캡【4U】", en = "b88eee81" }
-"armorSeriesData.13781" = { text = "재기S 리지스트【4U】", en = "07c91cfd" }
-"armorSeriesData.13782" = { text = "재기S 가드【4U】", en = "4fb8a1d0" }
-"armorSeriesData.13783" = { text = "재기S 코트【4U】", en = "19bc4d61" }
-"armorSeriesData.13784" = { text = "재기S 레깅스【4U】", en = "f20aaf5a" }
+"armorSeriesData.13780" = { text = "재기S캡【4U】", en = "b88eee81" }
+"armorSeriesData.13781" = { text = "재기S리지스트【4U】", en = "07c91cfd" }
+"armorSeriesData.13782" = { text = "재기S가드【4U】", en = "4fb8a1d0" }
+"armorSeriesData.13783" = { text = "재기S코트【4U】", en = "19bc4d61" }
+"armorSeriesData.13784" = { text = "재기S레깅스【4U】", en = "f20aaf5a" }
 "armorSeriesData.13785" = { text = "재기 소재를 쓴 머리 방어구.\r\n고글이 사수의 눈을 지켜 준다.", en = "bfcc90f7" }
 "armorSeriesData.13786" = { text = "재기 소재를 쓴 가슴 방어구.\r\n두꺼운 가죽이 충격을 잘 막아 준다.", en = "933c736a" }
 "armorSeriesData.13787" = { text = "재기 소재를 쓴 보호 장갑.\r\n두 손의 정밀한 동작이 편하게 설계했다.", en = "adcf5adf" }
 "armorSeriesData.13788" = { text = "재기 소재를 쓴 허리 방어구.\r\n화려한 무늬가 눈길을 끈다.", en = "ceb5a941" }
 "armorSeriesData.13789" = { text = "재기 소재를 쓴 다리 방어구.\r\n충격을 지면으로 분산하도록 설계했다.", en = "968133bc" }
-"armorSeriesData.13790" = { text = "재기 페이크【4U】", en = "1cdebb15" }
+"armorSeriesData.13790" = { text = "재기페이크【4U】", en = "1cdebb15" }
 "armorSeriesData.13791" = { text = "(없음)", en = "9f3b7822" }
 "armorSeriesData.13792" = { text = "(없음)", en = "9f3b7822" }
 "armorSeriesData.13793" = { text = "(없음)", en = "9f3b7822" }
@@ -1062,121 +1062,121 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "armorSeriesData.13797" = { text = "Dummy", en = "834d61b1" }
 "armorSeriesData.13798" = { text = "Dummy", en = "834d61b1" }
 "armorSeriesData.13799" = { text = "Dummy", en = "834d61b1" }
-"armorSeriesData.13800" = { text = "스타나이트 헬름", en = "03201f2b" }
-"armorSeriesData.13801" = { text = "스타나이트 메일", en = "c944ef97" }
-"armorSeriesData.13802" = { text = "스타나이트 암", en = "2481e599" }
-"armorSeriesData.13803" = { text = "스타나이트 코일", en = "d149bea8" }
-"armorSeriesData.13804" = { text = "스타나이트 그리브", en = "cfa4ed10" }
+"armorSeriesData.13800" = { text = "스타나이트헬름", en = "03201f2b" }
+"armorSeriesData.13801" = { text = "스타나이트메일", en = "c944ef97" }
+"armorSeriesData.13802" = { text = "스타나이트암", en = "2481e599" }
+"armorSeriesData.13803" = { text = "스타나이트코일", en = "d149bea8" }
+"armorSeriesData.13804" = { text = "스타나이트그리브", en = "cfa4ed10" }
 "armorSeriesData.13805" = { text = "USJ의 빛의 마법이 낳은 머리\r\n장비. 머리에 투구를 쓰는 순간\r\n미지의 모험의 문이 열린다.", en = "ca77cf69" }
 "armorSeriesData.13806" = { text = "USJ의 빛의 마법이 낳은 몸통\r\n장비. 갑옷을 두른 자에게 놀라운\r\n발견으로 가득 찬 여정을 약속한다.", en = "661ef64a" }
 "armorSeriesData.13807" = { text = "USJ의 빛의 마법이 낳은 팔\r\n장비. 수천만의 꿈을 끌어안은\r\n부드러운 빛이 손끝에 깃든다.", en = "4534a286" }
 "armorSeriesData.13808" = { text = "USJ의 빛의 마법이 낳은 허리\r\n장비. 섬세한 조각은 하늘을 춤\r\n추는 듯한 경쾌한 궤적을 비춘다.", en = "057bdf40" }
 "armorSeriesData.13809" = { text = "USJ의 빛의 마법이 낳은 다리\r\n장비. 한걸음마다 놀라움과 감동의\r\n꿈의 세계가 상냥하게 퍼진다.", en = "4134939c" }
-"armorSeriesData.13810" = { text = "스타나이트 캡", en = "985740f3" }
-"armorSeriesData.13811" = { text = "스타나이트 리지스트", en = "9721ebde" }
-"armorSeriesData.13812" = { text = "스타나이트 가드", en = "d423a874" }
-"armorSeriesData.13813" = { text = "스타나이트 코트", en = "e0e0d75d" }
-"armorSeriesData.13814" = { text = "스타나이트 레깅스", en = "746eb320" }
+"armorSeriesData.13810" = { text = "스타나이트캡", en = "985740f3" }
+"armorSeriesData.13811" = { text = "스타나이트리지스트", en = "9721ebde" }
+"armorSeriesData.13812" = { text = "스타나이트가드", en = "d423a874" }
+"armorSeriesData.13813" = { text = "스타나이트코트", en = "e0e0d75d" }
+"armorSeriesData.13814" = { text = "스타나이트레깅스", en = "746eb320" }
 "armorSeriesData.13815" = { text = "USJ의 꿈의 마법이 낳은 머리\r\n장비. 머리에 투구를 쓰는 순간\r\n수많은 별이 축복을 준다.", en = "4625fc70" }
 "armorSeriesData.13816" = { text = "USJ의 꿈의 마법이 낳은 몸통\r\n장비. 갑옷에 새기는 것은 감동과\r\n흥분에 휩싸인 소중한 추억.", en = "5412b4b2" }
 "armorSeriesData.13817" = { text = "USJ의 꿈의 마법이 낳은 팔\r\n장비. 빛나는 별들을 잡은 듯한\r\n눈부신 빛이 사람을 매료시킨다.", en = "956c417f" }
 "armorSeriesData.13818" = { text = "USJ의 꿈의 마법이 낳은 허리\r\n장비. 우아하고 아름다운 장식은\r\n백조의 환상을 보는 듯하다.", en = "4c450ef3" }
 "armorSeriesData.13819" = { text = "USJ의 꿈의 마법이 낳은 다리\r\n장비. 별의 인도로 내디딘 곳은\r\n찬연히 빛나는 빛의 세계.", en = "e4b73107" }
-"armorSeriesData.13820" = { text = "페코 헬름", en = "c97358de" }
-"armorSeriesData.13821" = { text = "페코 메일", en = "07efab17" }
-"armorSeriesData.13822" = { text = "페코 암", en = "ac3f520f" }
-"armorSeriesData.13823" = { text = "페코 코일", en = "5d45dbce" }
-"armorSeriesData.13824" = { text = "페코 그리브", en = "7dc1b880" }
+"armorSeriesData.13820" = { text = "페코헬름", en = "c97358de" }
+"armorSeriesData.13821" = { text = "페코메일", en = "07efab17" }
+"armorSeriesData.13822" = { text = "페코암", en = "ac3f520f" }
+"armorSeriesData.13823" = { text = "페코코일", en = "5d45dbce" }
+"armorSeriesData.13824" = { text = "페코그리브", en = "7dc1b880" }
 "armorSeriesData.13825" = { text = "긍지 높은 이국의 부족이\r\n사냥할 때 쓴다고 하는\r\n머리 방어구.", en = "8e5ca638" }
 "armorSeriesData.13826" = { text = "쿠르페코 소재를 아낌없이 쓴\r\n화려한 가슴 방어구.\r\n불에 강하다.", en = "f44f9e15" }
 "armorSeriesData.13827" = { text = "쿠르페코 소재를 쓴 팔 방어구.\r\n손끝에 불의 힘이 깃든다.", en = "b6d34c10" }
 "armorSeriesData.13828" = { text = "눈길을 끄는 쿠르페코의 깃털로\r\n만든 허리 방어구.\r\n불에 매우 강하다.", en = "6f49de6b" }
 "armorSeriesData.13829" = { text = "눈부신 깃털로 꾸민 다리 방어구.\r\n말 그대로 깃털처럼 가볍다.", en = "2f056de9" }
-"armorSeriesData.13830" = { text = "페코 캡", en = "f6ebf16f" }
-"armorSeriesData.13831" = { text = "페코 리지스트", en = "b6bb2041" }
-"armorSeriesData.13832" = { text = "페코 가드", en = "32339d4b" }
-"armorSeriesData.13833" = { text = "페코 코트", en = "567c7da1" }
-"armorSeriesData.13834" = { text = "페코 레깅스", en = "9b8eb164" }
+"armorSeriesData.13830" = { text = "페코캡", en = "f6ebf16f" }
+"armorSeriesData.13831" = { text = "페코리지스트", en = "b6bb2041" }
+"armorSeriesData.13832" = { text = "페코가드", en = "32339d4b" }
+"armorSeriesData.13833" = { text = "페코코트", en = "567c7da1" }
+"armorSeriesData.13834" = { text = "페코레깅스", en = "9b8eb164" }
 "armorSeriesData.13835" = { text = "화려하게 꾸민 머리 방어구.\r\n불 내성이 좋아\r\n여러 상황에서 쓸모 있다.", en = "24cc7a39" }
 "armorSeriesData.13836" = { text = "선명하고 눈에 띄는 장식이 달린\r\n가슴 방어구.\r\n불에 잘 견딘다.", en = "b31887a5" }
 "armorSeriesData.13837" = { text = "쿠르페코 소재를 쓴 팔 방어구.\r\n이국의 부족이 사냥할 때\r\n자주 착용한다.", en = "070c153d" }
 "armorSeriesData.13838" = { text = "쿠르페코 소재를 대담하게 쓴\r\n허리 방어구. 예술이라 할 만큼\r\n색이 다채롭다.", en = "78c9805d" }
 "armorSeriesData.13839" = { text = "쿠르페코의 아름다운 소재로 만든\r\n다리 방어구. 튼튼하면서도\r\n깃털처럼 가볍다.", en = "0a8920e2" }
-"armorSeriesData.13840" = { text = "페코S 헬름", en = "5bbce496" }
-"armorSeriesData.13841" = { text = "페코S 메일", en = "a89454c5" }
-"armorSeriesData.13842" = { text = "페코S 암", en = "f4815944" }
-"armorSeriesData.13843" = { text = "페코S 코일", en = "012b03a6" }
-"armorSeriesData.13844" = { text = "페코S 그리브", en = "11cb5c96" }
+"armorSeriesData.13840" = { text = "페코S헬름", en = "5bbce496" }
+"armorSeriesData.13841" = { text = "페코S메일", en = "a89454c5" }
+"armorSeriesData.13842" = { text = "페코S암", en = "f4815944" }
+"armorSeriesData.13843" = { text = "페코S코일", en = "012b03a6" }
+"armorSeriesData.13844" = { text = "페코S그리브", en = "11cb5c96" }
 "armorSeriesData.13845" = { text = "긍지 높은 이국의 부족이\r\n사냥할 때 쓴다고 하는\r\n머리 방어구.", en = "8e5ca638" }
 "armorSeriesData.13846" = { text = "쿠르페코 소재를 아낌없이 쓴\r\n화려한 가슴 방어구.\r\n불에 강하다.", en = "f44f9e15" }
 "armorSeriesData.13847" = { text = "쿠르페코 소재를 쓴 팔 방어구.\r\n손끝에 불의 힘이 깃든다.", en = "b6d34c10" }
 "armorSeriesData.13848" = { text = "눈길을 끄는 쿠르페코의 깃털로\r\n만든 허리 방어구.\r\n불에 매우 강하다.", en = "6f49de6b" }
 "armorSeriesData.13849" = { text = "눈부신 깃털로 꾸민 다리 방어구.\r\n말 그대로 깃털처럼 가볍다.", en = "2f056de9" }
-"armorSeriesData.13850" = { text = "페코S 캡", en = "fa85aedd" }
-"armorSeriesData.13851" = { text = "페코S 리지스트", en = "080e033c" }
-"armorSeriesData.13852" = { text = "페코S 가드", en = "81365453" }
-"armorSeriesData.13853" = { text = "페코S 코트", en = "16e106ea" }
-"armorSeriesData.13854" = { text = "페코S 레깅스", en = "bb287c84" }
+"armorSeriesData.13850" = { text = "페코S캡", en = "fa85aedd" }
+"armorSeriesData.13851" = { text = "페코S리지스트", en = "080e033c" }
+"armorSeriesData.13852" = { text = "페코S가드", en = "81365453" }
+"armorSeriesData.13853" = { text = "페코S코트", en = "16e106ea" }
+"armorSeriesData.13854" = { text = "페코S레깅스", en = "bb287c84" }
 "armorSeriesData.13855" = { text = "화려하게 꾸민 머리 방어구.\r\n불 내성이 좋아\r\n여러 상황에서 쓸모 있다.", en = "24cc7a39" }
 "armorSeriesData.13856" = { text = "선명하고 눈에 띄는 장식이 달린\r\n가슴 방어구.\r\n불에 잘 견딘다.", en = "b31887a5" }
 "armorSeriesData.13857" = { text = "쿠르페코 소재를 쓴 팔 방어구.\r\n이국의 부족이 사냥할 때\r\n자주 착용한다.", en = "070c153d" }
 "armorSeriesData.13858" = { text = "쿠르페코 소재를 대담하게 쓴\r\n허리 방어구. 예술이라 할 만큼\r\n색이 다채롭다.", en = "78c9805d" }
 "armorSeriesData.13859" = { text = "쿠르페코의 아름다운 소재로 만든\r\n다리 방어구. 튼튼하면서도\r\n깃털처럼 가볍다.", en = "0a8920e2" }
-"armorSeriesData.13860" = { text = "페코U 헬름", en = "e6692d8e" }
-"armorSeriesData.13861" = { text = "페코U 메일", en = "aff622c6" }
-"armorSeriesData.13862" = { text = "페코U 암", en = "e9590570" }
-"armorSeriesData.13863" = { text = "페코U 코일", en = "56c03174" }
-"armorSeriesData.13864" = { text = "페코U 그리브", en = "48133270" }
+"armorSeriesData.13860" = { text = "페코U헬름", en = "e6692d8e" }
+"armorSeriesData.13861" = { text = "페코U메일", en = "aff622c6" }
+"armorSeriesData.13862" = { text = "페코U암", en = "e9590570" }
+"armorSeriesData.13863" = { text = "페코U코일", en = "56c03174" }
+"armorSeriesData.13864" = { text = "페코U그리브", en = "48133270" }
 "armorSeriesData.13865" = { text = "긍지 높은 이국의 부족이\r\n사냥할 때 쓴다고 하는\r\n머리 방어구.", en = "8e5ca638" }
 "armorSeriesData.13866" = { text = "쿠르페코 소재로 만든\r\n호화로운 가슴 방어구.\r\n불에 꽤 강하다.", en = "96decf68" }
 "armorSeriesData.13867" = { text = "쿠르페코 소재를 쓴 팔 방어구.\r\n손끝에 불의 힘이 깃든다.", en = "b6d34c10" }
 "armorSeriesData.13868" = { text = "눈길을 끄는 쿠르페코의 깃털로\r\n만든 허리 방어구. 자연에 대한\r\n깊은 존경이 담겨 있다.", en = "9f61f83c" }
 "armorSeriesData.13869" = { text = "눈부신 깃털로 꾸민 다리 방어구.\r\n말 그대로 깃털처럼 가볍다.", en = "2f056de9" }
-"armorSeriesData.13870" = { text = "페코U 캡", en = "b925d20f" }
-"armorSeriesData.13871" = { text = "페코U 리지스트", en = "ae53061a" }
-"armorSeriesData.13872" = { text = "페코U 가드", en = "deebb3b1" }
-"armorSeriesData.13873" = { text = "페코U 코트", en = "660c53a5" }
-"armorSeriesData.13874" = { text = "페코U 레깅스", en = "88fa68d6" }
+"armorSeriesData.13870" = { text = "페코U캡", en = "b925d20f" }
+"armorSeriesData.13871" = { text = "페코U리지스트", en = "ae53061a" }
+"armorSeriesData.13872" = { text = "페코U가드", en = "deebb3b1" }
+"armorSeriesData.13873" = { text = "페코U코트", en = "660c53a5" }
+"armorSeriesData.13874" = { text = "페코U레깅스", en = "88fa68d6" }
 "armorSeriesData.13875" = { text = "고대 수렵 부족에게서 전해진\r\n지혜로 만든, 화려하게 장식한\r\n머리 장비.", en = "15f1a018" }
 "armorSeriesData.13876" = { text = "신의 모습을 본뜬,\r\n선명하고 눈에 띄는 디자인의\r\n가슴 방어구.", en = "d3262d8f" }
 "armorSeriesData.13877" = { text = "쿠르페코 소재를 쓴 팔 방어구.\r\n이국의 부족이 사냥할 때\r\n자주 착용한다.", en = "070c153d" }
 "armorSeriesData.13878" = { text = "쿠르페코 소재를 대담하게 쓴\r\n허리 방어구. 예술이라 할 만큼\r\n색이 다채롭다.", en = "78c9805d" }
 "armorSeriesData.13879" = { text = "쿠르페코의 아름다운 소재로 만든\r\n다리 방어구. 튼튼하면서도\r\n깃털처럼 가볍다.", en = "0a8920e2" }
-"armorSeriesData.13880" = { text = "페코X 헬름", en = "c492646e" }
-"armorSeriesData.13881" = { text = "페코X 메일", en = "e3a1455a" }
-"armorSeriesData.13882" = { text = "페코X 암", en = "26fa8153" }
-"armorSeriesData.13883" = { text = "페코X 코일", en = "e4a29ca6" }
-"armorSeriesData.13884" = { text = "페코X 그리브", en = "7fa374b0" }
+"armorSeriesData.13880" = { text = "페코X헬름", en = "c492646e" }
+"armorSeriesData.13881" = { text = "페코X메일", en = "e3a1455a" }
+"armorSeriesData.13882" = { text = "페코X암", en = "26fa8153" }
+"armorSeriesData.13883" = { text = "페코X코일", en = "e4a29ca6" }
+"armorSeriesData.13884" = { text = "페코X그리브", en = "7fa374b0" }
 "armorSeriesData.13885" = { text = "쿠르페코 소재로 만든 머리 장비.\r\n넓은 챙은 새의 볏을 본떴다.", en = "0c60a631" }
 "armorSeriesData.13886" = { text = "쿠르페코 소재로 만든 가슴 방어구.\r\n너무나 눈에 띄어\r\n누구나 다시 돌아보게 된다.", en = "ad86d101" }
 "armorSeriesData.13887" = { text = "쿠르페코 소재로 만든 팔 방어구.\r\n뜻밖의 불 공격에서\r\n손가락을 지켜 준다.", en = "06cdd825" }
 "armorSeriesData.13888" = { text = "쿠르페코 소재로 만든 허리 방어구.\r\n정열적인 색채가\r\n불꽃 공격을 막아 준다.", en = "1855f4df" }
 "armorSeriesData.13889" = { text = "쿠르페코 소재로 만든 다리 방어구.\r\n가장 좋은 깃털만 썼다.", en = "ee418d9b" }
-"armorSeriesData.13890" = { text = "페코X 캡", en = "3e10e0e0" }
-"armorSeriesData.13891" = { text = "페코X 리지스트", en = "d9f2df99" }
-"armorSeriesData.13892" = { text = "페코X 가드", en = "fe8e6845" }
-"armorSeriesData.13893" = { text = "페코X 코트", en = "7fa63a16" }
-"armorSeriesData.13894" = { text = "페코X 레깅스", en = "1bef8ebf" }
+"armorSeriesData.13890" = { text = "페코X캡", en = "3e10e0e0" }
+"armorSeriesData.13891" = { text = "페코X리지스트", en = "d9f2df99" }
+"armorSeriesData.13892" = { text = "페코X가드", en = "fe8e6845" }
+"armorSeriesData.13893" = { text = "페코X코트", en = "7fa63a16" }
+"armorSeriesData.13894" = { text = "페코X레깅스", en = "1bef8ebf" }
 "armorSeriesData.13895" = { text = "쿠르페코 소재로 만든 머리 장비.\r\n어릿광대 같은 모습이\r\n어디서나 사랑받는다.", en = "b42f12a9" }
 "armorSeriesData.13896" = { text = "쿠르페코 소재로 만든 가슴 방어구.\r\n비룡의 브레스까지 막아 내는\r\n불 내성을 지녔다.", en = "be818753" }
 "armorSeriesData.13897" = { text = "쿠르페코 소재로 만든 팔 방어구.\r\n사냥감조차 착용자를\r\n경외의 눈으로 바라본다.", en = "55269517" }
 "armorSeriesData.13898" = { text = "쿠르페코 소재로 만든 허리 방어구.\r\n화려한 깃털이\r\n보는 이를 홀린다.", en = "55314761" }
 "armorSeriesData.13899" = { text = "쿠르페코 소재로 만든 다리 방어구.\r\n깃털에서 가장 가벼운 부분만\r\n썼다.", en = "3b4372f1" }
-"armorSeriesData.13900" = { text = "페코Z 헬름", en = "1d691832" }
-"armorSeriesData.13901" = { text = "페코Z 메일", en = "fd2a3620" }
-"armorSeriesData.13902" = { text = "페코Z 암", en = "4067eb53" }
-"armorSeriesData.13903" = { text = "페코Z 코일", en = "e0fae850" }
-"armorSeriesData.13904" = { text = "페코Z 그리브", en = "9c531717" }
+"armorSeriesData.13900" = { text = "페코Z헬름", en = "1d691832" }
+"armorSeriesData.13901" = { text = "페코Z메일", en = "fd2a3620" }
+"armorSeriesData.13902" = { text = "페코Z암", en = "4067eb53" }
+"armorSeriesData.13903" = { text = "페코Z코일", en = "e0fae850" }
+"armorSeriesData.13904" = { text = "페코Z그리브", en = "9c531717" }
 "armorSeriesData.13905" = { text = "쿠르페코 아종의 소재로 만든\r\n머리 장비. 넓은 챙은\r\n새의 볏을 본떴다.", en = "a6dd9808" }
 "armorSeriesData.13906" = { text = "쿠르페코 아종의 소재로 만든\r\n가슴 방어구. 너무나 눈에 띄어\r\n누구나 다시 돌아보게 된다.", en = "a423bfd5" }
 "armorSeriesData.13907" = { text = "쿠르페코 아종의 소재로 만든\r\n팔 방어구. 뜻밖의 번개 공격에서\r\n손가락을 지켜 준다.", en = "f2ee8abe" }
 "armorSeriesData.13908" = { text = "쿠르페코 아종의 소재로 만든\r\n허리 방어구. 정열적인 색채가\r\n번개 공격을 막아 준다.", en = "83591c79" }
 "armorSeriesData.13909" = { text = "쿠르페코 아종의 소재로 만든\r\n다리 방어구.\r\n가장 좋은 깃털만 썼다.", en = "b17f204b" }
-"armorSeriesData.13910" = { text = "페코Z 캡", en = "e71c0b01" }
-"armorSeriesData.13911" = { text = "페코Z 리지스트", en = "d2cef29c" }
-"armorSeriesData.13912" = { text = "페코Z 가드", en = "b1b68c8f" }
-"armorSeriesData.13913" = { text = "페코Z 코트", en = "2509c2a9" }
-"armorSeriesData.13914" = { text = "페코Z 레깅스", en = "7d16158c" }
+"armorSeriesData.13910" = { text = "페코Z캡", en = "e71c0b01" }
+"armorSeriesData.13911" = { text = "페코Z리지스트", en = "d2cef29c" }
+"armorSeriesData.13912" = { text = "페코Z가드", en = "b1b68c8f" }
+"armorSeriesData.13913" = { text = "페코Z코트", en = "2509c2a9" }
+"armorSeriesData.13914" = { text = "페코Z레깅스", en = "7d16158c" }
 "armorSeriesData.13915" = { text = "쿠르페코 아종의 소재로 만든\r\n머리 장비. 어릿광대 같은 모습이\r\n어디서나 사랑받는다.", en = "31a6b413" }
 "armorSeriesData.13916" = { text = "쿠르페코 아종의 소재로 만든\r\n가슴 방어구.\r\n번개 내성이 매우 높다.", en = "512f80af" }
 "armorSeriesData.13917" = { text = "쿠르페코 아종의 소재로 만든\r\n팔 방어구. 사냥감조차 착용자를\r\n경외의 눈으로 바라본다.", en = "8acff3de" }
@@ -1706,27 +1706,27 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "itemData.6491" = { text = "쿠르페코 아종이 발전에 쓰는 기관.\r\n두드리면 전기를 내뿜는다.", en = "b12ea3f0" }
 "itemData.6492" = { text = "고압 전격석", en = "6389696f" }
 "itemData.6493" = { text = "쿠르페코 아종이 발전에 쓰는 기관.\r\n높은 전압의 출력에 주의.", en = "bda4f92c" }
-"otArmorData.2108" = { text = "스파르타냥  헬름", en = "702638e8" }
-"otArmorData.2109" = { text = "스파르타냥  메일", en = "9c7068a4" }
+"otArmorData.2108" = { text = "스파르타고양이헬름", en = "702638e8" }
+"otArmorData.2109" = { text = "스파르타고양이메일", en = "9c7068a4" }
 "otArmorData.2110" = { text = "왕을 지키는 기사가 쓰는 정통 머리 방어구.\r\n착용자에게 용기와 영예를 준다.", en = "36751cfc" }
 "otArmorData.2111" = { text = "왕을 지키는 기사가 입는 정통 몸통 방어구.\r\n악당의 공격을 막아 낸다.", en = "9fb65b50" }
-"otArmorData.2112" = { text = "올림피아냥  헬름", en = "0974505f" }
-"otArmorData.2113" = { text = "올림피아냥  메일", en = "b11fc9e3" }
+"otArmorData.2112" = { text = "올림피아고양이헬름", en = "0974505f" }
+"otArmorData.2113" = { text = "올림피아고양이메일", en = "b11fc9e3" }
 "otArmorData.2114" = { text = "왕을 지키는 기사가 쓰는 정통 머리 방어구.\r\n착용자에게 용기와 영예를 준다.", en = "36751cfc" }
 "otArmorData.2115" = { text = "왕을 지키는 기사가 입는 정통 몸통 방어구.\r\n악당의 공격을 막아 낸다.", en = "9fb65b50" }
-"otArmorData.2116" = { text = "모노블로S냥  헬름", en = "c3c23cdf" }
-"otArmorData.2117" = { text = "모노블로S냥  메일", en = "f3b8205b" }
+"otArmorData.2116" = { text = "모노블로S고양이헬름", en = "c3c23cdf" }
+"otArmorData.2117" = { text = "모노블로S고양이메일", en = "f3b8205b" }
 "otArmorData.2118" = { text = "하늘을 향한 진홍의 뿔은 태어나는 전설의\r\n상징. 털에 걸리지 않게 조심.", en = "ec7efc77" }
 "otArmorData.2119" = { text = "모노블로스 소재의 갑옷.\r\n장난꾸러기 동반자도\r\n수렵 역사에 발자국을 남기게 해 준다.", en = "776937fa" }
-"otArmorData.2120" = { text = "고그S냥 중압", en = "f5bd3c80" }
-"otArmorData.2121" = { text = "고그S냥 감옥", en = "7cb474b6" }
+"otArmorData.2120" = { text = "고그S고양이중압", en = "f5bd3c80" }
+"otArmorData.2121" = { text = "고그S고양이감옥", en = "7cb474b6" }
 "otArmorData.2122" = { text = "심연에서 깨어난 소녀의 슬픔.\r\n어둠 속에는 싸늘한 미소뿐.", en = "7b40fe00" }
 "otArmorData.2123" = { text = "어둠에 갇힌 비참한 영혼이\r\n깨워질 순간을 영원히 기다린다.", en = "8e5b6852" }
-"otWeaponData.1018" = { text = "스파르타냥 랜스", en = "f243c063" }
+"otWeaponData.1018" = { text = "스파르타고양이랜스", en = "f243c063" }
 "otWeaponData.1019" = { text = "기사의 랜스를 본뜬\r\n동반자용 긴 창. 쥐기만 해도\r\n동반자는 자부심에 가득 찬다.", en = "d8c4d552" }
-"otWeaponData.1020" = { text = "올림피아냥 랜스", en = "47400bed" }
+"otWeaponData.1020" = { text = "올림피아고양이랜스", en = "47400bed" }
 "otWeaponData.1021" = { text = "기사의 랜스를 본뜬\r\n동반자용 긴 창. 쥐기만 해도\r\n동반자는 자부심에 가득 찬다.", en = "d8c4d552" }
-"otWeaponData.1022" = { text = "모노블로S냥 랜스", en = "f36bf469" }
+"otWeaponData.1022" = { text = "모노블로S고양이랜스", en = "f36bf469" }
 "otWeaponData.1023" = { text = "전설의 영웅이 토벌한\r\n모노블로스의 뿔로 만든\r\n긍지의 긴 창.", en = "64034169" }
 "otWeaponData.1024" = { text = "마묘의 사슬", en = "09c7cfe6" }
 "otWeaponData.1025" = { text = "처형인의 무기.\r\n죄수의 비명이\r\n깊은 어둠 속에서 울린다.", en = "fa286e18" }
@@ -2068,7 +2068,7 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "weapon01MsgData.813" = { text = "영웅이여, 공격과 수비의 기억이\r\n영원히 전해지기를.", en = "f0c0b66b" }
 "weapon01MsgData.814" = { text = "미궁왕 무엘카이트", en = "7df97de8" }
 "weapon01MsgData.815" = { text = "영웅이여, 공격과 수비의 기억이\r\n영원히 전해지기를.", en = "f0c0b66b" }
-"weapon01MsgData.816" = { text = "황사 다라 스케일", en = "4bc2c230" }
+"weapon01MsgData.816" = { text = "황사 다라스케일", en = "4bc2c230" }
 "weapon01MsgData.817" = { text = "세 번째로 황혼이 내리고 사황룡이\r\n금빛 파도를 갈라 땅을 만들었다.", en = "8db43d3b" }
 "weapon01MsgData.818" = { text = "사황사 에스카마듈라", en = "09df35fc" }
 "weapon01MsgData.819" = { text = "세 번째로 황혼이 내리고 사황룡이\r\n금빛 파도를 갈라 땅을 만들었다.", en = "8db43d3b" }
@@ -2250,7 +2250,7 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "weapon01MsgData.995" = { text = "바람으로 벼린 녹슨 크샬다오라의 한손검.\r\n먼저 얼린 뒤 치명적인 일격을 가한다.", en = "7660c7b2" }
 "weapon01MsgData.996" = { text = "무사의 장비", en = "2a8e07cc" }
 "weapon01MsgData.997" = { text = "광포한 군신의 진홍 한손검.\r\n칼을 맞댈 때 숨 막히게 아름답다.", en = "6479edfb" }
-"weapon01MsgData.998" = { text = "대사어 혼", en = "2edaf89f" }
+"weapon01MsgData.998" = { text = "대사어혼", en = "2edaf89f" }
 "weapon01MsgData.999" = { text = "광포한 군신의 진홍 한손검.\r\n칼을 맞댈 때 숨 막히게 아름답다.", en = "6479edfb" }
 "weapon01MsgData.1000" = { text = "호숭검【야에가키】", en = "1941b192" }
 "weapon01MsgData.1001" = { text = "광포한 군신의 진홍 한손검.\r\n칼을 맞댈 때 숨 막히게 아름답다.", en = "6479edfb" }
@@ -2262,9 +2262,9 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "weapon01MsgData.1007" = { text = "광포한 군신의 진홍 한손검.\r\n칼을 맞댈 때 숨 막히게 아름답다.", en = "6479edfb" }
 "weapon01MsgData.1008" = { text = "DUMMY", en = "9600b5f6" }
 "weapon01MsgData.1009" = { text = "광포한 군신의 진홍 한손검.\r\n칼을 맞댈 때 숨 막히게 아름답다.", en = "6479edfb" }
-"weapon01MsgData.1010" = { text = "대사어 혼", en = "2edaf89f" }
+"weapon01MsgData.1010" = { text = "대사어혼", en = "2edaf89f" }
 "weapon01MsgData.1011" = { text = "광포한 군신의 진홍 한손검.\r\n칼을 맞댈 때 숨 막히게 아름답다.", en = "6479edfb" }
-"weapon01MsgData.1012" = { text = "대사어 혼", en = "2edaf89f" }
+"weapon01MsgData.1012" = { text = "대사어혼", en = "2edaf89f" }
 "weapon01MsgData.1013" = { text = "광포한 군신의 진홍 한손검.\r\n칼을 맞댈 때 숨 막히게 아름답다.", en = "6479edfb" }
 "weapon01MsgData.1014" = { text = "DUMMY", en = "9600b5f6" }
 "weapon01MsgData.1015" = { text = "광포한 군신의 진홍 한손검.\r\n칼을 맞댈 때 숨 막히게 아름답다.", en = "6479edfb" }
@@ -2782,7 +2782,7 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "weapon03MsgData.849" = { text = "그라비모스 아종 소재의 랜스. 어떤 고열도\r\n견디며 파괴력이 한층 더하다.", en = "01e3549a" }
 "weapon03MsgData.850" = { text = "중화창 그라비모스", en = "e9ab3d6d" }
 "weapon03MsgData.851" = { text = "그라비모스 아종 소재의 랜스. 어떤 고열도\r\n견디며 파괴력이 한층 더하다.", en = "01e3549a" }
-"weapon03MsgData.852" = { text = "크림슨 혼", en = "af721642" }
+"weapon03MsgData.852" = { text = "크림슨혼", en = "af721642" }
 "weapon03MsgData.853" = { text = "짙은 진홍의 뿔로 만든 랜스.\r\n감탄할 만한 공격력을 지녔다.", en = "14bf682f" }
 "weapon03MsgData.854" = { text = "크림슨블로스", en = "be8cc67d" }
 "weapon03MsgData.855" = { text = "짙은 진홍의 뿔로 만든 랜스.\r\n감탄할 만한 공격력을 지녔다.", en = "14bf682f" }
@@ -4270,11 +4270,11 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "weapon10MsgData.753" = { text = "붉게 물든 홍룡의 활. 작열하는 분노의 화살로\r\n먹잇감에게 비참한 최후를 저주한다.", en = "37b79a64" }
 "weapon10MsgData.754" = { text = "파멸과 재액의 홍련궁", en = "2fea9401" }
 "weapon10MsgData.755" = { text = "붉게 물든 홍룡의 활. 작열하는 분노의 화살로\r\n먹잇감에게 비참한 최후를 저주한다.", en = "37b79a64" }
-"weapon10MsgData.756" = { text = "강각왕궁 디아 혼", en = "6a11b30b" }
+"weapon10MsgData.756" = { text = "강각왕궁 디아혼", en = "6a11b30b" }
 "weapon10MsgData.757" = { text = "디아블로스 아종의 뿔로 만든 활.\r\n시위를 당기는 것만으로 괴력이 필요하다.", en = "48a60940" }
-"weapon10MsgData.758" = { text = "강각왕궁 디아 혼", en = "6a11b30b" }
+"weapon10MsgData.758" = { text = "강각왕궁 디아혼", en = "6a11b30b" }
 "weapon10MsgData.759" = { text = "디아블로스 아종의 뿔로 만든 활.\r\n시위를 당기는 것만으로 괴력이 필요하다.", en = "48a60940" }
-"weapon10MsgData.760" = { text = "강각왕궁 디아 혼", en = "6a11b30b" }
+"weapon10MsgData.760" = { text = "강각왕궁 디아혼", en = "6a11b30b" }
 "weapon10MsgData.761" = { text = "디아블로스 아종의 뿔로 만든 활.\r\n시위를 당기는 것만으로 괴력이 필요하다.", en = "48a60940" }
 "weapon10MsgData.762" = { text = "청조폐궁I", en = "202f120c" }
 "weapon10MsgData.763" = { text = "청괴조 소재를 아낌없이 쓴\r\n반짝이는 불 속성 활.", en = "a53df6d4" }
@@ -7164,7 +7164,7 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "11389.obj" = { text = "디아블로스 1마리 수렵", en = "3224f337" }
 "11389.other" = { text = "없음", en = "6eef6648" }
 "11389.sub" = { text = "없음", en = "6eef6648" }
-"11389.title" = { text = "신들의 황 혼", en = "089ee552" }
+"11389.title" = { text = "신들의 황혼", en = "089ee552" }
 "11390.client" = { text = "심심한 국왕", en = "bf08ad28" }
 "11390.desc" = { text = "최근 유난히 흉포한\r\n이블조가 목격됐다더군.\r\n지금까지 만난 어떤 몬스터보다\r\n잔혹하다네.\r\n헌터, 나 대신\r\n이 일을 조사해 주게.", en = "3458a867" }
 "11390.fail" = { text = "보수금 없음\r\n제한시간 종료", en = "2cfc371e" }
