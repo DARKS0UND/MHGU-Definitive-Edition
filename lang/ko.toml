@@ -1706,27 +1706,27 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "itemData.6491" = { text = "쿠르페코 아종이 발전에 쓰는 기관.\r\n두드리면 전기를 내뿜는다.", en = "b12ea3f0" }
 "itemData.6492" = { text = "고압 전격석", en = "6389696f" }
 "itemData.6493" = { text = "쿠르페코 아종이 발전에 쓰는 기관.\r\n높은 전압의 출력에 주의.", en = "bda4f92c" }
-"otArmorData.2108" = { text = "스파르타고양이헬름", en = "702638e8" }
-"otArmorData.2109" = { text = "스파르타고양이메일", en = "9c7068a4" }
+"otArmorData.2108" = { text = "스파르타 고양이헬름", en = "702638e8" }
+"otArmorData.2109" = { text = "스파르타 고양이메일", en = "9c7068a4" }
 "otArmorData.2110" = { text = "왕을 지키는 기사가 쓰는 정통 머리 방어구.\r\n착용자에게 용기와 영예를 준다.", en = "36751cfc" }
 "otArmorData.2111" = { text = "왕을 지키는 기사가 입는 정통 몸통 방어구.\r\n악당의 공격을 막아 낸다.", en = "9fb65b50" }
-"otArmorData.2112" = { text = "올림피아고양이헬름", en = "0974505f" }
-"otArmorData.2113" = { text = "올림피아고양이메일", en = "b11fc9e3" }
+"otArmorData.2112" = { text = "올림피아 고양이헬름", en = "0974505f" }
+"otArmorData.2113" = { text = "올림피아 고양이메일", en = "b11fc9e3" }
 "otArmorData.2114" = { text = "왕을 지키는 기사가 쓰는 정통 머리 방어구.\r\n착용자에게 용기와 영예를 준다.", en = "36751cfc" }
 "otArmorData.2115" = { text = "왕을 지키는 기사가 입는 정통 몸통 방어구.\r\n악당의 공격을 막아 낸다.", en = "9fb65b50" }
-"otArmorData.2116" = { text = "모노블로S고양이헬름", en = "c3c23cdf" }
-"otArmorData.2117" = { text = "모노블로S고양이메일", en = "f3b8205b" }
+"otArmorData.2116" = { text = "모노블로S 고양이헬름", en = "c3c23cdf" }
+"otArmorData.2117" = { text = "모노블로S 고양이메일", en = "f3b8205b" }
 "otArmorData.2118" = { text = "하늘을 향한 진홍의 뿔은 태어나는 전설의\r\n상징. 털에 걸리지 않게 조심.", en = "ec7efc77" }
 "otArmorData.2119" = { text = "모노블로스 소재의 갑옷.\r\n장난꾸러기 동반자도\r\n수렵 역사에 발자국을 남기게 해 준다.", en = "776937fa" }
-"otArmorData.2120" = { text = "고그S고양이중압", en = "f5bd3c80" }
-"otArmorData.2121" = { text = "고그S고양이감옥", en = "7cb474b6" }
+"otArmorData.2120" = { text = "고그S 고양이중압", en = "f5bd3c80" }
+"otArmorData.2121" = { text = "고그S 고양이감옥", en = "7cb474b6" }
 "otArmorData.2122" = { text = "심연에서 깨어난 소녀의 슬픔.\r\n어둠 속에는 싸늘한 미소뿐.", en = "7b40fe00" }
 "otArmorData.2123" = { text = "어둠에 갇힌 비참한 영혼이\r\n깨워질 순간을 영원히 기다린다.", en = "8e5b6852" }
-"otWeaponData.1018" = { text = "스파르타고양이랜스", en = "f243c063" }
+"otWeaponData.1018" = { text = "스파르타 고양이랜스", en = "f243c063" }
 "otWeaponData.1019" = { text = "기사의 랜스를 본뜬\r\n동반자용 긴 창. 쥐기만 해도\r\n동반자는 자부심에 가득 찬다.", en = "d8c4d552" }
-"otWeaponData.1020" = { text = "올림피아고양이랜스", en = "47400bed" }
+"otWeaponData.1020" = { text = "올림피아 고양이랜스", en = "47400bed" }
 "otWeaponData.1021" = { text = "기사의 랜스를 본뜬\r\n동반자용 긴 창. 쥐기만 해도\r\n동반자는 자부심에 가득 찬다.", en = "d8c4d552" }
-"otWeaponData.1022" = { text = "모노블로S고양이랜스", en = "f36bf469" }
+"otWeaponData.1022" = { text = "모노블로S 고양이랜스", en = "f36bf469" }
 "otWeaponData.1023" = { text = "전설의 영웅이 토벌한\r\n모노블로스의 뿔로 만든\r\n긍지의 긴 창.", en = "64034169" }
 "otWeaponData.1024" = { text = "마묘의 사슬", en = "09c7cfe6" }
 "otWeaponData.1025" = { text = "처형인의 무기.\r\n죄수의 비명이\r\n깊은 어둠 속에서 울린다.", en = "fa286e18" }
