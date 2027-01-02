@@ -1742,13 +1742,13 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 "questMessage.129" = { text = "모래 평원", en = "fefc7488" }
 "questMessage.130" = { text = "수몰된 숲", en = "c919dff3" }
 "questMessage.131" = { text = "화산", en = "8ea2c5b5" }
-"skillData.656" = { text = "비전", en = "a06174c2" }
+"skillData.656" = { text = "비기", en = "a06174c2" }
 "skillData.657" = { text = "무기에 잠든 속성을 해방하고\r\n속성 공격과 상태 이상 공격을 강화한다.", en = "546db951" }
-"skillData.658" = { text = "속성해방", en = "d17c35cf" }
+"skillData.658" = { text = "각성", en = "d17c35cf" }
 "skillData.659" = { text = "속성이 없는 일부 무기에 잠든\r\n속성을 해방하는 스킬.", en = "fa7e5648" }
-"skillTypeData.412" = { text = "비기", en = "d60d2102" }
+"skillTypeData.412" = { text = "비전", en = "d60d2102" }
 "skillTypeData.413" = { text = "무기에 잠든 속성을 해방하고\r\n속성 공격과 상태 이상 공격을 강화하는 스킬.", en = "b0de1f55" }
-"skillTypeData.414" = { text = "각성", en = "d5a59fcd" }
+"skillTypeData.414" = { text = "속성해방", en = "d5a59fcd" }
 "skillTypeData.415" = { text = "속성이 없는 일부 무기에 잠든\r\n속성을 해방하는 스킬.", en = "fa7e5648" }
 "weapon00MsgData.822" = { text = "비탄의 비석", en = "d972cb08" }
 "weapon00MsgData.823" = { text = "괴이한 고독은 명계의 어둠에 떨어져\r\n다시는 누구에게도 기억되지 않는다.", en = "f42f3be2" }
@@ -5199,7 +5199,7 @@ volcano = { board = "화산" }   # GU's own word for its Volcano
 
 [quests]
 "1010001.client" = { text = "골드루나 장비의 여성", en = "dab80c83" }
-"1010001.desc" = { text = "USJ가 보내드리는 지금 가장\r\nTHRILLING하고 DYNAMIC한\r\nSHOW가, 이 THE FLAMES\r\nOF WILDS LIFE다!\r\n덮쳐오는 칼! 초고속으로\r\n다가오는 작염! 사상 최고의\r\nHUNTING SHOW를 체감해보자!", en = "cb60a846" }
+"1010001.desc" = { text = "USJ가 보내드리는 지금 가장\r\nTHRILLING하고 DYNAMIC한\r\nSHOW가, 이 THE FLAMES\r\nOF WILDS LIVE다!\r\n덮쳐오는 칼! 초고속으로\r\n다가오는 작염! 사상 최고의\r\nHUNTING SHOW를 체감해보자!", en = "cb60a846" }
 "1010001.fail" = { text = "보수금 없음 또는\r\n제한시간 종료", en = "e8a082de" }
 "1010001.obj" = { text = "디노발드 1마리 수렵", en = "cb61cf41" }
 "1010001.other" = { text = "리노프로스\r\n마카오", en = "28e147d2" }
